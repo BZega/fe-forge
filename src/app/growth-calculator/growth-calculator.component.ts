@@ -52,9 +52,8 @@ export class GrowthCalculatorComponent implements OnInit {
 
   readonly classGroups = computed<SelectItemGroup[]>(() => {
     const unit = this.ruleUnit();
-    const usable = this.spoilers
-      .filter(this.classes())
-      .filter((unitClass) => this.api.canUseClass(unit, unitClass));
+    const usableClasses = this.classes().filter((unitClass) => this.api.canUseClass(unit, unitClass));
+    const usable = this.api.fixedClassForUnit(unit) ? usableClasses : this.spoilers.filter(usableClasses);
 
     return CLASS_RANK_ORDER.map((rank: ClassRank) => ({
       label: rank,
@@ -150,7 +149,10 @@ export class GrowthCalculatorComponent implements OnInit {
   }
 
   onClassChange(id: number | null): void {
-    this.selectedClassId.set(id);
+    const fixedClass = this.api.fixedClassForUnit(this.ruleUnit());
+    const selected = this.classes().find((unitClass) => unitClass.id === id) ?? null;
+    if (!fixedClass && selected && !this.api.canUseClass(this.ruleUnit(), selected)) return;
+    this.selectedClassId.set(fixedClass?.id ?? id);
     this.selectedMountId.set(null);
     this.selectedMountLevel.set(null);
     this.selectedLevel.set(null);
@@ -178,6 +180,7 @@ export class GrowthCalculatorComponent implements OnInit {
     this.selectedMountId.set(null);
     this.selectedMountLevel.set(null);
     this.selectedLevel.set(null);
+    this.dropUnusableClass();
     this.persist();
   }
 
@@ -196,6 +199,15 @@ export class GrowthCalculatorComponent implements OnInit {
   }
 
   private dropUnusableClass(): void {
+    const fixedClass = this.api.fixedClassForUnit(this.ruleUnit());
+    if (fixedClass) {
+      this.selectedClassId.set(fixedClass.id);
+      this.selectedMountId.set(null);
+      this.selectedMountLevel.set(null);
+      this.selectedLevel.set(null);
+      return;
+    }
+
     const unitClass = this.unitClass();
 
     if (unitClass && !this.api.canUseClass(this.ruleUnit(), unitClass)) {

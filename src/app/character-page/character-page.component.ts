@@ -19,6 +19,7 @@ import { hasStatBonus, statBreakdown } from '../models/stat-display';
 import { blazeBonusOf, MAX_EXTRA_BONUS } from '../models/bonuses';
 import { routeSlug } from '../models/route-slug';
 import { SeoService } from '../services/seo.service';
+import { SkillMatrixComponent } from '../skill-matrix/skill-matrix.component';
 
 type Tone = 'positive' | 'negative' | 'zero' | 'base';
 
@@ -30,7 +31,7 @@ const SKILL_ICON_COLORS: Record<SkillPreference, string> = { good: 'gold', neutr
 
 @Component({
   selector: 'app-character-page',
-  imports: [GrowthCalculatorComponent, ItemCardComponent, NgTemplateOutlet, ProjectionDialogComponent, RouterLink, SkillGridComponent, StatRowsComponent],
+  imports: [GrowthCalculatorComponent, ItemCardComponent, NgTemplateOutlet, ProjectionDialogComponent, RouterLink, SkillGridComponent, SkillMatrixComponent, StatRowsComponent],
   templateUrl: './character-page.component.html',
   styleUrls: ['../styles/detail-cards.scss', './character-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

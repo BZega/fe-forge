@@ -1,0 +1,52 @@
+<article class="ability-card" [class.ability-card--static]="alwaysExpanded()">
+  <ng-template #heading>
+    <span class="ability-icon-placeholder" aria-hidden="true">{{ ability().isCombatArt ? 'ART' : 'SKL' }}</span>
+    <span class="ability-heading-name"><span>{{ headingName() }}</span>@if (variants().length > 1) {<span class="ability-variant-wrap" [class.ability-variant-wrap--base]="family().label === ''"
+        [class.ability-variant-wrap--spaced]="family().spaced">
+        <select class="ability-variant" [attr.aria-label]="'Version of ' + family().key"
+          [style.width]="variantWidth()" [value]="ability().name" (click)="$event.stopPropagation()"
+          (keydown)="$event.stopPropagation()" (change)="variantChange.emit($any($event.target).value)">
+          @for (variant of variants(); track variant.name) {
+            <option [value]="variant.name" [selected]="variant.name === ability().name">{{ variantLabel(variant) }}</option>
+          }
+        </select>
+      </span>}</span>
+    @if (ability().cost != null) {
+      <span class="ability-cost" [class.stat-bonus]="changedStats().has('cost')"
+        [class.stat-bonus--down]="changedStats().has('cost')" title="Cost">Cost {{ ability().cost }}</span>
+    }
+    @if (ability().badge) {
+      <span class="ability-rank">{{ ability().badge }}</span>
+    }
+  </ng-template>
+
+  <ng-template #body>
+    <div class="ability-card-body">
+      <p class="ability-card-description">{{ ability().description || 'No description available.' }}</p>
+      @if (ability().isCombatArt) {
+        <dl class="ability-card-stats">
+          <div><dt>Mt</dt><dd [class.stat-bonus]="changedStats().has('mt')">{{ ability().mt ?? '--' }}</dd></div>
+          <div><dt>Hit</dt><dd [class.stat-bonus]="changedStats().has('hit')">{{ ability().hit ?? '--' }}</dd></div>
+          <div><dt>Crit</dt><dd [class.stat-bonus]="changedStats().has('crit')">{{ ability().crit ?? '--' }}</dd></div>
+          <div><dt>Rng</dt><dd [class.stat-bonus]="changedStats().has('range')">{{ ability().range ?? '--' }}</dd></div>
+        </dl>
+      }
+      <ng-content />
+    </div>
+  </ng-template>
+
+  @if (alwaysExpanded()) {
+    <div class="ability-card-details ability-card-details--static">
+      <div class="ability-card-heading"><ng-container *ngTemplateOutlet="heading" /></div>
+      <ng-container *ngTemplateOutlet="body" />
+    </div>
+  } @else {
+    <details class="ability-card-details">
+      <summary class="ability-card-heading">
+        <ng-container *ngTemplateOutlet="heading" />
+        <span class="ability-card-chevron" aria-hidden="true"></span>
+      </summary>
+      <ng-container *ngTemplateOutlet="body" />
+    </details>
+  }
+</article>

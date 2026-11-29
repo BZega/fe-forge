@@ -183,7 +183,7 @@ function toChapter(chapter: RawChapter): RecruitmentChapter {
     const skill = (key.charAt(0).toLowerCase() + key.slice(1)) as SkillKey;
 
     if (SKILL_KEYS.includes(skill) && rank) {
-      skillRanks[skill] = rank;
+      skillRanks[skill] = displaySkillRank(rank);
     }
   }
 
@@ -225,6 +225,7 @@ function toInventory(inventory: Record<string, RawInventoryItem[] | null>): Inve
 function recruitmentItem(row: RawInventoryItem, category: string): Item {
   const catalog = ITEMS.find((item) => item.Name === row.Name);
   const skills = row.Skills ?? (row.Skill ? [row.Skill] : catalog?.Skills ?? []);
+  const displaySkills = skills.map((skill) => ({ ...skill, SkillRank: displaySkillRank(skill.SkillRank) }));
   const type = row.WeaponType ?? catalog?.WeaponType ??
     (category === 'MagicTomes' ? 'Black Magic' : category === 'WhiteTomes' ? 'White Magic' :
       skills[0]?.SkillType ?? 'Item');
@@ -243,7 +244,7 @@ function recruitmentItem(row: RawInventoryItem, category: string): Item {
     Wt: row.Wt ?? catalog?.Wt ?? '--',
     Avo: row.Avo ?? catalog?.Avo ?? '--',
     Range: row.Range ?? catalog?.Range ?? '--',
-    Skills: skills,
+    Skills: displaySkills,
     BonusStats: row.BonusStats ?? row.BonusStat ?? catalog?.BonusStats ?? catalog?.BonusStat ?? null,
   };
 }
@@ -257,7 +258,11 @@ function toAbility(ability: RawAbility | readonly unknown[] | null | undefined):
 function skillRank(skill: unknown): string {
   const value = skill as { SkillType?: string; SkillRank?: string } | null;
 
-  return value?.SkillType ? `${value.SkillType} ${value.SkillRank ?? ''}`.trim() : '';
+  return value?.SkillType ? `${value.SkillType} ${displaySkillRank(value.SkillRank ?? '')}`.trim() : '';
+}
+
+function displaySkillRank(rank: string): string {
+  return rank.replace(/^([EDCBAS])Plus$/, '$1+');
 }
 
 function display(value: unknown): string {

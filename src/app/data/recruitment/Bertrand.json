@@ -1,0 +1,527 @@
+{
+  "UnitId": "Bertrand",
+  "PersonalAbility": {
+    "Name": "Requiem Style",
+    "Description": "Unit makes a follow-up regardless of AS during combat. Trigger % = 5."
+  },
+  "Bloodmark": [
+    {
+      "Name": "Diadem of Duality",
+      "Description": "Grants Atk\u002B3 when attacking. Trigger % = 25."
+    },
+    {
+      "Name": "Diadem of the Victor",
+      "Description": "Grants Atk\u002B5 when attacking. Trigger % = 10."
+    }
+  ],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Go No Sen",
+      "LevelAcquired": 20,
+      "Description": "In enemy\u0027s phase, unit attacks first during combat. Trigger % = 25."
+    },
+    {
+      "Name": "Sen No Sen",
+      "LevelAcquired": 35,
+      "Description": "If unit attacks first, unit\u0027s follow-up occurs before foe\u0027s counter during combat. Trigger % = 25."
+    }
+  ],
+  "Blaze": {
+    "BlazeType": {
+      "Type": "Underworld",
+      "Description": "Blaze Gauge increases when in combat with cursed treasures. Burst reduces max HP."
+    },
+    "BlazeAbility": {
+      "Name": "Rampage",
+      "Description": "Allows use of the Underworld Madness command."
+    },
+    "BlazeArts": [
+      {
+        "Name": "Ruler\u0027s Awakening",
+        "Description": "Awakens hidden combat prowess. Grants Hit\u002B50 until unit\u0027s next phase. After use, unit can attack.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "Self",
+        "BlazeCost": "1",
+        "HpCost": "10%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Flash Awakening",
+        "Description": "Awakens hidden combat ability. Grants Prt\u002B10 until unit\u0027s next phase. After use, unit can attack.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "Self",
+        "BlazeCost": "1",
+        "HpCost": "10%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Reason Awakening",
+        "Description": "Awakens hidden combat prowess. Grants Rsl\u002B10 until unit\u0027s next phase. After use, unit can attack.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "Self",
+        "BlazeCost": "1",
+        "HpCost": "10%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Storm Awakening",
+        "Description": "Awakens hidden battle instincts. Grants Avo\u002B30 until unit\u0027s next phase. After use, unit can attack.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "Self",
+        "BlazeCost": "1",
+        "HpCost": "10%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      }
+    ],
+    "ManageBlaze": {
+      "Name": "Underworld Madness",
+      "Description": "Sets Blaze Gauge to 6. Overblaze cannot be removed."
+    },
+    "Source": {
+      "Name": "Blood Pattern",
+      "Description": "The markings on Bertrand\u0027s body that set his blood ablaze. Grants Str\u002B5.",
+      "StatBonus": {
+        "StatType": "Str",
+        "Bonus": 5
+      }
+    }
+  },
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": [
+        {
+          "Chapter": 4,
+          "Level": 4,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "D",
+            "Infantry": "D",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 55,
+            "Mag": 15,
+            "Spd": 45,
+            "Dex": 50,
+            "Def": 45,
+            "Res": 20,
+            "Lck": 30,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 29,
+            "Str": 12,
+            "Mag": 4,
+            "Spd": 8,
+            "Dex": 11,
+            "Def": 8,
+            "Res": 3,
+            "Lck": 4,
+            "Cha": 10,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "DPlus",
+            "Spear": "E",
+            "Axe": "DPlus",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "DPlus",
+            "Infantry": "D",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 65,
+            "Mag": 15,
+            "Spd": 45,
+            "Dex": 50,
+            "Def": 45,
+            "Res": 20,
+            "Lck": 30,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 31,
+            "Str": 14,
+            "Mag": 4,
+            "Spd": 9,
+            "Dex": 13,
+            "Def": 9,
+            "Res": 4,
+            "Lck": 5,
+            "Cha": 11,
+            "Mov": 4,
+            "Bld": 4
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            },
+            {
+              "Name": "Go No Sen",
+              "Description": "In enemy\u0027s phase, unit attacks first during combat. Trigger % = 25."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "DPlus",
+            "Spear": "E",
+            "Axe": "DPlus",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "DPlus",
+            "Infantry": "D",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 65,
+            "Mag": 15,
+            "Spd": 45,
+            "Dex": 50,
+            "Def": 45,
+            "Res": 20,
+            "Lck": 30,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 33,
+            "Str": 17,
+            "Mag": 5,
+            "Spd": 10,
+            "Dex": 14,
+            "Def": 10,
+            "Res": 4,
+            "Lck": 6,
+            "Cha": 13,
+            "Mov": 4,
+            "Bld": 4
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            },
+            {
+              "Name": "Go No Sen",
+              "Description": "In enemy\u0027s phase, unit attacks first during combat. Trigger % = 25."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Joins Automatically if you completed his paralogue during Part 1."
+      },
+      "Chapters": [
+        {
+          "Chapter": 1,
+          "Level": 40,
+          "ClassName": "Warrior",
+          "SkillRanks": {
+            "Sword": "BPlus",
+            "Spear": "E",
+            "Axe": "BPlus",
+            "Bow": "E",
+            "Gauntlet": "B",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "BPlus",
+            "Infantry": "D",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Zalmoxis",
+                "Description": "An axe with the power to cleave even the skies. Allows use of the Domination\u002B combat art.",
+                "Durability": "30/30",
+                "EffectiveType": [],
+                "Mt": 18,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "E"
+                  }
+                ]
+              },
+              {
+                "Name": "Da Mina Sword\u002B1",
+                "Description": "A high-quality sword made in Da Mina. Grants Hit\u002B10 when attacking with a combat art.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 15,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Concoction",
+                "Description": "Restores 40 HP.",
+                "Durability": "2",
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tiger Slash",
+                "Description": "Effective vs. cavalry.",
+                "Cost": "3",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Blaze Blow",
+                "Description": "Grants Atk\u002B5 for the attack. Trigger % = Str \u00F7 2.",
+                "Cost": "5",
+                "SkillType": "Sword",
+                "Mt": 7,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Enrage",
+                "Description": "After combat, grants Str\u002B1 until the end of the map. (Max \u002B5)",
+                "Cost": "4",
+                "SkillType": "Axe",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Riot",
+                "Description": "Grants Atk\u002B5 when making a follow-up.",
+                "Cost": "4",
+                "SkillType": "Axe",
+                "Mt": 5,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 70,
+            "Str": 75,
+            "Mag": 10,
+            "Spd": 45,
+            "Dex": 50,
+            "Def": 50,
+            "Res": 15,
+            "Lck": 30,
+            "Cha": 55
+          },
+          "Stats": {
+            "Hp": 47,
+            "Str": 31,
+            "Mag": 7,
+            "Spd": 21,
+            "Dex": 25,
+            "Def": 21,
+            "Res": 8,
+            "Lck": 12,
+            "Cha": 25,
+            "Mov": 5,
+            "Bld": 8
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Go No Sen",
+              "Description": "In enemy\u0027s phase, unit attacks first during combat. Trigger % = 25."
+            },
+            {
+              "Name": "Sen No Sen",
+              "Description": "If unit attacks first, unit\u0027s follow-up occurs before foe\u0027s counter during combat. Trigger % = 25."
+            },
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Defense Formation",
+              "Description": "Grants Shld\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Distraction\u002B",
+              "Description": "Inflicts Hit-5 on adjacent foes."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

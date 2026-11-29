@@ -1,14 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import unitClassData from '../data/unit-classes.json';
 import unitData from '../data/units.json';
 import skillPreferenceData from '../data/unit-skill-preferences.json';
+import skillAbilityData from '../data/skill-abilities.json';
 import { characterKey, growthTotal, SKILL_KEYS, SKILL_LABELS, STAT_KEYS, STAT_LABELS, sumGrowth, toGrowth, Unit, UnitClass } from '../models/growth.models';
 import { RecruitmentChapter, RecruitmentRoute, UnitRecruitment } from '../models/recruitment.models';
 import { GrowthDataService } from '../services/growth-data.service';
 import { RecruitmentDataService } from '../services/recruitment-data.service';
 import { CharacterPageComponent } from './character-page.component';
+import { skillSpellDescription } from '../skill-matrix/skill-matrix.component';
+import { skillIconUrl } from '../icon-links';
+import { SkillMatrixComponent } from '../skill-matrix/skill-matrix.component';
 
 const units = unitData as Omit<Unit, 'skillPreference'>[];
 const classes = unitClassData as UnitClass[];
@@ -70,7 +74,7 @@ describe('CharacterPageComponent recruitment', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [CharacterPageComponent],
+      imports: [CharacterPageComponent, SkillMatrixComponent],
       providers: [
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: String(unit.id) })) } },
@@ -80,6 +84,110 @@ describe('CharacterPageComponent recruitment', () => {
     fixture = TestBed.createComponent(CharacterPageComponent);
     host = fixture.nativeElement;
     fixture.detectChanges();
+  });
+
+  it('shows shared skill abilities, character unlocks, and item descriptions on the Skill tab', async () => {
+    fixture.componentInstance.selectTab('skill');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const showTab = (tab: string) => {
+      host.querySelector<HTMLButtonElement>(`.skill-tab[data-tab="${tab}"]`)!.click();
+      fixture.detectChanges();
+    };
+    expect(host.querySelector('.skill-tab--active')!.textContent!.trim()).toBe('Abilities');
+    let sword = host.querySelector('[data-skill-key="sword"]')!;
+    expect(sword.textContent).toContain('Swords Lv. 1');
+    expect(sword.textContent).toContain('Swordfaire');
+    expect(sword.textContent).not.toContain('Wrath Strike');
+    expect(sword.querySelector('[data-rank="S+"]')!.textContent).toContain('Swordfaire');
+    expect(sword.querySelector('[data-rank="E"]')).toBeNull();
+    expect(Array.from(host.querySelectorAll('.skill-rank-cell')).every((cell) => cell.querySelector('app-ability-card'))).toBeTrue();
+    expect(host.querySelector('.ability-variant')).toBeNull();
+    const preferences = fixture.componentInstance.unit()!.skillPreference;
+    for (const skill of SKILL_KEYS) {
+      const icon = host.querySelector<HTMLImageElement>(`[data-skill-key="${skill}"] .skill-type-icon`);
+      if (!icon) continue;
+      expect(icon.getAttribute('src')).toBe(skillIconUrl(skill, preferences[skill]));
+      expect(icon.dataset['preference']).toBe(preferences[skill]);
+      expect(icon.getAttribute('referrerpolicy')).toBe('no-referrer');
+    }
+    const swordDetails = sword.querySelector('details')!;
+    expect(swordDetails.open).toBeFalse();
+    swordDetails.querySelector('summary')!.click();
+    expect(swordDetails.open).toBeTrue();
+
+    showTab('combatArts');
+    sword = host.querySelector('[data-skill-key="sword"]')!;
+    expect(sword.querySelector('[data-rank="D"]')!.textContent).toContain('Wrath Strike');
+    expect(sword.textContent).not.toContain('Swords Lv. 1');
+    expect(sword.querySelector('.ability-cost')).not.toBeNull();
+
+    showTab('magic');
+    const magic = host.querySelector('[data-skill-key="blackMagic"]')!;
+    expect(magic.textContent).toContain('Wandering Wall');
+    expect(magic.textContent).toContain('Bolganone');
+    expect(magic.querySelector('app-item-card')).not.toBeNull();
+    expect(host.querySelector('[data-skill-key="sword"]')).toBeNull();
+    expect(skillSpellDescription('Earth’s Jaws')).toBeTruthy();
+    expect(skillSpellDescription('Swarm Ζ')).toBeTruthy();
+  });
+
+  it('limits skill tabs to character and fixed-class skill access', async () => {
+    const api = TestBed.inject(GrowthDataService);
+    const allUnits = await firstValueFrom(api.getUnits());
+    const matrix = TestBed.createComponent(SkillMatrixComponent);
+    const skillKeys = (name: string) => {
+      matrix.componentRef.setInput('unit', allUnits.find((candidate) => candidate.name === name)!);
+      matrix.detectChanges();
+      return matrix.componentInstance.rows().map((row) => row.key);
+    };
+
+    for (const name of ['Goliath', 'Orchel']) {
+      expect(skillKeys(name)).not.toContain('riding');
+      expect(skillKeys(name)).not.toContain('flying');
+    }
+
+    const tabs = matrix.componentInstance.tabs;
+    const allowed = {
+      Klapka: ['spear', 'whiteMagic', 'infantry'],
+      Tahonia: ['sword', 'axe', 'gauntlet', 'infantry'],
+    };
+    for (const [name, keys] of Object.entries(allowed)) {
+      matrix.componentInstance.selectedTab.set('abilities');
+      expect(skillKeys(name)).toEqual(jasmine.arrayContaining(keys));
+      for (const tab of tabs) {
+        matrix.componentInstance.selectedTab.set(tab.key);
+        matrix.detectChanges();
+        const visible = skillKeys(name);
+        expect(visible.every((key) => keys.includes(key))).toBeTrue();
+      }
+    }
+  });
+
+  it('resolves every character skill unlock and preserves variant data', () => {
+    const catalog = new Map(skillAbilityData.map((ability) => [ability.name, ability]));
+    const records = unitData as unknown as Array<Record<string, unknown> & { name: string }>;
+    const fields = SKILL_KEYS.map((key) => `${key}Ability`);
+    expect(new Set(skillAbilityData.map((ability) => ability.id)).size).toBe(skillAbilityData.length);
+    expect(catalog.size).toBe(skillAbilityData.length);
+    for (const record of records) {
+      for (const field of fields) {
+        const entries = record[field] as Array<{ name: string }>;
+        expect(entries.length).withContext(`${record.name}: ${field}`).toBeGreaterThan(0);
+        for (const entry of entries) {
+          expect(catalog.has(entry.name) || !!skillSpellDescription(entry.name))
+            .withContext(`${record.name}: ${field}: ${entry.name}`).toBeTrue();
+        }
+      }
+    }
+    const fieldsOf = (name: string) => {
+      const record = records.find((item) => item.name === name)!;
+      return fields.map((field) => record[field]);
+    };
+    expect(fieldsOf('Mu*')).toEqual(fieldsOf('Mu'));
+    expect(fieldsOf('Eshmel (M)')).toEqual(fieldsOf('Eshmel (F)'));
   });
 
   it('shows the personal ability, level-up abilities and bloodmark with the name, above the tabs', () => {

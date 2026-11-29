@@ -36,7 +36,7 @@
           placeholder="— Select a class —"
           [groups]="rowClassItems()[entryIndex]"
           [focusGroup]="rowFocusRanks()[entryIndex]"
-          [value]="entry.classId"
+          [value]="classIdFor(entry)"
           [clearable]="false"
           (valueChange)="pickClass(entry.id, $event)"
         />

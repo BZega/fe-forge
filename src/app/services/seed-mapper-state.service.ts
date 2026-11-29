@@ -397,12 +397,39 @@ export class SeedMapperStateService {
   setUnit(unitId: number | null): void {
     const unit = this.api.unitById(unitId);
     const usable = new Set(this.api.classesForUnit(unit).map((unitClass) => unitClass.id));
+    const fixedClass = this.api.fixedClassForUnit(unit);
 
-    this.mutate((map) => ({
-      ...map,
-      unitId,
-      availableClassIds: map.availableClassIds.filter((id) => usable.has(id)),
-    }));
+    this.mutate((map) => {
+      const availableClassIds = map.availableClassIds.filter((id) => usable.has(id));
+      if (fixedClass && !availableClassIds.includes(fixedClass.id)) availableClassIds.push(fixedClass.id);
+      const lockExam = <T extends { classId: number | null; passed: boolean; keepClass?: boolean }>(exam: T): T => ({
+        ...exam,
+        classId: fixedClass!.id,
+        ...(exam.passed ? { keepClass: true } : {}),
+      });
+      const sections = fixedClass ? map.sections.map((section) => ({
+        ...section,
+        classId: fixedClass.id,
+        mountId: null,
+        mountLevel: DEFAULT_MOUNT_BOND_LEVEL,
+        exam: section.exam ? lockExam(section.exam) : null,
+        rows: section.rows.map((row) => {
+          const { reclassTo: _reclassTo, mount: _mount, ...rest } = row;
+          return { ...rest, ...(row.exam ? { exam: lockExam(row.exam) } : {}) };
+        }),
+        comparators: section.comparators.map((comparator) => ({
+          ...comparator,
+          classId: fixedClass.id,
+          mountId: null,
+          mountLevel: DEFAULT_MOUNT_BOND_LEVEL,
+          rows: comparator.rows.map((row) => {
+            const { reclassTo: _reclassTo, mount: _mount, ...rest } = row;
+            return { ...rest, ...(row.exam ? { exam: lockExam(row.exam) } : {}) };
+          }),
+        })),
+      })) : map.sections;
+      return { ...map, unitId, availableClassIds, sections };
+    });
   }
 
   setStatsLevel(level: number | null): void {

@@ -378,6 +378,16 @@ describe('AppComponent mobile field visibility', () => {
     expect(host.style.getPropertyValue('--keyboard-inset')).toBe('444px');
   });
 
+  it('updates the viewport baseline when the window shrinks without an active field', async () => {
+    innerHeight = 400;
+    viewport.height = 400;
+    viewport.dispatchEvent(new Event('resize'));
+    await wait(300);
+
+    expect(host.style.getPropertyValue('--keyboard-inset')).toBe('');
+    expect(fixture.componentInstance['layoutViewportHeight']).toBe(400);
+  });
+
   it('does not move again once the keyboard opens where it was expected', async () => {
     await tap();
     await openKeyboard();

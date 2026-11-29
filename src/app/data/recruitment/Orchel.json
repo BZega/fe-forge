@@ -1,0 +1,779 @@
+{
+  "UnitId": "Orchel",
+  "PersonalAbility": {
+    "Name": "Solid and Sturdy",
+    "Description": "Grants Def\u002B5. Unit is armored. Cannot change to cavalry or flying."
+  },
+  "Bloodmark": [
+    {
+      "Name": "Diadem of Duality",
+      "Description": "Grants Atk\u002B3 when attacking. Trigger % = 25."
+    },
+    {
+      "Name": "Diadem of the Apostle",
+      "Description": "Grants Hit\u002B20 when attacking. Trigger % = 20."
+    }
+  ],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Predictive Sense",
+      "LevelAcquired": 1,
+      "Description": "If unit attacks first, grants Hit\u002B20 to magic during combat."
+    },
+    {
+      "Name": "Self-Repair",
+      "LevelAcquired": 1,
+      "Description": "At start of unit\u0027s phase during Overblaze, restores a lot of HP to unit."
+    },
+    {
+      "Name": "Harmonic Soul",
+      "LevelAcquired": 20,
+      "Description": "When healing an ally with magic, restores a little HP to unit."
+    },
+    {
+      "Name": "Harmonic Soul\u002B",
+      "LevelAcquired": 35,
+      "Description": "When healing an ally with magic, restores some HP to unit."
+    }
+  ],
+  "Blaze": {
+    "BlazeType": {
+      "Type": "Automaton",
+      "Description": "Blaze Gauge does not change even in combat with cursed treasures."
+    },
+    "BlazeAbility": {
+      "Name": "Guardian Angel",
+      "Description": "Allows use of the Elizabeth command. Allows Blaze Arts until the Blaze Gauge is depleted."
+    },
+    "BlazeArts": [
+      {
+        "Name": "Strahl",
+        "Description": "Attacks foes in a wide area with a beam of light.",
+        "Atk": "20",
+        "DamageType": "Mys",
+        "Hit": "90",
+        "Crit": "0",
+        "Rng": "--",
+        "BlazeCost": "--",
+        "HpCost": "30%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": "1 Bar"
+      },
+      {
+        "Name": "Lanze",
+        "Description": "Pierces a foe with a beam of light. Effective vs. undead.",
+        "Atk": "25",
+        "DamageType": "Mys",
+        "Hit": "90",
+        "Crit": "--",
+        "Rng": "1-10",
+        "BlazeCost": "--",
+        "HpCost": "10%",
+        "LevelGained": "--",
+        "EffectiveType": [
+          "Undead"
+        ],
+        "Req": "1 Bar"
+      }
+    ],
+    "ManageBlaze": {
+      "Name": "Elizabeth",
+      "Description": "Grants Overblaze. After use, unit can attack. (Once per map.)"
+    },
+    "Source": {
+      "Name": "Mysterious Form",
+      "Description": "The secret of Orchel\u0027s Body. The truth is veiled in mystery. Grants Def\u002B5.",
+      "StatBonus": {
+        "StatType": "Def",
+        "Bonus": 5
+      }
+    }
+  },
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": [
+        {
+          "Chapter": 3,
+          "Level": 3,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "D",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Seraphim",
+                "Description": "Sacred magic that attacks with a ball of pure light. Effective vs. undead.",
+                "EffectiveType": [
+                  "Undead"
+                ],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 10,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 30,
+            "Str": 60,
+            "Mag": 45,
+            "Spd": 10,
+            "Dex": 20,
+            "Def": 60,
+            "Res": 60,
+            "Lck": 20,
+            "Cha": 60
+          },
+          "Stats": {
+            "Hp": 22,
+            "Str": 16,
+            "Mag": 9,
+            "Spd": 4,
+            "Dex": 3,
+            "Def": 13,
+            "Res": 13,
+            "Lck": 5,
+            "Cha": 11,
+            "Mov": 4,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Predictive Sense",
+              "Description": "If unit attacks first, grants Hit\u002B20 to magic during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 4,
+          "Level": 4,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "D",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Seraphim",
+                "Description": "Sacred magic that attacks with a ball of pure light. Effective vs. undead.",
+                "EffectiveType": [
+                  "Undead"
+                ],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 10,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 30,
+            "Str": 60,
+            "Mag": 45,
+            "Spd": 10,
+            "Dex": 20,
+            "Def": 60,
+            "Res": 60,
+            "Lck": 20,
+            "Cha": 60
+          },
+          "Stats": {
+            "Hp": 22,
+            "Str": 17,
+            "Mag": 10,
+            "Spd": 4,
+            "Dex": 3,
+            "Def": 13,
+            "Res": 13,
+            "Lck": 5,
+            "Cha": 11,
+            "Mov": 4,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Predictive Sense",
+              "Description": "If unit attacks first, grants Hit\u002B20 to magic during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "DPlus",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "DPlus",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "EPlus",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Seraphim",
+                "Description": "Sacred magic that attacks with a ball of pure light. Effective vs. undead.",
+                "EffectiveType": [
+                  "Undead"
+                ],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 10,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 35,
+            "Str": 55,
+            "Mag": 60,
+            "Spd": 10,
+            "Dex": 25,
+            "Def": 55,
+            "Res": 70,
+            "Lck": 20,
+            "Cha": 60
+          },
+          "Stats": {
+            "Hp": 23,
+            "Str": 18,
+            "Mag": 11,
+            "Spd": 4,
+            "Dex": 4,
+            "Def": 15,
+            "Res": 15,
+            "Lck": 6,
+            "Cha": 13,
+            "Mov": 4,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Predictive Sense",
+              "Description": "If unit attacks first, grants Hit\u002B20 to magic during combat."
+            },
+            {
+              "Name": "Harmonic Soul",
+              "Description": "When healing an ally with magic, restores a little HP to unit."
+            },
+            {
+              "Name": "White Magic Lv. 1",
+              "Description": "When equipped with white magic, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "DPlus",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "DPlus",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "EPlus",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Seraphim",
+                "Description": "Sacred magic that attacks with a ball of pure light. Effective vs. undead.",
+                "EffectiveType": [
+                  "Undead"
+                ],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 10,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 35,
+            "Str": 55,
+            "Mag": 60,
+            "Spd": 10,
+            "Dex": 25,
+            "Def": 55,
+            "Res": 70,
+            "Lck": 20,
+            "Cha": 60
+          },
+          "Stats": {
+            "Hp": 24,
+            "Str": 20,
+            "Mag": 13,
+            "Spd": 4,
+            "Dex": 4,
+            "Def": 17,
+            "Res": 17,
+            "Lck": 6,
+            "Cha": 15,
+            "Mov": 4,
+            "Bld": 4
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Predictive Sense",
+              "Description": "If unit attacks first, grants Hit\u002B20 to magic during combat."
+            },
+            {
+              "Name": "Harmonic Soul",
+              "Description": "When healing an ally with magic, restores a little HP to unit."
+            },
+            {
+              "Name": "White Magic Lv. 1",
+              "Description": "When equipped with white magic, grants Hit\u002B3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Joins Automatically if you completed her paralogue during Part 1."
+      },
+      "Chapters": [
+        {
+          "Chapter": 1,
+          "Level": 40,
+          "ClassName": "Bishop",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "BPlus",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "BPlus",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "EPlus",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Da Mina Sword\u002B1",
+                "Description": "A high-quality axe made in Da Mina. Grants Hit\u002B10 when attacking with a combat art.",
+                "Durability": "30/30",
+                "EffectiveType": [],
+                "Mt": 19,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Concoction",
+                "Description": "Restores 40 HP.",
+                "Durability": "2",
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Seraphim",
+                "Description": "Sacred magic that attacks with a ball of pure light. Effective vs. undead.",
+                "EffectiveType": [
+                  "Undead"
+                ],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 10,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Starlight",
+                "Description": "Sacred magic that strikes a foe with a concentrated beam of starlight. Effective vs. undead.",
+                "EffectiveType": [
+                  "Undead"
+                ],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 13,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 30,
+                "Avo": 0,
+                "Range": "1-3"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              },
+              {
+                "Name": "Recover",
+                "Description": "Sacred magic that heals wounds. Restores a lot of HP to an ally.",
+                "MagicType": "White",
+                "Uses": 5,
+                "Pwr": "30",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              },
+              {
+                "Name": "Physic",
+                "Description": "Sacred magic that heals wounds from afar. Restores HP to a distant ally.",
+                "MagicType": "White",
+                "Uses": 5,
+                "Pwr": "8",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-10"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Wild Abandon",
+                "Description": "Low Hit. High Mt.",
+                "Cost": "4",
+                "SkillType": "Axe",
+                "Mt": 8,
+                "Hit": -30,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Lightning Axe",
+                "Description": "Treated as a magical attack.",
+                "Cost": "5",
+                "SkillType": "Axe",
+                "Mt": 7,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 40,
+            "Str": 55,
+            "Mag": 60,
+            "Spd": 10,
+            "Dex": 25,
+            "Def": 50,
+            "Res": 80,
+            "Lck": 40,
+            "Cha": 70
+          },
+          "Stats": {
+            "Hp": 32,
+            "Str": 31,
+            "Mag": 26,
+            "Spd": 7,
+            "Dex": 10,
+            "Def": 28,
+            "Res": 34,
+            "Lck": 13,
+            "Cha": 29,
+            "Mov": 5,
+            "Bld": 6
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Harmonic Soul\u002B",
+              "Description": "When healing an ally with magic, restores some HP to unit."
+            },
+            {
+              "Name": "Self-Repair",
+              "Description": "At start of unit\u0027s phase during Overblaze, restores a lot of HP to unit."
+            },
+            {
+              "Name": "Axes Lv. 2",
+              "Description": "When equipped with an axe, grants Hit/Avo\u002B5."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

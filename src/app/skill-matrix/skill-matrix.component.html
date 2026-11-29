@@ -1,0 +1,34 @@
+<div class="skill-tabs" role="tablist" aria-label="Skill unlock type">
+  @for (tab of tabs; track tab.key) {
+    <button type="button" role="tab" class="skill-tab" [class.skill-tab--active]="selectedTab() === tab.key"
+      [attr.aria-selected]="selectedTab() === tab.key" [attr.data-tab]="tab.key"
+      (click)="selectedTab.set(tab.key)">{{ tab.label }}</button>
+  }
+</div>
+<div class="skill-types" [attr.data-tab]="selectedTab()">
+  @for (row of rows(); track row.key) {
+    <section class="skill-type" [attr.data-skill-key]="row.key" [attr.aria-label]="row.label">
+      <h3 class="skill-type-heading" [title]="row.label + ' (' + row.preferenceLabel + ')'">
+        <img class="skill-type-icon" [src]="row.icon" [alt]="row.preferenceLabel" referrerpolicy="no-referrer"
+          [attr.data-preference]="row.preference" (error)="useFallbackIcon($event, row.fallback)" />
+        {{ row.label }}
+      </h3>
+      <div class="skill-ranks">
+        @for (cell of row.cells; track cell.rank) {
+          <div class="skill-rank-cell" [attr.data-rank]="cell.rank">
+            <span class="skill-rank-label">{{ cell.rank }}</span>
+            @for (entry of cell.entries; track entry.key) {
+              @if (entry.item) {
+                <app-item-card class="skill-spell" [item]="entry.item" disclosureGroup="skill-magic" [showBonusStats]="false" />
+              } @else {
+                <app-ability-card [ability]="entry.ability" />
+              }
+            }
+          </div>
+        }
+      </div>
+    </section>
+  } @empty {
+    <p class="skill-empty">No {{ selectedTab() === 'magic' ? 'magic' : selectedTab() === 'combatArts' ? 'combat arts' : 'abilities' }} to learn.</p>
+  }
+</div>

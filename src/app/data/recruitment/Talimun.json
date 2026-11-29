@@ -1,0 +1,624 @@
+{
+  "UnitId": "Talimun",
+  "PersonalAbility": {
+    "Name": "Swashbuckler\u0027s Luck",
+    "Description": "Grants Lck\u002B3."
+  },
+  "Bloodmark": [
+    {
+      "Name": "Diadem of Duality",
+      "Description": "Grants Atk\u002B3 when attacking. Trigger % = 20."
+    }
+  ],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Cannoning Flair",
+      "LevelAcquired": 20,
+      "Description": "When sing artillery, grants Hit\u002B30 during combat."
+    },
+    {
+      "Name": "Winds of Victory",
+      "LevelAcquired": 35,
+      "Description": "Grants Hit\u002B15 when attacking. Grants Avo\u002B15 when attacked. Trigger % = Lck."
+    }
+  ],
+  "Blaze": {
+    "BlazeType": {
+      "Type": "Underworld",
+      "Description": "Blaze Gauge increases when in combat with cursed treasures. Burst reduces max HP."
+    },
+    "BlazeAbility": {
+      "Name": "Unyielding",
+      "Description": "Bursts do not decrease max HP."
+    },
+    "BlazeArts": [
+      {
+        "Name": "Collapsing Curse",
+        "Description": "Inflicts Numb on foes for 1 combat or 1 turn. Numb: Halves Hit.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "0-10",
+        "BlazeCost": "1",
+        "HpCost": "25%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Slowing Curse",
+        "Description": "Inflicts Slow on foes for 1 combat or 1 turn. Slow: Halves AS.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "0-10",
+        "BlazeCost": "1",
+        "HpCost": "40%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Unlucky Curse",
+        "Description": "Inflicts Jinx on foes for 1 combat or 1 turn: Halves Lck.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "0-10",
+        "BlazeCost": "1",
+        "HpCost": "20%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Str/Mag Curse",
+        "Description": "Inflicts Str/Mag Shift on foes for 1 combat or 1 turn. Str/Mag Shift: Swaps Str and Mag.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "0-10",
+        "BlazeCost": "1",
+        "HpCost": "30%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Def/Res",
+        "Description": "Inflicts Def/Res Shift on foes for 1 combat or 1 turn. Def/Res Shift: Swaps Def and Res.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "0-10",
+        "BlazeCost": "1",
+        "HpCost": "30%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      }
+    ],
+    "ManageBlaze": null,
+    "Source": {
+      "Name": "Dhaba\u0027s Compass",
+      "Description": "Talimun\u0027s legendary compass that guides its owner to their greatest desires. Grants Mag\u002B3.",
+      "StatBonus": {
+        "StatType": "Mag",
+        "Bonus": 3
+      }
+    }
+  },
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": [
+        {
+          "Chapter": 4,
+          "Level": 4,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "EPlus",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "D",
+            "Authority": "D",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 40,
+            "Mag": 45,
+            "Spd": 40,
+            "Dex": 45,
+            "Def": 35,
+            "Res": 40,
+            "Lck": 60,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 28,
+            "Str": 9,
+            "Mag": 12,
+            "Spd": 9,
+            "Dex": 9,
+            "Def": 6,
+            "Res": 7,
+            "Lck": 14,
+            "Cha": 10,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": []
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "EPlus",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "DPlus",
+            "WhiteMagic": "D",
+            "Authority": "DPlus",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 35,
+            "Mag": 60,
+            "Spd": 40,
+            "Dex": 50,
+            "Def": 30,
+            "Res": 50,
+            "Lck": 60,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 29,
+            "Str": 11,
+            "Mag": 14,
+            "Spd": 11,
+            "Dex": 10,
+            "Def": 7,
+            "Res": 9,
+            "Lck": 15,
+            "Cha": 12,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Cannoning Flair",
+              "Description": "When using artillery, grants Hit\u002B30 during combat."
+            },
+            {
+              "Name": "Black Magic Lv. 1",
+              "Description": "When equipped with black magic, grants Hit\u002B3."
+            },
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "EPlus",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "DPlus",
+            "WhiteMagic": "D",
+            "Authority": "DPlus",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 35,
+            "Mag": 60,
+            "Spd": 40,
+            "Dex": 50,
+            "Def": 30,
+            "Res": 50,
+            "Lck": 60,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 31,
+            "Str": 12,
+            "Mag": 15,
+            "Spd": 12,
+            "Dex": 12,
+            "Def": 8,
+            "Res": 10,
+            "Lck": 17,
+            "Cha": 13,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Cannoning Flair",
+              "Description": "When using artillery, grants Hit\u002B30 during combat."
+            },
+            {
+              "Name": "Black Magic Lv. 1",
+              "Description": "When equipped with black magic, grants Hit\u002B3."
+            },
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Joins Automatically if you completed his paralogue during Part 1."
+      },
+      "Chapters": [
+        {
+          "Chapter": 1,
+          "Level": 40,
+          "ClassName": "Ovate",
+          "SkillRanks": {
+            "Sword": "EPlus",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "BPlus",
+            "WhiteMagic": "D",
+            "Authority": "BPlus",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Long-Night Katara",
+                "Description": "A liuyedao imbued with dark power. Allows use of the Siphon Luck combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 5,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "1",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Magic Staff",
+                "Description": "Grants Mag\u002B3.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "3",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              },
+              {
+                "Name": "Aaron\u0027s Rod",
+                "Description": "A rod imbued with dark power. Grants Mag/Dex\u002B4.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "1",
+                "Wt": "8",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              },
+              {
+                "Name": "Concoction",
+                "Description": "Restores 40 HP.",
+                "Durability": "2",
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Bolganone",
+                "Description": "Advanced fire magic that incinerates an enemy.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 0,
+                "Mt": 10,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Thunder",
+                "Description": "Basic lightning magic that causes a focused strike.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 5,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Lend Luck\u002B",
+                "Description": "Grants Lck\u002B3 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 35,
+            "Mag": 65,
+            "Spd": 45,
+            "Dex": 60,
+            "Def": 25,
+            "Res": 55,
+            "Lck": 70,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 42,
+            "Str": 19,
+            "Mag": 29,
+            "Spd": 22,
+            "Dex": 24,
+            "Def": 14,
+            "Res": 22,
+            "Lck": 31,
+            "Cha": 24,
+            "Mov": 5,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Cannoning Flair",
+              "Description": "When using artillery, grants Hit\u002B30 during combat."
+            },
+            {
+              "Name": "Winds of Victory",
+              "Description": "Grants Hit\u002B15 when attacking. Grants Av0\u002B15 when attacked. Trigger % = Lck."
+            },
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

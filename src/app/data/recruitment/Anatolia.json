@@ -1,0 +1,790 @@
+{
+  "UnitId": "Anatolia",
+  "PersonalAbility": {
+    "Name": "Celestial Flow",
+    "Description": "Grants Avo\u002B3."
+  },
+  "Bloodmark": null,
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Continuum",
+      "LevelAcquired": 20,
+      "Description": "When unit avoids an attack, restores 5 HP to unit."
+    },
+    {
+      "Name": "Continuum\u002B",
+      "LevelAcquired": 35,
+      "Description": "When unit avoids an attack, restores 10 HP to unit."
+    }
+  ],
+  "Blaze": {
+    "BlazeType": {
+      "Type": "Celestial Wells",
+      "Description": "Blaze Gauge decreases when in combat with cursed treasures. Attacking increases Blaze Gauge."
+    },
+    "BlazeAbility": {
+      "Name": "Grasp Truths",
+      "Description": "Allow use of increasingly powerful Blaze Arts as the Blaze Gauge fills."
+    },
+    "BlazeArts": [
+      {
+        "Name": "Dragon Strike I",
+        "Description": "Unleashes force refined within the body as an area attack. Can destroy obstacles.",
+        "Atk": "3",
+        "DamageType": "Mys",
+        "Hit": "60",
+        "Crit": "0",
+        "Rng": "--",
+        "BlazeCost": "1",
+        "HpCost": "5%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Dragon Strike II",
+        "Description": "Unleashes force refined within the body as an area attack. Can destroy obstacles.",
+        "Atk": "5",
+        "DamageType": "Mys",
+        "Hit": "70",
+        "Crit": "0",
+        "Rng": "--",
+        "BlazeCost": "2",
+        "HpCost": "10%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": "1 Bars"
+      },
+      {
+        "Name": "Dragon Strike III",
+        "Description": "Unleashes force refined within the body as an area attack. Can destroy obstacles.",
+        "Atk": "7",
+        "DamageType": "Mys",
+        "Hit": "70",
+        "Crit": "0",
+        "Rng": "--",
+        "BlazeCost": "3",
+        "HpCost": "15%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": "3 Bars"
+      },
+      {
+        "Name": "Shining Dragon Strike",
+        "Description": "Unleashes force refined within the body as an area attack. Can destroy obstacles.",
+        "Atk": "10",
+        "DamageType": "Mys",
+        "Hit": "80",
+        "Crit": "0",
+        "Rng": "--",
+        "BlazeCost": "6",
+        "HpCost": "20%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": "6 Bars"
+      },
+      {
+        "Name": "Dragon Rotation",
+        "Description": "Unleashes a spiral of energy. Can destroy obstacles.",
+        "Atk": "15",
+        "DamageType": "Mys",
+        "Hit": "90",
+        "Crit": "0",
+        "Rng": "--",
+        "BlazeCost": "6",
+        "HpCost": "30%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": "9"
+      },
+      {
+        "Name": "Seven-Star Dragon",
+        "Description": "Unleashes a devastating wave with the power of the arcane secret. Can destroy obstacles.",
+        "Atk": "20",
+        "DamageType": "Mys",
+        "Hit": "100",
+        "Crit": "0",
+        "Rng": "--",
+        "BlazeCost": "6",
+        "HpCost": "50%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": "11"
+      }
+    ],
+    "ManageBlaze": null,
+    "Source": {
+      "Name": "Seven-Star Engine",
+      "Description": "A unique internal mechanism that gives Anatolia her incredible physical abilities. Grants Dex\u002B10.",
+      "StatBonus": {
+        "StatType": "Dex",
+        "Bonus": 10
+      }
+    }
+  },
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": [
+        {
+          "Chapter": 4,
+          "Level": 4,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "D",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "D",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Glass Wheel",
+                "Description": "Attacks a foe with shards of razor-sharp glass. Calculates damage based on foe\u0027s Prt. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 7,
+                "Mt": 12,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Wandering Wall",
+                "Description": "Creates a wall where needed.",
+                "MagicType": "Black",
+                "Uses": 5,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-3"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 40,
+            "Str": 35,
+            "Mag": 50,
+            "Spd": 50,
+            "Dex": 45,
+            "Def": 35,
+            "Res": 40,
+            "Lck": 40,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 26,
+            "Str": 6,
+            "Mag": 12,
+            "Spd": 11,
+            "Dex": 9,
+            "Def": 6,
+            "Res": 6,
+            "Lck": 7,
+            "Cha": 9,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Dodge",
+              "Description": "[Infantry] If foe uses a bow or magic, grants Avo\u002B5 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "DPlus",
+            "BlackMagic": "DPlus",
+            "WhiteMagic": "D",
+            "Authority": "E",
+            "Infantry": "DPlus",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Glass Wheel",
+                "Description": "Attacks a foe with shards of razor-sharp glass. Calculates damage based on foe\u0027s Prt. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 7,
+                "Mt": 12,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Wandering Wall",
+                "Description": "Creates a wall where needed.",
+                "MagicType": "Black",
+                "Uses": 5,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-3"
+              },
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 30,
+            "Mag": 65,
+            "Spd": 50,
+            "Dex": 50,
+            "Def": 30,
+            "Res": 50,
+            "Lck": 40,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 27,
+            "Str": 7,
+            "Mag": 14,
+            "Spd": 13,
+            "Dex": 10,
+            "Def": 7,
+            "Res": 8,
+            "Lck": 8,
+            "Cha": 10,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Continuum",
+              "Description": "When unit avoids an attack, restores 5 HP to unit."
+            },
+            {
+              "Name": "Black Magic Lv. 1",
+              "Description": "When equipped with black magic, grants Hit\u002B3."
+            },
+            {
+              "Name": "Dodge",
+              "Description": "[Infantry] If foe uses a bow or magic, grants Avo\u002B5 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "DPlus",
+            "BlackMagic": "DPlus",
+            "WhiteMagic": "D",
+            "Authority": "E",
+            "Infantry": "DPlus",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Glass Wheel",
+                "Description": "Attacks a foe with shards of razor-sharp glass. Calculates damage based on foe\u0027s Prt. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 7,
+                "Mt": 12,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Wandering Wall",
+                "Description": "Creates a wall where needed.",
+                "MagicType": "Black",
+                "Uses": 5,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-3"
+              },
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 30,
+            "Mag": 65,
+            "Spd": 50,
+            "Dex": 50,
+            "Def": 30,
+            "Res": 50,
+            "Lck": 40,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 28,
+            "Str": 8,
+            "Mag": 16,
+            "Spd": 15,
+            "Dex": 12,
+            "Def": 8,
+            "Res": 10,
+            "Lck": 9,
+            "Cha": 12,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Continuum",
+              "Description": "When unit avoids an attack, restores 5 HP to unit."
+            },
+            {
+              "Name": "Black Magic Lv. 1",
+              "Description": "When equipped with black magic, grants Hit\u002B3."
+            },
+            {
+              "Name": "Dodge",
+              "Description": "[Infantry] If foe uses a bow or magic, grants Avo\u002B5 to unit during combat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Joins Automatically if you completed her paralogue during Part 1."
+      },
+      "Chapters": [
+        {
+          "Chapter": 1,
+          "Level": 40,
+          "ClassName": "Ovate",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "BPlus",
+            "BlackMagic": "BPlus",
+            "WhiteMagic": "D",
+            "Authority": "E",
+            "Infantry": "BPlus",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Salamander",
+                "Description": "A handheld firearm of great power. Treated as a magical attack. Allows the Compressed Laser combat art.",
+                "Durability": "3/3",
+                "EffectiveType": [],
+                "Mt": 2,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "E"
+                  }
+                ]
+              },
+              {
+                "Name": "Da Mina Gauntlets\u002B1",
+                "Description": "High-quality gauntlets made in Da Mina. Grants Hit\u002B10 when attacking with a combat art.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 14,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 7,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Concoction",
+                "Description": "Restores 40 HP.",
+                "Durability": "2",
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Bolganone",
+                "Description": "Advanced fire magic that incinerates an enemy.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 0,
+                "Mt": 10,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Thunder",
+                "Description": "Basic lightning magic that causes a focused strike.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 5,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Glass Wheel",
+                "Description": "Attacks a foe with shards of razor-sharp glass. Calculates damage based on foe\u0027s Prt. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 7,
+                "Mt": 12,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Sword of Judgment",
+                "Description": "Attacks a foe with a large, flying sword. Strikes 2 times. Calculates damage based of foe\u0027s Prt.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 2,
+                "Mt": 6,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Earth\u0027s Jaws",
+                "Description": "Summons giat stone jaws that crush a foe. Calculates damage based on foe\u0027s Prt.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 1,
+                "Mt": 17,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 25,
+                "Avo": 0,
+                "Range": "3-10"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Wandering Wall",
+                "Description": "Creates a wall where needed.",
+                "MagicType": "Black",
+                "Uses": 5,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-3"
+              },
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Mighty Fist",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Feint",
+                "Description": "After combat, inflicts Avo-20 on foe through their next combat.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 0,
+                "Hit": -50,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Battle Rush",
+                "Description": "Unit\u0027s follow-up occurs before foe\u0027s counter.",
+                "Cost": "7",
+                "SkillType": "Gauntlet",
+                "Mt": -2,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 30,
+            "Mag": 70,
+            "Spd": 55,
+            "Dex": 60,
+            "Def": 25,
+            "Res": 55,
+            "Lck": 50,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 38,
+            "Str": 15,
+            "Mag": 30,
+            "Spd": 26,
+            "Dex": 24,
+            "Def": 14,
+            "Res": 21,
+            "Lck": 19,
+            "Cha": 23,
+            "Mov": 5,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Continuum\u002B",
+              "Description": "When unit avoids an attack, restores 10 HP to unit."
+            },
+            {
+              "Name": "Meridian Expansion",
+              "Description": "After defeating a foe, grants map HP\u002B2 until the end of the map. (Max \u002B10)"
+            },
+            {
+              "Name": "Fists Lv. 3",
+              "Description": "When equipped with gauntlets, grants Hit/Avo\u002B5."
+            },
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            },
+            {
+              "Name": "Dodge\u002B",
+              "Description": "[Infantry] If foe uses a bow or magic, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

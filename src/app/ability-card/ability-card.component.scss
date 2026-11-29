@@ -1,0 +1,201 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ability-card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.25rem 0.65rem;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+}
+
+.ability-card--static {
+  padding: 0.4rem 0.75rem 0.1rem;
+}
+
+.ability-card-details {
+  min-width: 0;
+}
+
+.ability-card-details--static {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+
+  .ability-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .ability-card-description {
+    flex: 1 0 auto;
+  }
+}
+
+.ability-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.ability-card-details[open] .ability-card-chevron {
+  transform: rotate(225deg);
+}
+
+.ability-card-details--static .ability-card-heading {
+  cursor: default;
+}
+
+.ability-icon-placeholder {
+  display: grid;
+  flex: 0 0 1.4rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  place-items: center;
+  border: 1px solid var(--gold-line);
+  border-radius: 3px;
+  color: var(--accent);
+  font-size: 0.52rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ability-heading-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ability-cost {
+  flex: none;
+  margin-right: 0.5em;
+  font-size: 0.8rem;
+  font-weight: 400;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+
+.ability-rank {
+  flex: none;
+  padding: 0.12rem 0.4rem;
+  border: 1px solid var(--gold-line);
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ability-card-chevron {
+  flex: 0 0 0.45rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: 0 0.35rem 0.2rem auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  color: var(--accent);
+}
+
+.ability-variant-wrap {
+  position: relative;
+  display: inline-block;
+  flex: none;
+
+  &--spaced {
+    margin-left: 0.3em;
+  }
+
+  &--base::after {
+    content: '';
+    position: absolute;
+    top: 40%;
+    left: 0.45rem;
+    width: 0.3rem;
+    height: 0.3rem;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+}
+
+.ability-variant {
+  appearance: none;
+  width: 2.2em;
+  padding: 0.05rem 0.1rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 3px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus {
+    border-color: var(--accent);
+    outline: none;
+    background: rgb(255 255 255 / 8%);
+  }
+
+  option {
+    color: #eee;
+    background: #222;
+  }
+}
+
+.ability-variant-wrap--base .ability-variant {
+  width: 1.4em;
+  border-color: transparent;
+}
+
+.ability-card-body {
+  margin: 0.35rem 0 0.65rem;
+  font-size: 0.8rem;
+}
+
+.ability-card-description {
+  margin: 0 0 0.6rem;
+  opacity: 0.75;
+  line-height: 1.45;
+}
+
+.ability-card-stats {
+  margin: 0;
+  border-top: 1px solid var(--panel-border);
+
+  > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 1.65rem;
+  }
+
+  dt {
+    opacity: 0.7;
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+}

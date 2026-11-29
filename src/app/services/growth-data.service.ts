@@ -17,6 +17,7 @@ import unitClassData from '../data/unit-classes.json';
 import unitData from '../data/units.json';
 import skillPreferenceData from '../data/unit-skill-preferences.json';
 import statBoostAbilityData from '../data/stat-boost-abilities.json';
+import { fixedClassNameFor } from '../models/character-restrictions';
 
 
 @Injectable({ providedIn: 'root' })
@@ -98,6 +99,11 @@ export class GrowthDataService {
       return true;
     }
 
+    const fixedClass = fixedClassNameFor(unit.name);
+    if (fixedClass) {
+      return unitClass.name === fixedClass;
+    }
+
     if (unit.gender !== 'Female' && FEMALE_ONLY_CLASS_NAMES.has(unitClass.name)) {
       return false;
     }
@@ -107,6 +113,11 @@ export class GrowthDataService {
 
   classesForUnit(unit: Unit | null | undefined): UnitClass[] {
     return this.classes.filter((unitClass) => this.canUseClass(unit, unitClass));
+  }
+
+  fixedClassForUnit(unit: Unit | null | undefined): UnitClass | null {
+    const name = unit ? fixedClassNameFor(unit.name) : null;
+    return name ? this.classes.find((unitClass) => unitClass.name === name) ?? null : null;
   }
 
   unitById(unitId: number | null): Unit | null {

@@ -256,6 +256,13 @@
           }
         }
       }
+      @case ('skill') {
+        @defer (on immediate) {
+          <app-skill-matrix [unit]="current" />
+        } @placeholder {
+          <p class="wip">Loading skills…</p>
+        }
+      }
       @case ('blaze') {
         @if (recruitment()?.blaze; as blaze) {
           <div class="card sheet blaze-sheet">

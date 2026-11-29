@@ -60,11 +60,21 @@ describe('RecruitmentDataService', () => {
           expect(chapter.className).toBe(raw.ClassName);
           expect(chapter.stats.hp).toBe(raw.Stats!['Hp']);
           expect(chapter.stats.cha).toBe(raw.Stats!['Cha']);
-          expect(chapter.skillRanks.blackMagic).toBe(raw.SkillRanks!['BlackMagic']);
-          expect(chapter.skillRanks.heavyArmor).toBe(raw.SkillRanks!['HeavyArmor']);
+          for (const [name, rank] of Object.entries(raw.SkillRanks ?? {})) {
+            const key = (name.charAt(0).toLowerCase() + name.slice(1)) as keyof typeof chapter.skillRanks;
+            expect(chapter.skillRanks[key]).toBe(rank.replace(/^([EDCBAS])Plus$/, '$1+'));
+          }
         }
       }
     }
+  });
+
+  it('displays Plus skill ranks with a plus sign', () => {
+    const anatolia = service.forUnit('Anatolia')!;
+    const hasDPlus = anatolia.routes.flatMap((route) => route.chapters)
+      .some((chapter) => chapter.skillRanks.gauntlet === 'D+');
+
+    expect(hasDPlus).toBeTrue();
   });
 
   it('lists only the inventory that has entries, and only columns with a value', () => {

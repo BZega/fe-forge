@@ -1,0 +1,1862 @@
+[
+  {
+    "id": 1,
+    "name": "Swords Lv. 1",
+    "description": "When unit is equipped with a sword, grants Hit+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 2,
+    "name": "Swords Lv. 2",
+    "description": "When unit is equipped with a sword, grants Hit+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 3,
+    "name": "Swords Lv. 3",
+    "description": "When unit is equipped with a sword, grants Hit/Avo+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 4,
+    "name": "Swords Lv. 4",
+    "description": "When unit is equipped with a sword, grants Hit/Avo+7.",
+    "isCombatArt": false
+  },
+  {
+    "id": 5,
+    "name": "Swords Lv. 5",
+    "description": "When unit is equipped with a sword, grants Hit/Avo+10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 6,
+    "name": "Swordfaire",
+    "description": "When unit is equipped with a sword, grants Hit/Avo+10 and Atk+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 7,
+    "name": "Haze Slice",
+    "description": "Grants Avo+10 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 8,
+    "name": "Rend Armor",
+    "description": "Effective against armor.",
+    "isCombatArt": true
+  },
+  {
+    "id": 9,
+    "name": "Gale Blow",
+    "description": "Grants Atk+5 for the attack. Trigger % = Spd ÷ 2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 10,
+    "name": "Lunging Gale",
+    "description": "AS+3 during combat, grants Atk+7 when making a follow up.",
+    "isCombatArt": true
+  },
+  {
+    "id": 11,
+    "name": "Spears Lv. 1",
+    "description": "When unit is equipped with a spear, grants Hit+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 12,
+    "name": "Spears Lv. 2",
+    "description": "When unit is equipped with a spear, grants Hit+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 13,
+    "name": "Spears Lv. 3",
+    "description": "When unit is equipped with a spear, grants Hit/Avo+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 14,
+    "name": "Spears Lv. 4",
+    "description": "When unit is equipped with a spear, grants Hit/Avo+7.",
+    "isCombatArt": false
+  },
+  {
+    "id": 15,
+    "name": "Spears Lv. 5",
+    "description": "When unit is equipped with a spear, grants Hit/Avo+10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 16,
+    "name": "Spearfaire",
+    "description": "When unit is equipped with a spear, grants Hit/Avo+10 and Atk+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 17,
+    "name": "Gale Spear",
+    "description": "High Crit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 18,
+    "name": "Flowing Spear",
+    "description": "Grants Avo+10 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 19,
+    "name": "Brilliant Strike",
+    "description": "After defeating a foe, grants Rsl+7 until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 20,
+    "name": "Flying Spear",
+    "description": "Unit's follow-up occurs before foe's counter.",
+    "isCombatArt": true
+  },
+  {
+    "id": 21,
+    "name": "Axes Lv. 1",
+    "description": "When unit is equipped with an axe, grants Hit+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 22,
+    "name": "Axes Lv. 2",
+    "description": "When unit is equipped with an axe, grants Hit+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 23,
+    "name": "Axes Lv. 3",
+    "description": "When unit is equipped with an axe, grants Hit/Avo+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 24,
+    "name": "Axes Lv. 4",
+    "description": "When unit is equipped with an axe, grants Hit/Avo+7.",
+    "isCombatArt": false
+  },
+  {
+    "id": 25,
+    "name": "Axes Lv. 5",
+    "description": "When unit is equipped with an axe, grants Hit/Avo+10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 26,
+    "name": "Axefaire",
+    "description": "When unit is equipped with an axe, grants Hit/Avo+10 and Atk+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 27,
+    "name": "Half Spike",
+    "description": "Grants Avo+10 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 28,
+    "name": "Hurl",
+    "description": "Only usable by axes with Rng = 1-2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 29,
+    "name": "Spear Buster",
+    "description": "If foe uses a spear, grants Atk+7.",
+    "isCombatArt": true
+  },
+  {
+    "id": 30,
+    "name": "Focused Strike",
+    "description": "High Hit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 31,
+    "name": "Bows Lv. 1",
+    "description": "When unit is equipped with a bow, grants Hit+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 32,
+    "name": "Bows Lv. 2",
+    "description": "When unit is equipped with a bow, grants Hit+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 33,
+    "name": "Bows Lv. 3",
+    "description": "When unit is equipped with a bow, grants Hit/Avo+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 34,
+    "name": "Bows Lv. 4",
+    "description": "When unit is equipped with a bow, grants Hit/Avo+7.",
+    "isCombatArt": false
+  },
+  {
+    "id": 35,
+    "name": "Bows Lv. 5",
+    "description": "When unit is equipped with a bow, grants Hit/Avo+10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 36,
+    "name": "Bowfaire",
+    "description": "When unit is equipped with a bow, grants Hit/Avo+10 and Atk+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 37,
+    "name": "Warning Shot",
+    "description": "Grants Avo+10 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 38,
+    "name": "Snipe",
+    "description": "If foe's HP ≤ 50%, grants Atk+3, Hit+10.",
+    "isCombatArt": true
+  },
+  {
+    "id": 39,
+    "name": "Spiral Shot",
+    "description": "Grants Atk+5 for the attack. Trigger % = Dex ÷ 2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 40,
+    "name": "Bowbreaker Arrow",
+    "description": "If foe uses a bow, strikes 2 times at 90% damage.",
+    "isCombatArt": true
+  },
+  {
+    "id": 41,
+    "name": "Fists Lv. 1",
+    "description": "When unit is equipped with gauntlets, grants Hit+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 42,
+    "name": "Fists Lv. 2",
+    "description": "When unit is equipped with gauntlets, grants Hit+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 43,
+    "name": "Fists Lv. 3",
+    "description": "When unit is equipped with gauntlets, grants Hit/Avo+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 44,
+    "name": "Fists Lv. 4",
+    "description": "When unit is equipped with gauntlets, grants Hit/Avo+7.",
+    "isCombatArt": false
+  },
+  {
+    "id": 45,
+    "name": "Fists Lv. 5",
+    "description": "When unit is equipped with gauntlets, grants Hit/Avo+10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 46,
+    "name": "Fistfaire",
+    "description": "When unit is equipped with gauntlets, grants Hit/Avo+10 and Atk+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 47,
+    "name": "Cautious Blow",
+    "description": "Grants Avo+10 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 48,
+    "name": "Curtail Magic",
+    "description": "Grants Rsl+5 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 49,
+    "name": "Battle Rush",
+    "description": "Unit's follow-up occurs before foe's counter.",
+    "isCombatArt": true
+  },
+  {
+    "id": 50,
+    "name": "Spirit Blow",
+    "description": "High Mt/Hit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 51,
+    "name": "Black Magic Lv. 1",
+    "description": "When unit is equipped with black magic, grants Hit+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 52,
+    "name": "Black Magic Lv. 2",
+    "description": "When unit is equipped with black magic, grants Hit+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 53,
+    "name": "Black Magic Lv. 3",
+    "description": "When unit is equipped with black magic, grants Hit/Avo+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 54,
+    "name": "Black Magic Lv. 4",
+    "description": "When unit is equipped with black magic, grants Hit/Avo+7.",
+    "isCombatArt": false
+  },
+  {
+    "id": 55,
+    "name": "Black Magic Lv. 5",
+    "description": "When unit is equipped with black magic, grants Hit/Avo+10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 56,
+    "name": "Black-Magic Mastery",
+    "description": "When unit is equipped with black magic, grants Hit/Avo+10 and Atk+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 57,
+    "name": "White Magic Lv. 1",
+    "description": "When unit is equipped with white magic, grants Hit+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 58,
+    "name": "White Magic Lv. 2",
+    "description": "When unit is equipped with white magic, grants Hit+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 59,
+    "name": "White Magic Lv. 3",
+    "description": "When unit is equipped with white magic, grants Hit/Avo+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 60,
+    "name": "White Magic Lv. 4",
+    "description": "When unit is equipped with white magic, grants Hit/Avo+7.",
+    "isCombatArt": false
+  },
+  {
+    "id": 61,
+    "name": "White Magic Lv. 5",
+    "description": "When unit is equipped with white magic, grants Hit/Avo+10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 62,
+    "name": "White-Magic Mastery",
+    "description": "When unit is equipped with white magic, grants Hit/Avo+10 and Atk+3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 63,
+    "name": "Gambit Mastery",
+    "description": "Grants +1 use to gambits.",
+    "isCombatArt": false
+  },
+  {
+    "id": 64,
+    "name": "Distraction",
+    "description": "Inflicts Hit-3 on adjacent foes.",
+    "isCombatArt": false
+  },
+  {
+    "id": 65,
+    "name": "Lend Speed",
+    "description": "Grants Spd +2 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 66,
+    "name": "Distraction+",
+    "description": "Inflicts Hit-5 on adjacent foes.",
+    "isCombatArt": false
+  },
+  {
+    "id": 67,
+    "name": "Lend Speed+",
+    "description": "Grants Spd +3 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 68,
+    "name": "Lend Speed++",
+    "description": "Grants Spd +5 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 69,
+    "name": "Infantry Move",
+    "description": "[Infantry] Applies -1 to movement cost for terrain (cannot be reduced below 1).",
+    "isCombatArt": false
+  },
+  {
+    "id": 70,
+    "name": "Infantry Move+",
+    "description": "[Infantry] Applies -2 to movement cost for terrain (cannot be reduced below 1).",
+    "isCombatArt": false
+  },
+  {
+    "id": 71,
+    "name": "Evasion",
+    "description": "[Infantry] Grants Avo+100 when attacked. Trigger % = 3.",
+    "isCombatArt": false
+  },
+  {
+    "id": 72,
+    "name": "Sniper Evasion",
+    "description": "[Infantry] Grants Avo+10 during combat against a foe 3+ spaces away.",
+    "isCombatArt": false
+  },
+  {
+    "id": 73,
+    "name": "Close-Call Evasion",
+    "description": "[Infantry] If unit's HP ≤ 50%, Avo+20.",
+    "isCombatArt": false
+  },
+  {
+    "id": 74,
+    "name": "Sniper Evasion+",
+    "description": "[Infantry] Grants Avo+20 during combat against a foe 3+ spaces away.",
+    "isCombatArt": false
+  },
+  {
+    "id": 75,
+    "name": "Knightly Senses",
+    "description": "If a foe uses a spear, grants Avo+10 to unit during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 76,
+    "name": "Vanguard",
+    "description": "[Cavalry] If unit attacks first, grants Shld+2 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 77,
+    "name": "Cavalry Move",
+    "description": "[Cavalry] Applies -1 to movement cost for terrain (cannot be reduced below 1).",
+    "isCombatArt": false
+  },
+  {
+    "id": 78,
+    "name": "Vanguard+",
+    "description": "[Cavalry] If unit attacks first, grants Shld+4 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 79,
+    "name": "Cavalry Move+",
+    "description": "[Cavalry] Applies -2 to movement cost for terrain (cannot be reduced below 1).",
+    "isCombatArt": false
+  },
+  {
+    "id": 80,
+    "name": "Build",
+    "description": "Grants Bld+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 81,
+    "name": "Build+",
+    "description": "Grants Bld+10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 82,
+    "name": "Narrow Defense",
+    "description": "Grants Shld+3 when attacked. Trigger % = 25.",
+    "isCombatArt": false
+  },
+  {
+    "id": 83,
+    "name": "Resistant Armor",
+    "description": "[Armored] Grants Res+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 84,
+    "name": "Resistant Armor+",
+    "description": "[Armored] Grants Res+10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 85,
+    "name": "Luck Fend",
+    "description": "Unit takes half damage when attacked. Trigger % = Lck ÷ 2.",
+    "isCombatArt": false
+  },
+  {
+    "id": 86,
+    "name": "Read the Winds",
+    "description": "If foe uses a bow, grants Avo+10 to unit during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 87,
+    "name": "Flitting Flier",
+    "description": "[Flying] If unit attacks first, grants AS+2 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 88,
+    "name": "Airfighter",
+    "description": "[Flying] If unit attacks first, grants Hit+5 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 89,
+    "name": "Flitting Flier+",
+    "description": "[Flying] If unit attacks first, grants AS+4 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 90,
+    "name": "Airfighter+",
+    "description": "[Flying] If unit attacks first, grants Hit+10 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 91,
+    "name": "Shadow Gambit",
+    "description": "If foe is on favorable terrain, ignores those terrain effects.",
+    "isCombatArt": true
+  },
+  {
+    "id": 92,
+    "name": "Mist Reaper",
+    "description": "Grants Avo+10 during combat. Grants Crit+10 when making a follow-up.",
+    "isCombatArt": true
+  },
+  {
+    "id": 93,
+    "name": "Heat Haze",
+    "description": "After defeating foe, grants Avo+20 until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 94,
+    "name": "Quick Thrust",
+    "description": "Grants AS+3 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 95,
+    "name": "Sword Breaker",
+    "description": "If foes uses a sword, grants Atk+8.",
+    "isCombatArt": true
+  },
+  {
+    "id": 96,
+    "name": "Knightkneel",
+    "description": "Strikes 2 times at 70% damage. If foe is cavalry, grants Hit+10.",
+    "isCombatArt": true
+  },
+  {
+    "id": 97,
+    "name": "Riot",
+    "description": "Grants Atk+5 when making a follow-up.",
+    "isCombatArt": true
+  },
+  {
+    "id": 98,
+    "name": "Triple Spike",
+    "description": "Strikes 3 times. When foe avoids a strike, grants Hit+10 to unit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 99,
+    "name": "Breakaway Shot",
+    "description": "After combat, unit can move up to 1 space.",
+    "isCombatArt": true
+  },
+  {
+    "id": 100,
+    "name": "Shadow Arrow",
+    "description": "Grants Avo+10 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 101,
+    "name": "Calm Call",
+    "description": "After defeating a foe, grants Avo+30 through unit's next combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 102,
+    "name": "Mighty Fist",
+    "description": "High Hit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 103,
+    "name": "Feint",
+    "description": "After combat, inflicts Avo-20 on foe through their next combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 104,
+    "name": "One-Two Punch",
+    "description": "Foe attacks first. Grants Avo+20 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 105,
+    "name": "Dodge",
+    "description": "[Infantry] If foe uses a bow or magic, grants Avo+5 to unit during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 106,
+    "name": "Dodge+",
+    "description": "[Infantry] If foe uses a bow or magic, grants Avo+10 to unit during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 107,
+    "name": "Pass",
+    "description": "[Infantry] Unit can move through foe's space.",
+    "isCombatArt": false
+  },
+  {
+    "id": 108,
+    "name": "Armored Leap",
+    "description": "[Armored] Grants Avo+10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 109,
+    "name": "Armored Leap+",
+    "description": "[Armored] Grants Avo+20.",
+    "isCombatArt": false
+  },
+  {
+    "id": 110,
+    "name": "Superior Bowblock",
+    "description": "[Armored] If foe uses a bow, grants Shld+10 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 111,
+    "name": "Sunder",
+    "description": "High Crit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 112,
+    "name": "Ripple Slash",
+    "description": "Guaranteed hit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 113,
+    "name": "Furious Strike",
+    "description": "High Mt/Hit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 114,
+    "name": "Tempest Spear",
+    "description": "High Hit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 115,
+    "name": "Double Throw",
+    "description": "Attacks twice. Only usable by spears with Rng = 1-2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 116,
+    "name": "Careful Attack",
+    "description": "When foe avoids attack, foe cannot counter. Deals half damage. Cannot make a follow-up.",
+    "isCombatArt": true
+  },
+  {
+    "id": 117,
+    "name": "Power Throw",
+    "description": "Only usable by axes with Rng = 1-2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 118,
+    "name": "Vital Shot",
+    "description": "High Crit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 119,
+    "name": "Encloser",
+    "description": "If unit's attack hits, inflicts Mov-3 on foe until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 120,
+    "name": "Haphazard",
+    "description": "Strikes 4 times at 90% damage.",
+    "isCombatArt": true
+  },
+  {
+    "id": 121,
+    "name": "Jack Hit",
+    "description": "Grants Atk+10 for the attack. Trigger % = 5.",
+    "isCombatArt": true
+  },
+  {
+    "id": 122,
+    "name": "Counter Snipers",
+    "description": "Inflicts Hit/Avo-5 on bow foes within 2 spaces.",
+    "isCombatArt": false
+  },
+  {
+    "id": 123,
+    "name": "Counter Mages",
+    "description": "Inflicts Hit/Avo-5 on magic foes within 2 spaces.",
+    "isCombatArt": false
+  },
+  {
+    "id": 124,
+    "name": "Counter Cavalry",
+    "description": "Inflicts Hit/Avo-5 on cavalry foes within 2 spaces.",
+    "isCombatArt": false
+  },
+  {
+    "id": 125,
+    "name": "Counter Fliers",
+    "description": "",
+    "isCombatArt": false
+  },
+  {
+    "id": 126,
+    "name": "Frontline Gambit",
+    "description": "After using an offensive gambit, grants Atk+5 until unit's next phase.",
+    "isCombatArt": false
+  },
+  {
+    "id": 127,
+    "name": "Evasion+",
+    "description": "[Infantry] Grants Avo+100 when attacked. Trigger % = 5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 128,
+    "name": "Armored Combat",
+    "description": "[Armored] Grants Dex+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 129,
+    "name": "Absolute Defense",
+    "description": "[Armored] Grants Shld+10 when attacked. Trigger % = 10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 130,
+    "name": "Absolute Defense+",
+    "description": "[Armored] Grants Shld+10 when attacked. Trigger % = 20.",
+    "isCombatArt": false
+  },
+  {
+    "id": 131,
+    "name": "Wrath Strike",
+    "description": "High Hit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 132,
+    "name": "Grounder",
+    "description": "Effective against flying.",
+    "isCombatArt": true
+  },
+  {
+    "id": 133,
+    "name": "Flash Blow",
+    "description": "Grants Atk+5 for the attack. Trigger % = Dex ÷ 2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 134,
+    "name": "Twin Blades",
+    "description": "Strikes 2 times at 80% damage.",
+    "isCombatArt": true
+  },
+  {
+    "id": 135,
+    "name": "Protective Spear",
+    "description": "Grants Ddg+20 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 136,
+    "name": "Graceful Blow",
+    "description": "Reduces weapon durability cost to 0 for the attack. Trigger % = Dex ÷ 2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 137,
+    "name": "Yawning Throw",
+    "description": "Only usable by spears with Rng = 1-2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 138,
+    "name": "Spike",
+    "description": "High Hit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 139,
+    "name": "Crash",
+    "description": "If unit's attack hits, inflicts Confusion on foe (trigger % = 5). Cannot make follow-up.",
+    "isCombatArt": true
+  },
+  {
+    "id": 140,
+    "name": "Double Swing",
+    "description": "Only usable by axes with Rng = 1-2. Strikes twice at 90% damage.",
+    "isCombatArt": true
+  },
+  {
+    "id": 141,
+    "name": "Curved Shot",
+    "description": "High Hit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 142,
+    "name": "Spirit Bow",
+    "description": "Grants Rsl+7 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 143,
+    "name": "Twin-Shot Flow",
+    "description": "Strikes 2 times at 70% damage.",
+    "isCombatArt": true
+  },
+  {
+    "id": 144,
+    "name": "Battle Blow",
+    "description": "If unit's HP = 100%, grants Atk+3.",
+    "isCombatArt": true
+  },
+  {
+    "id": 145,
+    "name": "Razor Fist",
+    "description": "If unit makes a critical, reduces weapon durability cost to 0.",
+    "isCombatArt": true
+  },
+  {
+    "id": 146,
+    "name": "Attack Formation",
+    "description": "Grants Atk+1 to adjacent allies.",
+    "isCombatArt": false
+  },
+  {
+    "id": 147,
+    "name": "Lend Dexterity",
+    "description": "Grants Dex +2 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 148,
+    "name": "Lend Dexterity+",
+    "description": "Grants Dex +3 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 149,
+    "name": "Attack Formation+",
+    "description": "Grants Atk+2 to adjacent allies.",
+    "isCombatArt": false
+  },
+  {
+    "id": 150,
+    "name": "Lend Dexterity++",
+    "description": "Grants Dex +5 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 151,
+    "name": "Steady Shot",
+    "description": "[Infantry] When unit is equipped with a bow or magic, grants Hit+5.",
+    "isCombatArt": false
+  },
+  {
+    "id": 152,
+    "name": "Infantry Canto",
+    "description": "[Infantry] After combat, unit can move up to 1 space.",
+    "isCombatArt": false
+  },
+  {
+    "id": 153,
+    "name": "Resist Stance",
+    "description": "[Infantry] Grants Res+3 at cost of Avo-10 to unit until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 154,
+    "name": "Bowblock",
+    "description": "[Armored] If foe uses a bow, grants Shld+5 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 155,
+    "name": "Spearblock",
+    "description": "[Armored] If foe uses a spear, grants Shld+5 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 156,
+    "name": "Dexterity Fend",
+    "description": "Unit takes half damage when attacked. Trigger % = Dex ÷ 2.",
+    "isCombatArt": false
+  },
+  {
+    "id": 157,
+    "name": "Subdue",
+    "description": "If foe's HP ≥ 2, leaves foe with 1 HP. Cannot follow up.",
+    "isCombatArt": true
+  },
+  {
+    "id": 158,
+    "name": "Finesse Blade",
+    "description": "Deals at least 10 damage.",
+    "isCombatArt": true
+  },
+  {
+    "id": 159,
+    "name": "Hexblade",
+    "description": "Treated as a magical attack.",
+    "isCombatArt": true
+  },
+  {
+    "id": 160,
+    "name": "Greater Hexblade",
+    "description": "Treated as a magical attack.",
+    "isCombatArt": true
+  },
+  {
+    "id": 161,
+    "name": "Holy Spear",
+    "description": "After combat, restores a little HP to unit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 162,
+    "name": "Frozen-Spear Slice",
+    "description": "Treated as a magical attack. (Only usable by spears with Rng = 1-2.)",
+    "isCombatArt": true
+  },
+  {
+    "id": 163,
+    "name": "Magic Throw",
+    "description": "Magic. Only usable by axes with Rng = 1-2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 164,
+    "name": "Lightning Axe",
+    "description": "Treated as a magical attack.",
+    "isCombatArt": true
+  },
+  {
+    "id": 165,
+    "name": "Magic Arrow",
+    "description": "Treated as a magical attack.",
+    "isCombatArt": true
+  },
+  {
+    "id": 166,
+    "name": "Ward Arrow",
+    "description": "If unit's attack hits, inflicts Silence on foe.",
+    "isCombatArt": true
+  },
+  {
+    "id": 167,
+    "name": "Mind’s-Eye Blow",
+    "description": "Very high Hit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 168,
+    "name": "Spirit Fist",
+    "description": "Grants Atk+5 for the attack. Trigger % = Res ÷ 2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 169,
+    "name": "Lend Magic",
+    "description": "Grants Mag +2 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 170,
+    "name": "Lend Magic+",
+    "description": "Grants Mag +3 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 171,
+    "name": "Lend Magic++",
+    "description": "Grants Mag +5 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 172,
+    "name": "Armored Move",
+    "description": "[Armored] Grants Mov+1.",
+    "isCombatArt": false
+  },
+  {
+    "id": 173,
+    "name": "Magic Fend",
+    "description": "Unit takes half damage when attacked. Trigger % = Res ÷ 2.",
+    "isCombatArt": false
+  },
+  {
+    "id": 174,
+    "name": "Healing Armor",
+    "description": "[Armored] Heal equal to half the damage dealt. Trigger % = Mag.",
+    "isCombatArt": false
+  },
+  {
+    "id": 175,
+    "name": "Defending Spear",
+    "description": "Grants Shld+3 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 176,
+    "name": "Protective Storm",
+    "description": "Grants Prt+7 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 177,
+    "name": "Discerning Blow",
+    "description": "Deals half damage.",
+    "isCombatArt": true
+  },
+  {
+    "id": 178,
+    "name": "Guard Spike",
+    "description": "Grants Prt+10 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 179,
+    "name": "Lend Defense",
+    "description": "Grants Def +2 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 180,
+    "name": "Lend Defense+",
+    "description": "Grants Def +3 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 181,
+    "name": "Lend Defense++",
+    "description": "Grants Def +5 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 182,
+    "name": "Positioning",
+    "description": "[Infantry] If unit is on favorable terrain, grants Avo+10 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 183,
+    "name": "Steady Shot+",
+    "description": "[Infantry] When unit is equipped with a bow or magic, grants Hit+10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 184,
+    "name": "Combat Advantage",
+    "description": "[Infantry] If unit is on favorable terrain, grants Atk+5 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 185,
+    "name": "Crit Defense",
+    "description": "Unit takes half damage when attacked with a critical. Trigger % = 30.",
+    "isCombatArt": false
+  },
+  {
+    "id": 186,
+    "name": "Tiger Slash",
+    "description": "Effective against cavalry.",
+    "isCombatArt": true
+  },
+  {
+    "id": 187,
+    "name": "Blaze Blow",
+    "description": "Grants Atk+5 for the attack. Trigger % = Str ÷ 2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 188,
+    "name": "Enrage",
+    "description": "After combat, grants Str+1 until the end of the map. (Max +5)",
+    "isCombatArt": true
+  },
+  {
+    "id": 189,
+    "name": "Instant Strike",
+    "description": "Grants Atk+5 for the attack and when making a follow up. Trigger % = Spd ÷ 2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 190,
+    "name": "One-on-One",
+    "description": "If unit's attack hits, inflicts Immobilize on foe.",
+    "isCombatArt": true
+  },
+  {
+    "id": 191,
+    "name": "Revival",
+    "description": "Restores HP after defeating foe.",
+    "isCombatArt": true
+  },
+  {
+    "id": 192,
+    "name": "Teach Requiem",
+    "description": "Grants Requiem Style to an ally until unit's next phase. Rng = 1",
+    "isCombatArt": false
+  },
+  {
+    "id": 193,
+    "name": "Close Quarters",
+    "description": "[Infantry] Inflicts Mov-1 on adjacent foes.",
+    "isCombatArt": false
+  },
+  {
+    "id": 194,
+    "name": "Avoid Fatality",
+    "description": "[Infantry] Grants Ddg+10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 195,
+    "name": "Close Quarters+",
+    "description": "[Infantry] Inflicts Mov-2 on adjacent foes.",
+    "isCombatArt": false
+  },
+  {
+    "id": 196,
+    "name": "Armored Move+",
+    "description": "[Armored] Grants Mov+2.",
+    "isCombatArt": false
+  },
+  {
+    "id": 197,
+    "name": "Strength Fend",
+    "description": "Unit takes half damage when attacked. Trigger % = Str ÷ 2.",
+    "isCombatArt": false
+  },
+  {
+    "id": 198,
+    "name": "Vicious Flash",
+    "description": "Grants Atk+8 for the attack. Trigger % = Dex ÷ 2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 199,
+    "name": "Windsweep",
+    "description": "If attack hits, cannot be countered. Trigger % = 20.",
+    "isCombatArt": true
+  },
+  {
+    "id": 200,
+    "name": "Devilwind Flurry",
+    "description": "Will make a follow-up regardless of AS during combat. Trigger % = Mag ÷ 2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 201,
+    "name": "Magic Breaker",
+    "description": "If foe uses magic, Atk+12.",
+    "isCombatArt": true
+  },
+  {
+    "id": 202,
+    "name": "Leg Shot",
+    "description": "If unit's attack hits, inflicts Avo-20 on foe through their next combat. Cannot make a follow-up.",
+    "isCombatArt": true
+  },
+  {
+    "id": 203,
+    "name": "Sneaky Shot",
+    "description": "If unit is on favorable terrain, grants Atk+5, Hit/Crit +10.",
+    "isCombatArt": true
+  },
+  {
+    "id": 204,
+    "name": "Beatdown",
+    "description": "After combat, grants Spd+1 until the end of the map. (Max +10)",
+    "isCombatArt": true
+  },
+  {
+    "id": 205,
+    "name": "Fading Assault",
+    "description": "After combat, unit can move up to 2 spaces.",
+    "isCombatArt": true
+  },
+  {
+    "id": 206,
+    "name": "Lend Strength",
+    "description": "Grants Str +2 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 207,
+    "name": "Lend Strength+",
+    "description": "Grants Str +3 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 208,
+    "name": "Lend Strength++",
+    "description": "Grants Str +5 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 209,
+    "name": "Surprise Attack",
+    "description": "[Infantry] If unit is on favorable terrain, grants Hit+15 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 210,
+    "name": "Blade Slam",
+    "description": "Sets unit's Hit% to 50.",
+    "isCombatArt": true
+  },
+  {
+    "id": 211,
+    "name": "Armored Blow",
+    "description": "After defeating a foe, grants Prt+3 until unit's next phase. Cannot make a follow-up.",
+    "isCombatArt": true
+  },
+  {
+    "id": 212,
+    "name": "Raging Tempest",
+    "description": "High Mt/Hit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 213,
+    "name": "Arrowcrack",
+    "description": "Grants Atk+15 for the attack. Trigger % = 50.",
+    "isCombatArt": true
+  },
+  {
+    "id": 214,
+    "name": "Leaden Draw",
+    "description": "High Mt/Hit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 215,
+    "name": "Knockout",
+    "description": "If unit's attack hits, inflicts Confusion on foe for ??? (trigger % = 5). Cannot make a follow-up.",
+    "isCombatArt": true
+  },
+  {
+    "id": 216,
+    "name": "Power Combo",
+    "description": "Strikes 2 times. Reduces Hit to 50%.",
+    "isCombatArt": true
+  },
+  {
+    "id": 217,
+    "name": "Defense Formation",
+    "description": "Grants Shld+1 to adjacent allies.",
+    "isCombatArt": false
+  },
+  {
+    "id": 218,
+    "name": "Rein",
+    "description": "Inflicts Avo-3 on adjacent foes.",
+    "isCombatArt": false
+  },
+  {
+    "id": 219,
+    "name": "Rein+",
+    "description": "Inflicts Avo-5 on adjacent foes.",
+    "isCombatArt": false
+  },
+  {
+    "id": 220,
+    "name": "Defense Formation+",
+    "description": "Grants Shld+2 to adjacent allies.",
+    "isCombatArt": false
+  },
+  {
+    "id": 221,
+    "name": "Teach Guardian",
+    "description": "Grants Guardian's Duty to an ally until unit's next phase. Rng = 1",
+    "isCombatArt": false
+  },
+  {
+    "id": 222,
+    "name": "Avoid Fatality+",
+    "description": "[Infantry] Grants Ddg+20.",
+    "isCombatArt": false
+  },
+  {
+    "id": 223,
+    "name": "Defense Fend",
+    "description": "Unit takes half damage when attacked. Trigger % = Def ÷ 2.",
+    "isCombatArt": false
+  },
+  {
+    "id": 224,
+    "name": "Chop",
+    "description": "Low Hit. High Mt.",
+    "isCombatArt": true
+  },
+  {
+    "id": 225,
+    "name": "Skysplit",
+    "description": "Grants AS+5 during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 226,
+    "name": "Mighty Shot",
+    "description": "Low Hit. Very high Mt.",
+    "isCombatArt": true
+  },
+  {
+    "id": 227,
+    "name": "Fading Blow",
+    "description": "After combat, unit can move up to 1 space.",
+    "isCombatArt": true
+  },
+  {
+    "id": 228,
+    "name": "Counter Cavalry+",
+    "description": "Inflicts Hit/Avo-5 on cavalry foes within 3 spaces.",
+    "isCombatArt": false
+  },
+  {
+    "id": 229,
+    "name": "Defense Stance",
+    "description": "[Infantry] Grants Def+3 at cost of Avo-10 to unit until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 230,
+    "name": "Counterflurry",
+    "description": "If foe attacks first, unit makes a follow-up regardless of AS during combat. Trigger % = 20.",
+    "isCombatArt": false
+  },
+  {
+    "id": 231,
+    "name": "Crosswise Cut",
+    "description": "After combat, grants Dex+2 until the end of the map. (Max +10)",
+    "isCombatArt": true
+  },
+  {
+    "id": 232,
+    "name": "Khamsin",
+    "description": "If foe's Hit ≤ 20, reduces foe's Hit to 0 during combat",
+    "isCombatArt": true
+  },
+  {
+    "id": 233,
+    "name": "Threaten",
+    "description": "Inflicts Crit-5 on adjacent foes.",
+    "isCombatArt": false
+  },
+  {
+    "id": 234,
+    "name": "Threaten+",
+    "description": "Inflicts Crit-10 on adjacent foes.",
+    "isCombatArt": false
+  },
+  {
+    "id": 235,
+    "name": "Squall Order",
+    "description": "Grants Punishing Squall to allies in range for the current phase. Rng = 1-2",
+    "isCombatArt": false
+  },
+  {
+    "id": 236,
+    "name": "Positioning+",
+    "description": "[Infantry] If unit is on favorable terrain, grants Avo+15, Shld+3 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 237,
+    "name": "Vanguard Spear",
+    "description": "Grants Atk+5 for the attack. Trigger % = Str ÷ 2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 238,
+    "name": "Pivot Strike",
+    "description": "Foe attacks first.",
+    "isCombatArt": true
+  },
+  {
+    "id": 239,
+    "name": "Helm Splitter",
+    "description": "Effective vs. armored.",
+    "isCombatArt": true
+  },
+  {
+    "id": 240,
+    "name": "Reflecting Dance",
+    "description": "If foe would have made a follow-up, foe cannot make a follow-up and unit makes a follow-up instead.",
+    "isCombatArt": true
+  },
+  {
+    "id": 241,
+    "name": "Lead Arrow",
+    "description": "Effective vs. armored.",
+    "isCombatArt": true
+  },
+  {
+    "id": 242,
+    "name": "Saving Fist",
+    "description": "If foe's HP ≥ 2, leaves foe with 1 HP. Cannot make a follow-up.",
+    "isCombatArt": true
+  },
+  {
+    "id": 243,
+    "name": "Heavy Break",
+    "description": "[Armored] Multiplies damage by 1.5 when attacking. Trigger % = Def ÷ 2.",
+    "isCombatArt": false
+  },
+  {
+    "id": 244,
+    "name": "Heavy Break+",
+    "description": "[Armored] Multiplies damage by 2.0 when attacking. Trigger % = Def ÷ 2.",
+    "isCombatArt": false
+  },
+  {
+    "id": 245,
+    "name": "Dark Ray",
+    "description": "Inflicts Hit/Crit/Avo-20 on foe during combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 246,
+    "name": "Frozen Spear",
+    "description": "Treated as a magical attack.",
+    "isCombatArt": true
+  },
+  {
+    "id": 247,
+    "name": "Power Spike",
+    "description": "High Mt/Hit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 248,
+    "name": "Mystic Blow",
+    "description": "Treated as a magical attack.",
+    "isCombatArt": true
+  },
+  {
+    "id": 249,
+    "name": "Single Sunder",
+    "description": "Low Hit. High Mt.",
+    "isCombatArt": true
+  },
+  {
+    "id": 250,
+    "name": "Killer Spike",
+    "description": "High Crit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 251,
+    "name": "Pursuit Defense",
+    "description": "Unit takes half damage when attacked by a follow-up. Trigger % = 50.",
+    "isCombatArt": false
+  },
+  {
+    "id": 252,
+    "name": "Stinger",
+    "description": "Low Hit. High Mt.",
+    "isCombatArt": true
+  },
+  {
+    "id": 253,
+    "name": "Wild Abandon",
+    "description": "Low Hit. High Mt.",
+    "isCombatArt": true
+  },
+  {
+    "id": 254,
+    "name": "Crush Armor",
+    "description": "Effective vs armored.",
+    "isCombatArt": true
+  },
+  {
+    "id": 255,
+    "name": "Shove",
+    "description": "[Infantry] Adjacent ally moves 1 space forward. (Cannot use on large-scale allies.)",
+    "isCombatArt": true
+  },
+  {
+    "id": 256,
+    "name": "Teach One Chance",
+    "description": "Grants One Chance to an ally until unit's next phase. Rng = 1",
+    "isCombatArt": false
+  },
+  {
+    "id": 257,
+    "name": "Jab",
+    "description": "Moderately high Mt.",
+    "isCombatArt": true
+  },
+  {
+    "id": 258,
+    "name": "Surprise Shot",
+    "description": "If foe's HP = 100%, grants Atk+5. Trigger % = 30.",
+    "isCombatArt": true
+  },
+  {
+    "id": 259,
+    "name": "Magic Combo",
+    "description": "Strikes 2 times at 80% damage. Treated as a magical attack.",
+    "isCombatArt": true
+  },
+  {
+    "id": 260,
+    "name": "Destreza",
+    "description": "If foe's HP ≤ 50%, grants Atk+5, Crit+10.",
+    "isCombatArt": true
+  },
+  {
+    "id": 261,
+    "name": "Smash",
+    "description": "High Crit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 262,
+    "name": "Battleblade Strike",
+    "description": "After combat, grants Dex+2 until the end of the map. (Max +10)",
+    "isCombatArt": true
+  },
+  {
+    "id": 263,
+    "name": "Deal Death",
+    "description": "High Crit.",
+    "isCombatArt": true
+  },
+  {
+    "id": 264,
+    "name": "Assassin’s Fist",
+    "description": "Deals at least 20 damage",
+    "isCombatArt": true
+  },
+  {
+    "id": 265,
+    "name": "Caretaker Stance",
+    "description": "Extends range of Caretaker to 2 spaces until unit's next phase.",
+    "isCombatArt": false
+  },
+  {
+    "id": 266,
+    "name": "Counter Fliers+",
+    "description": "",
+    "isCombatArt": false
+  },
+  {
+    "id": 267,
+    "name": "Armored Combat+",
+    "description": "[Armored] Grants Dex+10.",
+    "isCombatArt": false
+  },
+  {
+    "id": 268,
+    "name": "Focused Throw",
+    "description": "Only usable by spears with Rng = 1-2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 269,
+    "name": "Draw Back",
+    "description": "[Infantry] Unit and adjacent ally move 1 space back. (Cannot use on large scale allies.)",
+    "isCombatArt": true
+  },
+  {
+    "id": 270,
+    "name": "Counter Mages+",
+    "description": "Inflicts Hit/Avo-5 on magic foes within 3 spaces.",
+    "isCombatArt": false
+  },
+  {
+    "id": 271,
+    "name": "Brave-Assist Stance",
+    "description": "Extends range of Brave Assist to 2 spaces until unit's next phase.",
+    "isCombatArt": false
+  },
+  {
+    "id": 272,
+    "name": "Propel",
+    "description": "[Infantry] Adjacent ally moves 2 spaces forward. (Cannot use on large-scale allies.)",
+    "isCombatArt": true
+  },
+  {
+    "id": 273,
+    "name": "Double Attack",
+    "description": "Strikes twice at 90% damage.",
+    "isCombatArt": true
+  },
+  {
+    "id": 274,
+    "name": "Swap",
+    "description": "[Infantry] Unit and adjacent ally swap spaces. (Cannot use on large-scale allies.)",
+    "isCombatArt": true
+  },
+  {
+    "id": 275,
+    "name": "Counter Order",
+    "description": "Grants Expert Counter to allies in range until unit's next phase. Rng = 1-2",
+    "isCombatArt": false
+  },
+  {
+    "id": 276,
+    "name": "Counter Snipers+",
+    "description": "Inflicts Hit/Avo-5 on bow foes within 3 spaces.",
+    "isCombatArt": false
+  },
+  {
+    "id": 277,
+    "name": "Tyranny Order",
+    "description": "Grants Tyranny to allies in range until unit's next phase. Rng = 1-2",
+    "isCombatArt": false
+  },
+  {
+    "id": 278,
+    "name": "Safety-First Order",
+    "description": "Grants Safety First to allies in range until unit's next phase. Rng = 1-2",
+    "isCombatArt": false
+  },
+  {
+    "id": 279,
+    "name": "Bloodbath",
+    "description": "After defeating foe, grants Shld+10 through unit's next combat.",
+    "isCombatArt": true
+  },
+  {
+    "id": 280,
+    "name": "Veteran’s Order",
+    "description": "Grants Veteran's Mettle to allies in range until unit's next phase. Rng = 1-2",
+    "isCombatArt": false
+  },
+  {
+    "id": 281,
+    "name": "Quick-Draw Order",
+    "description": "Grants Quick Draw to allies in range for the current phase. Rng = 1-2",
+    "isCombatArt": false
+  },
+  {
+    "id": 282,
+    "name": "Clarity Order",
+    "description": "Grants Warrior's Clarity to an ally until unit's next phase. Rng = 1",
+    "isCombatArt": false
+  },
+  {
+    "id": 283,
+    "name": "Barging Order",
+    "description": "Grants Barge Through to allies in range for the current phase. Rng = 1",
+    "isCombatArt": false
+  },
+  {
+    "id": 284,
+    "name": "Hunter’s Order",
+    "description": "Grants Hunter's Snare to an ally until unit's next phase. Rng = 1",
+    "isCombatArt": false
+  },
+  {
+    "id": 285,
+    "name": "Giant Breaker",
+    "description": "If foe is large scale, grants Atk+7.",
+    "isCombatArt": true
+  },
+  {
+    "id": 286,
+    "name": "Fateful Strike",
+    "description": "Grants Atk+10 for the atk. Trigger % = Lck ÷ 2.",
+    "isCombatArt": true
+  },
+  {
+    "id": 287,
+    "name": "Healing Order",
+    "description": "Grants Healing Knowledge to allies within range until unit's next phase. Rng = 1-3",
+    "isCombatArt": false
+  },
+  {
+    "id": 288,
+    "name": "Lend Luck",
+    "description": "Grants Lck +2 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 289,
+    "name": "Lend Luck+",
+    "description": "Grants Lck +3 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 290,
+    "name": "Lend Luck++",
+    "description": "Grants Lck +5 to an ally until unit's next phase.",
+    "isCombatArt": true
+  },
+  {
+    "id": 291,
+    "name": "Power-Arts Order",
+    "description": "Grants Power Arts to allies within range. Rng = 1",
+    "isCombatArt": false
+  },
+  {
+    "id": 292,
+    "name": "Teach Yun Shou",
+    "description": "Grants Yun Shou to an ally until unit's next phase. Rng = 1",
+    "isCombatArt": false
+  },
+  {
+    "id": 293,
+    "name": "Patch-Up Stance",
+    "description": "Extends range of Patch Up to 3 spaces until unit's next phase.",
+    "isCombatArt": false
+  },
+  {
+    "id": 294,
+    "name": "Teach Monk Havoc",
+    "description": "Grants Monkly Havoc to an ally until unit's next phase. Rng = 1",
+    "isCombatArt": false
+  },
+  {
+    "id": 295,
+    "name": "Bestial Impulse",
+    "description": "After combat, grants Crit+2 until a unit makes a critical.",
+    "isCombatArt": false
+  },
+  {
+    "id": 296,
+    "name": "Cannoning Flair",
+    "description": "When using artillery, grants Hit+30 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 297,
+    "name": "Chariot Stagger",
+    "description": "If unit is a charioteer, grants +1 uses to staggering blows.",
+    "isCombatArt": false
+  },
+  {
+    "id": 298,
+    "name": "Continuum+",
+    "description": "When unit avoids an attack, restores 10 HP to unit.",
+    "isCombatArt": false
+  },
+  {
+    "id": 299,
+    "name": "Continuum",
+    "description": "When unit avoids an attack, restores 5 HP to unit.",
+    "isCombatArt": false
+  },
+  {
+    "id": 300,
+    "name": "Direct Hit",
+    "description": "Deals +10 damage when attacking with Blaze Arts. Trigger % = 30.",
+    "isCombatArt": false
+  },
+  {
+    "id": 301,
+    "name": "Go No Sen",
+    "description": "In enemy's phase, unit attacks first during combat. Trigger % = 25.",
+    "isCombatArt": false
+  },
+  {
+    "id": 302,
+    "name": "Harmonic Soul+",
+    "description": "When healing an ally with magic, restores some HP to unit.",
+    "isCombatArt": false
+  },
+  {
+    "id": 303,
+    "name": "Harmonic Soul",
+    "description": "When healing an ally with magic, restores a little HP to unit.",
+    "isCombatArt": false
+  },
+  {
+    "id": 304,
+    "name": "Meridian Expansion",
+    "description": "After defeating a foe, grants map HP+2 until the end of the map. (Max +10)",
+    "isCombatArt": false
+  },
+  {
+    "id": 305,
+    "name": "Mounted Push",
+    "description": "[Cavalry] If unit attacks first, grants Hit+10 during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 306,
+    "name": "Predictive Sense",
+    "description": "If unit attacks first, grants Hit+20 to magic during combat.",
+    "isCombatArt": false
+  },
+  {
+    "id": 307,
+    "name": "Self-Repair",
+    "description": "At start of unit's phase during Overblaze, restores a lot of HP to unit.",
+    "isCombatArt": false
+  },
+  {
+    "id": 308,
+    "name": "Sen No Sen",
+    "description": "If unit attacks first, unit's follow-up occurs before foe's counter during combat. Trigger % = 25.",
+    "isCombatArt": false
+  },
+  {
+    "id": 309,
+    "name": "Unstoppable Force",
+    "description": "Multiplies damage by 3 when attacking obstacles.",
+    "isCombatArt": false
+  },
+  {
+    "id": 310,
+    "name": "Winds of Victory",
+    "description": "Grants Hit+15 when attacking. Grants Av0+15 when attacked. Trigger % = Lck.",
+    "isCombatArt": false
+  }
+]

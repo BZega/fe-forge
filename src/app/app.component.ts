@@ -220,7 +220,7 @@ export class AppComponent {
   private updateKeyboardInset(viewport: VisualViewport): number {
     const host = this.host.nativeElement;
     const zoomed = Math.abs(viewport.scale - 1) >= 0.01;
-    if (!isEditing() && window.innerHeight >= this.layoutViewportHeight) {
+    if (!isEditing()) {
       this.layoutViewportHeight = window.innerHeight;
     }
     const inset = zoomed ? 0 : Math.max(0, Math.round(this.layoutViewportHeight - viewport.height));

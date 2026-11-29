@@ -30,6 +30,10 @@ optgroup {
     font-size: 0.7em;
     pointer-events: none;
   }
+
+  &--down::after {
+    content: '\2193';
+  }
 }
 
 * {

@@ -57,7 +57,7 @@
           <div><dt>Curse</dt><dd>{{ item.Curse }}</dd></div>
         </dl>
         <dl>
-          <div><dt>Wt</dt><dd [class.stat-bonus]="improvedFields().has('Wt')">{{ item.Wt }}</dd></div>
+          <div><dt>Wt</dt><dd [class.stat-bonus]="improvedFields().has('Wt')" [class.stat-bonus--down]="improvedFields().has('Wt')">{{ item.Wt }}</dd></div>
           <div><dt>Avo</dt><dd [class.stat-bonus]="improvedFields().has('Avo')">{{ item.Avo }}</dd></div>
           <div><dt>Rng</dt><dd [class.stat-bonus]="improvedFields().has('Range')">{{ item.Range }}</dd></div>
           <div>

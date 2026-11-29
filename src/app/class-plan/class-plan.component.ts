@@ -82,17 +82,21 @@ export class ClassPlanComponent implements OnInit {
 
   readonly plan = signal<PlanEntry[]>([this.newEntry(null, 1)]);
 
-  private readonly usableClasses = computed(() => this.spoilers.filter(this.api.classesForUnit(this.unit())));
+  private readonly fixedClass = computed(() => this.api.fixedClassForUnit(this.unit()));
+  private readonly usableClasses = computed(() => {
+    const classes = this.api.classesForUnit(this.unit());
+    return this.fixedClass() ? classes : this.spoilers.filter(classes);
+  });
 
   private readonly noble = computed(() => this.classes().find((unitClass) => unitClass.rank === 'Base') ?? null);
 
   private readonly joiningClassId = computed(() => {
     const name = this.joiningClassName();
 
-    return (this.classes().find((candidate) => candidate.name === name) ?? this.noble())?.id ?? null;
+    return this.fixedClass()?.id ?? (this.classes().find((candidate) => candidate.name === name) ?? this.noble())?.id ?? null;
   });
 
-  readonly startClassId = computed(() => this.plan()[0]?.classId ?? this.joiningClassId());
+  readonly startClassId = computed(() => this.fixedClass()?.id ?? this.plan()[0]?.classId ?? this.joiningClassId());
 
   readonly startEntry = computed<PlanEntry | null>(() => {
     const first = this.plan()[0];
@@ -128,14 +132,14 @@ export class ClassPlanComponent implements OnInit {
 
   classGroups(level: number, excludeId: number | null = null, keepId: number | null = null): { rank: ClassRank; classes: UnitClass[] }[] {
     const keep = this.classes().find((unitClass) => unitClass.id === keepId);
-    const pool = keep && !this.usableClasses().includes(keep) ? [...this.usableClasses(), keep] : this.usableClasses();
+    const pool = !this.fixedClass() && keep && !this.usableClasses().includes(keep) ? [...this.usableClasses(), keep] : this.usableClasses();
 
     return CLASS_RANK_ORDER.map((rank) => ({
       rank,
       classes: pool.filter(
         (unitClass) =>
           unitClass.rank === rank &&
-          (unitClass.id === keepId || (unitClass.id !== excludeId && classUnlockLevel(unitClass) <= level)),
+          (this.fixedClass() || unitClass.id === keepId || (unitClass.id !== excludeId && classUnlockLevel(unitClass) <= level)),
       ),
     })).filter((group) => group.classes.length > 0);
   }
@@ -183,7 +187,7 @@ export class ClassPlanComponent implements OnInit {
   }
 
   canAddClass(): boolean {
-    return !this.hasPendingReclass() && (this.rowLevels().at(-1) ?? MAX_PROJECTION_LEVEL) < MAX_PROJECTION_LEVEL - 1;
+    return !this.fixedClass() && !this.hasPendingReclass() && (this.rowLevels().at(-1) ?? MAX_PROJECTION_LEVEL) < MAX_PROJECTION_LEVEL - 1;
   }
 
   addClass(): void {
@@ -203,7 +207,7 @@ export class ClassPlanComponent implements OnInit {
   }
 
   setClass(id: number, value: string): void {
-    this.patch(id, { classId: value === '' ? null : Number(value), mountId: null, bondLevel: null, mountChanges: [] });
+    this.patch(id, { classId: this.fixedClass()?.id ?? (value === '' ? null : Number(value)), mountId: null, bondLevel: null, mountChanges: [] });
   }
 
   setMount(id: number, value: string): void {
@@ -215,7 +219,11 @@ export class ClassPlanComponent implements OnInit {
   }
 
   classOf(entry: PlanEntry): UnitClass | null {
-    return this.classes().find((unitClass) => unitClass.id === entry.classId) ?? null;
+    return this.fixedClass() ?? this.classes().find((unitClass) => unitClass.id === entry.classId) ?? null;
+  }
+
+  classIdFor(entry: PlanEntry): number | null {
+    return this.fixedClass()?.id ?? entry.classId;
   }
 
   mountsFor(entry: PlanEntry): Mount[] {

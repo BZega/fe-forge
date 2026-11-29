@@ -33,6 +33,19 @@ describe('GrowthCalculatorComponent', () => {
     expect(rows[0].textContent).toContain('No Mount Growth');
   });
 
+  it('selects and keeps Klapka and Tahonia in their fixed classes', async () => {
+    const [guardian, battlemaster] = await Promise.all([classId('Guardian'), classId('Battlemaster')]);
+    for (const [name, expected] of [['Klapka', guardian], ['Tahonia', battlemaster]] as const) {
+      const unit = (await firstValueFrom(api.getUnits())).find((candidate) => candidate.name === name)!;
+      calculator.onUnitChange(unit.id);
+      expect(calculator.selectedClassId()).toBe(expected);
+      expect(calculator.classGroups().flatMap((group) => group.items.map((item) => item.name)))
+        .toEqual([name === 'Klapka' ? 'Guardian' : 'Battlemaster']);
+      calculator.onClassChange(await classId('Soldier'));
+      expect(calculator.selectedClassId()).toBe(expected);
+    }
+  });
+
   it('puts Unit and Class side by side on phones only once the class has a mount', async () => {
     const pickers = (fixture.nativeElement as HTMLElement).querySelector('.pickers')!;
     expect(pickers.classList.contains('pickers--split')).toBeFalse();

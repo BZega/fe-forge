@@ -314,12 +314,17 @@ export class SeedMapperPageComponent {
   readonly units = computed(() => this.api.pickableUnits(this.spoilers.filter(this.allUnits())));
 
   readonly classGroups = computed<SelectItemGroup[]>(() =>
-    this.groupClasses(this.spoilers.filter(this.usableClasses())),
+    this.groupClasses(this.visibleClasses()),
   );
 
-  private readonly usableClasses = computed(() =>
-    this.api.classesForUnit(this.api.unitById(this.seedMap().unitId)),
-  );
+  private readonly usableClasses = computed(() => {
+    const unit = this.api.unitById(this.seedMap().unitId);
+    return this.api.classesForUnit(unit);
+  });
+  private readonly visibleClasses = computed(() => {
+    const unit = this.api.unitById(this.seedMap().unitId);
+    return this.api.fixedClassForUnit(unit) ? this.usableClasses() : this.spoilers.filter(this.usableClasses());
+  });
 
   private readonly mountsByClass = signal<ReadonlyMap<number, Mount[]>>(new Map());
   private readonly requestedClasses = new Set<number>();
@@ -336,12 +341,13 @@ export class SeedMapperPageComponent {
     }
 
     if (dialog.kind === 'classes') {
-      const always = new Set(this.state.alwaysAvailableClassIds);
+      const fixedClass = this.api.fixedClassForUnit(this.api.unitById(this.seedMap().unitId));
+      const always = new Set([...this.state.alwaysAvailableClassIds, ...(fixedClass ? [fixedClass.id] : [])]);
 
       return {
         title: 'Available classes',
         context: `Classes the unit can take without an exam. ${ALWAYS_AVAILABLE_CLASS} is always available.`,
-        groups: this.groupClasses(this.spoilers.filter(this.usableClasses())).map((group) => ({
+        groups: this.groupClasses(this.visibleClasses()).map((group) => ({
           label: group.label,
           items: group.items.map((unitClass) => ({
             id: String(unitClass.id),
@@ -462,7 +468,7 @@ export class SeedMapperPageComponent {
     let reclassNumber = 0;
 
     for (const section of map.sections) {
-      const classId = effectiveClassId(map.sections, section);
+      const classId = this.api.fixedClassForUnit(this.api.unitById(map.unitId))?.id ?? effectiveClassId(map.sections, section);
       const mount = this.resolveMount(classId, section.mountId);
       const mountLevel = bondLevelOf(mount, section.mountLevel)?.level ?? null;
       let view: SectionView;
@@ -528,7 +534,7 @@ export class SeedMapperPageComponent {
       result.set(
         view.section.id,
         view.section.rows.map((row, rowIndex) => {
-          classId = rowSwitchesTo(row) ?? classId;
+          classId = this.api.fixedClassForUnit(this.api.unitById(this.seedMap().unitId))?.id ?? rowSwitchesTo(row) ?? classId;
           selection = row.mount ?? selection;
           const mount = this.resolveMount(classId, selection.mountId);
           const mountLevel = bondLevelOf(mount, selection.mountLevel)?.level ?? null;
@@ -706,9 +712,10 @@ export class SeedMapperPageComponent {
 
     for (const section of map.sections) {
       const ids = availableClassIds(map, section, always);
+      const fixedClass = this.api.fixedClassForUnit(this.api.unitById(map.unitId));
       result.set(
         section.id,
-        this.usableClasses().filter((unitClass) => ids.has(unitClass.id)),
+        this.usableClasses().filter((unitClass) => fixedClass ? unitClass.id === fixedClass.id : ids.has(unitClass.id)),
       );
     }
 
@@ -1960,8 +1967,7 @@ export class SeedMapperPageComponent {
     const owned = new Set(this.availableClasses(view).map((unitClass) => unitClass.id));
 
     return this.groupClasses(
-      this.spoilers
-        .filter(this.usableClasses())
+      this.visibleClasses()
         .filter((c) => c.id === keepId || (!owned.has(c.id) && !taken.has(c.id) && classUnlockLevel(c) <= level)),
     );
   }

@@ -1,0 +1,72 @@
+<header class="browse-header">
+  <div class="browse-header-title">
+    <h1>{{ title() }}</h1>
+    <app-help-dialog [heading]="title()" [paragraphs]="helpText()" />
+  </div>
+</header>
+
+<div class="catalog-filters">
+  <label for="ability-search">
+    <span>Search {{ title().toLowerCase() }}</span>
+    <input id="ability-search" #query type="search" placeholder="Name or description"
+      [value]="search()" (input)="search.set(query.value)" />
+  </label>
+</div>
+<div class="catalog-tabs" role="group" [attr.aria-label]="title() + ' category'">
+  @for (tab of tabs(); track tab) {
+    <button type="button" class="catalog-tab" [class.catalog-tab--active]="selectedCategory() === tab"
+      [attr.aria-pressed]="selectedCategory() === tab" [attr.aria-label]="tab || 'All categories'"
+      [title]="tab || 'All categories'" (click)="selectedCategory.set(tab)">
+      @if (tab && icon(tab); as src) {
+        <img [src]="src" alt="" referrerpolicy="no-referrer" />
+      } @else {
+        {{ tab || 'ALL' }}
+      }
+    </button>
+  }
+</div>
+<p class="catalog-count" role="status">{{ resultCount() }} {{ resultCount() === 1 ? 'entry' : 'entries' }}</p>
+
+@for (group of groups(); track group.category) {
+  <section class="catalog-group" [attr.aria-label]="group.category">
+    <h2>
+      @if (group.icon) {
+        <img [src]="group.icon" alt="" referrerpolicy="no-referrer" />
+      }
+      {{ group.category }} <span>({{ group.entries.length }})</span>
+    </h2>
+    <div class="catalog-items">
+      @for (family of group.entries; track family.key) {
+        <app-ability-card [ability]="family.ability" [variants]="family.variants" [alwaysExpanded]="true"
+          (variantChange)="changeVariant(family.key, $event)">
+          <div class="ability-learners">
+          @if (classAccessLabel(family.ability.name); as classes) {
+            <p class="ability-learners-classes">Class access: {{ classes }}</p>
+          }
+          @if (learnedByEveryone(family.ability.name)) {
+            <p class="ability-learners-everyone">Learned by everyone</p>
+          } @else if (learners(family.ability.name).length || !classAccessLabel(family.ability.name)) {
+          <details>
+            <summary>Learned by ({{ learners(family.ability.name).length }})</summary>
+            @if (learners(family.ability.name).length) {
+              <ul>
+                @for (learner of learners(family.ability.name); track $index) {
+                  <li>
+                    <a [routerLink]="['/characters', learner.slug]">{{ learner.unit }}</a>
+                    <span>{{ learner.skill }} {{ learner.rank ?? '' }}{{ learner.unlockLevel ? ' Lv ' + learner.unlockLevel : '' }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p>No characters learn this.</p>
+            }
+          </details>
+          }
+          </div>
+        </app-ability-card>
+      }
+    </div>
+  </section>
+} @empty {
+  <p class="catalog-empty">No entries match your search and category filter.</p>
+}

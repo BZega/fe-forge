@@ -418,6 +418,19 @@ describe('SeedMapperPageComponent starting stats', () => {
     expect(baseStats()).toEqual(STAT_KEYS.map((_, index) => 10 + index));
   });
 
+  it('sets the fixed class as the Growth Mapper section and only available class', () => {
+    const guardian = classes.find((unitClass) => unitClass.name === 'Guardian')!;
+    const battlemaster = classes.find((unitClass) => unitClass.name === 'Battlemaster')!;
+
+    component.onUnitChange(unitId('Klapka'));
+    expect(component.sectionViews()[0].classId).toBe(guardian.id);
+    expect(component.availableClasses(component.sectionViews()[0]).map((unitClass) => unitClass.name)).toEqual(['Guardian']);
+
+    component.onUnitChange(unitId('Tahonia'));
+    expect(component.sectionViews()[0].classId).toBe(battlemaster.id);
+    expect(component.availableClasses(component.sectionViews()[0]).map((unitClass) => unitClass.name)).toEqual(['Battlemaster']);
+  });
+
   it("fills the starting stats with the character's Lv 1 base stats, but not from another starting level", () => {
     component.onUnitChange(unitId('Cai'));
     expect(state.seedMap().startStats).toEqual({ hp: 27, str: 10, mag: 7, spd: 8, dex: 8, def: 6, res: 5, lck: 6, cha: 5 });
