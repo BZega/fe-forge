@@ -29,12 +29,12 @@ export const TOOL_LINKS: readonly NavLink[] = [
     description:
       'Project a unit\'s stats to any level across a planned class path. See the average, spread and full histogram for every stat, and check how lucky your real stats are.',
   },
-  {
-    path: '/battle-simulator',
-    label: 'Battle Simulator',
-    icon: 'gauntlet',
-    description: 'Assemble a battle roster from characters and saved Growth Mapper or Projected Stats builds.',
-  },
+  // {
+  //   path: '/battle-simulator',
+  //   label: 'Battle Simulator',
+  //   icon: 'gauntlet',
+  //   description: 'Assemble a battle roster from characters and saved Growth Mapper or Projected Stats builds.',
+  // },
 ];
 
 export const RESOURCE_LINKS: readonly NavLink[] = [
