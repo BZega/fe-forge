@@ -123,9 +123,9 @@
       If FE Forge has helped you plan the perfect run and you'd like to support its continued
       development, tips are always appreciated, but never expected.
     </p>
-    <button type="button" class="btn btn--primary" aria-haspopup="dialog" (click)="supportOpen.set(true)">
+    <a class="btn btn--primary" [href]="supportUrl" target="_blank" rel="noopener noreferrer">
       Support the Developer
-    </button>
+    </a>
   </div>
 </section>
 
@@ -133,6 +133,3 @@
   FE Forge is a fan-made project and is not affiliated with Nintendo or Intelligent Systems.
 </footer>
 
-@if (supportOpen()) {
-  <app-support-dialog (closed)="supportOpen.set(false)" />
-}

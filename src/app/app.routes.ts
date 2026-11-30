@@ -89,5 +89,19 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./weapons-page/weapons-page.component').then((m) => m.WeaponsPageComponent),
   },
+  {
+    path: 'abilities',
+    title: 'Abilities',
+    data: { catalogKind: 'abilities' },
+    loadComponent: () =>
+      import('./abilities-page/abilities-page.component').then((m) => m.AbilitiesPageComponent),
+  },
+  {
+    path: 'combat-arts',
+    title: 'Combat Arts',
+    data: { catalogKind: 'combatArts' },
+    loadComponent: () =>
+      import('./abilities-page/abilities-page.component').then((m) => m.AbilitiesPageComponent),
+  },
   { path: '**', redirectTo: '' },
 ];

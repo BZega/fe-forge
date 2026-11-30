@@ -1,0 +1,455 @@
+{
+  "UnitId": "Dante",
+  "PersonalAbility": {
+    "Name": "Stage Directions",
+    "Description": "Grants Ddg\u002B10 to allies within 2 spaces during their combats. Trigger % = Cha \u00F7 2."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Dramatic Effect",
+      "LevelAcquired": 20,
+      "Description": "When Stage Directions triggers, grants Hit\u002B10 to target allies."
+    },
+    {
+      "Name": "Dramatic Effect\u002B",
+      "LevelAcquired": 35,
+      "Description": "When Stage Directions triggers, grants Hit/Crit\u002B10 to target allies."
+    }
+  ],
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 10,
+        "RecruitmentNegotiation": "Give 8000G"
+      },
+      "Chapters": [
+        {
+          "Chapter": 3,
+          "Level": 3,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "D",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Wind",
+                "Description": "Basic wind magic that strikes with a blade of evacuating air. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 30,
+            "Str": 30,
+            "Mag": 45,
+            "Spd": 40,
+            "Dex": 40,
+            "Def": 20,
+            "Res": 40,
+            "Lck": 45,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 25,
+            "Str": 5,
+            "Mag": 10,
+            "Spd": 10,
+            "Dex": 7,
+            "Def": 5,
+            "Res": 8,
+            "Lck": 8,
+            "Cha": 5,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": []
+        },
+        {
+          "Chapter": 4,
+          "Level": 4,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "D",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Wind",
+                "Description": "Basic wind magic that strikes with a blade of evacuating air. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 30,
+            "Str": 30,
+            "Mag": 45,
+            "Spd": 40,
+            "Dex": 40,
+            "Def": 20,
+            "Res": 40,
+            "Lck": 45,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 25,
+            "Str": 5,
+            "Mag": 11,
+            "Spd": 10,
+            "Dex": 7,
+            "Def": 5,
+            "Res": 9,
+            "Lck": 8,
+            "Cha": 5,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": []
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "DPlus",
+            "WhiteMagic": "DPlus",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Wind",
+                "Description": "Basic wind magic that strikes with a blade of evacuating air. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 35,
+            "Str": 25,
+            "Mag": 60,
+            "Spd": 40,
+            "Dex": 45,
+            "Def": 15,
+            "Res": 50,
+            "Lck": 45,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 26,
+            "Str": 6,
+            "Mag": 12,
+            "Spd": 11,
+            "Dex": 8,
+            "Def": 6,
+            "Res": 10,
+            "Lck": 10,
+            "Cha": 6,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Black Magic Lv. 1",
+              "Description": "When equipped with black magic, grants Hit\u002B3."
+            },
+            {
+              "Name": "White Magic Lv. 1",
+              "Description": "When equipped with white magic, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "DPlus",
+            "WhiteMagic": "DPlus",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Wind",
+                "Description": "Basic wind magic that strikes with a blade of evacuating air. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 35,
+            "Str": 25,
+            "Mag": 60,
+            "Spd": 40,
+            "Dex": 45,
+            "Def": 15,
+            "Res": 50,
+            "Lck": 45,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 27,
+            "Str": 7,
+            "Mag": 14,
+            "Spd": 12,
+            "Dex": 10,
+            "Def": 6,
+            "Res": 12,
+            "Lck": 11,
+            "Cha": 7,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Black Magic Lv. 1",
+              "Description": "When equipped with black magic, grants Hit\u002B3."
+            },
+            {
+              "Name": "White Magic Lv. 1",
+              "Description": "When equipped with white magic, grants Hit\u002B3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 10,
+        "RecruitmentNegotiation": "Give 8000G"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 2,
+        "RenownLv": 8,
+        "RecruitmentNegotiation": "Give 8000G"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 6,
+        "RecruitmentNegotiation": "Give 8000G"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

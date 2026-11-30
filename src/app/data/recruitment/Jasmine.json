@@ -1,0 +1,206 @@
+{
+  "UnitId": "Jasmine",
+  "PersonalAbility": {
+    "Name": "Expert Counter",
+    "Description": "If foe attacks first, grants Hit\u002B20 to unit during combat."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Raging Counter",
+      "LevelAcquired": 20,
+      "Description": "If foe attacks first, grants Atk\u002B3 to unit during combat."
+    },
+    {
+      "Name": "Raging Counter\u002B",
+      "LevelAcquired": 35,
+      "Description": "If foe attacks first, grants Atk\u002B3, Crit\u002B10 to unit during combat."
+    }
+  ],
+  "Blaze": null,
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 1,
+        "RenownLv": 8,
+        "RecruitmentNegotiation": "Give 2000G"
+      },
+      "Chapters": [
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Soldier",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "D",
+            "Axe": "DPlus",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "EPlus",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "DPlus",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Hand Axe",
+                "Description": "A throwing axe of basic design.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 5,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 45,
+            "Mag": 20,
+            "Spd": 25,
+            "Dex": 50,
+            "Def": 55,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 33,
+            "Str": 12,
+            "Mag": 5,
+            "Spd": 7,
+            "Dex": 11,
+            "Def": 12,
+            "Res": 5,
+            "Lck": 10,
+            "Cha": 11,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            },
+            {
+              "Name": "Armored Combat",
+              "Description": "[Armored] Grants Dex\u002B5."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 2,
+        "RenownLv": 4,
+        "RecruitmentNegotiation": "Give 5000G"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 9,
+        "RecruitmentNegotiation": "Give 5000G"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 8,
+        "RecruitmentNegotiation": "Give 5000G"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

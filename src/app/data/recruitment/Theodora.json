@@ -1,0 +1,484 @@
+{
+  "UnitId": "Theodora",
+  "PersonalAbility": {
+    "Name": "Royal Resolve",
+    "Description": "Unit takes half damage when attacked. Trigger % = 30."
+  },
+  "Bloodmark": [
+    {
+      "Name": "Diadem of Duality",
+      "Description": "Grants Atk\u002B3 when attacking. Trigger % = 25."
+    }
+  ],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Unstoppable Force",
+      "LevelAcquired": 1,
+      "Description": "Multiplies damage by 3 when attacking obstacles."
+    },
+    {
+      "Name": "Direct Hit",
+      "LevelAcquired": 20,
+      "Description": "Deals \u002B10 damage when attacking with Blaze Arts. Trigger % = 30."
+    }
+  ],
+  "Blaze": {
+    "BlazeType": {
+      "Type": "Underworld",
+      "Description": "Blaze Gauge increases when in combat with cursed treasures. Burst reduces max HP."
+    },
+    "BlazeAbility": {
+      "Name": "Control",
+      "Description": "Allows use of the Underworld Calm command."
+    },
+    "BlazeArts": [
+      {
+        "Name": "Earthen Throw",
+        "Description": "Cracks the earth to perform a throwing attack.",
+        "Atk": "18",
+        "DamageType": "Phys",
+        "Hit": "75",
+        "Crit": "--",
+        "Rng": "1-5",
+        "BlazeCost": "2",
+        "HpCost": "10%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Earthen Hurl",
+        "Description": "Makes a long-distance throwing attack.",
+        "Atk": "28",
+        "DamageType": "Phys",
+        "Hit": "75",
+        "Crit": "--",
+        "Rng": "1-7",
+        "BlazeCost": "3",
+        "HpCost": "20%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Dazzling Comet",
+        "Description": "Performs a throwing attack that pierces foes. Guaranteed to hit. (Once per map.)",
+        "Atk": "33",
+        "DamageType": "Phys",
+        "Hit": "100",
+        "Crit": "--",
+        "Rng": "--",
+        "BlazeCost": "4",
+        "HpCost": "30%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": "6 Bars"
+      }
+    ],
+    "ManageBlaze": {
+      "Name": "Underworld Calm",
+      "Description": "Reverts Blaze Gauge to 0."
+    },
+    "Source": {
+      "Name": "Mahadu\u0027s Right Arm",
+      "Description": "An arm of the legendary Mahadu, now fused to a new hero, Theodora of Saramis. Grants Str\u002B6",
+      "StatBonus": {
+        "StatType": "Str",
+        "Bonus": 6
+      }
+    }
+  },
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": [
+        {
+          "Chapter": 4,
+          "Level": 4,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "D",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "D",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Mahadu\u0027s Spear",
+                "Description": "A shining golden spear wielded by a hero of legend. Allows use of the Full Moon combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 70,
+            "Str": 50,
+            "Mag": 30,
+            "Spd": 40,
+            "Dex": 40,
+            "Def": 40,
+            "Res": 30,
+            "Lck": 30,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 32,
+            "Str": 7,
+            "Mag": 6,
+            "Spd": 7,
+            "Dex": 7,
+            "Def": 7,
+            "Res": 5,
+            "Lck": 6,
+            "Cha": 9,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Unstoppable Force",
+              "Description": "Multiplies damage by 3 when attacking obstacles."
+            },
+            {
+              "Name": "Rein",
+              "Description": "Inflicts Avo-3 on adjacent foes."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Soldier",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "DPlus",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "DPlus",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Mahadu\u0027s Spear",
+                "Description": "A shining golden spear wielded by a hero of legend. Allows use of the Full Moon combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 80,
+            "Str": 55,
+            "Mag": 30,
+            "Spd": 35,
+            "Dex": 45,
+            "Def": 50,
+            "Res": 30,
+            "Lck": 30,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 34,
+            "Str": 9,
+            "Mag": 7,
+            "Spd": 8,
+            "Dex": 8,
+            "Def": 9,
+            "Res": 6,
+            "Lck": 7,
+            "Cha": 10,
+            "Mov": 4,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Unstoppable Force",
+              "Description": "Multiplies damage by 3 when attacking obstacles."
+            },
+            {
+              "Name": "Direct Hit",
+              "Description": "Deals \u002B10 damage when attacking with Blaze Arts. Trigger % = 30."
+            },
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Rein",
+              "Description": "Inflicts Avo-3 on adjacent foes."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Soldier",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "DPlus",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "DPlus",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Mahadu\u0027s Spear",
+                "Description": "A shining golden spear wielded by a hero of legend. Allows use of the Full Moon combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "E"
+                  }
+                ]
+              },
+              {
+                "Name": "Javelin",
+                "Description": "A throwing spear of basic design.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 3,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 80,
+            "Str": 55,
+            "Mag": 30,
+            "Spd": 35,
+            "Dex": 45,
+            "Def": 50,
+            "Res": 30,
+            "Lck": 30,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 37,
+            "Str": 11,
+            "Mag": 8,
+            "Spd": 9,
+            "Dex": 10,
+            "Def": 10,
+            "Res": 7,
+            "Lck": 8,
+            "Cha": 12,
+            "Mov": 4,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Unstoppable Force",
+              "Description": "Multiplies damage by 3 when attacking obstacles."
+            },
+            {
+              "Name": "Direct Hit",
+              "Description": "Deals \u002B10 damage when attacking with Blaze Arts. Trigger % = 30."
+            },
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Rein",
+              "Description": "Inflicts Avo-3 on adjacent foes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Automatic"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

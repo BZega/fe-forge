@@ -51,6 +51,18 @@ export const RESOURCE_LINKS: readonly NavLink[] = [
     description: 'Weapons, magic and equipment with combat values, requirements, effectiveness and stat bonuses.',
   },
   {
+    path: '/abilities',
+    label: 'Abilities',
+    icon: 'authority',
+    description: 'Character and skill abilities grouped by skill, excluding combat arts.',
+  },
+  {
+    path: '/combat-arts',
+    label: 'Combat Arts',
+    icon: 'sword',
+    description: 'Combat arts with descriptions and combat stats, grouped by weapon type.',
+  },
+  {
     path: '/mounts',
     label: 'Mounts',
     icon: 'riding',

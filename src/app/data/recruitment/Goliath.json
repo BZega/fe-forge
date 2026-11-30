@@ -1,0 +1,484 @@
+{
+  "UnitId": "Goliath",
+  "PersonalAbility": {
+    "Name": "Heavyweight Class",
+    "Description": "Unit cannot change to cavalry or flying. Grants Bld\u002B5."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Pin Down",
+      "LevelAcquired": 20,
+      "Description": "Inflicts Mov-3 on adjacent foes."
+    },
+    {
+      "Name": "Pin Down\u002B",
+      "LevelAcquired": 35,
+      "Description": "Inflicts Mov-5 on adjacent foes."
+    }
+  ],
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 7,
+        "RecruitmentNegotiation": "Give Giant\u0027s Meat x3"
+      },
+      "Chapters": [
+        {
+          "Chapter": 3,
+          "Level": 3,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "D",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Bronze Axe",
+                "Description": "A standard axe cast from bronze.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 7,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 9,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 60,
+            "Mag": 5,
+            "Spd": 15,
+            "Dex": 30,
+            "Def": 50,
+            "Res": 20,
+            "Lck": 35,
+            "Cha": 20
+          },
+          "Stats": {
+            "Hp": 33,
+            "Str": 15,
+            "Mag": 2,
+            "Spd": 5,
+            "Dex": 4,
+            "Def": 9,
+            "Res": 2,
+            "Lck": 6,
+            "Cha": 4,
+            "Mov": 4,
+            "Bld": 8
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Crit Defense",
+              "Description": "Unit takes half damage when attacked with a critical. Trigger % = 30."
+            }
+          ]
+        },
+        {
+          "Chapter": 4,
+          "Level": 4,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "D",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Bronze Axe",
+                "Description": "A standard axe cast from bronze.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 7,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 9,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 60,
+            "Mag": 5,
+            "Spd": 15,
+            "Dex": 30,
+            "Def": 50,
+            "Res": 20,
+            "Lck": 35,
+            "Cha": 20
+          },
+          "Stats": {
+            "Hp": 34,
+            "Str": 16,
+            "Mag": 2,
+            "Spd": 5,
+            "Dex": 4,
+            "Def": 9,
+            "Res": 2,
+            "Lck": 6,
+            "Cha": 4,
+            "Mov": 4,
+            "Bld": 8
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Crit Defense",
+              "Description": "Unit takes half damage when attacked with a critical. Trigger % = 30."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Soldier",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "D",
+            "Axe": "DPlus",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "DPlus",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Bronze Axe",
+                "Description": "A standard axe cast from bronze.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 7,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 9,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 65,
+            "Str": 65,
+            "Mag": 5,
+            "Spd": 10,
+            "Dex": 35,
+            "Def": 60,
+            "Res": 20,
+            "Lck": 35,
+            "Cha": 20
+          },
+          "Stats": {
+            "Hp": 36,
+            "Str": 18,
+            "Mag": 2,
+            "Spd": 5,
+            "Dex": 5,
+            "Def": 11,
+            "Res": 3,
+            "Lck": 7,
+            "Cha": 5,
+            "Mov": 4,
+            "Bld": 8
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Crit Defense",
+              "Description": "Unit takes half damage when attacked with a critical. Trigger % = 30."
+            },
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Soldier",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "D",
+            "Axe": "DPlus",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "DPlus",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Mace",
+                "Description": "A bludgenoning weapon. Allows use of the Magic Strike combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 65,
+            "Str": 65,
+            "Mag": 5,
+            "Spd": 10,
+            "Dex": 35,
+            "Def": 60,
+            "Res": 20,
+            "Lck": 35,
+            "Cha": 20
+          },
+          "Stats": {
+            "Hp": 38,
+            "Str": 20,
+            "Mag": 2,
+            "Spd": 5,
+            "Dex": 6,
+            "Def": 13,
+            "Res": 3,
+            "Lck": 8,
+            "Cha": 5,
+            "Mov": 4,
+            "Bld": 9
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Crit Defense",
+              "Description": "Unit takes half damage when attacked with a critical. Trigger % = 30."
+            },
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 10,
+        "RecruitmentNegotiation": "Give Giant\u0027s Meat x3"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 6,
+        "RecruitmentNegotiation": "Give Giant\u0027s Meat x3"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 9,
+        "RecruitmentNegotiation": "Give Giant\u0027s Meat x3"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

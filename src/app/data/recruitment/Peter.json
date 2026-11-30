@@ -19,9 +19,19 @@
   ],
   "Paths": [
     {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
       "Path": "Cai",
       "IsRecruitable": true,
-      "Requirement": null,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Automatic"
+      },
       "Chapters": [
         {
           "Chapter": 1,
@@ -57,10 +67,12 @@
                 "Wt": 4,
                 "Avo": 0,
                 "Range": "2",
-                "Skill": {
-                  "SkillType": "Bow",
-                  "SkillRank": "E"
-                }
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "E"
+                  }
+                ]
               }
             ],
             "Items": [],
@@ -149,13 +161,13 @@
     },
     {
       "Path": "WarArc",
-      "IsRecruitable": true,
+      "IsRecruitable": false,
       "Requirement": null,
       "Chapters": []
     },
     {
       "Path": "SalvationArc",
-      "IsRecruitable": true,
+      "IsRecruitable": false,
       "Requirement": null,
       "Chapters": []
     }

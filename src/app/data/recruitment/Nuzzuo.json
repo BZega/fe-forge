@@ -1,0 +1,80 @@
+{
+  "UnitId": "Nuzzuo",
+  "PersonalAbility": {
+    "Name": "Har Hali WIsdom",
+    "Description": "If unit is effective against foe, grants Atk\u002B3 during combat."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Precision Strike",
+      "LevelAcquired": 20,
+      "Description": "If unit is effective against foe, grants Hit\u002B10 during combat."
+    },
+    {
+      "Name": "Precision Strike\u002B",
+      "LevelAcquired": 35,
+      "Description": "If unit is effective against foe, grants Hit\u002B20 during combat."
+    }
+  ],
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 2,
+        "RenownLv": 6,
+        "RecruitmentNegotiation": "Give Iron Bow x3"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 9,
+        "RecruitmentNegotiation": "Give Iron Bow x3"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 1,
+        "RenownLv": 9,
+        "RecruitmentNegotiation": "Give Iron Bow x2"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 1,
+        "RenownLv": 6,
+        "RecruitmentNegotiation": "Give Iron Bow x3"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

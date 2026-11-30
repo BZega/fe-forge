@@ -1,0 +1,420 @@
+{
+  "UnitId": "Olympia",
+  "PersonalAbility": {
+    "Name": "Competitive Zeal",
+    "Description": "When equipped with magic, grants Crit\u002B10."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Ardent Nosferatu",
+      "LevelAcquired": 20,
+      "Description": "When using Nosferatu, grants Atk\u002B3, Crit\u002B5 during combat."
+    },
+    {
+      "Name": "Ardent Nosferatu\u002B",
+      "LevelAcquired": 35,
+      "Description": "When using Nosferatu, grants Atk\u002B5, Crit\u002B10 during combat."
+    }
+  ],
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 8,
+        "RecruitmentNegotiation": "Complete Olympia\u0027s Request 3 times"
+      },
+      "Chapters": [
+        {
+          "Chapter": 4,
+          "Level": 4,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "EPlus",
+            "WhiteMagic": "D",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Song of Feeling",
+                "Description": "Grants Str\u002B2 to allies in range until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1-2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 35,
+            "Str": 35,
+            "Mag": 50,
+            "Spd": 35,
+            "Dex": 35,
+            "Def": 30,
+            "Res": 40,
+            "Lck": 40,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 25,
+            "Str": 6,
+            "Mag": 12,
+            "Spd": 7,
+            "Dex": 6,
+            "Def": 5,
+            "Res": 7,
+            "Lck": 7,
+            "Cha": 9,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": []
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "DPlus",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Thunder",
+                "Description": "Basic lightning magic that causes a focused strike.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 5,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Song of Feeling",
+                "Description": "Grants Str\u002B2 to allies in range until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1-2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 40,
+            "Str": 30,
+            "Mag": 65,
+            "Spd": 35,
+            "Dex": 40,
+            "Def": 25,
+            "Res": 50,
+            "Lck": 40,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 26,
+            "Str": 6,
+            "Mag": 14,
+            "Spd": 8,
+            "Dex": 8,
+            "Def": 6,
+            "Res": 8,
+            "Lck": 8,
+            "Cha": 10,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "White Magic Lv. 1",
+              "Description": "When equipped with white magic, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "DPlus",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Thunder",
+                "Description": "Basic lightning magic that causes a focused strike.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 5,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Song of Feeling",
+                "Description": "Grants Str\u002B2 to allies in range until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1-2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 40,
+            "Str": 30,
+            "Mag": 65,
+            "Spd": 35,
+            "Dex": 40,
+            "Def": 25,
+            "Res": 50,
+            "Lck": 40,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 27,
+            "Str": 7,
+            "Mag": 16,
+            "Spd": 9,
+            "Dex": 9,
+            "Def": 7,
+            "Res": 10,
+            "Lck": 10,
+            "Cha": 11,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "White Magic Lv. 1",
+              "Description": "When equipped with white magic, grants Hit\u002B3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Automatic"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 6,
+        "RecruitmentNegotiation": "Complete Olympia\u0027s Request 3 times"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 9,
+        "RecruitmentNegotiation": "Complete Olympia\u0027s Request 3 times"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

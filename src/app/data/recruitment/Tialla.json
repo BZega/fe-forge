@@ -19,9 +19,19 @@
   ],
   "Paths": [
     {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
       "Path": "Cai",
       "IsRecruitable": true,
-      "Requirement": null,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Automatic"
+      },
       "Chapters": [
         {
           "Chapter": 1,
@@ -62,6 +72,7 @@
               {
                 "Name": "Fire",
                 "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
                 "MagicType": "Black",
                 "Uses": 10,
                 "Mt": 3,
@@ -161,13 +172,13 @@
     },
     {
       "Path": "WarArc",
-      "IsRecruitable": true,
+      "IsRecruitable": false,
       "Requirement": null,
       "Chapters": []
     },
     {
       "Path": "SalvationArc",
-      "IsRecruitable": true,
+      "IsRecruitable": false,
       "Requirement": null,
       "Chapters": []
     }

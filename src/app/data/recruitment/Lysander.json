@@ -1,0 +1,396 @@
+{
+  "UnitId": "Lysander",
+  "PersonalAbility": {
+    "Name": "Racing Attack",
+    "Description": "If unit attacks first, grants Avo\u002B15 during combat."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Accelerate",
+      "LevelAcquired": 20,
+      "Description": "After defeating a foe, grants Spd\u002B1 until the end of the map. (Max \u002B10)"
+    },
+    {
+      "Name": "Accelerate\u002B",
+      "LevelAcquired": 35,
+      "Description": "After defeating a foe, grants Spd\u002B2 until the end of the map. (Max \u002B10)"
+    }
+  ],
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 8,
+        "RecruitmentNegotiation": "Give Iron Spear x5"
+      },
+      "Chapters": [
+        {
+          "Chapter": 4,
+          "Level": 4,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "D",
+            "Axe": "EPlus",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "D",
+            "HeavyArmor": "E",
+            "Flying": "D"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Bronze Spear",
+                "Description": "A standard spear cast from bronze.",
+                "Durability": "15/15",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 5,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 40,
+            "Mag": 25,
+            "Spd": 50,
+            "Dex": 35,
+            "Def": 40,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 27,
+            "Str": 9,
+            "Mag": 5,
+            "Spd": 8,
+            "Dex": 8,
+            "Def": 8,
+            "Res": 5,
+            "Lck": 7,
+            "Cha": 6,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            },
+            {
+              "Name": "Read the Winds",
+              "Description": "If foe uses a bow, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Ornius Rider",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "DPlus",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "DPlus",
+            "HeavyArmor": "E",
+            "Flying": "DPlus"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Bronze Spear",
+                "Description": "A standard spear cast from bronze.",
+                "Durability": "15/15",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 5,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 40,
+            "Mag": 25,
+            "Spd": 60,
+            "Dex": 35,
+            "Def": 40,
+            "Res": 30,
+            "Lck": 35,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 29,
+            "Str": 10,
+            "Mag": 6,
+            "Spd": 9,
+            "Dex": 9,
+            "Def": 9,
+            "Res": 6,
+            "Lck": 8,
+            "Cha": 7,
+            "Mov": 5,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            },
+            {
+              "Name": "Read the Winds",
+              "Description": "If foe uses a bow, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Ornius Rider",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "DPlus",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "DPlus",
+            "HeavyArmor": "E",
+            "Flying": "DPlus"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Spear",
+                "Description": "A good-quality spear made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 40,
+            "Mag": 25,
+            "Spd": 60,
+            "Dex": 35,
+            "Def": 40,
+            "Res": 30,
+            "Lck": 35,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 31,
+            "Str": 11,
+            "Mag": 7,
+            "Spd": 11,
+            "Dex": 10,
+            "Def": 10,
+            "Res": 7,
+            "Lck": 9,
+            "Cha": 8,
+            "Mov": 5,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            },
+            {
+              "Name": "Read the Winds",
+              "Description": "If foe uses a bow, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 7,
+        "RecruitmentNegotiation": "Give Iron Spear x5"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 6,
+        "RecruitmentNegotiation": "Give Iron Spear x5"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Automatic"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

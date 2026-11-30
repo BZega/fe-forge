@@ -55,10 +55,12 @@
                 "Wt": 5,
                 "Avo": 0,
                 "Range": "1-2",
-                "Skill": {
-                  "SkillType": "Gauntlet",
-                  "SkillRank": "A"
-                }
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "A"
+                  }
+                ]
               },
               {
                 "Name": "Silver Gauntlets",
@@ -72,10 +74,12 @@
                 "Wt": 5,
                 "Avo": 0,
                 "Range": "1",
-                "Skill": {
-                  "SkillType": "Gauntlet",
-                  "SkillRank": "B"
-                }
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "B"
+                  }
+                ]
               }
             ],
             "Items": [

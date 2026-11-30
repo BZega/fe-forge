@@ -1,0 +1,620 @@
+{
+  "UnitId": "Jester",
+  "PersonalAbility": {
+    "Name": "Blink of an Eye",
+    "Description": "After using Swap, grants Def\u002B3 until unit\u0027s next phase."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Flickering Edge",
+      "LevelAcquired": 20,
+      "Description": "When unit avoids an attack, grants Atk\u002B3 during combat."
+    },
+    {
+      "Name": "Flickering Edge\u002B",
+      "LevelAcquired": 35,
+      "Description": "When unit avoids an attack, grants Atk\u002B5 during combat."
+    }
+  ],
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 10,
+        "RecruitmentNegotiation": "Complete Jester\u0027s Request 3 times"
+      },
+      "Chapters": [
+        {
+          "Chapter": 3,
+          "Level": 3,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "EPlus",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "D",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Bronze Sword",
+                "Description": "A standard sword cast from bronze.",
+                "Durability": "15/15",
+                "EffectiveType": [],
+                "Mt": 4,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "E"
+                  }
+                ]
+              },
+              {
+                "Name": "Wooden Gauntlets",
+                "Description": "Light, simple gauntlets made of wood.",
+                "Durability": "10/10",
+                "EffectiveType": [],
+                "Mt": 2,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 1,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Haze Slice",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Swap",
+                "Description": "[Infantry] Unit and adjacent ally swap spaces. (Cannot use on large-scale allies.)",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 40,
+            "Str": 35,
+            "Mag": 15,
+            "Spd": 60,
+            "Dex": 45,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 26,
+            "Str": 8,
+            "Mag": 5,
+            "Spd": 11,
+            "Dex": 10,
+            "Def": 4,
+            "Res": 4,
+            "Lck": 7,
+            "Cha": 8,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            }
+          ]
+        },
+        {
+          "Chapter": 4,
+          "Level": 4,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "EPlus",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "D",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Bronze Sword",
+                "Description": "A standard sword cast from bronze.",
+                "Durability": "15/15",
+                "EffectiveType": [],
+                "Mt": 4,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "E"
+                  }
+                ]
+              },
+              {
+                "Name": "Wooden Gauntlets",
+                "Description": "Light, simple gauntlets made of wood.",
+                "Durability": "10/10",
+                "EffectiveType": [],
+                "Mt": 2,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 1,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Haze Slice",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Swap",
+                "Description": "[Infantry] Unit and adjacent ally swap spaces. (Cannot use on large-scale allies.)",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 40,
+            "Str": 35,
+            "Mag": 15,
+            "Spd": 60,
+            "Dex": 45,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 26,
+            "Str": 8,
+            "Mag": 5,
+            "Spd": 12,
+            "Dex": 10,
+            "Def": 4,
+            "Res": 4,
+            "Lck": 7,
+            "Cha": 9,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "DPlus",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "EPlus",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "DPlus",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Bronze Sword",
+                "Description": "A standard sword cast from bronze.",
+                "Durability": "15/15",
+                "EffectiveType": [],
+                "Mt": 4,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "E"
+                  }
+                ]
+              },
+              {
+                "Name": "Wooden Gauntlets",
+                "Description": "Light, simple gauntlets made of wood.",
+                "Durability": "10/10",
+                "EffectiveType": [],
+                "Mt": 2,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 1,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Haze Slice",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Swap",
+                "Description": "[Infantry] Unit and adjacent ally swap spaces. (Cannot use on large-scale allies.)",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Mighty Fist",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 45,
+            "Mag": 15,
+            "Spd": 60,
+            "Dex": 45,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 27,
+            "Str": 10,
+            "Mag": 5,
+            "Spd": 13,
+            "Dex": 12,
+            "Def": 5,
+            "Res": 5,
+            "Lck": 8,
+            "Cha": 10,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            },
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "DPlus",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "EPlus",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "DPlus",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Sword",
+                "Description": "A good-quality sword made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Cleansing Blade",
+                "Description": "A short sword, purified with holy blessings. Neutralizes Underworld Boon on foe during combat.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 8,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "E"
+                  }
+                ]
+              },
+              {
+                "Name": "Bronze gauntlets",
+                "Description": "Standard gauntlets cast from bronze.",
+                "Durability": "15/15",
+                "EffectiveType": [],
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 2,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Haze Slice",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Swap",
+                "Description": "[Infantry] Unit and adjacent ally swap spaces. (Cannot use on large-scale allies.)",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Mighty Fist",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 45,
+            "Mag": 15,
+            "Spd": 60,
+            "Dex": 45,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 29,
+            "Str": 11,
+            "Mag": 6,
+            "Spd": 15,
+            "Dex": 13,
+            "Def": 6,
+            "Res": 6,
+            "Lck": 9,
+            "Cha": 11,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            },
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 10,
+        "RecruitmentNegotiation": "Complete Jester\u0027s Request 3 times"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 6,
+        "RecruitmentNegotiation": "Complete Jester\u0027s Request 3 times"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 9,
+        "RecruitmentNegotiation": "Complete Jester\u0027s Request 3 times"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

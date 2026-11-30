@@ -305,6 +305,74 @@
               "Description": "In enemy\u0027s phase, unit attacks first during combat. Trigger % = 25."
             }
           ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "C",
+            "Infantry": "D",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 65,
+            "Mag": 15,
+            "Spd": 45,
+            "Dex": 50,
+            "Def": 45,
+            "Res": 20,
+            "Lck": 30,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 36,
+            "Str": 19,
+            "Mag": 6,
+            "Spd": 12,
+            "Dex": 16,
+            "Def": 12,
+            "Res": 5,
+            "Lck": 7,
+            "Cha": 15,
+            "Mov": 4,
+            "Bld": 5
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Go No Sen",
+              "Description": "In enemy\u0027s phase, unit attacks first during combat. Trigger % = 25."
+            },
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Distraction",
+              "Description": "Inflicts Hit-3 on adjacent foes."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            }
+          ]
         }
       ]
     },

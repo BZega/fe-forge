@@ -1,0 +1,195 @@
+{
+  "UnitId": "Aswan",
+  "PersonalAbility": {
+    "Name": "Princess of Arrows",
+    "Description": "When equipped with a bow, grants Hit\u002B20."
+  },
+  "Bloodmark": [
+    {
+      "Name": "Diadem of the Earth",
+      "Description": "Grants Atk\u002B7 when attacking. Trigger % = 3."
+    }
+  ],
+  "LevelUpPersonalAbilities": [],
+  "Blaze": null,
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Joins automatically when you return to Dagsion after the Battle vs. Hanno."
+      },
+      "Chapters": [
+        {
+          "Chapter": 4,
+          "Level": 50,
+          "ClassName": "Sniper",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "B",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "B",
+            "Infantry": "C",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Idah\u0027s Bow",
+                "Description": "One of the Arcs passed down through Aragonian royals. Allows use of the Holy Flash combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 18,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "B"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Curved Shot",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "2"
+              },
+              {
+                "Name": "Spiral Shot",
+                "Description": "Grants Atk\u002B5 for the attack. Trigger % = Dex \u00F7 2.",
+                "Cost": "5",
+                "SkillType": "Bow",
+                "Mt": 7,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              },
+              {
+                "Name": "Spirit Shot",
+                "Description": "Grants Rsl\u002B7 during combat.",
+                "Cost": "6",
+                "SkillType": "Bow",
+                "Mt": 8,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              },
+              {
+                "Name": "Lend Dexterity\u002B",
+                "Description": "Grants Dex\u002B3 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 40,
+            "Mag": 10,
+            "Spd": 50,
+            "Dex": 70,
+            "Def": 35,
+            "Res": 20,
+            "Lck": 35,
+            "Cha": 25
+          },
+          "Stats": {
+            "Hp": 47,
+            "Str": 27,
+            "Mag": 6,
+            "Spd": 30,
+            "Dex": 41,
+            "Def": 22,
+            "Res": 11,
+            "Lck": 21,
+            "Cha": 17,
+            "Mov": 5,
+            "Bld": 5
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Bows Lv. 2",
+              "Description": "When equipped with a bow, grants Hit\u002B5."
+            },
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            },
+            {
+              "Name": "Steady Shot",
+              "Description": "[Infantry] When unit is equipped with a bow or magic, grants Hit\u002B5."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

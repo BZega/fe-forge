@@ -1,0 +1,649 @@
+{
+  "UnitId": "Io",
+  "PersonalAbility": {
+    "Name": "With My Steed",
+    "Description": "[Cavalry] If unit attacks first, grants Shld\u002B3, Ddg\u002B30 during combat."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Mounted Path",
+      "LevelAcquired": 20,
+      "Description": "[Cavalry] If unit attacks first, grants Hit\u002B10 during combat."
+    },
+    {
+      "Name": "Mounted Path\u002B",
+      "LevelAcquired": 35,
+      "Description": "[Cavalry] If unit attacks first, grants Hit\u002B10, Atk\u002B3 during combat."
+    }
+  ],
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 10,
+        "RecruitmentNegotiation": "Give 4000G"
+      },
+      "Chapters": [
+        {
+          "Chapter": 3,
+          "Level": 20,
+          "ClassName": "Light Cavalry",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "C",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Spear",
+                "Description": "A good-quality spear made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Javelin",
+                "Description": "A throwing spear of basic design.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 3,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Defending Spear",
+                "Description": "Grants Shld\u002B3 during combat.",
+                "Cost": "4",
+                "SkillType": "Spear",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 45,
+            "Mag": 20,
+            "Spd": 40,
+            "Dex": 45,
+            "Def": 45,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 35,
+            "Str": 16,
+            "Mag": 7,
+            "Spd": 10,
+            "Dex": 14,
+            "Def": 14,
+            "Res": 8,
+            "Lck": 13,
+            "Cha": 11,
+            "Mov": 6,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Mounted Push",
+              "Description": "[Cavalry] If unit attacks first, grants Hit\u002B10 during combat."
+            },
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 4,
+          "Level": 20,
+          "ClassName": "Light Cavalry",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "C",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Spear",
+                "Description": "A good-quality spear made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Javelin",
+                "Description": "A throwing spear of basic design.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 3,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Defending Spear",
+                "Description": "Grants Shld\u002B3 during combat.",
+                "Cost": "4",
+                "SkillType": "Spear",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 45,
+            "Mag": 20,
+            "Spd": 40,
+            "Dex": 45,
+            "Def": 45,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 35,
+            "Str": 16,
+            "Mag": 7,
+            "Spd": 10,
+            "Dex": 14,
+            "Def": 14,
+            "Res": 8,
+            "Lck": 13,
+            "Cha": 11,
+            "Mov": 6,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Mounted Push",
+              "Description": "[Cavalry] If unit attacks first, grants Hit\u002B10 during combat."
+            },
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 20,
+          "ClassName": "Light Cavalry",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "C",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Spear",
+                "Description": "A good-quality spear made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Javelin",
+                "Description": "A throwing spear of basic design.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 3,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Defending Spear",
+                "Description": "Grants Shld\u002B3 during combat.",
+                "Cost": "4",
+                "SkillType": "Spear",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 45,
+            "Mag": 20,
+            "Spd": 40,
+            "Dex": 45,
+            "Def": 45,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 35,
+            "Str": 16,
+            "Mag": 7,
+            "Spd": 10,
+            "Dex": 14,
+            "Def": 14,
+            "Res": 8,
+            "Lck": 13,
+            "Cha": 11,
+            "Mov": 6,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Mounted Push",
+              "Description": "[Cavalry] If unit attacks first, grants Hit\u002B10 during combat."
+            },
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 20,
+          "ClassName": "Light Cavalry",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "C",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Spear",
+                "Description": "A good-quality spear made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Javelin",
+                "Description": "A throwing spear of basic design.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 3,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Defending Spear",
+                "Description": "Grants Shld\u002B3 during combat.",
+                "Cost": "4",
+                "SkillType": "Spear",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 45,
+            "Mag": 20,
+            "Spd": 40,
+            "Dex": 45,
+            "Def": 45,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 35,
+            "Str": 16,
+            "Mag": 7,
+            "Spd": 10,
+            "Dex": 14,
+            "Def": 14,
+            "Res": 8,
+            "Lck": 13,
+            "Cha": 11,
+            "Mov": 6,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Mounted Push",
+              "Description": "[Cavalry] If unit attacks first, grants Hit\u002B10 during combat."
+            },
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 1,
+        "RenownLv": 6,
+        "RecruitmentNegotiation": "Give 1500G"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 2,
+        "RenownLv": 3,
+        "RecruitmentNegotiation": "Give 800G"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 10,
+        "RecruitmentNegotiation": "Give 4000G"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

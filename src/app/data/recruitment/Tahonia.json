@@ -1,0 +1,186 @@
+{
+  "UnitId": "Tahonia",
+  "PersonalAbility": {
+    "Name": "Python Technique",
+    "Description": "When using a gauntlet combat art, unit makes a follow=up regardless of AS during combat. Trigger % = 15."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [],
+  "Blaze": null,
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Joins automatically when you return to Dagsion after the Battle vs. Hanno"
+      },
+      "Chapters": [
+        {
+          "Chapter": 4,
+          "Level": 50,
+          "ClassName": "Battlemaster",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "B",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Silver Gauntlets",
+                "Description": "Powerful gauntlets plated in refined silver.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 18,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "B"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Mighty Fist",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Deal Death",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 5,
+                "Rng": "1"
+              },
+              {
+                "Name": "Cautious Blow",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Jack Hit",
+                "Description": "Grants Atk\u002B10 for the attack. Trigger % = 5.",
+                "Cost": "1",
+                "SkillType": "Gauntlet",
+                "Mt": 1,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Mind\u0027s Eye Blow",
+                "Description": "Very high Hit.",
+                "Cost": "5",
+                "SkillType": "Gauntlet",
+                "Mt": 7,
+                "Hit": 30,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 90,
+            "Str": 75,
+            "Mag": 0,
+            "Spd": 25,
+            "Dex": 35,
+            "Def": 55,
+            "Res": 30,
+            "Lck": 15,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 64,
+            "Str": 39,
+            "Mag": 1,
+            "Spd": 17,
+            "Dex": 26,
+            "Def": 30,
+            "Res": 18,
+            "Lck": 13,
+            "Cha": 25,
+            "Mov": 5,
+            "Bld": 9
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Fists Lv. 2",
+              "Description": "When equipped with gauntlets, grants Hit\u002B5."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

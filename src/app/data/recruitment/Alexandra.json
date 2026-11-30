@@ -1,0 +1,80 @@
+{
+  "UnitId": "Alexandra",
+  "PersonalAbility": {
+    "Name": "Silver Maiden",
+    "Description": "Grants Hit/Avo\u002B5 to unit for each adjacent ally."
+  },
+  "Bloodmark": null,
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Soar",
+      "LevelAcquired": 20,
+      "Description": "If unit is on inaccessible terrain, grants AS\u002B3."
+    },
+    {
+      "Name": "Soar\u002B",
+      "LevelAcquired": 35,
+      "Description": "If unit is on inaccessible terrain, grants AS\u002B5."
+    }
+  ],
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 2,
+        "RenownLv": 7,
+        "RecruitmentNegotiation": "--"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 10,
+        "RecruitmentNegotiation": "--"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 8,
+        "RecruitmentNegotiation": "--"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 1,
+        "RenownLv": 6,
+        "RecruitmentNegotiation": "--"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

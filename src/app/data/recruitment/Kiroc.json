@@ -1,0 +1,205 @@
+{
+  "UnitId": "Kiroc",
+  "PersonalAbility": {
+    "Name": "Tyranny",
+    "Description": "If foe has a status effect, grants Atk\u002B3, Crit\u002B10 to unit during combat."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Menace",
+      "LevelAcquired": 20,
+      "Description": "Halves foe\u0027s Ddg during combat. Trigger % = 10."
+    },
+    {
+      "Name": "Menace\u002B",
+      "LevelAcquired": 35,
+      "Description": "Halves foe\u0027s Ddg during combat. Trigger % = 20."
+    }
+  ],
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 8,
+        "RecruitmentNegotiation": "Give Pure Water x8"
+      },
+      "Chapters": [
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Hunter",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "DPlus",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Bow",
+                "Description": "A good-quality bow made from iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 9,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 6,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Venin Bow",
+                "Description": "A poison bow. If unit\u0027s attack hits, inflicts Poison on foe.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 3,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Vital Shot",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 5,
+                "Rng": "2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 65,
+            "Str": 40,
+            "Mag": 15,
+            "Spd": 65,
+            "Dex": 60,
+            "Def": 30,
+            "Res": 20,
+            "Lck": 30,
+            "Cha": 25
+          },
+          "Stats": {
+            "Hp": 32,
+            "Str": 11,
+            "Mag": 4,
+            "Spd": 16,
+            "Dex": 15,
+            "Def": 8,
+            "Res": 5,
+            "Lck": 9,
+            "Cha": 6,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Bows Lv. 1",
+              "Description": "When equipped with a bow, grants Hit\u002B3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 1,
+        "RenownLv": 4,
+        "RecruitmentNegotiation": "Give Pure Water x3"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 1,
+        "RenownLv": 4,
+        "RecruitmentNegotiation": "Give Pure Water x3"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 10,
+        "RecruitmentNegotiation": "Give Pure Water x8"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

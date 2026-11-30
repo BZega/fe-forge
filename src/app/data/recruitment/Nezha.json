@@ -1,0 +1,435 @@
+{
+  "UnitId": "Nezha",
+  "PersonalAbility": {
+    "Name": "Quick Draw",
+    "Description": "If unit attacks first, grants Atk\u002B3 during combat. Trigger % = 50."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Never Stop",
+      "LevelAcquired": 20,
+      "Description": "Grants Atk\u002B5 when attacking after Quick Draw triggers. Trigger % = 30."
+    },
+    {
+      "Name": "Never Stop\u002B",
+      "LevelAcquired": 35,
+      "Description": "Grants Atk\u002B5 when attacking after Quick Draw triggers. Trigger % = 50."
+    }
+  ],
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 6,
+        "RecruitmentNegotiation": "Give Sandworm Meat x3"
+      },
+      "Chapters": [
+        {
+          "Chapter": 4,
+          "Level": 4,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "EPlus",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "D",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Wooden Sword",
+                "Description": "A light, simple sword made of wood.",
+                "Durability": "10/10",
+                "EffectiveType": [],
+                "Mt": 2,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 2,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "E"
+                  }
+                ]
+              },
+              {
+                "Name": "Salamander",
+                "Description": "A handheld firearm of great power. Treated as a magical attack. Allows the Compressed Laser combat art.",
+                "Durability": "3/3",
+                "EffectiveType": [],
+                "Mt": 2,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Wrath Strike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 45,
+            "Mag": 25,
+            "Spd": 45,
+            "Dex": 50,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 25
+          },
+          "Stats": {
+            "Hp": 27,
+            "Str": 9,
+            "Mag": 5,
+            "Spd": 13,
+            "Dex": 8,
+            "Def": 8,
+            "Res": 5,
+            "Lck": 7,
+            "Cha": 5,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "DPlus",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "DPlus",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Bronze Sword",
+                "Description": "A standard sword cast from bronze.",
+                "Durability": "15/15",
+                "EffectiveType": [],
+                "Mt": 4,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "E"
+                  }
+                ]
+              },
+              {
+                "Name": "Salamander",
+                "Description": "A handheld firearm of great power. Treated as a magical attack. Allows the Compressed Laser combat art.",
+                "Durability": "3/3",
+                "EffectiveType": [],
+                "Mt": 2,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Wrath Strike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 55,
+            "Mag": 25,
+            "Spd": 45,
+            "Dex": 50,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 25
+          },
+          "Stats": {
+            "Hp": 29,
+            "Str": 10,
+            "Mag": 6,
+            "Spd": 14,
+            "Dex": 9,
+            "Def": 9,
+            "Res": 6,
+            "Lck": 8,
+            "Cha": 6,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "DPlus",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "DPlus",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Sword",
+                "Description": "A good-quality sword made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Salamander",
+                "Description": "A handheld firearm of great power. Treated as a magical attack. Allows the Compressed Laser combat art.",
+                "Durability": "3/3",
+                "EffectiveType": [],
+                "Mt": 2,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Wrath Strike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 55,
+            "Mag": 25,
+            "Spd": 45,
+            "Dex": 50,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 25
+          },
+          "Stats": {
+            "Hp": 31,
+            "Str": 12,
+            "Mag": 7,
+            "Spd": 16,
+            "Dex": 11,
+            "Def": 10,
+            "Res": 7,
+            "Lck": 9,
+            "Cha": 7,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 9,
+        "RecruitmentNegotiation": "Give Sandworm Meat x3"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 10,
+        "RecruitmentNegotiation": "Give Sandworm Meat x3"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 2,
+        "RenownLv": 6,
+        "RecruitmentNegotiation": "Give Sandworm Meat x3"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

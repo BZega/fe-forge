@@ -1,0 +1,401 @@
+{
+  "UnitId": "Leda",
+  "PersonalAbility": {
+    "Name": "Blindside",
+    "Description": "If unit attacks first, cannot be countered during combat. Trigger % = 5."
+  },
+  "Bloodmark": [
+    {
+      "Name": "Diadem of the Earth",
+      "Description": "Grants Atk\u002B7 when attacking. Trigger % = 3."
+    }
+  ],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Improviso",
+      "LevelAcquired": 20,
+      "Description": "After using Blaze Arts during Overblaze, unit can attack."
+    }
+  ],
+  "Blaze": {
+    "BlazeType": {
+      "Type": "Underworld",
+      "Description": "Blaze Gauge increases when in combat with cursed treasures. Burst reduces max HP."
+    },
+    "BlazeAbility": {
+      "Name": "Rampage",
+      "Description": "Allows use of the Underworld Madness command."
+    },
+    "BlazeArts": [
+      {
+        "Name": "Song of Passion",
+        "Description": "Grants Str/Mag\u002B4 to allies in range until unit\u0027s next phase.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "1-2",
+        "BlazeCost": "2",
+        "HpCost": "20%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Song of Passion\u002B",
+        "Description": "Grants Str/Mag\u002B7 to allies in range until unit\u0027s next phase.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "1-2",
+        "BlazeCost": "2",
+        "HpCost": "20%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Song of Passion\u002B\u002B",
+        "Description": "Grants Str/Mag\u002B10 to allies in range until unit\u0027s next phase.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "1-2",
+        "BlazeCost": "",
+        "HpCost": "20%",
+        "LevelGained": "",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Song of Icewater",
+        "Description": "Grants Def/Res\u002B4 to allies in range until unit\u0027s next phase.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "1-2",
+        "BlazeCost": "2",
+        "HpCost": "20%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Song of Icewater\u002B",
+        "Description": "Grants Def/Res\u002B7 to allies in range until unit\u0027s next phase.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "1-2",
+        "BlazeCost": "2",
+        "HpCost": "20%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Song of Icewater\u002B\u002B",
+        "Description": "Grants Def/Res\u002B10 to allies in range until unit\u0027s next phase.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "1-2",
+        "BlazeCost": "2",
+        "HpCost": "20%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Song of Abjuring",
+        "Description": "Grants \u0022effective vs. undead\u0022 to allies in range until unit\u0027s next phase.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "1-2",
+        "BlazeCost": "2",
+        "HpCost": "20%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Song of Beasts",
+        "Description": "Summons a Demonic Beast. (Once per map.)",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "Self",
+        "BlazeCost": "4",
+        "HpCost": "30%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": "6 Bars"
+      },
+      {
+        "Name": "Song of Madness",
+        "Description": "Inflicts confusion on foes in range. (Once per map.)",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "1-3",
+        "BlazeCost": "3",
+        "HpCost": "30%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": "6 Bars"
+      },
+      {
+        "Name": "Song of Angels",
+        "Description": "Allows allies in range to act again. (Once per map.)",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "1",
+        "BlazeCost": "4",
+        "HpCost": "20%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": "6 Bars"
+      }
+    ],
+    "ManageBlaze": {
+      "Name": "Underworld Madness",
+      "Description": "Sets Blaze Gauge to 6. Overblaze cannot be removed."
+    },
+    "Source": {
+      "Name": "Obsidian",
+      "Description": "A legendary vihuela with the power to shake the very earth with its notes. Grants Res\u002B5.",
+      "StatBonus": {
+        "StatType": "Res",
+        "Bonus": 5
+      }
+    }
+  },
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": [
+        {
+          "Chapter": 4,
+          "Level": 4,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "D",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "EPlus",
+            "Authority": "E",
+            "Infantry": "D",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 40,
+            "Str": 35,
+            "Mag": 35,
+            "Spd": 65,
+            "Dex": 50,
+            "Def": 30,
+            "Res": 35,
+            "Lck": 25,
+            "Cha": 55
+          },
+          "Stats": {
+            "Hp": 26,
+            "Str": 8,
+            "Mag": 6,
+            "Spd": 14,
+            "Dex": 9,
+            "Def": 6,
+            "Res": 6,
+            "Lck": 5,
+            "Cha": 12,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Hunter",
+          "SkillRanks": {
+            "Sword": "DPlus",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "DPlus",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "EPlus",
+            "Authority": "E",
+            "Infantry": "DPlus",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 35,
+            "Mag": 35,
+            "Spd": 75,
+            "Dex": 60,
+            "Def": 30,
+            "Res": 35,
+            "Lck": 25,
+            "Cha": 55
+          },
+          "Stats": {
+            "Hp": 27,
+            "Str": 9,
+            "Mag": 7,
+            "Spd": 16,
+            "Dex": 11,
+            "Def": 7,
+            "Res": 7,
+            "Lck": 6,
+            "Cha": 13,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Hunter",
+          "SkillRanks": {
+            "Sword": "DPlus",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "DPlus",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "EPlus",
+            "Authority": "E",
+            "Infantry": "DPlus",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 35,
+            "Mag": 35,
+            "Spd": 75,
+            "Dex": 60,
+            "Def": 30,
+            "Res": 35,
+            "Lck": 25,
+            "Cha": 55
+          },
+          "Stats": {
+            "Hp": 29,
+            "Str": 10,
+            "Mag": 8,
+            "Spd": 18,
+            "Dex": 13,
+            "Def": 8,
+            "Res": 8,
+            "Lck": 7,
+            "Cha": 15,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Automatic"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

@@ -1,0 +1,637 @@
+{
+  "UnitId": "Seteth",
+  "PersonalAbility": {
+    "Name": "Ready for Battle",
+    "Description": "For the first combat in enemy\u0027s phase, unit attacks first. Trigger % = 50."
+  },
+  "Bloodmark": [
+    {
+      "Name": "Diadem of Balance",
+      "Description": "Unit cannot be countered. Trigger % = 3."
+    }
+  ],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Pass Judgment",
+      "LevelAcquired": 20,
+      "Description": "When Diadem of Balance triggers, grants Atk\u002B4."
+    },
+    {
+      "Name": "Pass Judgment\u002B",
+      "LevelAcquired": 35,
+      "Description": "When Diadem of Balance triggers, grants Atk\u002B7."
+    }
+  ],
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 6,
+        "RecruitmentNegotiation": "Complete Seteth\u0027s Request."
+      },
+      "Chapters": [
+        {
+          "Chapter": 3,
+          "Level": 3,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "D",
+            "Axe": "EPlus",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "EPlus",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "D"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Assal",
+                "Description": "A spear that Seteth once forged. Allows the Sacred Strike combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 7,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Wooden Spear",
+                "Description": "A light, simple spear made of wood.",
+                "Durability": "10/10",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 45,
+            "Mag": 30,
+            "Spd": 40,
+            "Dex": 45,
+            "Def": 40,
+            "Res": 35,
+            "Lck": 30,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 27,
+            "Str": 11,
+            "Mag": 7,
+            "Spd": 8,
+            "Dex": 8,
+            "Def": 6,
+            "Res": 6,
+            "Lck": 6,
+            "Cha": 9,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Read the Winds",
+              "Description": "If foe uses a bow, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 4,
+          "Level": 4,
+          "ClassName": "Noble/Commoner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "D",
+            "Axe": "EPlus",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "EPlus",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "D"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Assal",
+                "Description": "A spear that Seteth once forged. Allows the Sacred Strike combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 7,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Wooden Spear",
+                "Description": "A light, simple spear made of wood.",
+                "Durability": "10/10",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 45,
+            "Mag": 30,
+            "Spd": 40,
+            "Dex": 45,
+            "Def": 40,
+            "Res": 35,
+            "Lck": 30,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 27,
+            "Str": 11,
+            "Mag": 7,
+            "Spd": 9,
+            "Dex": 8,
+            "Def": 7,
+            "Res": 6,
+            "Lck": 6,
+            "Cha": 9,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Read the Winds",
+              "Description": "If foe uses a bow, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Soldier",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "DPlus",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "EPlus",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "DPlus"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Assal",
+                "Description": "A spear that Seteth once forged. Allows the Sacred Strike combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 7,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Bronze Spear",
+                "Description": "A standard spear cast from bronze.",
+                "Durability": "15/15",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 5,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "E"
+                  }
+                ]
+              },
+              {
+                "Name": "Wooden Axe",
+                "Description": "A light, simple axe made of wood.",
+                "Durability": "10/10",
+                "EffectiveType": [],
+                "Mt": 5,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 50,
+            "Mag": 30,
+            "Spd": 35,
+            "Dex": 50,
+            "Def": 50,
+            "Res": 35,
+            "Lck": 30,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 29,
+            "Str": 12,
+            "Mag": 8,
+            "Spd": 10,
+            "Dex": 9,
+            "Def": 8,
+            "Res": 7,
+            "Lck": 7,
+            "Cha": 11,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Read the Winds",
+              "Description": "If foe uses a bow, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Soldier",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "DPlus",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "EPlus",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "DPlus"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Assal",
+                "Description": "A spear that Seteth once forged. Allows the Sacred Strike combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 7,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Bronze Spear",
+                "Description": "A standard spear cast from bronze.",
+                "Durability": "15/15",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 5,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "E"
+                  }
+                ]
+              },
+              {
+                "Name": "Javelin",
+                "Description": "A throwing spear of basic design.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 3,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Wooden Axe",
+                "Description": "A light, simple axe made of wood.",
+                "Durability": "10/10",
+                "EffectiveType": [],
+                "Mt": 5,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 50,
+            "Mag": 30,
+            "Spd": 35,
+            "Dex": 50,
+            "Def": 50,
+            "Res": 35,
+            "Lck": 30,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 31,
+            "Str": 14,
+            "Mag": 9,
+            "Spd": 11,
+            "Dex": 11,
+            "Def": 10,
+            "Res": 8,
+            "Lck": 8,
+            "Cha": 12,
+            "Mov": 4,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Read the Winds",
+              "Description": "If foe uses a bow, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 10,
+        "RecruitmentNegotiation": "Complete Seteth\u0027s Request."
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 6,
+        "RecruitmentNegotiation": "Complete Seteth\u0027s Request."
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

@@ -148,7 +148,6 @@ export class AbilitiesPageComponent {
       const style = this.host.nativeElement.style;
       const measure = () => {
         style.setProperty('--catalog-card-height', 'auto');
-        // Ignore the extra height of an expanded "Learned by" list.
         const heights = cards.map((card) => {
           const list = card.querySelector<HTMLDetailsElement>('.ability-learners details[open]');
           const extra = list ? list.offsetHeight - (list.querySelector('summary')?.offsetHeight ?? 0) : 0;

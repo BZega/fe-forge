@@ -1,0 +1,80 @@
+{
+  "UnitId": "Inyoni",
+  "PersonalAbility": {
+    "Name": "Heavy-Bow User",
+    "Description": "When equipped with a bow, grants Str\u002B3."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Pierce",
+      "LevelAcquired": 20,
+      "Description": "Grants Atk\u002B2, Crit\u002B5 when attacking with a bow combat art."
+    },
+    {
+      "Name": "Pierce\u002B",
+      "LevelAcquired": 35,
+      "Description": "Grants Atk\u002B4, Crit\u002B10 when attacking with a bow combat art."
+    }
+  ],
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 8,
+        "RecruitmentNegotiation": "Give 6000G"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 1,
+        "RenownLv": 7,
+        "RecruitmentNegotiation": "Give 3000G"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 8,
+        "RecruitmentNegotiation": "Give 6000G"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 1,
+        "RenownLv": 9,
+        "RecruitmentNegotiation": "Give 4000G"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

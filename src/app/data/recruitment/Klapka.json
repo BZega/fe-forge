@@ -1,0 +1,343 @@
+{
+  "UnitId": "Klapka",
+  "PersonalAbility": {
+    "Name": "Spirit of Silver",
+    "Description": "After combat, grants Def\u002B1 until the end of the map. (Max \u002B10) Trigger % = Def."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [],
+  "Blaze": null,
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Joins automatically when you return to Dagsion after the Battle vs. Mahadu, if he survivied. You must\u0027ve secured Theodora\u0027s causality."
+      },
+      "Chapters": [
+        {
+          "Chapter": 5,
+          "Level": 63,
+          "ClassName": "Guardian",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "B",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "D",
+            "Authority": "D",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "D",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Ji\u002B2",
+                "Description": "A versatile spear-like weapon. Allows use of the Windweave combat art with Hit\u002B5.",
+                "Durability": "25/25",
+                "EffectiveType": [
+                  "Cavalry",
+                  "Armored"
+                ],
+                "Mt": 18,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "B"
+                  },
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": [
+              {
+                "Name": "Laia",
+                "Description": "Sacred magic that heals wounds. Restores a little HP to an ally. Sometimes restores \u002B100 HP.",
+                "MagicType": "White",
+                "Uses": 15,
+                "Pwr": "3",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "Hight Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Armored Blow",
+                "Description": "After defeating a foe, grants Prt\u002B3 until unit\u0027s next phase. Cannot make a follow-up.",
+                "Cost": "4",
+                "SkillType": "Spear",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Protective Storm",
+                "Description": "Grants Prt\u002B7 during combat.",
+                "Cost": "6",
+                "SkillType": "Spear",
+                "Mt": 5,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Lend Defense",
+                "Description": "Grants Def\u002B2 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 50,
+            "Mag": 10,
+            "Spd": 25,
+            "Dex": 50,
+            "Def": 60,
+            "Res": 30,
+            "Lck": 30,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 57,
+            "Str": 37,
+            "Mag": 6,
+            "Spd": 18,
+            "Dex": 35,
+            "Def": 47,
+            "Res": 20,
+            "Lck": 19,
+            "Cha": 25,
+            "Mov": 5,
+            "Bld": 7
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Spears Lv. 2",
+              "Description": "When equipped with a spear, grants Hit\u002B5."
+            },
+            {
+              "Name": "Crit Defense",
+              "Description": "Unit takes half damage when attacked with a critical. Trigger % = 30."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 63,
+          "ClassName": "Guardian",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "B",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "D",
+            "Authority": "D",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "D",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Ji\u002B2",
+                "Description": "A versatile spear-like weapon. Allows use of the Windweave combat art with Hit\u002B5.",
+                "Durability": "25/25",
+                "EffectiveType": [
+                  "Cavalry",
+                  "Armored"
+                ],
+                "Mt": 18,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "B"
+                  },
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": [
+              {
+                "Name": "Laia",
+                "Description": "Sacred magic that heals wounds. Restores a little HP to an ally. Sometimes restores \u002B100 HP.",
+                "MagicType": "White",
+                "Uses": 15,
+                "Pwr": "3",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "Hight Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Armored Blow",
+                "Description": "After defeating a foe, grants Prt\u002B3 until unit\u0027s next phase. Cannot make a follow-up.",
+                "Cost": "4",
+                "SkillType": "Spear",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Protective Storm",
+                "Description": "Grants Prt\u002B7 during combat.",
+                "Cost": "6",
+                "SkillType": "Spear",
+                "Mt": 5,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Lend Defense",
+                "Description": "Grants Def\u002B2 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 50,
+            "Mag": 10,
+            "Spd": 25,
+            "Dex": 50,
+            "Def": 60,
+            "Res": 30,
+            "Lck": 30,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 57,
+            "Str": 37,
+            "Mag": 6,
+            "Spd": 18,
+            "Dex": 35,
+            "Def": 47,
+            "Res": 20,
+            "Lck": 19,
+            "Cha": 25,
+            "Mov": 5,
+            "Bld": 7
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Spears Lv. 2",
+              "Description": "When equipped with a spear, grants Hit\u002B5."
+            },
+            {
+              "Name": "Crit Defense",
+              "Description": "Unit takes half damage when attacked with a critical. Trigger % = 30."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

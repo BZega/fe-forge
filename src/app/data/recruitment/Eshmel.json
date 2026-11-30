@@ -81,7 +81,7 @@
         "Req": "6 Bars"
       },
       {
-        "Name": "Nine-Sky Strike+",
+        "Name": "Nine-Sky Strike",
         "Description": "Pierces foes with a spear of light. Effective\u002B vs. undead. Guaranteed to hit.",
         "Atk": "30",
         "DamageType": "Phys",

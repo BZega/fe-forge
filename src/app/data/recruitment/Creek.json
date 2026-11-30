@@ -1,0 +1,57 @@
+{
+  "UnitId": "Creek",
+  "PersonalAbility": {
+    "Name": "Steady Hands",
+    "Description": "If foe attacks first, grants AS\u002B3, Avo\u002B10 to unit during combat."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [],
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Joins Automatically if you completed his subquest \u0022My Late Sister\u0027s Accessory\u0022, which is available from Chapter 9 (Dietrich or Leda) by speaking to him at Dagsion and you defeated him during Part 2 Chapter 2."
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

@@ -20,14 +20,18 @@
   "Paths": [
     {
       "Path": "Prologue",
-      "IsRecruitable": true,
+      "IsRecruitable": false,
       "Requirement": null,
       "Chapters": []
     },
     {
       "Path": "Cai",
       "IsRecruitable": true,
-      "Requirement": null,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 9,
+        "RecruitmentNegotiation": "Give Glirmrosa x3"
+      },
       "Chapters": [
         {
           "Chapter": 4,
@@ -61,10 +65,12 @@
                 "Wt": 1,
                 "Avo": 0,
                 "Range": "1",
-                "Skill": {
-                  "SkillType": "Gauntlet",
-                  "SkillRank": "E"
-                }
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "E"
+                  }
+                ]
               }
             ],
             "Items": [
@@ -136,36 +142,278 @@
             "Bld": 1
           },
           "EquippedAbilities": []
+        },
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "DPlus",
+            "BlackMagic": "E",
+            "WhiteMagic": "DPlus",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Bronze Gauntlets",
+                "Description": "Standard gauntlets cast from bronze.",
+                "Durability": "15/15",
+                "EffectiveType": [],
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 2,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Deal Death",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 5,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 40,
+            "Str": 40,
+            "Mag": 5,
+            "Spd": 30,
+            "Dex": 30,
+            "Def": 20,
+            "Res": 10,
+            "Lck": 10,
+            "Cha": 20
+          },
+          "Stats": {
+            "Hp": 26,
+            "Str": 10,
+            "Mag": 4,
+            "Spd": 9,
+            "Dex": 10,
+            "Def": 7,
+            "Res": 6,
+            "Lck": 5,
+            "Cha": 6,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Fists Lv. 1",
+              "Description": "When equipped with gauntlets, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "DPlus",
+            "BlackMagic": "E",
+            "WhiteMagic": "DPlus",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Gauntlets",
+                "Description": "Good-quality gauntlets made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 8,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Deal Death",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 5,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 40,
+            "Str": 40,
+            "Mag": 5,
+            "Spd": 30,
+            "Dex": 30,
+            "Def": 20,
+            "Res": 10,
+            "Lck": 10,
+            "Cha": 20
+          },
+          "Stats": {
+            "Hp": 28,
+            "Str": 12,
+            "Mag": 5,
+            "Spd": 11,
+            "Dex": 12,
+            "Def": 8,
+            "Res": 7,
+            "Lck": 6,
+            "Cha": 7,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Fists Lv. 1",
+              "Description": "When equipped with gauntlets, grants Hit\u002B3."
+            }
+          ]
         }
       ]
     },
     {
       "Path": "Leda",
       "IsRecruitable": true,
-      "Requirement": null,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Automatic"
+      },
       "Chapters": []
     },
     {
       "Path": "Dietrich",
       "IsRecruitable": true,
-      "Requirement": null,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 7,
+        "RecruitmentNegotiation": "Give Glirmrosa x3"
+      },
       "Chapters": []
     },
     {
       "Path": "Theodora",
       "IsRecruitable": true,
-      "Requirement": null,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 9,
+        "RecruitmentNegotiation": "Give Glirmrosa x3"
+      },
       "Chapters": []
     },
     {
       "Path": "WarArc",
-      "IsRecruitable": true,
+      "IsRecruitable": false,
       "Requirement": null,
       "Chapters": []
     },
     {
       "Path": "SalvationArc",
-      "IsRecruitable": true,
+      "IsRecruitable": false,
       "Requirement": null,
       "Chapters": []
     }

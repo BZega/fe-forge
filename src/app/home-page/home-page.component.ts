@@ -1,14 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { skillIconUrl, useFallbackIcon } from '../icon-links';
 import { SkillKey } from '../models/growth.models';
 import { RESOURCE_LINKS, TOOL_LINKS } from '../nav-links';
 import { SPOILER_TIERS, SpoilerService, SpoilerTier } from '../services/spoiler.service';
-import { SupportDialogComponent } from '../support-dialog/support-dialog.component';
+import { KO_FI_USERNAME } from '../support.config';
 
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink, SupportDialogComponent],
+  imports: [RouterLink],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,7 +18,7 @@ export class HomePageComponent {
 
   readonly tools = TOOL_LINKS;
   readonly resources = RESOURCE_LINKS;
-  readonly supportOpen = signal(false);
+  readonly supportUrl = `https://ko-fi.com/${encodeURIComponent(KO_FI_USERNAME)}`;
   readonly useFallbackIcon = useFallbackIcon;
 
   cardIcon(skill: SkillKey): string {

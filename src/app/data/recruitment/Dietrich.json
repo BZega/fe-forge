@@ -1,0 +1,252 @@
+{
+  "UnitId": "Dietrich",
+  "PersonalAbility": {
+    "Name": "Murderous Intent",
+    "Description": "If unit attacks first, grants Crit\u002B5 during combat."
+  },
+  "Bloodmark": [
+    {
+      "Name": "Diadem of the Endless",
+      "Description": "Restores some HP to unit when attacking. Trigger % = 10."
+    }
+  ],
+  "LevelUpPersonalAbilities": [
+    {
+      "Name": "Bestial Impulse",
+      "LevelAcquired": 5,
+      "Description": "After combat, grants Crit\u002B2 until a unit makes a critical."
+    }
+  ],
+  "Blaze": {
+    "BlazeType": {
+      "Type": "Underworld",
+      "Description": "Blaze Gauge increases when in combat with cursed treasures. Burst reduces max HP."
+    },
+    "BlazeAbility": {
+      "Name": "Unyielding",
+      "Description": "Bursts do not decrease max HP."
+    },
+    "BlazeArts": [
+      {
+        "Name": "Moving Shadow",
+        "Description": "Warps up to 3 spaces. After use, unit can attack.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "1-3",
+        "BlazeCost": "1",
+        "HpCost": "15%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Stifling Shadow",
+        "Description": "Warps up to 3 spaces. Then inflicts Immobilize on foes within 2 spaces.",
+        "Atk": "--",
+        "DamageType": "Phys",
+        "Hit": "--",
+        "Crit": "--",
+        "Rng": "0-3",
+        "BlazeCost": "1",
+        "HpCost": "20%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": null
+      },
+      {
+        "Name": "Ruinous Shadow",
+        "Description": "Warps up to 5 spaces. Then deals damage to foes in attack range.",
+        "Atk": "25",
+        "DamageType": "Phys",
+        "Hit": "100",
+        "Crit": "0",
+        "Rng": "0-5",
+        "BlazeCost": "6",
+        "HpCost": "50%",
+        "LevelGained": "--",
+        "EffectiveType": [],
+        "Req": "6 Bars"
+      }
+    ],
+    "ManageBlaze": null,
+    "Source": {
+      "Name": "Ink-Black Wen",
+      "Description": "A cloak blacker than darkness itself. It allows the wearer to stride between shadows. Grants Dex\u002B5.",
+      "StatBonus": {
+        "StatType": "Dex",
+        "Bonus": 5
+      }
+    }
+  },
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": [
+        {
+          "Chapter": 5,
+          "Level": 8,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "DPlus",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "DPlus",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 55,
+            "Mag": 30,
+            "Spd": 50,
+            "Dex": 60,
+            "Def": 40,
+            "Res": 30,
+            "Lck": 50,
+            "Cha": 60
+          },
+          "Stats": {
+            "Hp": 30,
+            "Str": 13,
+            "Mag": 7,
+            "Spd": 12,
+            "Dex": 14,
+            "Def": 8,
+            "Res": 5,
+            "Lck": 11,
+            "Cha": 13,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Bestial Impulse",
+              "Description": "After combat, grants Crit\u002B2 until a unit makes a critical."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 12,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "DPlus",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "DPlus",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 55,
+            "Mag": 30,
+            "Spd": 50,
+            "Dex": 60,
+            "Def": 40,
+            "Res": 30,
+            "Lck": 50,
+            "Cha": 60
+          },
+          "Stats": {
+            "Hp": 32,
+            "Str": 15,
+            "Mag": 8,
+            "Spd": 14,
+            "Dex": 16,
+            "Def": 9,
+            "Res": 6,
+            "Lck": 13,
+            "Cha": 15,
+            "Mov": 4,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Bestial Impulse",
+              "Description": "After combat, grants Crit\u002B2 until a unit makes a critical."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Automatic"
+      },
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    }
+  ]
+}

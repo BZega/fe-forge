@@ -1,0 +1,511 @@
+{
+  "UnitId": "Centurio",
+  "PersonalAbility": {
+    "Name": "Sturdy Corundum",
+    "Description": "For the first combat in enemy\u0027s phase, unit takes half damage."
+  },
+  "Bloodmark": [],
+  "LevelUpPersonalAbilities": [],
+  "Blaze": null,
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": [
+        {
+          "Chapter": 3,
+          "Level": 45,
+          "ClassName": "Armored Knight",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "C",
+            "Axe": "A",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "C",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "A",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Lend Defense",
+                "Description": "Grants Def\u002B2 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 55,
+            "Mag": 20,
+            "Spd": 35,
+            "Dex": 55,
+            "Def": 75,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 35
+          },
+          "Stats": {
+            "Hp": 45,
+            "Str": 28,
+            "Mag": 10,
+            "Spd": 19,
+            "Dex": 25,
+            "Def": 33,
+            "Res": 13,
+            "Lck": 16,
+            "Cha": 19,
+            "Mov": 4,
+            "Bld": 10
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Build",
+              "Description": "Grants Bld\u002B5."
+            },
+            {
+              "Name": "Defense Formation",
+              "Description": "Grants Shld\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Heavy Break\u002B",
+              "Description": "[Armored] Multiplies damage by 2 when attacking. Trigger % = Def \u00F7 2"
+            },
+            {
+              "Name": "Absolute Defense",
+              "Description": "[Armored] Grants Shld\u002B10 when attacked. Trigger % = 10."
+            }
+          ]
+        },
+        {
+          "Chapter": 4,
+          "Level": 45,
+          "ClassName": "Armored Knight",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "C",
+            "Axe": "A",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "C",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "A",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Lend Defense",
+                "Description": "Grants Def\u002B2 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 55,
+            "Mag": 20,
+            "Spd": 35,
+            "Dex": 55,
+            "Def": 75,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 35
+          },
+          "Stats": {
+            "Hp": 45,
+            "Str": 28,
+            "Mag": 10,
+            "Spd": 19,
+            "Dex": 25,
+            "Def": 33,
+            "Res": 13,
+            "Lck": 16,
+            "Cha": 19,
+            "Mov": 4,
+            "Bld": 10
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Build",
+              "Description": "Grants Bld\u002B5."
+            },
+            {
+              "Name": "Defense Formation",
+              "Description": "Grants Shld\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Heavy Break\u002B",
+              "Description": "[Armored] Multiplies damage by 2 when attacking. Trigger % = Def \u00F7 2"
+            },
+            {
+              "Name": "Absolute Defense",
+              "Description": "[Armored] Grants Shld\u002B10 when attacked. Trigger % = 10."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 45,
+          "ClassName": "Armored Knight",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "C",
+            "Axe": "A",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "C",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "A",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Lend Defense",
+                "Description": "Grants Def\u002B2 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 55,
+            "Mag": 20,
+            "Spd": 35,
+            "Dex": 55,
+            "Def": 75,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 35
+          },
+          "Stats": {
+            "Hp": 45,
+            "Str": 28,
+            "Mag": 10,
+            "Spd": 19,
+            "Dex": 25,
+            "Def": 33,
+            "Res": 13,
+            "Lck": 16,
+            "Cha": 19,
+            "Mov": 4,
+            "Bld": 10
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Build",
+              "Description": "Grants Bld\u002B5."
+            },
+            {
+              "Name": "Defense Formation",
+              "Description": "Grants Shld\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Heavy Break\u002B",
+              "Description": "[Armored] Multiplies damage by 2 when attacking. Trigger % = Def \u00F7 2"
+            },
+            {
+              "Name": "Absolute Defense",
+              "Description": "[Armored] Grants Shld\u002B10 when attacked. Trigger % = 10."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 45,
+          "ClassName": "Armored Knight",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "C",
+            "Axe": "A",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "C",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "A",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Lend Defense",
+                "Description": "Grants Def\u002B2 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 55,
+            "Mag": 20,
+            "Spd": 35,
+            "Dex": 55,
+            "Def": 75,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 35
+          },
+          "Stats": {
+            "Hp": 45,
+            "Str": 28,
+            "Mag": 10,
+            "Spd": 19,
+            "Dex": 25,
+            "Def": 33,
+            "Res": 13,
+            "Lck": 16,
+            "Cha": 19,
+            "Mov": 4,
+            "Bld": 10
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Build",
+              "Description": "Grants Bld\u002B5."
+            },
+            {
+              "Name": "Defense Formation",
+              "Description": "Grants Shld\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Heavy Break\u002B",
+              "Description": "[Armored] Multiplies damage by 2 when attacking. Trigger % = Def \u00F7 2"
+            },
+            {
+              "Name": "Absolute Defense",
+              "Description": "[Armored] Grants Shld\u002B10 when attacked. Trigger % = 10."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Complete \u0022Rescue Centurio\u0022. Then speak to him in Dagsion."
+      },
+      "Chapters": [
+        {
+          "Chapter": 2,
+          "Level": 45,
+          "ClassName": "Dreadnought",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "C",
+            "Axe": "B",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "C",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "B",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Bardiche\u002B2",
+                "Description": "An axe with a large blade atop a long handle.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 20,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 9,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  },
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Helm Splitter",
+                "Description": "Effective vs. armored.",
+                "Cost": "3",
+                "SkillType": "Axe",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Crash",
+                "Description": "If unit\u0027s attack hits, inflicts Confusion on foe (trigger % = 5). Cannot make follow-up.",
+                "Cost": "6",
+                "SkillType": "Axe",
+                "Mt": 9,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Lend Defense",
+                "Description": "Grants Def\u002B2 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 60,
+            "Mag": 20,
+            "Spd": 30,
+            "Dex": 55,
+            "Def": 80,
+            "Res": 20,
+            "Lck": 30,
+            "Cha": 35
+          },
+          "Stats": {
+            "Hp": 51,
+            "Str": 33,
+            "Mag": 12,
+            "Spd": 22,
+            "Dex": 31,
+            "Def": 40,
+            "Res": 15,
+            "Lck": 19,
+            "Cha": 22,
+            "Mov": 4,
+            "Bld": 7
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 2",
+              "Description": "When equipped with an axe, grants Hit\u002B5."
+            },
+            {
+              "Name": "Defense Formation",
+              "Description": "Grants Shld\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Heavy Break\u002B",
+              "Description": "[Armored] Multiplies damage by 2 when attacking. Trigger % = Def \u00F7 2"
+            },
+            {
+              "Name": "Absolute Defense",
+              "Description": "[Armored] Grants Shld\u002B10 when attacked. Trigger % = 10."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
