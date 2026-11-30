@@ -1,0 +1,224 @@
+<aside class="roster" aria-label="Battle roster">
+  <header class="roster-header">
+    <div>
+      <h2>Roster</h2>
+      <span class="roster-count">{{ summoned().length }} summoned</span>
+    </div>
+  </header>
+
+  <div class="summon-control">
+    <button type="button" class="summon-button" (click)="summonRandom()">Summon</button>
+  </div>
+  @if (storageError()) {<p class="roster-empty" role="status">{{ storageError() }}</p>}
+
+  <section class="roster-section">
+    <h3>Summoned units <span>{{ summoned().length }}</span></h3>
+    @if (summoned().length) {
+      <ul class="roster-list roster-list--summoned">
+        @for (unit of summoned(); track unit.id) {
+          <li class="roster-entry roster-entry--summoned">
+            <article class="summoned-card" [attr.data-tier]="unit.tier" tabindex="0" [attr.aria-label]="unit.unitName + ', ' + unit.displayClassName + ', ' + unit.tier"
+              title="Ctrl+click for details" (click)="openDetails($event, unit)"
+              (keydown)="openDetailsFromKeyboard($event, unit)">
+              <div class="summoned-card-info">
+                <header class="summoned-card-header">
+                  <strong>{{ unit.unitName }}</strong>
+                  <button type="button" class="remove-button" [attr.aria-label]="'Remove ' + unit.unitName"
+                    title="Remove from roster" (click)="$event.stopPropagation(); removeSummoned(unit.id)">×</button>
+                </header>
+                <div class="summoned-class">
+                  @if (unit.classImage) {
+                    <img [src]="unit.classImage" [alt]="unit.displayClassName" (error)="onImageError($event)" />
+                  }
+                  <span class="summoned-class-label">Current class</span>
+                  <strong>{{ unit.displayClassName }}</strong>
+                </div>
+                <span class="summoned-stat">Max HP <strong>{{ unit.maxHp }}</strong></span>
+                <span class="summoned-level">Lv {{ unit.level }} <span>Next: {{ unit.experience }}/100 EXP</span></span>
+                <span class="summon-tier" [attr.data-tier]="unit.tier">{{ unit.tier }}</span>
+              </div>
+              @if (unit.portrait) {
+                <img class="summoned-portrait" [src]="unit.portrait" [alt]="unit.unitName + ' portrait'"
+                  referrerpolicy="no-referrer" (error)="onImageError($event)" />
+              } @else {
+                <div class="summoned-portrait summoned-portrait--placeholder" aria-hidden="true">{{ unit.unitName.slice(0, 1) }}</div>
+              }
+            </article>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="roster-empty">No units summoned.</p>
+    }
+  </section>
+
+  <section class="roster-section">
+    <h3>Growth Mapper saves <span>{{ savedMapperUnits().length }}</span></h3>
+    @if (savedMapperUnits().length) {
+      <ul class="roster-list">
+        @for (entry of savedMapperUnits(); track entry.id) {
+          <li class="roster-entry">
+            <div class="roster-entry-main">
+              <strong>{{ entry.unitName }}</strong>
+              <span>{{ entry.name }}</span>
+            </div>
+            <button type="button" class="source-summon-button" (click)="summonSaved(entry)">Summon</button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="roster-empty">No saved Growth Mapper units.</p>
+    }
+  </section>
+
+  <section class="roster-section">
+    <h3>Projected stats with actuals <span>{{ projectedActualUnits().length }}</span></h3>
+    @if (projectedActualUnits().length) {
+      <ul class="roster-list">
+        @for (entry of projectedActualUnits(); track entry.id) {
+          <li class="roster-entry">
+            <div class="roster-entry-main">
+              <strong>{{ entry.unitName }}</strong>
+              <span>{{ entry.name }} · {{ entry.detail }}</span>
+            </div>
+            <button type="button" class="source-summon-button" (click)="summonSaved(entry)">Summon</button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="roster-empty">No saved projections with actual stats.</p>
+    }
+  </section>
+</aside>
+
+@if (detailUnit(); as unit) {
+  <div class="unit-details-backdrop" role="presentation" (click)="detailUnit.set(null)" (keydown.escape)="detailUnit.set(null)">
+    <section class="unit-details-dialog" role="dialog" aria-modal="true" [attr.aria-labelledby]="'unit-details-' + unit.id"
+      (click)="$event.stopPropagation()" (keydown)="trapDialogFocus($event)">
+      <header class="unit-details-header">
+        <div>
+          <span class="unit-details-kicker">{{ unit.source }} · {{ unit.tier }}</span>
+          <h2 [id]="'unit-details-' + unit.id">{{ unit.unitName }}</h2>
+        </div>
+        <button type="button" class="unit-details-close" aria-label="Close character details"
+          (click)="detailUnit.set(null)">×</button>
+      </header>
+      <nav class="detail-actions" aria-label="Character detail views">
+        <button type="button" [attr.aria-pressed]="detailView() === 'profile'" (click)="detailView.set('profile')">Profile</button>
+        <button type="button" class="growth-mapper-button" [disabled]="!unit.history"
+          [attr.aria-pressed]="detailView() === 'growth'" (click)="showGrowth()" title="Read-only level-up history">Growth Mapper</button>
+        <button type="button" class="projected-stats-button" [disabled]="!unit.history"
+          [attr.aria-pressed]="detailView() === 'projection'" (click)="detailView.set('projection')" title="Read-only actual-stat comparison">Projected Stats</button>
+      </nav>
+      @if (detailView() === 'profile') {
+      <div class="unit-details-content">
+        <div class="unit-details-identity">
+          @if (unit.portrait) {
+            <img class="unit-details-portrait" [src]="unit.portrait" [alt]="unit.unitName + ' portrait'"
+              referrerpolicy="no-referrer" (error)="onImageError($event)" />
+          }
+          <dl class="unit-details-facts">
+            <div><dt>Current class</dt><dd>
+              @if (unit.classImage) {<img [src]="unit.classImage" [alt]="unit.displayClassName" (error)="onImageError($event)" />}
+              {{ unit.displayClassName }}
+            </dd></div>
+            <div><dt>Max HP</dt><dd>{{ unit.maxHp }}</dd></div>
+            <div><dt>Level</dt><dd>Lv {{ unit.level }}</dd></div>
+            <div><dt>Next level</dt><dd>{{ unit.experience }}/100 EXP</dd></div>
+            <div><dt>Mount</dt><dd>{{ unit.mountName ?? 'None' }}@if (unit.mountBondLevel) { · Bond Lv {{ unit.mountBondLevel }}}</dd></div>
+          </dl>
+        </div>
+        <section class="unit-details-stats" aria-label="Character stats">
+          <h3>Stats</h3>
+          <dl>
+            @for (stat of statKeys; track stat) {
+              <div><dt>{{ statLabels[stat] }}</dt><dd>{{ unit.stats[stat] }}</dd></div>
+            }
+          </dl>
+        </section>
+      </div>
+      <section class="class-progression detail-section" aria-label="Class progression">
+        <h3>Class progression</h3>
+        @if (unit.history || unit.importedProgression.length) {
+          <ol>
+            @for (step of unit.history?.progression ?? unit.importedProgression; track $index) {
+              <li><span>Lv {{ step.fromLevel }}</span><strong>{{ step.className }}</strong>
+                @if (step.mountName) {<span>{{ step.mountName }} · Bond {{ step.bondLevel }}</span>}
+              </li>
+            }
+          </ol>
+        } @else {<p class="roster-empty">No recorded class progression.</p>}
+      </section>
+      } @else if (detailView() === 'growth') {
+        <section class="detail-section growth-view" aria-label="Read-only Growth Mapper">
+          <div class="detail-section-heading"><h3>Growth Mapper</h3><span>Lv {{ unit.history?.startLevel ?? 1 }}–{{ unit.level }} · Read-only</span></div>
+          <div class="detail-table-scroll">
+            <table class="growth-table">
+              <thead><tr><th scope="col">Level</th><th scope="col">Class</th>
+                @for (stat of statKeys; track stat) {<th scope="col">{{ statLabels[stat] }}</th>}
+              </tr></thead>
+              <tbody>
+                <tr class="growth-baseline"><th scope="row">Lv {{ unit.history?.startLevel ?? 1 }}</th><td>Starting stats</td>
+                  @for (stat of statKeys; track stat) {<td>{{ unit.history!.startStats[stat] }}</td>}
+                </tr>
+                @for (row of unit.history!.levels; track row.level) {
+                  <tr [class.selected-row]="selectedGrowthLevel() === row.level">
+                    <th scope="row"><button type="button" [attr.aria-pressed]="selectedGrowthLevel() === row.level"
+                      (click)="selectedGrowthLevel.set(row.level)">Lv {{ row.level }}</button></th>
+                    <td>{{ row.className }}</td>
+                    @for (stat of statKeys; track stat) {
+                      <td [class.stat-gained]="row.gains[stat] > 0" [title]="statLabels[stat] + ': ' + row.stats[stat] + ' · Growth ' + row.growth[stat] + '% · Class floor +' + (row.transitionGains?.[stat] ?? 0)">
+                        {{ row.gains[stat] > 0 ? '+' + row.gains[stat] : '0' }}
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (growthLevel(); as row) {
+            <div class="growth-level-summary"><strong>Lv {{ row.level }} · {{ row.className }}</strong>
+              <span>{{ row.mountName ?? 'Unmounted' }}</span></div>
+            <dl class="level-stat-grid">
+              @for (stat of statKeys; track stat) {
+                <div [class.stat-gained]="row.gains[stat] > 0"><dt>{{ statLabels[stat] }}</dt>
+                  <dd>{{ row.stats[stat] }} <small>+{{ row.gains[stat] }}</small></dd><span>{{ row.growth[stat] }}% growth</span></div>
+              }
+            </dl>
+          } @else {<p class="roster-empty">No level-ups at Lv 1.</p>}
+        </section>
+      } @else {
+        <section class="detail-section projection-view" aria-label="Read-only Projected Stats">
+          <div class="detail-section-heading"><h3>Projected Stats · Lv {{ unit.level }}</h3><span>Read-only</span></div>
+          <div class="projection-rating"><span class="summon-tier" [attr.data-tier]="unit.tier">{{ unit.tier }}</span>
+            <strong>Overall {{ fixed(unit.score) }} SD</strong><span>Typical build baseline · Base stats</span></div>
+          <div class="detail-table-scroll">
+            <table class="projection-table">
+              <thead><tr><th scope="col">Stat</th><th scope="col">Actual</th><th scope="col">Expected</th>
+                <th scope="col">Std. deviation</th><th scope="col">Actual deviation</th><th scope="col">Percentile</th></tr></thead>
+              <tbody>
+                @for (row of unit.comparison; track row.stat) {
+                  <tr [class.selected-row]="selectedProjectionStat() === row.stat">
+                    <th scope="row"><button type="button" [attr.aria-pressed]="selectedProjectionStat() === row.stat"
+                      (click)="selectedProjectionStat.set(row.stat)">{{ statLabels[row.stat] }}</button></th>
+                    <td>{{ row.actual }}</td><td>{{ fixed(row.summary.mean) }}</td><td>{{ fixed(row.summary.sd) }}</td>
+                    <td>{{ fixed(row.zScore) }}{{ row.zScore === null ? '' : ' SD' }}</td><td>{{ fixed(row.percentile) }}%</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (projectionRow(); as row) {
+            <app-stat-histogram [distribution]="row.distribution" [summary]="row.summary"
+              [statLabel]="statLabels[row.stat]" [actual]="row.actual" />
+          }
+          <dl class="tier-scale" aria-label="Tier thresholds in overall standard deviations">
+            <div><dt>Common</dt><dd>&lt; 0.5 SD</dd></div><div><dt>Uncommon</dt><dd>≥ 0.5 SD</dd></div>
+            <div><dt>Rare</dt><dd>≥ 1 SD</dd></div><div><dt>Epic</dt><dd>≥ 1.5 SD</dd></div>
+            <div><dt>Legendary</dt><dd>≥ 2 SD</dd></div><div><dt>Mystic</dt><dd>≥ 3 SD</dd></div>
+          </dl>
+        </section>
+      }
+    </section>
+  </div>
+}

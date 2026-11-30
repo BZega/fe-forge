@@ -7,8 +7,8 @@ Live at [feforge.app](https://feforge.app).
 
 ## Pages
 
-The home page introduces each tool, has an About the Developer section, and opens the
-donation dialog. The nav bar shows the three tools first, then a **Resources** dropdown
+The home page introduces each tool, has an About the Developer section, and links to
+Ko-fi. The nav bar shows the three tools first, then a **Resources** dropdown
 with the reference pages.
 
 ### Tools
@@ -18,6 +18,91 @@ with the reference pages.
 | Growth Mapper | Mark which stats rose on each level up to map a save's fixed growth rolls, then explore exam and reclass branches. Uses the Timeline view exclusively, with Seed RNG roll ranges and saves |
 | Calculator | Stacks unit + class + mount growths; compare any two calculators side by side, using **Change** in the comparison to switch either build's unit, class (and its level), mount or bond level |
 | Projected Stats | Projects a unit's stats to any level across a planned class path, with each stat's average, spread and histogram; compare two builds side by side |
+
+### Battle Simulator Progression
+
+Summons use the shared engine in `src/app/models/class-progression.ts`. All balancing
+values are in `DEFAULT_PROGRESSION_CONFIG`. Tier targets are 5 (Beginner), 20
+(Speciality), 35 (Advanced), 45 (Master), and 60 (Divine). These are soft probability
+targets, not hard level restrictions. At each eligible level-up, promotion is rolled
+independently before lateral/lower reclassing. Each tier's optional `promotion`
+settings configure `startLevel`, `initialChance`, `gateChance`, `guaranteedLevel`,
+and `exponent`; missing values use `promotionDefaults`. Defaults start at 1%, rise
+exponentially to 85% at the gate, and reach 100% two levels later (7/22/37/47/62).
+A successful roll selects only the next eligible tier using the existing weighted
+selector; normal units traverse Beginner, Speciality, Advanced, Master, and Divine
+instead of skipping tiers. A promotion starts the next curve at that level without delaying its
+guaranteed deadline. Overdue or downgraded units can therefore catch up immediately.
+
+If promotion fails, `reclass` settings allow a 2% lateral chance or a 0.1% lower-tier
+chance, with a three-level cooldown after class changes. Gate bonuses no longer
+increase fallback chances. Full-length units with all five legal tiers have at
+least five upward promotions; fixed-class units remain restricted to their class.
+While in a Divine class, promotion stops and reclass probability is a flat 5%
+(`divineReclassChance`) for lateral changes, independent of level and tenure. Earlier
+promotions into the next tier remain possible through the configured windows.
+The weighted pool includes every legal non-Base class except the active class;
+returning to Noble/Commoner has exactly zero probability. Previously used non-Base
+classes remain eligible.
+Every transition requires an RNG success, resets tenure, and can happen through
+level 99. Gender, mount, and fixed-class restrictions remain hard eligibility rules.
+Certification skill ranks are not modeled by this app.
+
+Class selection multiplies the affinity/archetype weights by a separate
+`tierPreference` modifier: `0.8 ^ tiersBehind * exp(-levelsSinceNextGate / 60)`,
+with a positive minimum weight of 0.005 for older non-Base tiers. The appropriate
+tier for the current level keeps weight 1. Future tiers start with weight 0.0001
+and rise exponentially toward their target. Early high-tier promotions permanently
+multiply lower-tier weights by 0.0001; this protection is saved with the unit.
+Actual odds depend on the character, current class, archetype, and alternatives.
+These are conditional class-selection probabilities, not per-level change chances.
+
+Every positive class skill EXP bonus contributes to affinity: each point multiplies
+weight by 1.15 for a boon or 0.8 for a bane; neutral skills multiply by 1. Riding
+favors Horse classes, Flying favors Pegasus/Bau, both favor Ornius, and Heavy Armor
+favors classes with armor proficiency. Personal and class combat growth profiles
+are compared with centered cosine similarity across Str/Mag/Spd/Dex/Def/Res.
+Archetypes modify these shared affinity, growth-fit, and continuity weights;
+Opportunists additionally use per-stat standardized actual growth results.
+Growth happens before class decisions. New classes affect subsequent level-ups;
+first-time certifications apply base stat floors. Class and mount stat modifiers
+remain separate from capped base stats. Battle Simulator projection comparisons and
+rarity use the character's typical-build distribution, not their randomized class path.
+
+Edit `src/app/data/character-baselines.json` to set each character's reference path.
+Every character and variant has an independent list, initially
+`[[5, "Gladiator"], [20, "Myrmidon"], [35, "Shido"], [45, "Swordmaster"], [55, "The Blade"]]`.
+The implicit level-1 class is Noble/Commoner; add a level-1 entry to override it.
+Entries mean a class change after reaching that level: the new class's floors apply
+then, and its growth applies to subsequent level-ups. An optional mount and bond can
+be entered as `[20, "Light Cavalry", "Wild Horse", 5]`; pairs without a mount are
+unmounted. Levels must be unique integers from 1 to 99, and class/mount names must
+match the existing data. Entries are sorted by level automatically.
+The reference template is used literally even for fixed-class characters until you
+customize them; it never overrides the random unit's eligibility or actual history.
+Baseline spreads use personal + baseline class + configured mount growths, first-time
+class floors, and base stat caps. Existing roster stats/history remain unchanged;
+comparisons and rarity recalculate from the current baseline when restored.
+
+The roster stores archetype, separate seeded class/growth RNG cursors, and progression
+history. `levelSummoned(id, targetLevel)` resumes the same engine without adding UI
+controls. Existing roster saves retain their stats/history; imported mapper/projection
+builds retain their source data and do not receive randomized class changes.
+
+Run the development-only bulk simulator after installing project dependencies:
+
+```sh
+npm run simulate:progression -- --count=5000 --seed=42 --level=99 --output=progression-report.json --summary
+```
+
+The JSON report includes promotion levels, class selection counts by character and
+archetype, class-change counts, unconventional-build frequency, and empirical final
+stat histograms, plus class selections at level 75 and in late-game level bands.
+It uses the same data service and engine as summoning, with the full
+spoiler-inclusive data pool. An unconventional build contains a bane proficiency or
+a weapon/combat-role switch after Base; this is a broad diagnostic, not a quality
+judgment. Reports are reproducible and never change balancing parameters. The
+simulator is only a command-line tool under `tools/`, not part of the browser bundle.
 
 ### Resources
 

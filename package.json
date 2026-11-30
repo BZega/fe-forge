@@ -11,6 +11,7 @@
     "watch": "ng build --watch --configuration development",
     "pretest": "node tools/build-recruitment-index.js",
     "test": "ng test",
+    "simulate:progression": "node tools/simulate-class-progression.js",
     "serve:ssr:fe-forge": "node dist/fe-forge/server/server.mjs"
   },
   "private": true,

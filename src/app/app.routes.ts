@@ -37,6 +37,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'battle-simulator',
+    data: { spoilerData: 'builds' },
+    title: 'Battle Simulator',
+    loadComponent: () =>
+      import('./battle-simulator-page/battle-simulator-page.component').then(
+        (m) => m.BattleSimulatorPageComponent,
+      ),
+  },
+  {
     path: 'characters',
     data: { spoilerData: 'units' },
     title: 'Characters',
