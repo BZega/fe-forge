@@ -1,21 +1,25 @@
 <header class="simulator-header">
   <div>
     <h1>Battle Simulator</h1>
-    <p>Assemble a roster from characters and saved builds.</p>
+    <p>Equip summoned characters, summon new units, and prepare for tactical team battles.</p>
   </div>
 </header>
 
-<div class="simulator-layout">
-  <app-battle-roster />
-  <section class="simulator-stage" aria-label="Battle simulator stage">
-    <div class="stage-heading">
-      <h2>Battlefield</h2>
-      <span>{{ 'SETUP' }}</span>
-    </div>
-    <div class="stage-empty">
-      <div class="stage-mark" aria-hidden="true">VS</div>
-      <h3>Ready when you are</h3>
-      <p>Summoned units will appear in the roster.</p>
-    </div>
-  </section>
+<nav class="simulator-tabs" aria-label="Battle simulator sections">
+  <a class="simulator-tab" routerLink="/battle-simulator" routerLinkActive="simulator-tab--active"
+    [routerLinkActiveOptions]="{ exact: true }">
+    Storefront
+  </a>
+  <a class="simulator-tab" routerLink="/battle-simulator/summon" routerLinkActive="simulator-tab--active">
+    Summon
+    <span class="tab-count">{{ roster.summoned().length }}</span>
+  </a>
+  <a class="simulator-tab" routerLink="/battle-simulator/arena" routerLinkActive="simulator-tab--active">
+    Arena
+    <span class="tab-wip">WIP</span>
+  </a>
+</nav>
+
+<div class="simulator-content">
+  <router-outlet />
 </div>

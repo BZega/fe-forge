@@ -1,0 +1,267 @@
+<section class="storefront" aria-label="Character inventory storefront">
+  <header class="storefront-header">
+    <div>
+      <h2>Storefront</h2>
+    </div>
+    <div class="storefront-actions">
+      @if (selectedUnit()) {
+        <app-stat-increase-menu [abilitiesEnabled]="abilities().length > 0" [combatArtsVisible]="true" [combatArtsEnabled]="arts().length > 0"
+          (items)="boostersOpen.set(true)" (inventory)="inventoryOpen.set(true)" (abilities)="openSelection('abilities')"
+          (combatArts)="openSelection('arts')" (assign)="openAssign()" />
+      }
+      <button type="button" class="primary-button" [disabled]="!summoned().length" (click)="openPicker()">
+        {{ selectedUnit() ? 'Change Character' : 'Select Character' }}
+      </button>
+      @if (!summoned().length) {
+        <a class="ghost-button" routerLink="/battle-simulator/summon">Go to Summon</a>
+      }
+    </div>
+  </header>
+
+  @if (selectedUnit(); as unit) {
+    <div class="sheet-title"><h3>{{ unit.unitName }}</h3><span class="tier-tag" [attr.data-tier]="unit.tier">{{ unit.tier }}</span></div>
+    <div class="sheet-grid">
+      <section class="sheet-column identity-column" aria-label="Character stats">
+        <div class="identity-block">
+          <div class="identity-facts">
+            <div class="identity-class">
+              @if (unit.classImage) {<img [src]="unit.classImage" alt="" (error)="onImageError($event)" />}
+              <strong>{{ unit.displayClassName }}</strong>
+            </div>
+            <div class="fact-pair">
+              <div class="fact-hp" [title]="statDetails()?.hp?.title"><span>HP</span><b [class.stat-bonus]="statDetails()?.hp?.boosted">{{ totals()?.hp ?? unit.maxHp }}/ {{ totals()?.hp ?? unit.maxHp }}</b></div>
+              <div class="companions">
+                @if (unit.mountName) {
+                  <span class="companion" tabindex="0" [title]="unit.mountName + (unit.mountBondLevel !== null ? ' · Bond ' + unit.mountBondLevel : '')"
+                    [attr.aria-label]="'Mount: ' + unit.mountName"><img [src]="ridingIcon" alt="" (error)="onImageError($event)" /></span>
+                }
+                @if (battalion(); as assigned) {
+                  <span class="companion" tabindex="0" [class.unusable]="!!unit.mountName"
+                    [title]="assigned.name + (unit.mountName ? ' (bonuses apply only while unmounted)' : '')"
+                    [attr.aria-label]="'Battalion: ' + assigned.name"><img [src]="battalionIcon" alt="" (error)="onImageError($event)" /></span>
+                }
+              </div>
+            </div>
+            <div class="fact-pair">
+              <div class="fact-level"><span class="fact"><span>Lv</span><b>{{ unit.level }}</b></span>
+                <span class="exp-bar" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="unit.experience">
+                  <span [style.width.%]="unit.experience"></span></span></div>
+              <span class="fact fact-next"><span>Next:</span><b>{{ 100 - unit.experience }}</b></span>
+            </div>
+            <div class="fact-pair">
+              <span class="fact"><span>Mov</span><b>{{ 4 + (unitClass()?.bonusStats?.mov ?? 0) + (unit.boosters.mov ?? 0) }}</b></span>
+              <span class="fact" [title]="combatDetails()?.build?.title"><span>Bld</span><b [class.stat-bonus]="combatDetails()?.build?.boosted">{{ bld() }}</b></span>
+            </div>
+          </div>
+          @if (unit.portrait) {<img class="sheet-portrait" [src]="unit.portrait" [alt]="unit.unitName + ' portrait'" referrerpolicy="no-referrer" (error)="onImageError($event)" />}
+        </div>
+        <div class="sheet-heading"><h4>{{ showGrowth() ? 'Growth Rates' : 'Combat Stats' }}</h4>
+          <button type="button" class="small-button growth-toggle" (click)="showGrowth.set(!showGrowth())">{{ showGrowth() ? 'Combat Stats' : 'Growth Rates' }}</button></div>
+        @if (showGrowth()) {
+          <dl class="sheet-stats growth-stats"><div class="growth-hp"><dt>{{ statLabels.hp }}</dt><dd>{{ growth()?.hp ?? 0 }}%</dd></div>
+          @for (stat of sheetStatKeys; track stat) {
+            <div><dt>{{ statLabels[stat] }}</dt><dd>{{ growth()?.[stat] ?? 0 }}%</dd></div>
+          }</dl>
+        } @else {
+          @if (combat(); as stats) {
+            <dl class="sheet-stats combat-stats">
+              <div [title]="combatDetails()?.attack?.title"><dt>{{ !stats.armed ? 'Atk' : stats.mystical ? 'Mys' : 'Phys' }}</dt><dd [class.stat-bonus]="combatDetails()?.attack?.boosted">{{ stats.attack ?? '--' }}</dd></div>
+              <div [title]="combatDetails()?.prt?.title"><dt>Prt</dt><dd [class.stat-bonus]="combatDetails()?.prt?.boosted">{{ stats.prt }}</dd></div>
+              <div [title]="combatDetails()?.attackSpeed?.title"><dt>AS</dt><dd [class.stat-bonus]="combatDetails()?.attackSpeed?.boosted">{{ stats.attackSpeed }}</dd></div>
+              <div [title]="combatDetails()?.rsl?.title"><dt>Rsl</dt><dd [class.stat-bonus]="combatDetails()?.rsl?.boosted">{{ stats.rsl }}</dd></div>
+              <div [title]="combatDetails()?.hit?.title"><dt>Hit</dt><dd [class.stat-bonus]="combatDetails()?.hit?.boosted">{{ stats.hit ?? '--' }}</dd></div>
+              <div [title]="combatDetails()?.avo?.title"><dt>Avo</dt><dd [class.stat-bonus]="combatDetails()?.avo?.boosted">{{ stats.avo }}</dd></div>
+              <div [title]="combatDetails()?.crit?.title"><dt>Crit</dt><dd [class.stat-bonus]="combatDetails()?.crit?.boosted">{{ stats.crit ?? '--' }}</dd></div>
+              <div [title]="combatDetails()?.ddg?.title"><dt>Ddg</dt><dd [class.stat-bonus]="combatDetails()?.ddg?.boosted">{{ stats.ddg }}</dd></div>
+              <div><dt>Rng</dt><dd>{{ stats.range }}</dd></div>
+              <div><dt>Wt</dt><dd>{{ stats.weight }}</dd></div>
+            </dl>
+          }
+        }
+        <div class="sheet-heading"><h4>Basic Stats</h4><span class="column-label" [title]="combatDetails()?.rating?.title">Rating <b [class.stat-bonus]="combatDetails()?.rating?.boosted">{{ combat()?.rating ?? 0 }}</b></span></div>
+        <dl class="sheet-stats basic-stats">@for (stat of sheetStatKeys; track stat) {
+          <div [title]="statDetails()?.[stat]?.title"><dt>{{ statLabels[stat] }}</dt><dd [class.stat-bonus]="statDetails()?.[stat]?.boosted">
+            {{ totals()?.[stat] ?? unit.stats[stat] }}</dd></div>
+        }</dl>
+      </section>
+
+      <section class="sheet-column inventory-column" aria-label="Inventory and magic">
+        <div class="sheet-heading"><h4>Equipped</h4><span class="column-label">Durability</span></div>
+        @if (equippedWeapon(unit); as weapon) {
+          <div class="sheet-row">
+            <span class="icon-slot">@if (item(weapon); as equipped) {@if (itemIcon(equipped); as icon) {<img [src]="icon" alt="" (error)="onImageError($event)" />}}</span>
+            <span>{{ weapon }}</span><small>{{ item(weapon)?.Durability }}</small>
+          </div>
+        } @else {<div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>}
+        <div class="sheet-heading"><h4>{{ middleView() === 'items' ? 'Items' : 'Magic' }}</h4>
+          <div class="segments" aria-label="Inventory view">
+            <button type="button" [class.active]="middleView() === 'items'" (click)="middleView.set('items')">Items</button>
+            <button type="button" [class.active]="middleView() === 'magic'" (click)="middleView.set('magic')">Magic</button>
+          </div></div>
+        @if (middleView() === 'items') {
+          @for (name of unit.inventory; track $index; let index = $index) {
+            @if (item(name); as owned) {
+              <div class="sheet-row item-row" [class.unusable]="!usable(owned)">
+                <button type="button" class="item-action" [disabled]="!usable(owned)" (click)="toggleItem(index)"
+                  [title]="usable(owned) ? 'Equip or unequip ' + name : 'Current class cannot equip this weapon'">
+                  <span class="icon-slot">
+                    @if (itemIcon(owned); as icon) {<img [src]="icon" alt="" (error)="onImageError($event)" />}
+                    @if (itemIsEquipped(unit, name, index)) {<span class="equipped-mark" aria-label="Equipped">E</span>}
+                  </span>
+                  <span>{{ name }}</span><small>{{ owned.Durability }}</small>
+                </button>
+                <button type="button" class="icon-action" [attr.aria-label]="'Remove ' + name" title="Remove item" (click)="removeItem(index)">×</button>
+              </div>
+            }
+          }
+          @for (slot of inventorySlots.slice(unit.inventory.length); track slot) {<div class="sheet-row"><span class="empty-box"></span></div>}
+        } @else {
+          <div class="subheading">Attack Magic</div>
+          @for (spell of attackMagic(); track spell.name) {
+            <button type="button" class="sheet-row magic-row" [class.unusable]="!spell.usable" [disabled]="!spell.usable" (click)="equipMagic(spell.name)" [title]="spell.description">
+              <span class="icon-slot">@if (itemIcon(spell.item); as icon) {<img [src]="icon" alt="" (error)="onImageError($event)" />}
+                @if (unit.equippedMagic === spell.name) {<span class="equipped-mark" aria-label="Equipped">E</span>}</span>
+              <span>{{ spell.name }}</span><small>{{ spell.item.Durability }}</small>
+            </button>
+          } @empty {<p class="sheet-empty">No attack magic</p>}
+          <div class="subheading">Assist Magic</div>
+          @for (spell of assistMagic(); track spell.name) {<div class="sheet-row" [class.unusable]="!spell.usable" [title]="spell.description">
+            <span class="icon-slot">@if (itemIcon(spell.item); as icon) {<img [src]="icon" alt="" (error)="onImageError($event)" />}</span>
+            <span>{{ spell.name }}</span><small>{{ spell.item.Durability }}</small></div>}
+          @empty {<p class="sheet-empty">No assist magic</p>}
+        }
+        <div class="sheet-heading"><h4>Bloodmark</h4></div>
+        @for (mark of bloodmarks(); track mark.name) {<div class="sheet-row" [title]="mark.description">
+          <span class="icon-slot"><img [src]="abilityIconUrl(mark.name)" alt="" (error)="onImageError($event)" /></span><span>{{ mark.name }}</span></div>}
+        @empty {<div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>}
+      </section>
+
+      <section class="sheet-column ability-column" aria-label="Abilities and combat arts">
+        <div class="sheet-heading"><h4>Personal Ability</h4></div>
+        @if (personalAbility(); as personal) {<div class="sheet-row ability-row" [title]="personal.description">
+          <span class="icon-slot"><img [src]="abilityIconUrl(personal.name)" alt="" (error)="onImageError($event)" /></span><span>{{ personal.name }}</span></div>}
+        @else {<div class="sheet-row"><span class="empty-box"></span></div>}
+        <div class="sheet-heading"><h4>Class Abilities</h4></div>
+        @for (slot of classSlots; track slot) {
+          @if (classAbilities()[slot]; as ability) {<div class="sheet-row ability-row" [title]="ability.description">
+            <span class="icon-slot"><img [src]="abilityIconUrl(ability.name)" alt="" (error)="onImageError($event)" /></span><span>{{ ability.name }}</span></div>}
+          @else {<div class="sheet-row"><span class="empty-box"></span></div>}
+        }
+        <div class="sheet-heading"><h4>{{ rightView() === 'abilities' ? 'Equipped Abilities' : 'Combat Arts' }}</h4>
+          <div class="segments" aria-label="Ability view"><button type="button" [class.active]="rightView() === 'abilities'" (click)="rightView.set('abilities')">Abilities</button>
+            <button type="button" [class.active]="rightView() === 'arts'" (click)="rightView.set('arts')">Combat Arts</button></div></div>
+        @if (rightView() === 'abilities') {
+          @for (slot of abilitySlots; track slot) {
+            @if (unit.abilities[slot]; as name) {<div class="sheet-row ability-row">
+              <span class="icon-slot"><img [src]="abilityIconUrl(name)" alt="" (error)="onImageError($event)" /></span><span>{{ name }}</span></div>}
+            @else {<div class="sheet-row"><span class="empty-box"></span></div>}
+          }
+        } @else {
+          @for (slot of artSlots(); track slot) {
+            @if (unit.combatArts[slot]; as name) {<div class="sheet-row ability-row">
+              <span class="icon-slot"><img [src]="abilityIconUrl(name)" alt="" (error)="onImageError($event)" /></span><span>{{ name }}</span></div>}
+            @else {<div class="sheet-row"><span class="empty-box"></span></div>}
+          }
+        }
+        <div class="sheet-heading"><h4>Mounted Ability</h4></div>
+        <div class="sheet-row"><span class="empty-box"></span></div>
+      </section>
+    </div>
+  } @else {
+    <div class="storefront-empty">
+      @if (summoned().length) {
+        <h3>No character selected</h3>
+        <button type="button" class="primary-button" (click)="openPicker()">Select Character</button>
+      } @else {
+        <h3>No summoned characters yet</h3>
+        <a class="primary-button" routerLink="/battle-simulator/summon">Go to Summon</a>
+      }
+    </div>
+  }
+</section>
+
+@if (pickerOpen()) {
+  <div class="picker-backdrop" role="presentation" (click)="closePicker()">
+    <section class="picker-modal" role="dialog" aria-modal="true" aria-labelledby="character-picker-title"
+      (click)="$event.stopPropagation()">
+      <header class="picker-header">
+        <div>
+          <span class="picker-kicker">Storefront</span>
+          <h2 id="character-picker-title">Select a Summoned Character</h2>
+        </div>
+        <button type="button" class="picker-close" aria-label="Close character selector" (click)="closePicker()">×</button>
+      </header>
+
+      <div class="picker-toolbar">
+        <input type="search" class="picker-search" placeholder="Filter by name, class, or tier…"
+          aria-label="Filter summoned characters"
+          [value]="pickerQuery()" (input)="pickerQuery.set($any($event.target).value)" />
+        <span class="picker-count">{{ filteredUnits().length }} shown</span>
+      </div>
+
+      <div class="picker-scroll">
+        @if (filteredUnits().length) {
+          <ul class="picker-grid">
+            @for (unit of filteredUnits(); track unit.characterOid) {
+              <li>
+                <button type="button" class="picker-card" [attr.data-tier]="unit.tier"
+                  [class.picker-card--selected]="selectedOid() === unit.characterOid"
+                  (click)="selectUnit(unit)">
+                  <div class="picker-card-info">
+                    <strong>{{ unit.unitName }}</strong>
+                    <span class="picker-class">
+                      @if (unit.classImage) {
+                        <img [src]="unit.classImage" [alt]="unit.displayClassName" (error)="onImageError($event)" />
+                      }
+                      {{ unit.displayClassName }}
+                    </span>
+                    <span class="picker-meta">Lv {{ unit.level }} · HP {{ unit.maxHp }} · {{ unit.inventory.length }}/6 items</span>
+                    <span class="tier-tag" [attr.data-tier]="unit.tier">{{ unit.tier }}</span>
+                  </div>
+                  @if (unit.portrait) {
+                    <img class="picker-portrait" [src]="unit.portrait" [alt]="unit.unitName + ' portrait'"
+                      referrerpolicy="no-referrer" (error)="onImageError($event)" />
+                  } @else {
+                    <div class="picker-portrait picker-portrait--placeholder" aria-hidden="true">{{ unit.unitName.slice(0, 1) }}</div>
+                  }
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="picker-empty">No summoned characters match your filter.</p>
+        }
+      </div>
+    </section>
+  </div>
+}
+
+@if (inventoryOpen()) {
+  <app-equipment-dialog eyebrow="Battle Simulator" [items]="inventoryItems" (confirmed)="addItem($event)" (closed)="inventoryOpen.set(false)" />
+}
+@if (mountOpen()) {
+  <app-picker-dialog title="Assign Mount" eyebrow="Battle Simulator" context="Mounted classes use a mount instead of a battalion."
+    [groups]="mountGroups()" [max]="1" [selected]="selectedUnit()?.mountName ? [selectedUnit()!.mountName!] : []"
+    (confirmed)="assignMount($event)" (closed)="mountOpen.set(false)" />
+}
+@if (battalionOpen()) {
+  <app-battalion-dialog eyebrow="Battle Simulator" [battalions]="battalions()" [selected]="battalion()"
+    (confirmed)="assignBattalion($event)" (closed)="battalionOpen.set(false)" />
+}
+@if (selectionDialog(); as kind) {
+  <app-picker-dialog [title]="kind === 'arts' ? 'Combat Arts' : 'Abilities'" eyebrow="Battle Simulator"
+    [groups]="selectionGroups()" [tabs]="kind === 'arts' ? artTabs() : []" [allTab]="kind === 'arts' ? 'ALL' : null" [max]="kind === 'arts' ? artLimit() : 5"
+    [selected]="kind === 'arts' ? (selectedUnit()?.combatArts ?? []) : (selectedUnit()?.abilities ?? [])"
+    (confirmed)="confirmSelection($event)" (closed)="selectionDialog.set(null)" />
+}
+@if (boostersOpen() && selectedUnit(); as unit) {
+  <div class="picker-backdrop" (click)="boostersOpen.set(false)">
+    <section class="picker-modal booster-modal" role="dialog" aria-modal="true" aria-label="Stat boosters" (click)="$event.stopPropagation()">
+      <header class="picker-header"><h2>Stat Boosters</h2><button type="button" class="picker-close" aria-label="Close" (click)="boostersOpen.set(false)">×</button></header>
+      <div class="picker-scroll">@for (booster of boosters; track booster.key) {
+        <div class="booster-row"><span>{{ booster.name }} <small>+{{ booster.amount }} {{ booster.stat }} · {{ unit.boosters[booster.key] ?? 0 }}/{{ booster.max }}</small></span>
+          <button type="button" class="small-button" [disabled]="!canBuyBooster() || (unit.boosters[booster.key] ?? 0) >= booster.max" (click)="buyBooster(booster.key)">Buy · 10000G</button></div>
+      }</div>
+    </section>
+  </div>
+}

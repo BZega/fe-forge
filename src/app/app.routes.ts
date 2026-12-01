@@ -44,6 +44,33 @@ export const routes: Routes = [
       import('./battle-simulator-page/battle-simulator-page.component').then(
         (m) => m.BattleSimulatorPageComponent,
       ),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'Battle Simulator · Storefront',
+        loadComponent: () =>
+          import('./battle-storefront/battle-storefront.component').then(
+            (m) => m.BattleStorefrontComponent,
+          ),
+      },
+      {
+        path: 'summon',
+        title: 'Battle Simulator · Summon',
+        loadComponent: () =>
+          import('./battle-roster/battle-roster.component').then(
+            (m) => m.BattleRosterComponent,
+          ),
+      },
+      // {
+      //   path: 'arena',
+      //   title: 'Battle Simulator · Arena',
+      //   loadComponent: () =>
+      //     import('./battle-arena/battle-arena.component').then(
+      //       (m) => m.BattleArenaComponent,
+      //     ),
+      // },
+    ],
   },
   {
     path: 'characters',

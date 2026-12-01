@@ -63,10 +63,11 @@ export interface PersonalBonus {
   fromLevel: number;
   boosts: Partial<Record<AbilityBonusStatKey, number>>;
   weaponBoosts?: StatBoostAbility['weaponBoosts'];
+  attackOnly?: boolean;
 }
 
 const PERSONAL_BONUSES: Readonly<Record<string, readonly PersonalBonus[]>> = {
-  Majide: [{ name: 'Hellbent Axe', description: 'When equipped with an axe, grants Atk+3.', fromLevel: 1, boosts: {}, weaponBoosts: { axe: { str: 3 } } }],
+  Majide: [{ name: 'Hellbent Axe', description: 'When equipped with an axe, grants Atk+3.', fromLevel: 1, boosts: {}, weaponBoosts: { axe: { str: 3 } }, attackOnly: true }],
   Orchel: [{ name: 'Solid and Sturdy', description: 'Grants Def+5. Unit is armored. Cannot change to cavalry or flying.', fromLevel: 1, boosts: { def: 5 } }],
   Talimun: [{ name: 'Swashbuckler’s Luck', description: 'Grants Lck+3.', fromLevel: 1, boosts: { lck: 3 } }],
 };
@@ -94,6 +95,7 @@ export interface InGameGear {
   abilities: readonly StatBoostAbility[];
   weapon: WeaponKey | null;
   battalion: Battalion | null;
+  excludeAttackOnlyPersonal?: boolean;
 }
 
 export const NO_GEAR: InGameGear = { abilities: [], weapon: null, battalion: null };
@@ -172,7 +174,7 @@ export function inGameBonus(
     abilityBoosts(abilitiesAt(gear.abilities, level), weapon),
     toGrowth(unitClass === null || mounted ? null : gear.battalion),
     blazeBonusOf(unitName),
-    abilityBoosts(personalBonusesAt(unitName, level), weapon),
+    abilityBoosts(personalBonusesAt(unitName, level).filter((bonus) => !gear.excludeAttackOnlyPersonal || !bonus.attackOnly), weapon),
   );
   const result = toGrowth(unitClass?.bonusStats ?? null);
 

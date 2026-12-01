@@ -1,0 +1,36 @@
+<section class="arena" aria-label="Battle arena work in progress">
+  <header class="arena-header">
+    <div>
+      <h2>Battle Arena</h2>
+      <p>Team battle simulator — deploy summoned squads across a tactical grid.</p>
+    </div>
+    <span class="arena-badge">Work in Progress</span>
+  </header>
+
+  <div class="arena-stage">
+    <div class="arena-legend" aria-label="Deployment zones">
+      <span class="legend-item legend-item--enemy">Opposing Squad</span>
+      <span class="legend-item legend-item--neutral">Contested Field</span>
+      <span class="legend-item legend-item--ally">Your Squad</span>
+    </div>
+
+    <div class="chessboard-wrap">
+      <div class="chessboard" role="grid" aria-label="8 by 8 tactical battle board preview">
+        @for (tile of tiles; track tile.id) {
+          <div class="tile" role="gridcell"
+            [class.tile--dark]="tile.dark"
+            [class.tile--light]="!tile.dark"
+            [class.tile--ally]="tile.zone === 'ally'"
+            [class.tile--enemy]="tile.zone === 'enemy'"
+            [attr.aria-label]="tile.coord">
+            <span class="tile-coord" aria-hidden="true">{{ tile.coord }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <p class="arena-note">
+      Squad deployment, turn order, combat calculations, and arena experience/level-ups are coming soon.
+    </p>
+  </div>
+</section>

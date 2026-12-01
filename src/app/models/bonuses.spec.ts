@@ -4,6 +4,13 @@ import { abilitiesFor, StatBoostAbility } from './growth.models';
 import abilities from '../data/stat-boost-abilities.json';
 
 describe('Blaze source bonuses', () => {
+  it('can exclude attack-only personal bonuses without excluding actual stat bonuses', () => {
+    const gear = { ...NO_GEAR, equipment: ['Iron Axe'] };
+    const withAttack = inGameBonus('Majide', 1, null, null, null, gear);
+    const beforeBattle = inGameBonus('Majide', 1, null, null, null, { ...gear, excludeAttackOnlyPersonal: true });
+    expect(withAttack.str - beforeBattle.str).toBe(3);
+  });
+
   it('uses the structured source bonus rather than the legacy fallback and applies it once', () => {
     const source = cai.Blaze.Source.StatBonus;
     const original = source.Bonus;

@@ -23,91 +23,65 @@
   }
 }
 
-.simulator-layout {
-  display: grid;
-  grid-template-columns: minmax(17rem, 23rem) minmax(0, 1fr);
-  align-items: start;
-  gap: 1rem;
-}
-
-.simulator-stage {
-  min-width: 0;
-  min-height: 34rem;
-  overflow: hidden;
-  border: 1px solid var(--panel-border);
-  border-radius: 8px;
-  background: var(--panel);
-}
-
-.stage-heading {
+.simulator-tabs {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 3.25rem;
-  padding: 0 1rem;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--panel-border);
+}
 
-  h2 {
-    margin: 0;
-    font-size: 0.95rem;
-  }
+.simulator-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.35rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
 
-  span {
+  &:hover {
+    border-color: var(--gold-line);
     color: var(--accent);
-    font-size: 0.68rem;
-    font-weight: 700;
   }
 }
 
-.stage-empty {
-  display: grid;
-  min-height: 30rem;
-  align-content: center;
-  justify-items: center;
-  padding: 2rem;
-  text-align: center;
-
-  h3 {
-    margin: 0.8rem 0 0;
-    font-size: 1rem;
-  }
-
-  p {
-    margin: 0.4rem 0 0;
-    max-width: 28rem;
-    color: var(--text);
-    font-size: 0.85rem;
-    opacity: 0.68;
-  }
-}
-
-.stage-mark {
-  display: grid;
-  width: 4rem;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid var(--gold-line);
-  border-radius: 50%;
+.simulator-tab--active {
+  border-color: var(--gold-line);
+  background: rgb(239 197 98 / 12%);
   color: var(--accent);
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 800;
+}
+
+.tab-count,
+.tab-wip {
+  padding: 0.08rem 0.38rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tab-count {
+  background: rgb(255 255 255 / 10%);
+}
+
+.tab-wip {
+  border: 1px solid var(--gold-line);
+  color: var(--accent);
+}
+
+.simulator-content {
+  min-width: 0;
 }
 
 @media (max-width: 760px) {
   :host {
     padding: 1rem 0.75rem 1.5rem;
-  }
-
-  .simulator-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .simulator-stage {
-    min-height: 20rem;
-  }
-
-  .stage-empty {
-    min-height: 16rem;
   }
 }

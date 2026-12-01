@@ -64,6 +64,7 @@ describe('CharacterPageComponent recruitment', () => {
       unitName: unit.name,
       personalAbility: { name: 'Zhu Ming', description: 'Hit+10.' },
       bloodmark: { name: 'Diadem', description: 'Hit+20.' },
+      bloodmarks: [{ name: 'Diadem', description: 'Hit+20.' }],
       levelUpAbilities: [{ name: 'Amplify Magic', description: 'Atk+4.', level: 50 }],
       blaze: null,
       routes: [

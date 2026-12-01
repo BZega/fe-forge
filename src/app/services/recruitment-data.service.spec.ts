@@ -27,6 +27,9 @@ describe('RecruitmentDataService', () => {
 
       expect(unit.personalAbility?.name ?? null).toBe(file.PersonalAbility?.Name ?? null);
       expect(unit.bloodmark?.name ?? null).toBe(file.Bloodmark?.Name ?? null);
+      const marks = file.Bloodmark as unknown;
+      expect(unit.bloodmarks.map((mark) => mark.name))
+        .toEqual((Array.isArray(marks) ? marks : marks ? [marks] : []).map((mark: { Name: string }) => mark.Name));
       expect(unit.levelUpAbilities.map((ability) => ability.level)).toEqual(
         (file.LevelUpPersonalAbilities ?? []).map((ability) => ability.LevelAcquired).sort((a, b) => a - b),
       );

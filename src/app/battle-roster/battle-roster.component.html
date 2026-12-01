@@ -1,23 +1,38 @@
-<aside class="roster" aria-label="Battle roster">
+<section class="roster" aria-label="Summon characters">
   <header class="roster-header">
     <div>
-      <h2>Roster</h2>
-      <span class="roster-count">{{ summoned().length }} summoned</span>
+      <h2>Summon</h2>
+      <span class="roster-count">
+        {{ savedCount() }}/{{ maxSaved }} saved
+        @if (sessionCount() > 0) {
+          · {{ sessionCount() }}/{{ maxSession }} session-only (cleared on refresh)
+        }
+      </span>
     </div>
+    <button type="button" class="summon-button" [disabled]="!canSummon()" (click)="summonRandom()">
+      {{ atCapacity() ? 'Roster Full' : 'Summon' }}
+    </button>
   </header>
 
-  <div class="summon-control">
-    <button type="button" class="summon-button" (click)="summonRandom()">Summon</button>
-  </div>
+  @if (atCapacity()) {
+    <p class="roster-notice" role="status">
+      Roster capacity reached ({{ maxSaved }} saved + {{ maxSession }} session-only). Remove a character to summon more.
+    </p>
+  } @else if (savedCount() >= maxSaved) {
+    <p class="roster-notice" role="status">
+      Saved storage is full ({{ maxSaved }}/{{ maxSaved }}). Up to {{ maxSession }} additional summons are kept for this session only and erased on page refresh.
+    </p>
+  }
   @if (storageError()) {<p class="roster-empty" role="status">{{ storageError() }}</p>}
 
   <section class="roster-section">
-    <h3>Summoned units <span>{{ summoned().length }}</span></h3>
+    <h3>Summoned units <span>{{ summoned().length }}/{{ maxTotal }}</span></h3>
     @if (summoned().length) {
       <ul class="roster-list roster-list--summoned">
-        @for (unit of summoned(); track unit.id) {
+        @for (unit of summoned(); track unit.characterOid) {
           <li class="roster-entry roster-entry--summoned">
-            <article class="summoned-card" [attr.data-tier]="unit.tier" tabindex="0" [attr.aria-label]="unit.unitName + ', ' + unit.displayClassName + ', ' + unit.tier"
+            <article class="summoned-card" [attr.data-tier]="unit.tier" tabindex="0"
+              [attr.aria-label]="unit.unitName + ', ' + unit.displayClassName + ', ' + unit.tier"
               title="Ctrl+click for details" (click)="openDetails($event, unit)"
               (keydown)="openDetailsFromKeyboard($event, unit)">
               <div class="summoned-card-info">
@@ -35,7 +50,12 @@
                 </div>
                 <span class="summoned-stat">Max HP <strong>{{ unit.maxHp }}</strong></span>
                 <span class="summoned-level">Lv {{ unit.level }} <span>Next: {{ unit.experience }}/100 EXP</span></span>
-                <span class="summon-tier" [attr.data-tier]="unit.tier">{{ unit.tier }}</span>
+                <div class="summoned-badges">
+                  <span class="summon-tier" [attr.data-tier]="unit.tier">{{ unit.tier }}</span>
+                  @if (unit.sessionOnly) {
+                    <span class="session-badge" title="Not saved to browser storage; erased on page refresh">Session only</span>
+                  }
+                </div>
               </div>
               @if (unit.portrait) {
                 <img class="summoned-portrait" [src]="unit.portrait" [alt]="unit.unitName + ' portrait'"
@@ -48,51 +68,13 @@
         }
       </ul>
     } @else {
-      <p class="roster-empty">No units summoned.</p>
+      <p class="roster-empty">No units summoned yet. Click Summon to roll a character.</p>
     }
   </section>
-
-  <section class="roster-section">
-    <h3>Growth Mapper saves <span>{{ savedMapperUnits().length }}</span></h3>
-    @if (savedMapperUnits().length) {
-      <ul class="roster-list">
-        @for (entry of savedMapperUnits(); track entry.id) {
-          <li class="roster-entry">
-            <div class="roster-entry-main">
-              <strong>{{ entry.unitName }}</strong>
-              <span>{{ entry.name }}</span>
-            </div>
-            <button type="button" class="source-summon-button" (click)="summonSaved(entry)">Summon</button>
-          </li>
-        }
-      </ul>
-    } @else {
-      <p class="roster-empty">No saved Growth Mapper units.</p>
-    }
-  </section>
-
-  <section class="roster-section">
-    <h3>Projected stats with actuals <span>{{ projectedActualUnits().length }}</span></h3>
-    @if (projectedActualUnits().length) {
-      <ul class="roster-list">
-        @for (entry of projectedActualUnits(); track entry.id) {
-          <li class="roster-entry">
-            <div class="roster-entry-main">
-              <strong>{{ entry.unitName }}</strong>
-              <span>{{ entry.name }} · {{ entry.detail }}</span>
-            </div>
-            <button type="button" class="source-summon-button" (click)="summonSaved(entry)">Summon</button>
-          </li>
-        }
-      </ul>
-    } @else {
-      <p class="roster-empty">No saved projections with actual stats.</p>
-    }
-  </section>
-</aside>
+</section>
 
 @if (detailUnit(); as unit) {
-  <div class="unit-details-backdrop" role="presentation" (click)="detailUnit.set(null)" (keydown.escape)="detailUnit.set(null)">
+  <div class="unit-details-backdrop" role="presentation" (click)="closeDetails()" (keydown.escape)="closeDetails()">
     <section class="unit-details-dialog" role="dialog" aria-modal="true" [attr.aria-labelledby]="'unit-details-' + unit.id"
       (click)="$event.stopPropagation()" (keydown)="trapDialogFocus($event)">
       <header class="unit-details-header">
@@ -101,7 +83,7 @@
           <h2 [id]="'unit-details-' + unit.id">{{ unit.unitName }}</h2>
         </div>
         <button type="button" class="unit-details-close" aria-label="Close character details"
-          (click)="detailUnit.set(null)">×</button>
+          (click)="closeDetails()">×</button>
       </header>
       <nav class="detail-actions" aria-label="Character detail views">
         <button type="button" [attr.aria-pressed]="detailView() === 'profile'" (click)="detailView.set('profile')">Profile</button>
@@ -139,9 +121,9 @@
       </div>
       <section class="class-progression detail-section" aria-label="Class progression">
         <h3>Class progression</h3>
-        @if (unit.history || unit.importedProgression.length) {
+        @if (unit.history; as history) {
           <ol>
-            @for (step of unit.history?.progression ?? unit.importedProgression; track $index) {
+            @for (step of history.progression; track $index) {
               <li><span>Lv {{ step.fromLevel }}</span><strong>{{ step.className }}</strong>
                 @if (step.mountName) {<span>{{ step.mountName }} · Bond {{ step.bondLevel }}</span>}
               </li>

@@ -166,6 +166,7 @@ export interface UnitRecruitment {
   unitName: string;
   personalAbility: Ability | null;
   bloodmark: Ability | null;
+  bloodmarks: readonly Ability[];
   levelUpAbilities: readonly LevelUpAbility[];
   blaze: BlazeInfo | null;
   routes: readonly RecruitmentRoute[];

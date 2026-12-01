@@ -115,6 +115,7 @@ function toRecruitment(file: RawRecruitment): UnitRecruitment {
     unitName: file.UnitId,
     personalAbility: toAbility(file.PersonalAbility),
     bloodmark: toAbility(file.Bloodmark),
+    bloodmarks: toAbilities(file.Bloodmark as unknown),
     levelUpAbilities: (file.LevelUpPersonalAbilities ?? [])
       .map((ability) => ({ ...toAbility(ability)!, level: ability.LevelAcquired }))
       .sort((a, b) => a.level - b.level),
@@ -253,6 +254,11 @@ function toAbility(ability: RawAbility | readonly unknown[] | null | undefined):
   return ability && !Array.isArray(ability) && (ability as RawAbility).Name
     ? { name: (ability as RawAbility).Name, description: (ability as RawAbility).Description }
     : null;
+}
+
+function toAbilities(value: unknown): { name: string; description: string }[] {
+  const entries = Array.isArray(value) ? value : [value];
+  return entries.map((entry) => toAbility(entry as RawAbility | null)).filter((entry) => entry !== null);
 }
 
 function skillRank(skill: unknown): string {

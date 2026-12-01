@@ -13,6 +13,10 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, i
         <button type="button" (click)="menu.open = false; inventory.emit()">Inventory</button>
         <button type="button" [disabled]="!abilitiesEnabled()" [title]="abilitiesEnabled() ? '' : 'No stat-boosting abilities available'"
           (click)="menu.open = false; abilities.emit()">Abilities</button>
+        @if (combatArtsVisible()) {
+          <button type="button" [disabled]="!combatArtsEnabled()" [title]="combatArtsEnabled() ? '' : 'No combat arts available'"
+            (click)="menu.open = false; combatArts.emit()">Combat Arts</button>
+        }
         <button type="button" (click)="menu.open = false; assign.emit()">Assign</button>
       </div>
     </details>
@@ -23,6 +27,9 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, i
 export class StatIncreaseMenuComponent {
   private readonly host = inject(ElementRef<HTMLElement>);
   readonly abilitiesEnabled = input(true);
+  readonly combatArtsVisible = input(false);
+  readonly combatArtsEnabled = input(true);
+  readonly combatArts = output<void>();
   readonly items = output<void>();
   readonly inventory = output<void>();
   readonly abilities = output<void>();

@@ -1,0 +1,150 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.arena {
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.arena-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--panel-border);
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    font-size: 0.82rem;
+    opacity: 0.72;
+  }
+}
+
+.arena-badge {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.arena-stage {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1rem 1.5rem;
+}
+
+.arena-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+  font-size: 0.76rem;
+  opacity: 0.85;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  &::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    border: 1px solid var(--panel-border);
+  }
+}
+
+.legend-item--enemy::before {
+  background: rgb(220 92 92 / 38%);
+}
+
+.legend-item--neutral::before {
+  background: rgb(255 255 255 / 12%);
+}
+
+.legend-item--ally::before {
+  background: rgb(92 178 220 / 38%);
+}
+
+.chessboard-wrap {
+  width: min(32rem, 100%);
+  padding: 0.5rem;
+  border: 2px solid var(--gold-line);
+  border-radius: 8px;
+  background: rgb(0 0 0 / 28%);
+}
+
+.chessboard {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1;
+  border: 1px solid var(--panel-border);
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0.2rem;
+  aspect-ratio: 1;
+}
+
+.tile--light {
+  background: rgb(245 232 204 / 15%);
+}
+
+.tile--dark {
+  background: rgb(14 31 35 / 72%);
+}
+
+.tile--enemy.tile--light {
+  background: rgb(220 92 92 / 24%);
+}
+
+.tile--enemy.tile--dark {
+  background: rgb(140 42 42 / 42%);
+}
+
+.tile--ally.tile--light {
+  background: rgb(92 178 220 / 24%);
+}
+
+.tile--ally.tile--dark {
+  background: rgb(36 96 130 / 42%);
+}
+
+.tile-coord {
+  font-size: 0.56rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.45;
+  user-select: none;
+}
+
+.arena-note {
+  margin: 0;
+  max-width: 34rem;
+  text-align: center;
+  font-size: 0.82rem;
+  opacity: 0.72;
+}
