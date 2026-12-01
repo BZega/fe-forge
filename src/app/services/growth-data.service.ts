@@ -14,7 +14,7 @@ interface MountBondLevelData {
   bonusStats: Partial<GrowthRates>;
 }
 import unitClassData from '../data/unit-classes.json';
-import unitData from '../data/units.json';
+import unitData from '../data/unit-stats.json';
 import skillPreferenceData from '../data/unit-skill-preferences.json';
 import statBoostAbilityData from '../data/stat-boost-abilities.json';
 import { canUseClass, fixedClassNameFor } from '../models/character-restrictions';

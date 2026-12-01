@@ -1,5 +1,5 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
-import units from './data/units.json';
+import units from './data/unit-stats.json';
 import classes from './data/unit-classes.json';
 import { prerenderParams } from './models/route-params';
 

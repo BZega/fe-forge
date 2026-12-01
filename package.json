@@ -3,13 +3,13 @@
   "version": "2.0.0",
   "scripts": {
     "ng": "ng",
-    "prestart": "node tools/build-recruitment-index.js",
+    "prestart": "node tools/build-recruitment-index.js && node tools/build-data-indexes.js",
     "start": "ng serve",
-    "prebuild": "node tools/build-recruitment-index.js && node tools/build-sitemap.js",
+    "prebuild": "node tools/build-recruitment-index.js && node tools/build-data-indexes.js && node tools/build-sitemap.js",
     "build": "ng build --configuration production && npx angular-cli-ghpages --dir=dist/fe-forge/browser --cname=feforge.app",
-    "prewatch": "node tools/build-recruitment-index.js",
+    "prewatch": "node tools/build-recruitment-index.js && node tools/build-data-indexes.js",
     "watch": "ng build --watch --configuration development",
-    "pretest": "node tools/build-recruitment-index.js",
+    "pretest": "node tools/build-recruitment-index.js && node tools/build-data-indexes.js",
     "test": "ng test",
     "simulate:progression": "node tools/simulate-class-progression.js",
     "serve:ssr:fe-forge": "node dist/fe-forge/server/server.mjs"

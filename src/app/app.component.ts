@@ -6,7 +6,7 @@ import { SPOILER_TIERS, SpoilerService, SpoilerTier } from './services/spoiler.s
 import { RESOURCE_LINKS, TOOL_LINKS } from './nav-links';
 import { SuggestionDialogComponent } from './suggestion-dialog/suggestion-dialog.component';
 import { SpoilerNoticeComponent } from './spoiler-notice/spoiler-notice.component';
-import { GrowthDataService } from './services/growth-data.service';
+import { SpoilerCatalogService } from './services/spoiler-catalog.service';
 
 const TEXT_FIELD = 'input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select';
 const KEYBOARD_KEY = 'fe-forge:keyboard-inset';
@@ -24,7 +24,7 @@ const isEditing = () => document.activeElement?.matches(TEXT_FIELD) ?? false;
 export class AppComponent {
   private readonly spoilers = inject(SpoilerService);
   private readonly router = inject(Router);
-  private readonly data = inject(GrowthDataService);
+  private readonly data = inject(SpoilerCatalogService);
   private readonly noticeUnits = toSignal(this.data.getUnits(), { initialValue: [] });
   private readonly noticeClasses = toSignal(this.data.getClasses(), { initialValue: [] });
   private readonly noticeMounts = toSignal(this.data.getMounts(), { initialValue: [] });

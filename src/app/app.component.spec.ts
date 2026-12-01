@@ -4,9 +4,8 @@ import { provideRouter, Router } from '@angular/router';
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
 import { SpoilerService } from './services/spoiler.service';
-import { GrowthDataService } from './services/growth-data.service';
+import { SpoilerCatalogEntry, SpoilerCatalogService } from './services/spoiler-catalog.service';
 import { of } from 'rxjs';
-import { Mount } from './models/growth.models';
 
 @Component({ template: '<p>Page content</p>' })
 class NoticeTestPage {}
@@ -122,7 +121,7 @@ describe('AppComponent spoiler reminders', () => {
 
   it('does not warn for an empty catalog even when all spoiler toggles are on', async () => {
     fixture.destroy();
-    spyOn(TestBed.inject(GrowthDataService), 'getMounts').and.returnValue(of([]));
+    spyOn(TestBed.inject(SpoilerCatalogService), 'getMounts').and.returnValue(of([]));
     fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     await navigate('/mounts');
@@ -131,8 +130,8 @@ describe('AppComponent spoiler reminders', () => {
 
   it('does not warn when none of the available catalog entries is hidden', async () => {
     fixture.destroy();
-    const data = TestBed.inject(GrowthDataService);
-    let visibleMounts: Mount[] = [];
+    const data = TestBed.inject(SpoilerCatalogService);
+    let visibleMounts: SpoilerCatalogEntry[] = [];
     data.getMounts().subscribe((mounts) => visibleMounts = spoilers.filter(mounts));
     expect(visibleMounts.length).toBeGreaterThan(0);
     spyOn(data, 'getMounts').and.returnValue(of(visibleMounts));
