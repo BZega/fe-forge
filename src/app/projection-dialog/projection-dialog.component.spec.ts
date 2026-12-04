@@ -149,7 +149,7 @@ describe('ProjectionDialogComponent', () => {
       .filter((group) => group.rank !== 'Divine' && group.classes.some((unitClass) => unitClass.name !== 'Dancer'))
       .map((group) => group.rank);
 
-  it('caps base stats before adding class and equipment bonuses', () => {
+  it('caps base and in-game stats at 99', () => {
     const sword = ITEMS.find((item) => item.Name === 'Wooden Sword')!;
     const original = sword.BonusStats;
     try {
@@ -162,10 +162,10 @@ describe('ProjectionDialogComponent', () => {
       fixture.detectChanges();
       const strength = () => dialog.projection().find((row) => row.stat === 'str')!;
       expect(strength().base).toBe(99);
-      expect(strength().total).toBe(99 + strength().bonus + 10);
+      expect(strength().total).toBe(99);
       dialog.view.set('base');
       expect(strength().total).toBe(99);
-      expect(dialog.projection().find((row) => row.stat === 'hp')!.base).toBe(120);
+      expect(dialog.projection().find((row) => row.stat === 'hp')!.base).toBe(99);
     } finally {
       sword.BonusStats = original;
     }

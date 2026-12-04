@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 
-import { DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, MAX_EQUIPPED_ABILITIES, STAT_KEYS, StatKey, WeaponKey, ZERO_GROWTH } from '../models/growth.models';
+import { DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, MAX_BASE_STATS, MAX_EQUIPPED_ABILITIES, STAT_KEYS, StatKey, WeaponKey, ZERO_GROWTH } from '../models/growth.models';
 import { EMPTY_STATS, SeedMapSnapshot, StatValues } from '../models/seed-save';
 import { GrowthDataService } from './growth-data.service';
 import { equippedItems, equipmentWeapon } from '../models/equipment';
@@ -365,7 +365,8 @@ export class SeedMapperStateService {
     const restored: SeedMap = {
       unitId: snapshot.unitId,
       statsLevel: snapshot.statsLevel ?? MIN_LEVEL,
-      startStats: { ...snapshot.startStats },
+      startStats: Object.fromEntries(STAT_KEYS.map((stat) => [stat, snapshot.startStats[stat] === null
+        ? null : Math.min(MAX_BASE_STATS[stat], snapshot.startStats[stat]!)])) as SeedMap['startStats'],
       availableClassIds: [...snapshot.availableClassIds],
       sections: foldEndExams(sections),
     };
@@ -464,7 +465,7 @@ export class SeedMapperStateService {
 
   setStartStat(stat: StatKey, value: number | null): void {
     const cleaned =
-      value === null || !Number.isFinite(value) ? null : Math.max(0, Math.round(value));
+      value === null || !Number.isFinite(value) ? null : Math.min(MAX_BASE_STATS[stat], Math.max(0, Math.round(value)));
 
     this.mutate((map) => ({
       ...map,
@@ -475,7 +476,7 @@ export class SeedMapperStateService {
   setStartStats(stats: GrowthRates): void {
     this.mutate((map) => ({
       ...map,
-      startStats: Object.fromEntries(STAT_KEYS.map((stat) => [stat, Math.max(0, Math.round(stats[stat]))])) as SeedMap['startStats'],
+      startStats: Object.fromEntries(STAT_KEYS.map((stat) => [stat, Math.min(MAX_BASE_STATS[stat], Math.max(0, Math.round(stats[stat])))])) as SeedMap['startStats'],
     }));
   }
 

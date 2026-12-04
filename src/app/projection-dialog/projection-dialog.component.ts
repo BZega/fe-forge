@@ -200,10 +200,10 @@ export class ProjectionDialogComponent implements OnInit {
 
     return this.statKeys.map((stat) => {
       const classBonus = step?.unitClass.bonusStats[stat] ?? 0;
-      const total = projected[stat] + (inGame ? shown[stat] : 0);
+      const total = Math.min(MAX_BASE_STATS[stat], projected[stat] + (inGame ? shown[stat] : 0));
       const entered = showActual ? actual.stats[stat] : null;
       const shownActual =
-        entered === null ? null : entered - (actual!.inGame ? enteredWith[stat] : 0) + (inGame ? shown[stat] : 0);
+        entered === null ? null : Math.min(MAX_BASE_STATS[stat], entered - (actual!.inGame ? enteredWith[stat] : 0) + (inGame ? shown[stat] : 0));
       const appliedClass = inGame ? classBonus : 0;
       const modifier = inGame ? shown[stat] - classBonus : 0;
 

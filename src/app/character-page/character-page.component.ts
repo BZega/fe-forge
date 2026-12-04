@@ -7,7 +7,7 @@ import { map } from 'rxjs/operators';
 import { GrowthCalculatorComponent } from '../growth-calculator/growth-calculator.component';
 import { portraitUrl, skillIconUrl, useFallbackIcon } from '../icon-links';
 import { ProjectionDialogComponent } from '../projection-dialog/projection-dialog.component';
-import { BOOSTED_GROWTH_VARIANTS, characterKey, classLabel, diffGrowth, growthTotal, Mount, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillPreference, STAT_KEYS, STAT_LABELS, sumGrowth, toGrowth, Unit, UnitClass } from '../models/growth.models';
+import { BOOSTED_GROWTH_VARIANTS, capBaseStats, characterKey, classLabel, diffGrowth, growthTotal, Mount, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillPreference, STAT_KEYS, STAT_LABELS, sumGrowth, toGrowth, Unit, UnitClass } from '../models/growth.models';
 import { BASE_MOVE, buildFromStrength, chapterGrowth, RouteRequirement } from '../models/recruitment.models';
 import { CalculatorStateService } from '../services/calculator-state.service';
 import { GrowthDataService } from '../services/growth-data.service';
@@ -130,7 +130,7 @@ export class CharacterPageComponent {
     const modifiers = toGrowth(Object.fromEntries(STAT_KEYS.map((stat) =>
       [stat, Math.min(MAX_EXTRA_BONUS, blaze[stat])],
     )));
-    const chapterStats = sumGrowth(chapter.stats, toGrowth(unitClass?.bonusStats ?? null), modifiers);
+    const chapterStats = capBaseStats(sumGrowth(chapter.stats, toGrowth(unitClass?.bonusStats ?? null), modifiers));
     const strength = chapterStats.str;
     const stats: Pill[] = STAT_KEYS.filter((stat) => stat !== 'hp')
       .map((stat) => ({

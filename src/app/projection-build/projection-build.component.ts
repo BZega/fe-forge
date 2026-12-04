@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MAX_PROJECTION_LEVEL } from '../class-plan/class-plan.component';
-import { abilitiesFor, abilityAvailableInClasses, abilityFamily, Battalion, BATTALION_TYPE_ORDER, ClassAbility, classLabel, GrowthRates, MAX_EQUIPPED_ABILITIES, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, toGrowth } from '../models/growth.models';
+import { abilitiesFor, abilityAvailableInClasses, abilityFamily, Battalion, BATTALION_TYPE_ORDER, ClassAbility, classLabel, GrowthRates, MAX_BASE_STATS, MAX_EQUIPPED_ABILITIES, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, toGrowth } from '../models/growth.models';
 import { abilitiesAt, InGameGear, inGameBonus, isMountedClass, statAbilityPickerGroups, usesWeapon } from '../models/bonuses';
 import { levelUpGrowth, routeLabel, stepAtLevel } from '../models/recruitment.models';
-import { DistributionSummary, projectDistributions, quantile, rankOf, Ranking, shift, StatDistribution, summarize } from '../models/stat-distribution';
+import { applyCeiling, DistributionSummary, projectDistributions, quantile, rankOf, Ranking, shift, StatDistribution, summarize } from '../models/stat-distribution';
 import { PickerDialogComponent } from '../picker-dialog/picker-dialog.component';
 import { DEFAULT_PROJECTION_OPTIONS, ProjectionStart, projectionActuals } from '../projection-start-dialog/projection-start-dialog.component';
 import { GrowthDataService } from '../services/growth-data.service';
@@ -284,7 +284,7 @@ export class ProjectionBuildComponent {
     const bonuses = this.bonusesAt(this.level(), this.cardGear());
 
     return Object.fromEntries(
-      this.statKeys.map((stat) => [stat, shift(base[stat], bonuses[stat])]),
+      this.statKeys.map((stat) => [stat, applyCeiling(shift(base[stat], bonuses[stat]), MAX_BASE_STATS[stat])]),
     ) as Record<StatKey, StatDistribution>;
   });
 
@@ -314,7 +314,7 @@ export class ProjectionBuildComponent {
     const actuals = projectionActuals(this.start()).some((entry) => entry.level === this.level()) ? this.actualStats() : emptyStats();
 
     return Object.fromEntries(
-      this.statKeys.map((stat) => [stat, actuals[stat] === null ? null : actuals[stat]! + bonus[stat]]),
+      this.statKeys.map((stat) => [stat, actuals[stat] === null ? null : Math.min(MAX_BASE_STATS[stat], actuals[stat]! + bonus[stat])]),
     ) as StatInputs;
   });
 

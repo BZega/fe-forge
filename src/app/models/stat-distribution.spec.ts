@@ -24,19 +24,19 @@ describe('stat distributions', () => {
     expect(applyCeiling(pointDistribution(140), 120)).toEqual(pointDistribution(120));
   });
 
-  it('caps base projections at 120 HP and 99 for every other stat, including class floors', () => {
+  it('caps all base projections at 99, including class floors', () => {
     const start = growthOf({ hp: 119, str: 98, mag: 99, spd: 100 });
     const growth = growthOf({ hp: 250, str: 250, mag: 100, spd: 100 });
     const projected = projectDistributions(start, 1, 4, {
       growthAt: () => growth,
       floorsAt: () => growthOf({ hp: 150, str: 120 }),
     });
-    expect(projected.hp).toEqual(pointDistribution(120));
+    expect(projected.hp).toEqual(pointDistribution(99));
     for (const stat of ['str', 'mag', 'spd'] as const) {
       expect(projected[stat]).toEqual(pointDistribution(99));
     }
     const average = projectStats(start, 1, 4, () => growth);
-    expect(average.hp).toBe(120);
+    expect(average.hp).toBe(99);
     expect(average.str).toBe(99);
     expect(average.mag).toBe(99);
     expect(average.spd).toBe(99);

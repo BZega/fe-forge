@@ -4,7 +4,8 @@ import { firstValueFrom } from 'rxjs';
 import { baseStatsOf, FEMALE_ONLY_CLASS_NAMES, MAX_BASE_STATS, STAT_KEYS, UnitClass } from '../models/growth.models';
 import { GrowthDataService } from '../services/growth-data.service';
 import { SpoilerService } from '../services/spoiler.service';
-import { DEFAULT_PROGRESSION_CONFIG } from '../models/class-progression';
+import { DEFAULT_PROGRESSION_CONFIG, seededRandom } from '../models/class-progression';
+import { plannedStats } from '../models/planned-progression';
 import { baselineDistributions } from '../models/character-baseline';
 import { summarize } from '../models/stat-distribution';
 import { BattleGoldService } from '../services/battle-gold.service';
@@ -89,12 +90,149 @@ describe('BattleRosterComponent', () => {
     expect(restored.componentInstance.summoned()[0]).toEqual(expected);
   });
 
+  it('starts at level one with a persistent level-99 plan and rarity', () => {
+    const fixture = TestBed.createComponent(BattleRosterComponent);
+    fixture.detectChanges();
+    const service = TestBed.inject(BattleRosterService);
+    const summoned = service.summonRandom(124)!;
+    expect(summoned.level).toBe(1);
+    expect(summoned.plan?.levels.length).toBe(98);
+    expect(summoned.history?.levels.length).toBe(0);
+    const projected = Object.fromEntries(summoned.comparison.map((row) => [row.stat, row.actual]));
+    const tier = summoned.tier;
+    const checkpoint = localStorage.getItem(ROSTER_STORAGE_KEY)!;
+    const preview = service.previewProgression(summoned.characterOid)!;
+    expect(preview.level).toBe(99);
+    expect(preview.history?.levels.length).toBe(98);
+    expect(preview.stats).toEqual(projected as typeof preview.stats);
+    expect(service.comparisonAtLevel(summoned.characterOid, 1, preview).map((row) => row.actual))
+      .toEqual(STAT_KEYS.map((stat) => summoned.stats[stat]));
+    expect(service.comparisonAtLevel(summoned.characterOid, 99, preview)).toEqual(summoned.comparison);
+    expect(service.getByOid(summoned.characterOid)?.level).toBe(1);
+    expect(localStorage.getItem(ROSTER_STORAGE_KEY)).toBe(checkpoint);
+    const advanced = service.levelUnit(summoned.characterOid, 99)!;
+    expect(advanced.stats).toEqual(projected as typeof advanced.stats);
+    expect(advanced.tier).toBe(tier);
+    localStorage.setItem(ROSTER_STORAGE_KEY, checkpoint);
+    fixture.destroy();
+    configure();
+    TestBed.createComponent(BattleRosterComponent).detectChanges();
+    const restored = TestBed.inject(BattleRosterService).levelUnit(summoned.characterOid, 99)!;
+    expect(restored.stats).toEqual(advanced.stats);
+    expect(restored.history).toEqual(advanced.history);
+    expect(restored.tier).toBe(tier);
+  });
+
+  for (const baseLevel of [15, 21]) {
+    it(`merges equalized rolls when the base starts at level ${baseLevel}`, () => {
+      const fixture = TestBed.createComponent(BattleRosterComponent);
+      fixture.detectChanges();
+      const service = TestBed.inject(BattleRosterService);
+      const count = service.summonableUnits().length;
+      const seeds = Array.from({ length: 3000 }, (_, index) => index + 1)
+        .filter((seed) => Math.floor(seededRandom(seed).next() * count) === 0).slice(0, 2);
+      const base = service.summonRandom(seeds[0])!;
+      const donor = service.summonRandom(seeds[1])!;
+      expect(base.unitName).toBe(donor.unitName);
+      service.levelUnit(base.characterOid, baseLevel);
+      service.levelUnit(donor.characterOid, baseLevel === 15 ? 21 : 15);
+      const checkpoint = localStorage.getItem(ROSTER_STORAGE_KEY)!;
+      const expectedBase = service.levelUnit(base.characterOid, 21)!;
+      const expectedDonor = service.levelUnit(donor.characterOid, 21)!;
+      const expectedStats = Object.fromEntries(STAT_KEYS.map((stat) => [stat,
+        Math.min(99, Math.max(expectedBase.stats[stat], expectedDonor.stats[stat]))]));
+      localStorage.setItem(ROSTER_STORAGE_KEY, checkpoint);
+      fixture.destroy();
+      configure();
+      TestBed.createComponent(BattleRosterComponent).detectChanges();
+      const restored = TestBed.inject(BattleRosterService);
+      const balance = TestBed.inject(BattleGoldService).available();
+      const beforePreview = localStorage.getItem(ROSTER_STORAGE_KEY);
+      const preview = restored.previewMerge(base.characterOid, donor.characterOid)!;
+      expect(preview.unit.stats).toEqual(expectedStats as typeof preview.unit.stats);
+      expect(localStorage.getItem(ROSTER_STORAGE_KEY)).toBe(beforePreview);
+      expect(restored.summoned().length).toBe(2);
+      const merged = restored.mergeUnits(base.characterOid, donor.characterOid)!;
+      expect(merged.level).toBe(21);
+      expect(merged.stats).toEqual(preview.unit.stats);
+      expect(merged.stats).toEqual(expectedStats as typeof merged.stats);
+      expect(merged.characterOid).toBe(base.characterOid);
+      expect(merged.plan).toEqual(base.plan);
+      expect(restored.getByOid(donor.characterOid)).toBeNull();
+      expect(TestBed.inject(BattleGoldService).available()).toBe(balance);
+      expect(restored.mergeUnits(base.characterOid, donor.characterOid)).toBeNull();
+      const projected = plannedStats(merged.stats, merged.level, merged.plan!);
+      configure();
+      TestBed.createComponent(BattleRosterComponent).detectChanges();
+      const reloaded = TestBed.inject(BattleRosterService);
+      expect(reloaded.getByOid(base.characterOid)?.stats).toEqual(merged.stats);
+      const forecast = reloaded.previewProgression(base.characterOid)!;
+      expect(reloaded.comparisonAtLevel(base.characterOid, 21, forecast).map((row) => row.actual))
+        .toEqual(STAT_KEYS.map((stat) => merged.stats[stat]));
+      expect(reloaded.levelUnit(base.characterOid, 99)?.stats).toEqual(projected);
+    });
+  }
+
+  it('does not consume either unit if a merge cannot be saved', () => {
+    const fixture = TestBed.createComponent(BattleRosterComponent);
+    fixture.detectChanges();
+    const service = TestBed.inject(BattleRosterService);
+    spyOn(Math, 'random').and.returnValue(0);
+    const base = service.summonRandom()!;
+    const donor = service.summonRandom()!;
+    const balance = TestBed.inject(BattleGoldService).available();
+    const setItem = Storage.prototype.setItem;
+    spyOn(Storage.prototype, 'setItem').and.callFake((key: string, value: string) => {
+      if (key === ROSTER_STORAGE_KEY) throw new DOMException('Storage full', 'QuotaExceededError');
+      setItem.call(localStorage, key, value);
+    });
+    expect(service.mergeUnits(base.characterOid, donor.characterOid)).toBeNull();
+    expect(service.summoned()).toEqual([base, donor]);
+    expect(TestBed.inject(BattleGoldService).available()).toBe(balance);
+    expect(service.storageError()).toBeTruthy();
+  });
+
+  it('lets the user choose a duplicate and confirm which unit to keep', () => {
+    const fixture = TestBed.createComponent(BattleRosterComponent);
+    fixture.detectChanges();
+    const service = TestBed.inject(BattleRosterService);
+    spyOn(Math, 'random').and.returnValue(0);
+    const base = service.summonRandom()!;
+    const donor = service.summonRandom()!;
+    service.levelUnit(donor.characterOid, 5);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLButtonElement>('.merge-button')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('app-picker-dialog')?.textContent).toContain('Choose Unit to Merge');
+    const checkbox = host.querySelector<HTMLInputElement>('app-picker-dialog .picker-item input')!;
+    checkbox.click();
+    fixture.detectChanges();
+    const confirmPicker = Array.from(host.querySelectorAll<HTMLButtonElement>('app-picker-dialog button'))
+      .find((button) => button.textContent?.trim() === 'Confirm')!;
+    confirmPicker.click();
+    fixture.detectChanges();
+    expect(host.querySelector('.merge-dialog')?.textContent).toContain('Consume: Lv 5');
+    expect(host.querySelectorAll('.merge-stats tbody tr').length).toBe(9);
+    const preview = fixture.componentInstance.mergePreview()!;
+    expect(preview.unit.level).toBe(5);
+    expect(host.querySelector('.merge-result')?.textContent).toContain('Lv 5');
+    expect(service.summoned().length).toBe(2);
+    host.querySelector<HTMLButtonElement>('.confirm-merge-button')!.click();
+    fixture.detectChanges();
+    expect(service.getByOid(base.characterOid)).not.toBeNull();
+    expect(service.getByOid(base.characterOid)?.stats).toEqual(preview.unit.stats);
+    expect(service.getByOid(donor.characterOid)).toBeNull();
+    expect(host.querySelector('.merge-dialog')).toBeNull();
+  });
+
   it('keeps legacy roster stats and historical progression unchanged and backfills characterOid', () => {
     const fixture = TestBed.createComponent(BattleRosterComponent);
     fixture.detectChanges();
     fixture.componentInstance.summonRandom(124);
     const stored = JSON.parse(localStorage.getItem(ROSTER_STORAGE_KEY)!);
     delete stored.units[0].progressionState;
+    delete stored.units[0].plan;
     delete stored.units[0].history.startLevel;
     delete stored.units[0].characterOid;
     const legacy = structuredClone(stored.units[0]);
@@ -108,7 +246,8 @@ describe('BattleRosterComponent', () => {
     expect(old.characterOid).toBeTruthy();
     expect(old.stats).toEqual(legacy.stats);
     expect(old.history).toEqual(legacy.history);
-    expect(old.progressionState).toBeNull();
+    expect(old.progressionState).not.toBeNull();
+    expect(old.plan?.startLevel).toBe(old.level);
     restored.componentInstance.levelSummoned(old.id, 99);
     expect(restored.componentInstance.summoned()[0].history!.levels.slice(0, legacy.history.levels.length))
       .toEqual(legacy.history.levels);
@@ -240,6 +379,10 @@ describe('BattleRosterComponent', () => {
     expect(TestBed.inject(BattleGoldService).available()).toBe(0);
     TestBed.inject(BattleRosterService).awardExperience(unit.characterOid, 100);
     expect(TestBed.inject(BattleRosterService).getByOid(unit.characterOid)!.stats.str).toBeGreaterThanOrEqual(unit.stats.str + 2);
+    const currentService = TestBed.inject(BattleRosterService);
+    const forecast = currentService.previewProgression(unit.characterOid)!;
+    expect(currentService.comparisonAtLevel(unit.characterOid, 1, forecast).find((row) => row.stat === 'str')?.actual)
+      .toBe(unit.stats.str + 2);
   });
 
   it('reverses gold transactions and roster changes when saving the roster fails', () => {
@@ -357,7 +500,8 @@ describe('BattleRosterComponent', () => {
     spyOn(Math, 'random').and.callFake(() => randomCall++ === 0 ? unitRoll : 0.999);
 
     roster.summonRandom();
-
+    expect(roster.summoned()[0].level).toBe(1);
+    roster.levelSummoned(roster.summoned()[0].id, 99);
     const summoned = roster.summoned()[0];
     expect(summoned.unitName).toBe('Goliath');
     expect(summoned.level).toBe(99);
@@ -378,7 +522,8 @@ describe('BattleRosterComponent', () => {
     spyOn(Math, 'random').and.callFake(() => randomCall++ === 0 ? unitRoll : 0.999);
 
     roster.summonRandom();
-
+    expect(roster.summoned()[0].level).toBe(1);
+    roster.levelSummoned(roster.summoned()[0].id, 99);
     const summoned = roster.summoned()[0];
     expect(summoned.level).toBe(99);
     expect(FEMALE_ONLY_CLASS_NAMES.has(summoned.className)).toBeFalse();
@@ -393,6 +538,7 @@ describe('BattleRosterComponent', () => {
     let randomCall = 0;
     spyOn(Math, 'random').and.callFake(() => randomCall++ === 1 ? 0.999 : 0);
     roster.summonRandom();
+    roster.levelSummoned(roster.summoned()[0].id, 99);
     const lucky = roster.summoned()[0];
     expect(lucky.level).toBe(99);
     expect(lucky.tier).not.toBe('unranked');
@@ -401,7 +547,7 @@ describe('BattleRosterComponent', () => {
     const baseline = roster.summoned()[1];
     expect(baseline.level).toBe(1);
     expect(baseline.stats).toEqual(originalBase);
-    expect(baseline.tier).toBe('common');
+    expect(baseline.tier).not.toBe('unranked');
     expect(baseStatsOf(unit.name)).toEqual(originalBase);
   });
 
@@ -413,21 +559,43 @@ describe('BattleRosterComponent', () => {
     spyOn(Math, 'random').and.callFake(() => randomCall++ === 1 ? 4.5 / 99 : 0);
     roster.summonRandom(undefined, { ...DEFAULT_PROGRESSION_CONFIG, tiers: DEFAULT_PROGRESSION_CONFIG.tiers.map((tier) =>
       tier.ranks.includes('Beginner') ? { ...tier, promotion: { ...tier.promotion, startLevel: 5, gateChance: 1 } } : tier) });
+    roster.levelSummoned(roster.summoned()[0].id, 5);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     const snapshot = JSON.stringify(roster.summoned());
     host.querySelector('.summoned-card')!.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }));
     fixture.detectChanges();
     expect(host.querySelector('.class-progression')?.textContent).toContain('Lv 5');
+    const finalStats = host.querySelector('[aria-label="Projected final stats"]')!;
+    expect(finalStats.textContent).toContain('Lv 99 Stats');
+    expect(Array.from(finalStats.querySelectorAll('dd'), (element) => Number(element.textContent?.trim())))
+      .toEqual(roster.summoned()[0].comparison.map((row) => row.actual));
     host.querySelector<HTMLButtonElement>('.growth-mapper-button')!.click();
     fixture.detectChanges();
-    expect(host.querySelector('.growth-table tbody')?.querySelectorAll('tr').length).toBe(5);
+    expect(host.querySelector('.growth-table tbody')?.querySelectorAll('tr').length).toBe(99);
     expect(host.querySelector('.growth-view input, .growth-view select')).toBeNull();
     host.querySelector<HTMLButtonElement>('.projected-stats-button')!.click();
     fixture.detectChanges();
     expect(host.querySelectorAll('.projection-table tbody tr').length).toBe(9);
     expect(host.querySelector('app-stat-histogram')).not.toBeNull();
-    expect(host.querySelector('.projection-view input, .projection-view select')).toBeNull();
+    const slider = host.querySelector<HTMLInputElement>('.projection-view input[type="range"]')!;
+    expect(slider.min).toBe('1');
+    expect(slider.max).toBe('99');
+    slider.value = '1';
+    slider.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(host.querySelector('.projection-view h3')?.textContent).toContain('Lv 1');
+    expect(roster.projectionRows().find((row) => row.stat === 'hp')?.actual).toBe(roster.summoned()[0].history!.startStats.hp);
+    slider.value = '35';
+    slider.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(host.querySelector('.projection-view h3')?.textContent).toContain('Lv 35');
+    expect(roster.projectionRows().find((row) => row.stat === 'hp')?.actual)
+      .toBe(roster.fullProgression()!.history!.levels.find((row) => row.level === 35)!.stats.hp);
+    slider.value = '99';
+    slider.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(roster.projectionRows()).toEqual(roster.summoned()[0].comparison);
     expect(JSON.stringify(roster.summoned())).toBe(snapshot);
     expect(host.querySelector('.summoned-card')?.getAttribute('data-tier')).toBe(roster.summoned()[0].tier);
   });
@@ -437,14 +605,16 @@ describe('BattleRosterComponent', () => {
     fixture.detectChanges();
     const roster = fixture.componentInstance;
     const api = TestBed.inject(GrowthDataService);
-    const rolls = [0, 74.5 / 99, 0.1, 0, 74.5 / 99, 0.9];
+    const rolls = [0, 0.1, 0, 0.9];
     let nextRoll = 0;
     spyOn(Math, 'random').and.callFake(() => rolls[nextRoll++] ?? 0);
     roster.summonRandom();
     roster.summonRandom();
+    roster.levelSummoned(roster.summoned()[0].id, 75);
+    roster.levelSummoned(roster.summoned()[1].id, 75);
     const [first, second] = roster.summoned();
     const unit = roster.summonableUnits()[0];
-    const projected = baselineDistributions(api.withGrowthBonus(unit), 75, await firstValueFrom(api.getClasses()), {
+    const projected = baselineDistributions(api.withGrowthBonus(unit), 99, await firstValueFrom(api.getClasses()), {
       mounts: await firstValueFrom(api.getMounts()), mountTypeOfClass: (name) => api.mountTypeOfClass(name),
     });
     expect(first.level).toBe(75);
@@ -491,6 +661,7 @@ describe('BattleRosterComponent', () => {
 
     roster.summonRandom(undefined, { ...DEFAULT_PROGRESSION_CONFIG, tiers: DEFAULT_PROGRESSION_CONFIG.tiers.map((tier) =>
       tier.ranks.includes('Beginner') ? { ...tier, promotion: { ...tier.promotion, startLevel: 5, gateChance: 1 } } : tier) });
+    roster.levelSummoned(roster.summoned()[0].id, 5);
 
     const summoned = roster.summoned()[0];
     expect(summoned.level).toBe(5);

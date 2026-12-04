@@ -138,7 +138,7 @@ export class BattleStorefrontComponent {
     if (!unit || !totals) return null;
     const classStats = this.unitClass()?.bonusStats;
     return Object.fromEntries(STAT_KEYS.map((stat) => {
-      const classBonus = classStats?.[stat] ?? 0;
+      const classBonus = Math.min(classStats?.[stat] ?? 0, 99 - unit.stats[stat]);
       const modifier = totals[stat] - unit.stats[stat] - classBonus;
       return [stat, { title: statBreakdown(unit.stats[stat], classBonus, modifier), boosted: hasStatBonus(modifier) }];
     })) as Record<StatKey, { title: string; boosted: boolean }>;

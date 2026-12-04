@@ -3,7 +3,7 @@ import combatArts from '../data/combat-arts.json';
 import skillAbilities from '../data/skill-abilities.json';
 import classAbilities from '../data/class-abilities.json';
 import { Item, equippedItems, equipmentSlot, ITEMS } from './equipment';
-import { characterKey, ClassAbility, GrowthRates, SKILL_KEYS, SkillKey, UnitClass } from './growth.models';
+import { capBaseStats, characterKey, ClassAbility, GrowthRates, SKILL_KEYS, SkillKey, UnitClass } from './growth.models';
 
 export interface LearnedEntry { name: string; rank: string | null; unlockLevel: number | null }
 export interface LearnedOption { name: string; description: string; skill?: SkillKey; rank?: string | null; category?: string }
@@ -105,7 +105,7 @@ export function canEquipItem(item: Item, unitClass: UnitClass | null): boolean {
 }
 
 export function statTotals(base: GrowthRates, bonus: GrowthRates): GrowthRates {
-  return Object.fromEntries(Object.keys(base).map((key) => [key, base[key as keyof GrowthRates] + bonus[key as keyof GrowthRates]])) as GrowthRates;
+  return capBaseStats(Object.fromEntries(Object.keys(base).map((key) => [key, base[key as keyof GrowthRates] + bonus[key as keyof GrowthRates]])) as GrowthRates);
 }
 
 export function battleAbilityDescriptions(names: readonly string[]): { description: string; allowAttack: boolean }[] {

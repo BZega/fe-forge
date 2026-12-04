@@ -348,7 +348,7 @@ export class ProjectionStartDialogComponent implements OnInit {
     }
 
     return Object.fromEntries(
-      this.statKeys.map((stat) => [stat, max[stat] + (step?.unitClass.bonusStats[stat] ?? 0) + MAX_EXTRA_BONUS]),
+      this.statKeys.map((stat) => [stat, Math.min(MAX_BASE_STATS[stat], max[stat] + (step?.unitClass.bonusStats[stat] ?? 0) + MAX_EXTRA_BONUS)]),
     ) as GrowthRates;
   }
 
@@ -375,7 +375,7 @@ export class ProjectionStartDialogComponent implements OnInit {
 
     return Object.fromEntries(this.statKeys.map((stat) => [
       stat,
-      previous.stats[stat] === null ? 0 : previous.stats[stat]! - priorBonus[stat] + targetBonus[stat],
+      previous.stats[stat] === null ? 0 : Math.min(MAX_BASE_STATS[stat], previous.stats[stat]! - priorBonus[stat] + targetBonus[stat]),
     ])) as GrowthRates;
   }
 
@@ -395,7 +395,7 @@ export class ProjectionStartDialogComponent implements OnInit {
       battalion: this.battalion(),
     });
 
-    return Object.fromEntries(this.statKeys.map((stat) => [stat, max[stat] + bonus[stat]])) as GrowthRates;
+    return Object.fromEntries(this.statKeys.map((stat) => [stat, Math.min(MAX_BASE_STATS[stat], max[stat] + bonus[stat])])) as GrowthRates;
   }
 
   private clampActuals(limits: GrowthRates | null): void {

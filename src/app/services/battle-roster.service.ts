@@ -17,6 +17,7 @@ import { equippedItems, equipmentSlot, ITEMS } from '../models/equipment';
 import { canEquipItem, classFromName, classHistory, combatArtLimit, learnedMagic, learnedOptions } from '../models/battle-loadout';
 import {
   baseStatsOf,
+  capBaseStats,
   characterKey,
   classLabel,
   GrowthRates,
@@ -38,7 +39,11 @@ import {
   summarize,
   shift,
   applyCeiling,
+  addLevelUp,
+  applyFloor,
+  levelUpChances,
 } from '../models/stat-distribution';
+import { applyPlannedLevel, planGrowth, planProgression, plannedStats, ProgressionPlan, validPlan } from '../models/planned-progression';
 import { GrowthDataService } from './growth-data.service';
 import { SpoilerService } from './spoiler.service';
 import { BattleGoldService, BOOSTER_PRICE, SUMMON_PRICE } from './battle-gold.service';
@@ -73,6 +78,7 @@ export type RosterHistory = {
   levels: GrowthLevel[];
   progression: ClassProgression[];
   boosterGains?: { level: number; gains: GrowthRates }[];
+  mergeGains?: { level: number; gains: GrowthRates }[];
 };
 
 export type ProjectionRow = {
@@ -112,11 +118,17 @@ export interface RosterProfile {
   score: number | null;
   tier: SummonTier;
   progressionState: ProgressionState | null;
+  plan: ProgressionPlan | null;
 }
 
 export interface RosterUnit extends RosterProfile {
   id: number;
   sessionOnly: boolean;
+}
+
+export interface MergePreview {
+  unit: RosterUnit;
+  increases: GrowthRates;
 }
 
 type StoredProgressionState = Omit<ProgressionState, 'distributions'>;
@@ -140,6 +152,7 @@ type StoredUnit = {
   battalion?: string | null;
   history: RosterHistory | null;
   progressionState: StoredProgressionState | null;
+  plan?: ProgressionPlan | null;
 };
 
 @Injectable({ providedIn: 'root' })
@@ -191,14 +204,13 @@ export class BattleRosterService {
     if (!units.length) return null;
     const random = seed === undefined ? Math.random : seededRandom(seed).next;
     const unit = units[Math.floor(random() * units.length)];
-    const level = Math.floor(random() * config.maxLevel) + 1;
-    const build = this.randomBuild(unit, level, seed ?? Math.floor(random() * 4294967296), config);
+    const build = this.randomBuild(unit, 99, seed ?? Math.floor(random() * 4294967296), { ...config, maxLevel: 99 });
     const profile = this.profile(
       newCharacterOid(),
       unit.name,
       'Character',
       build.className,
-      level,
+      1,
       0,
       build.stats,
       build.mount?.name ?? null,
@@ -208,6 +220,7 @@ export class BattleRosterService {
       null,
       build.history,
       build.state,
+      build.plan,
     );
     if (!profile) return null;
     if (!this.gold.spend(SUMMON_PRICE)) {
@@ -321,7 +334,7 @@ export class BattleRosterService {
     const state = unit.progressionState ? { ...unit.progressionState, stats: { ...stats }, distributions: { ...unit.progressionState.distributions } } : null;
     if (state) for (const stat of STAT_KEYS) state.distributions[stat] = applyCeiling(shift(state.distributions[stat], gains[stat]), MAX_BASE_STATS[stat]);
     const profile = this.profile(unit.characterOid, unit.unitName, unit.source, unit.className, unit.level, unit.experience,
-      stats, unit.mountName, unit.mountBondLevel, unit.equipment, unit.abilities, unit.battalion, history, state);
+      stats, unit.mountName, unit.mountBondLevel, unit.equipment, unit.abilities, unit.battalion, history, state, unit.plan);
     if (!profile) {
       this.gold.credit(BOOSTER_PRICE);
       return null;
@@ -399,8 +412,22 @@ export class BattleRosterService {
     experience?: number,
   ): RosterUnit | null {
     const existing = this.getByOid(characterOid);
-    const unit = existing ? this.findUnit(existing.unitName) : null;
-    if (!existing || !unit || targetLevel <= existing.level) return existing;
+    if (!existing || targetLevel <= existing.level) return existing;
+    const updated = this.prepareLevelUnit(existing, targetLevel, config, experience);
+    if (!updated) return existing;
+    this.roster.update((entries) => markPersistence(entries.map((entry) => entry.characterOid === characterOid ? updated : entry)));
+    this.persistRoster();
+    return updated;
+  }
+
+  private prepareLevelUnit(existing: RosterUnit, targetLevel: number, config = DEFAULT_PROGRESSION_CONFIG,
+    experience?: number): RosterUnit | null {
+    const unit = this.findUnit(existing.unitName);
+    if (!unit) return null;
+    if (targetLevel <= existing.level) return existing;
+    if (existing.plan && existing.progressionState && existing.history) {
+      return this.advancePlannedUnit(existing, Math.min(targetLevel, 99), experience);
+    }
     const activeClassId = existing.progressionState?.classId
       ?? this.classes().find((candidate) => candidate.name === existing.className)?.id;
     const activeMountId = existing.progressionState?.mountId
@@ -477,18 +504,48 @@ export class BattleRosterService {
     });
     profile.equippedMagic = existing.equippedMagic && learnedMagic(unit.name, result.state.level, activeClass)
       .some((spell) => spell.name === existing.equippedMagic && spell.attack && spell.usable) ? existing.equippedMagic : null;
-    let updated: RosterUnit | null = null;
-    this.roster.update((entries) =>
-      markPersistence(
-        entries.map((entry) => {
-          if (entry.characterOid !== characterOid) return entry;
-          updated = { ...profile, id: entry.id, sessionOnly: entry.sessionOnly };
-          return updated;
-        }),
-      ),
-    );
-    this.persistRoster();
-    return updated;
+    return { ...profile, id: existing.id, sessionOnly: existing.sessionOnly };
+  }
+
+  previewMerge(baseOid: string, donorOid: string): MergePreview | null {
+    this.ensureRestored();
+    const base = this.getByOid(baseOid);
+    const donor = this.getByOid(donorOid);
+    if (!base || !donor || baseOid === donorOid || base.unitName !== donor.unitName) return null;
+    const level = Math.max(base.level, donor.level);
+    const advancedBase = this.prepareLevelUnit(base, level);
+    const advancedDonor = this.prepareLevelUnit(donor, level);
+    if (!advancedBase || !advancedDonor) return null;
+    const stats = capBaseStats(Object.fromEntries(STAT_KEYS.map((stat) =>
+      [stat, Math.max(advancedBase.stats[stat], advancedDonor.stats[stat])])) as GrowthRates);
+    const gains = Object.fromEntries(STAT_KEYS.map((stat) => [stat, stats[stat] - advancedBase.stats[stat]])) as GrowthRates;
+    const history = advancedBase.history ? structuredClone(advancedBase.history) : null;
+    if (history && STAT_KEYS.some((stat) => gains[stat] > 0)) (history.mergeGains ??= []).push({ level, gains });
+    const state = advancedBase.progressionState ? { ...advancedBase.progressionState, stats: { ...stats },
+      distributions: { ...advancedBase.progressionState.distributions } } : null;
+    if (state) for (const stat of STAT_KEYS) state.distributions[stat] = applyCeiling(shift(state.distributions[stat], gains[stat]), MAX_BASE_STATS[stat]);
+    const profile = this.profile(baseOid, advancedBase.unitName, advancedBase.source, advancedBase.className, level,
+      advancedBase.experience, stats, advancedBase.mountName, advancedBase.mountBondLevel, advancedBase.equipment,
+      advancedBase.abilities, advancedBase.battalion, history, state, advancedBase.plan);
+    if (!profile) return null;
+    const merged: RosterUnit = { ...advancedBase, ...profile, inventory: [...advancedBase.inventory],
+      combatArts: [...advancedBase.combatArts], equippedMagic: advancedBase.equippedMagic,
+      boosters: { ...advancedBase.boosters }, id: base.id, sessionOnly: base.sessionOnly };
+    const increases = Object.fromEntries(STAT_KEYS.map((stat) => [stat, merged.stats[stat] - base.stats[stat]])) as GrowthRates;
+    return { unit: merged, increases };
+  }
+
+  mergeUnits(baseOid: string, donorOid: string): RosterUnit | null {
+    const preview = this.previewMerge(baseOid, donorOid);
+    if (!preview) return null;
+    const previous = this.roster();
+    this.roster.set(markPersistence(previous.filter((unit) => unit.characterOid !== donorOid)
+      .map((unit) => unit.characterOid === baseOid ? preview.unit : unit)));
+    if (!this.persistRoster()) {
+      this.roster.set(previous);
+      return null;
+    }
+    return this.getByOid(baseOid);
   }
 
   levelSummoned(id: number, targetLevel: number, config = DEFAULT_PROGRESSION_CONFIG): void {
@@ -496,6 +553,95 @@ export class BattleRosterService {
     if (existing) {
       this.levelUnit(existing.characterOid, targetLevel, config);
     }
+  }
+
+  previewProgression(characterOid: string): RosterUnit | null {
+    const unit = this.getByOid(characterOid);
+    if (!unit) return null;
+    if (!unit.plan || unit.level >= 99) return unit;
+    return this.advancePlannedUnit(unit, 99) ?? unit;
+  }
+
+  comparisonAtLevel(characterOid: string, level: number, preview: RosterUnit): ProjectionRow[] {
+    const current = this.getByOid(characterOid);
+    const unit = current ? this.findUnit(current.unitName) : null;
+    const history = preview.history;
+    if (!current || !unit || !history || !Number.isInteger(level)
+      || level < (history.startLevel ?? 1) || level > preview.level) return [];
+    const recorded = level === (history.startLevel ?? 1) ? history.startStats
+      : history.levels.find((row) => row.level === level)?.stats;
+    if (!recorded) return [];
+    const events = [...(history.boosterGains ?? []), ...(history.mergeGains ?? [])]
+      .filter((entry) => entry.level === level).map((entry) => entry.gains);
+    const stats = level === current.level ? current.stats : capBaseStats(sumGrowth(recorded, ...events));
+    const distributions = baselineDistributions(this.api.withGrowthBonus(unit), level, this.classes(), {
+      mounts: this.mounts(), mountTypeOfClass: (name) => this.api.mountTypeOfClass(name),
+    });
+    return STAT_KEYS.map((stat) => {
+      const distribution = distributions[stat];
+      const summary = summarize(distribution);
+      return { stat, actual: stats[stat], distribution, summary,
+        zScore: summary.sd > 1e-8 ? (stats[stat] - summary.mean) / summary.sd : null,
+        percentile: rankOf(distribution, stats[stat]).percentile };
+    });
+  }
+
+  private advancePlannedUnit(existing: RosterUnit, targetLevel: number, experience?: number): RosterUnit | null {
+    const unit = this.findUnit(existing.unitName);
+    if (!unit || !existing.plan || !existing.progressionState || !existing.history) return null;
+    const history = structuredClone(existing.history);
+    let state = { ...existing.progressionState, stats: { ...existing.stats }, distributions: { ...existing.progressionState.distributions } };
+    while (state.level < targetLevel) {
+      const step = existing.plan.levels[state.level - (existing.plan.startLevel ?? 1)];
+      if (!step) return null;
+      const nextStats = applyPlannedLevel(state.stats, step);
+      const growth = planGrowth(step.growth);
+      const chances = levelUpChances(growth);
+      const distributions = { ...state.distributions };
+      const gains = toGrowth(null);
+      const transitionGains = toGrowth(null);
+      for (const [index, stat] of STAT_KEYS.entries()) {
+        distributions[stat] = applyCeiling(addLevelUp(distributions[stat], chances[stat]), MAX_BASE_STATS[stat]);
+        if (step.floors) distributions[stat] = applyCeiling(applyFloor(distributions[stat], step.floors[index]), MAX_BASE_STATS[stat]);
+        gains[stat] = nextStats[stat] - state.stats[stat];
+        transitionGains[stat] = Math.max(0, nextStats[stat] - Math.min(MAX_BASE_STATS[stat], state.stats[stat] + step.gains[index]));
+      }
+      const activeClass = this.classes().find((candidate) => candidate.id === state.classId);
+      const activeMount = this.mounts().find((candidate) => candidate.id === state.mountId);
+      const nextLevel = state.level + 1;
+      history.levels.push({ level: nextLevel, className: classLabel(activeClass?.name ?? ORIGIN_CLASS, unit),
+        mountName: activeMount?.name ?? null, growth, gains, stats: { ...nextStats },
+        floors: step.floors ? planGrowth(step.floors) : null, transitionGains });
+      const classId = step.change ? step.classId : state.classId;
+      const mountId = step.change ? step.mountId : state.mountId;
+      const bondLevel = step.change ? step.bondLevel : state.bondLevel ?? null;
+      const nextClass = this.classes().find((candidate) => candidate.id === classId);
+      const nextMount = this.mounts().find((candidate) => candidate.id === mountId);
+      if (step.change && nextClass) history.progression.push({ fromLevel: nextLevel,
+        className: classLabel(nextClass.name, unit), mountName: nextMount?.name ?? null, bondLevel });
+      state = { ...state, level: nextLevel, stats: nextStats, distributions, classId, mountId, bondLevel,
+        lastChangeLevel: step.change ? nextLevel : state.lastChangeLevel,
+        visitedClassIds: classId !== null && !state.visitedClassIds.includes(classId)
+          ? [...state.visitedClassIds, classId] : state.visitedClassIds };
+    }
+    const unitClass = this.classes().find((candidate) => candidate.id === state.classId) ?? null;
+    const mount = this.mounts().find((candidate) => candidate.id === state.mountId) ?? null;
+    const profile = this.profile(existing.characterOid, existing.unitName, existing.source, unitClass?.name ?? existing.className,
+      state.level, experience ?? existing.experience, state.stats, mount?.name ?? null, mount ? state.bondLevel ?? null : null,
+      existing.equipment, existing.abilities, existing.battalion, history, state, existing.plan);
+    if (!profile) return null;
+    profile.inventory = [...existing.inventory];
+    profile.boosters = { ...existing.boosters };
+    profile.combatArts = existing.combatArts.slice(0, combatArtLimit(unitClass));
+    if (!this.canMount(profile.className)) this.dismount(profile);
+    if (profile.mountName) profile.battalion = null;
+    profile.equipment = profile.equipment.filter((name) => {
+      const item = ITEMS.find((candidate) => candidate.Name === name);
+      return !!item && canEquipItem(item, unitClass);
+    });
+    profile.equippedMagic = existing.equippedMagic && learnedMagic(unit.name, state.level, unitClass)
+      .some((spell) => spell.name === existing.equippedMagic && spell.attack && spell.usable) ? existing.equippedMagic : null;
+    return { ...profile, id: existing.id, sessionOnly: existing.sessionOnly };
   }
 
   private patchUnit(characterOid: string, transform: (unit: RosterUnit) => RosterUnit, requireSave = false): RosterUnit | null {
@@ -537,7 +683,7 @@ export class BattleRosterService {
       .slice(0, MAX_SAVED_UNITS)
       .map(({
         characterOid, unitName, source, className, level, experience, stats,
-        mountName, mountBondLevel, equipment, inventory, abilities, combatArts, equippedMagic, boosters, battalion, history, progressionState,
+        mountName, mountBondLevel, equipment, inventory, abilities, combatArts, equippedMagic, boosters, battalion, history, progressionState, plan,
       }) => ({
         characterOid,
         unitName,
@@ -556,6 +702,7 @@ export class BattleRosterService {
         boosters,
         battalion,
         history,
+        plan,
         progressionState: progressionState ? stripDistributions(progressionState) : null,
       }));
     try {
@@ -576,6 +723,8 @@ export class BattleRosterService {
       const stored: unknown = JSON.parse(raw);
       if (!isRecord(stored) || stored['version'] !== 1 || !Array.isArray(stored['units'])) return;
       const restored: RosterUnit[] = [];
+      let migrated = false;
+      let canSaveMigration = stored['units'].length <= MAX_SAVED_UNITS;
       for (const entry of stored['units']) {
         if (restored.length >= MAX_SAVED_UNITS) break;
         if (
@@ -618,7 +767,9 @@ export class BattleRosterService {
           entry['stats'],
           history ? this.historyDistributions(history, entry['level']) : null,
         );
-        const profile = this.profile(
+        const savedPlan = validPlan(entry['plan']) && (entry['plan'].startLevel ?? 1) <= entry['level'] ? entry['plan'] : null;
+        if (entry['plan'] != null && !savedPlan) canSaveMigration = false;
+        let profile = this.profile(
           characterOid,
           entry['unitName'],
           entry['source'],
@@ -633,6 +784,7 @@ export class BattleRosterService {
           battalion,
           history,
           progressionState,
+          savedPlan,
         );
         if (profile) {
           if (!this.canMount(profile.className)) this.dismount(profile);
@@ -640,13 +792,50 @@ export class BattleRosterService {
           profile.combatArts = combatArts;
           profile.equippedMagic = equippedMagic;
           profile.boosters = boosters;
+          if (entry['plan'] == null && profile.source === 'Character') {
+            profile = this.planExistingUnit(profile);
+            migrated = true;
+          }
           restored.push({ ...profile, id: this.nextRosterId++, sessionOnly: false });
         }
       }
       this.roster.set(markPersistence(restored));
+      if (migrated && canSaveMigration && restored.length === stored['units'].length) this.persistRoster();
     } catch {
       this.storageError.set('The saved battle roster could not be loaded.');
     }
+  }
+
+  private planExistingUnit(existing: RosterProfile): RosterProfile {
+    const unit = this.findUnit(existing.unitName);
+    if (!unit) return existing;
+    const unitClass = classFromName(existing.className, this.classes());
+    const mount = this.mounts().find((candidate) => candidate.name === existing.mountName) ?? null;
+    const context = this.progressionContext(unit, unitClass?.id, mount?.id);
+    let seed = 2166136261;
+    for (const letter of JSON.stringify([existing.characterOid, existing.unitName, existing.level, existing.stats])) {
+      seed = Math.imul(seed ^ letter.charCodeAt(0), 16777619);
+    }
+    const history = existing.history ?? { startLevel: existing.level, startStats: { ...existing.stats }, levels: [],
+      progression: [{ fromLevel: existing.level, className: existing.displayClassName,
+        mountName: existing.mountName, bondLevel: existing.mountBondLevel }] };
+    const state = existing.progressionState ?? createProgression(unit, seed, context, DEFAULT_PROGRESSION_CONFIG, {
+      level: existing.level, stats: existing.stats, unitClass, mount, bondLevel: existing.mountBondLevel,
+      allowClassChanges: true,
+    });
+    if (!existing.progressionState && existing.history) {
+      state.distributions = this.historyDistributions(existing.history, existing.level);
+      state.visitedClassIds = this.classes().filter((candidate) => existing.history!.progression
+        .some((step) => step.className === classLabel(candidate.name, unit))).map((candidate) => candidate.id);
+      state.lastChangeLevel = existing.history.progression.at(-1)?.fromLevel ?? existing.level;
+    }
+    const result = advanceProgression(unit, state, 99, context);
+    const plan = planProgression(result.levels, existing.level);
+    const updated = this.profile(existing.characterOid, existing.unitName, existing.source, existing.className,
+      existing.level, existing.experience, existing.stats, existing.mountName, existing.mountBondLevel,
+      existing.equipment, existing.abilities, existing.battalion, history, state, plan);
+    return updated ? { ...updated, inventory: existing.inventory, combatArts: existing.combatArts,
+      equippedMagic: existing.equippedMagic, boosters: existing.boosters } : existing;
   }
 
   private progressionContext(unit: Unit, activeClassId?: number, activeMountId?: number): ProgressionContext {
@@ -684,13 +873,13 @@ export class BattleRosterService {
       }],
     };
     const result = advanceProgression(unit, start, targetLevel, context, config);
-    this.recordLevels(unit, history, result.levels, config);
     return {
-      state: result.state,
+      state: start,
       history,
-      stats: result.state.stats,
-      className: this.classes().find((candidate) => candidate.id === result.state.classId)?.name ?? ORIGIN_CLASS,
-      mount: this.mounts().find((candidate) => candidate.id === result.state.mountId) ?? null,
+      stats: start.stats,
+      className: unitClass?.name ?? ORIGIN_CLASS,
+      mount: startMount ?? null,
+      plan: planProgression(result.levels),
     };
   }
 
@@ -726,7 +915,7 @@ export class BattleRosterService {
       growthAt: (fromLevel) => history.levels.find((row) => row.level === fromLevel + 1)?.growth ?? null,
       floorsAt: (at) => history.levels.find((row) => row.level === at)?.floors ?? null,
       gainsAt: (at) => {
-        const entries = history.boosterGains?.filter((entry) => entry.level === at) ?? [];
+        const entries = [...(history.boosterGains ?? []), ...(history.mergeGains ?? [])].filter((entry) => entry.level === at);
         return entries.length ? sumGrowth(...entries.map((entry) => entry.gains)) : null;
       },
     });
@@ -747,30 +936,32 @@ export class BattleRosterService {
     battalion: string | null = null,
     history: RosterHistory | null = null,
     progressionState: ProgressionState | null = null,
+    plan: ProgressionPlan | null = null,
   ): RosterProfile | null {
     const unit = this.findUnit(unitName);
     if (!unit) return null;
     const baseStats = baseStatsOf(unit.name) ?? toGrowth(unit);
-    const stats = Object.fromEntries(STAT_KEYS.map((stat) => [stat, inputStats?.[stat] ?? baseStats[stat]])) as GrowthRates;
+    const stats = capBaseStats(Object.fromEntries(STAT_KEYS.map((stat) => [stat, inputStats?.[stat] ?? baseStats[stat]])) as GrowthRates);
     const imageClassName = className === ORIGIN_CLASS ? (unit.origin === 'God' ? '' : unit.origin) : className;
     const classImage = classIcons(imageClassName).find((icon) => icon.label === unit.gender)?.src ?? null;
     const distributions = history
-      ? baselineDistributions(this.api.withGrowthBonus(unit), level, this.classes(), {
+      ? baselineDistributions(this.api.withGrowthBonus(unit), plan ? 99 : level, this.classes(), {
           mounts: this.mounts(),
           mountTypeOfClass: (name) => this.api.mountTypeOfClass(name),
         })
       : null;
+    const ratedStats = plan ? plannedStats(stats, level, plan) : stats;
     const comparison: ProjectionRow[] = distributions
       ? STAT_KEYS.map((stat) => {
           const distribution = distributions[stat];
           const summary = summarize(distribution);
           return {
             stat,
-            actual: stats[stat],
+            actual: ratedStats[stat],
             distribution,
             summary,
-            zScore: summary.sd > 1e-8 ? (stats[stat] - summary.mean) / summary.sd : null,
-            percentile: rankOf(distribution, stats[stat]).percentile,
+            zScore: summary.sd > 1e-8 ? (ratedStats[stat] - summary.mean) / summary.sd : null,
+            percentile: rankOf(distribution, ratedStats[stat]).percentile,
           };
         })
       : [];
@@ -812,7 +1003,10 @@ export class BattleRosterService {
       comparison,
       score,
       tier,
-      progressionState,
+      progressionState: progressionState ? { ...progressionState, stats: capBaseStats(progressionState.stats),
+        distributions: Object.fromEntries(STAT_KEYS.map((stat) => [stat,
+          applyCeiling(progressionState.distributions[stat], MAX_BASE_STATS[stat])])) as Record<StatKey, StatDistribution> } : null,
+      plan,
     };
   }
 
@@ -895,9 +1089,10 @@ function validHistory(value: unknown, level: number): value is RosterHistory {
     && validStats(row['stats'])
     && (row['floors'] === undefined || row['floors'] === null || validStats(row['floors'])),
   ) && validProgression(value['progression'], level)
-    && (value['boosterGains'] === undefined || (Array.isArray(value['boosterGains']) && value['boosterGains'].every((entry: unknown) =>
-      isRecord(entry) && typeof entry['level'] === 'number' && Number.isInteger(entry['level'])
-      && entry['level'] >= startLevel && entry['level'] <= level && validStats(entry['gains']))));
+    && ['boosterGains', 'mergeGains'].every((key) => value[key] === undefined || (Array.isArray(value[key])
+      && (value[key] as unknown[]).every((entry: unknown) => isRecord(entry)
+        && typeof entry['level'] === 'number' && Number.isInteger(entry['level'])
+        && entry['level'] >= startLevel && entry['level'] <= level && validStats(entry['gains']))));
 }
 
 function validDistributions(value: unknown): value is Record<StatKey, StatDistribution> {

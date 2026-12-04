@@ -69,6 +69,13 @@ describe('SeedMapperPageComponent starting stats', () => {
   describe('stat boosters', () => {
     const seed = () => component.sectionViews()[0];
 
+    it('caps starting stats restored from older saves', () => {
+      const snapshot = state.snapshot();
+      snapshot.startStats.hp = 120;
+      state.restore(snapshot, null);
+      expect(component.startStatsOf(seed())[STAT_KEYS.indexOf('hp')].value).toBe(99);
+    });
+
     it('adds permanent gains at their selected level without changing growth observations or the +10 bonus pool', () => {
       state.setUnit(unitId('Cai'));
       state.setStartStat('str', 10);
@@ -87,11 +94,11 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(component.projection()!.boosterHistory.at(-1)!.counts.str).toBe(3);
     });
 
-    it('caps boosted own stats at 120 HP / 99 others and consumes boosters even at the cap', () => {
+    it('caps boosted stats at 99 and consumes boosters even at the cap', () => {
       state.setStartStat('hp', 119);
       state.setStartStat('str', 98);
       expect(state.setBoosters(seed().section.id, [{ rowId: null, counts: { hp: 5, str: 4 } }])).toBeNull();
-      expect(component.endStatsOf(seed())[0].value).toBe(120);
+      expect(component.endStatsOf(seed())[0].value).toBe(99);
       expect(component.endStatsOf(seed())[STAT_KEYS.indexOf('str')].value).toBe(99);
       component.openBoosters(seed());
       expect(component.boosterEditor()!.entries[0].counts).toEqual({ hp: 5, str: 4 });
@@ -325,7 +332,7 @@ describe('SeedMapperPageComponent starting stats', () => {
     }
     const totals = component.endStatsOf(section());
     for (const [index, stat] of STAT_KEYS.entries()) {
-      expect(totals[index].value).toBe(MAX_BASE_STATS[stat] + gladiator.bonusStats[stat] + Math.min(10, battalion[stat] + (stat === 'spd' ? 10 : 0)));
+      expect(totals[index].value).toBe(MAX_BASE_STATS[stat]);
       expect(totals[index].gained).toBe(1);
     }
     component.openProjection(section());

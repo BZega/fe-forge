@@ -28,7 +28,7 @@ export class StatBoosterDialogComponent implements OnInit, OnDestroy {
   readonly help = viewChild(HelpDialogComponent);
   readonly helpText = computed(() => [
     this.context(),
-    'Permanent base-stat gains, capped at 120 HP / 99 other stats. Uses are limited across the whole timeline, not per level. Movement uses are tracked only.',
+    'Permanent base-stat gains, capped at 99. Uses are limited across the whole timeline, not per level. Movement uses are tracked only.',
   ]);
   private readonly opener = document.activeElement;
 

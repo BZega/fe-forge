@@ -402,7 +402,7 @@ export const ZERO_GROWTH: GrowthRates = {
 };
 
 export const MAX_BASE_STATS: Readonly<GrowthRates> = {
-  hp: 120, str: 99, mag: 99, spd: 99, dex: 99, def: 99, res: 99, lck: 99, cha: 99,
+  hp: 99, str: 99, mag: 99, spd: 99, dex: 99, def: 99, res: 99, lck: 99, cha: 99,
 };
 
 export function capBaseStats(stats: GrowthRates): GrowthRates {

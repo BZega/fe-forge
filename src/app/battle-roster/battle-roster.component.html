@@ -38,8 +38,12 @@
               <div class="summoned-card-info">
                 <header class="summoned-card-header">
                   <strong>{{ unit.unitName }}</strong>
-                  <button type="button" class="remove-button" [attr.aria-label]="'Remove ' + unit.unitName"
-                    title="Remove from roster" (click)="$event.stopPropagation(); removeSummoned(unit.id)">×</button>
+                  <div class="summoned-card-actions">
+                    @if (canMerge(unit)) {<button type="button" class="merge-button" [attr.aria-label]="'Merge into ' + unit.unitName"
+                      title="Choose a unit to merge into this one" (click)="$event.stopPropagation(); chooseMerge(unit)">Merge</button>}
+                    <button type="button" class="remove-button" [attr.aria-label]="'Remove ' + unit.unitName"
+                      title="Remove from roster" (click)="$event.stopPropagation(); removeSummoned(unit.id)">×</button>
+                  </div>
                 </header>
                 <div class="summoned-class">
                   @if (unit.classImage) {
@@ -119,9 +123,15 @@
           </dl>
         </section>
       </div>
+      @if (fullProgression(); as future) {
+        <section class="unit-details-stats detail-section" aria-label="Projected final stats">
+          <h3>Lv {{ future.level }} Stats</h3>
+          <dl>@for (stat of statKeys; track stat) {<div><dt>{{ statLabels[stat] }}</dt><dd>{{ future.stats[stat] }}</dd></div>}</dl>
+        </section>
+      }
       <section class="class-progression detail-section" aria-label="Class progression">
         <h3>Class progression</h3>
-        @if (unit.history; as history) {
+        @if (fullProgression()?.history; as history) {
           <ol>
             @for (step of history.progression; track $index) {
               <li><span>Lv {{ step.fromLevel }}</span><strong>{{ step.className }}</strong>
@@ -133,17 +143,17 @@
       </section>
       } @else if (detailView() === 'growth') {
         <section class="detail-section growth-view" aria-label="Read-only Growth Mapper">
-          <div class="detail-section-heading"><h3>Growth Mapper</h3><span>Lv {{ unit.history?.startLevel ?? 1 }}–{{ unit.level }} · Read-only</span></div>
+          <div class="detail-section-heading"><h3>Growth Mapper</h3><span>Lv {{ fullProgression()?.history?.startLevel ?? 1 }}–{{ fullProgression()?.level ?? unit.level }} · Read-only</span></div>
           <div class="detail-table-scroll">
             <table class="growth-table">
               <thead><tr><th scope="col">Level</th><th scope="col">Class</th>
                 @for (stat of statKeys; track stat) {<th scope="col">{{ statLabels[stat] }}</th>}
               </tr></thead>
               <tbody>
-                <tr class="growth-baseline"><th scope="row">Lv {{ unit.history?.startLevel ?? 1 }}</th><td>Starting stats</td>
-                  @for (stat of statKeys; track stat) {<td>{{ unit.history!.startStats[stat] }}</td>}
+                <tr class="growth-baseline"><th scope="row">Lv {{ fullProgression()?.history?.startLevel ?? 1 }}</th><td>Starting stats</td>
+                  @for (stat of statKeys; track stat) {<td>{{ growthStartStats()?.[stat] ?? 0 }}</td>}
                 </tr>
-                @for (row of unit.history!.levels; track row.level) {
+                @for (row of growthRows(); track row.level) {
                   <tr [class.selected-row]="selectedGrowthLevel() === row.level">
                     <th scope="row"><button type="button" [attr.aria-pressed]="selectedGrowthLevel() === row.level"
                       (click)="selectedGrowthLevel.set(row.level)">Lv {{ row.level }}</button></th>
@@ -171,15 +181,20 @@
         </section>
       } @else {
         <section class="detail-section projection-view" aria-label="Read-only Projected Stats">
-          <div class="detail-section-heading"><h3>Projected Stats · Lv {{ unit.level }}</h3><span>Read-only</span></div>
+          <div class="detail-section-heading"><h3>Projected Stats · Lv {{ selectedProjectionLevel() }}</h3><span>Read-only</span></div>
+          <div class="projection-level-control">
+            <label for="roster-projection-level">Level <strong>{{ selectedProjectionLevel() }}</strong></label>
+            <input id="roster-projection-level" type="range" [min]="fullProgression()?.history?.startLevel ?? 1"
+              [max]="fullProgression()?.level ?? unit.level" [value]="selectedProjectionLevel()" (input)="setProjectionLevel($event)" />
+          </div>
           <div class="projection-rating"><span class="summon-tier" [attr.data-tier]="unit.tier">{{ unit.tier }}</span>
-            <strong>Overall {{ fixed(unit.score) }} SD</strong><span>Typical build baseline · Base stats</span></div>
+            <strong>Overall {{ fixed(unit.score) }} SD</strong><span>{{ unit.plan ? 'Lv 99 rarity' : 'Rarity' }} · Typical build baseline</span></div>
           <div class="detail-table-scroll">
             <table class="projection-table">
-              <thead><tr><th scope="col">Stat</th><th scope="col">Actual</th><th scope="col">Expected</th>
+              <thead><tr><th scope="col">Stat</th><th scope="col">Projected</th><th scope="col">Expected</th>
                 <th scope="col">Std. deviation</th><th scope="col">Actual deviation</th><th scope="col">Percentile</th></tr></thead>
               <tbody>
-                @for (row of unit.comparison; track row.stat) {
+                @for (row of projectionRows(); track row.stat) {
                   <tr [class.selected-row]="selectedProjectionStat() === row.stat">
                     <th scope="row"><button type="button" [attr.aria-pressed]="selectedProjectionStat() === row.stat"
                       (click)="selectedProjectionStat.set(row.stat)">{{ statLabels[row.stat] }}</button></th>
@@ -203,4 +218,38 @@
       }
     </section>
   </div>
+}
+
+@if (mergeBase(); as base) {
+  @if (mergeDonor(); as donor) {
+    <div class="unit-details-backdrop" role="presentation" (click)="closeMerge()">
+      <section class="unit-details-dialog merge-dialog" role="dialog" aria-modal="true" aria-labelledby="merge-title"
+        (click)="$event.stopPropagation()" (keydown)="trapDialogFocus($event)">
+        <header class="unit-details-header"><h2 id="merge-title">Merge {{ base.unitName }}</h2>
+          <button type="button" class="unit-details-close" aria-label="Close merge" (click)="closeMerge()">×</button></header>
+        <div class="detail-section merge-summary">
+          <p>Keep: Lv {{ base.level }} · {{ base.tier }}</p>
+          <p>Consume: Lv {{ donor.level }} · {{ donor.tier }}</p>
+          <p>Both units advance to Lv {{ base.level > donor.level ? base.level : donor.level }} before their highest stats are combined. The consumed unit is removed without a refund.</p>
+          @if (mergePreview(); as preview) {
+            <div class="merge-result">Result: Lv {{ preview.unit.level }} · {{ preview.unit.tier }}</div>
+            <table class="merge-stats" aria-label="Merge stat changes">
+              <thead><tr><th scope="col">Stat</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change</th></tr></thead>
+              <tbody>@for (stat of statKeys; track stat) {
+                <tr><th scope="row">{{ statLabels[stat] }}</th><td>{{ base.stats[stat] }}</td><td>{{ preview.unit.stats[stat] }}</td>
+                  <td [class.stat-gained]="preview.increases[stat] > 0">{{ preview.increases[stat] > 0 ? '+' : '' }}{{ preview.increases[stat] }}</td></tr>
+              }</tbody>
+            </table>
+          }
+          @if (storageError()) {<p role="alert">{{ storageError() }}</p>}
+        </div>
+        <div class="detail-actions"><button type="button" (click)="closeMerge()">Cancel</button>
+          <button type="button" class="confirm-merge-button" [disabled]="!mergePreview()" (click)="confirmMerge()">Merge</button></div>
+      </section>
+    </div>
+  } @else {
+    <app-picker-dialog title="Choose Unit to Merge" eyebrow="Battle Simulator" [groups]="mergeGroups()" [max]="1"
+      context="The selected unit will be consumed. The unit you chose as the base will be kept."
+      (confirmed)="selectMergeDonor($event)" (closed)="closeMerge()" />
+  }
 }

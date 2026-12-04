@@ -1,36 +1,81 @@
-<section class="arena" aria-label="Battle arena work in progress">
+<section class="arena" aria-label="Battle arena">
   <header class="arena-header">
-    <div>
-      <h2>Battle Arena</h2>
-      <p>Team battle simulator — deploy summoned squads across a tactical grid.</p>
-    </div>
-    <span class="arena-badge">Work in Progress</span>
+    <h2>Battle Arena</h2><span class="arena-badge">Preparation</span>
   </header>
-
-  <div class="arena-stage">
-    <div class="arena-legend" aria-label="Deployment zones">
-      <span class="legend-item legend-item--enemy">Opposing Squad</span>
-      <span class="legend-item legend-item--neutral">Contested Field</span>
-      <span class="legend-item legend-item--ally">Your Squad</span>
-    </div>
-
-    <div class="chessboard-wrap">
-      <div class="chessboard" role="grid" aria-label="8 by 8 tactical battle board preview">
-        @for (tile of tiles; track tile.id) {
-          <div class="tile" role="gridcell"
-            [class.tile--dark]="tile.dark"
-            [class.tile--light]="!tile.dark"
-            [class.tile--ally]="tile.zone === 'ally'"
-            [class.tile--enemy]="tile.zone === 'enemy'"
-            [attr.aria-label]="tile.coord">
-            <span class="tile-coord" aria-hidden="true">{{ tile.coord }}</span>
-          </div>
-        }
+  <div class="arena-toolbar">
+    <label for="arena-map">Map</label>
+    <select id="arena-map" [value]="mapId()" (change)="setMap($event)">
+      @for (map of maps; track map.id) {<option [value]="map.id">{{ map.name }}</option>}
+    </select>
+    <span class="party-count">Deployed {{ deployedCount() }}/5</span>
+    @if (averageLevel(); as level) {<span class="party-count">Enemy level {{ level }}</span>}
+    <button type="button" class="arena-button" [disabled]="!deployedCount()" (click)="rerollEnemies()">Reroll Enemies</button>
+  </div>
+  <div class="arena-layout">
+    <div class="arena-field">
+      <div class="terrain-legend" aria-label="Terrain legend">
+        <span><b class="forest">♣</b> Forest</span><span><b class="water">≈</b> Water</span>
+        <span><b class="mountain">▲</b> Mountain</span><span><b class="fort">▣</b> Fort</span>
+      </div>
+      <div class="chessboard-wrap">
+        <div class="chessboard" role="grid" aria-label="8 by 8 tactical map">
+          @for (tile of tiles(); track tile.id) {
+            <div class="tile" role="gridcell" [attr.aria-label]="tile.id + ', ' + tile.terrain" [title]="tile.id + ' · ' + tile.terrain">
+              @if (tile.mark) {<span class="terrain-mark" [class]="'terrain-mark ' + tile.terrain" aria-hidden="true">{{ tile.mark }}</span>}
+              @if (tile.enemy !== null && enemies()[tile.enemy]; as enemy) {
+                <button type="button" class="unit-token enemy-token" [class.selected-token]="selectedEnemy() === enemy.id"
+                  [attr.aria-label]="'Inspect enemy ' + enemy.character + ', level ' + enemy.level + ', ' + enemy.className"
+                  [title]="enemy.character + ' · ' + enemy.className + ' · Lv ' + enemy.level" (click)="selectedEnemy.set(enemy.id)">
+                  @if (enemy.classImage) {<img [src]="enemy.classImage" alt="" (error)="onImageError($event)" />}
+                  <span>{{ enemy.character.slice(0, 1) }}</span>
+                </button>
+              }
+              @if (tile.deployment !== null) {
+                <button type="button" class="deployment-spot" [class.filled]="!!deployed()[tile.deployment]"
+                  [attr.aria-label]="deployed()[tile.deployment] ? 'Change ' + deployed()[tile.deployment]!.unitName + ' at ' + tile.id : 'Deploy unit at ' + tile.id"
+                  (click)="openDeployment(tile.deployment)">
+                  @if (deployed()[tile.deployment]; as unit) {
+                    @if (unit.classImage) {<img [src]="unit.classImage" alt="" (error)="onImageError($event)" />}
+                    <span>{{ unit.unitName.slice(0, 1) }}</span>
+                  } @else {<span aria-hidden="true">+</span>}
+                </button>
+              }
+              <span class="tile-coord" aria-hidden="true">{{ tile.id }}</span>
+            </div>
+          }
+        </div>
       </div>
     </div>
-
-    <p class="arena-note">
-      Squad deployment, turn order, combat calculations, and arena experience/level-ups are coming soon.
-    </p>
+    <aside class="arena-sidebar" aria-label="Arena lineup">
+      <div class="lineup-heading"><h3>Deployed Units</h3><span>{{ deployedCount() }}/5</span></div>
+      @for (unit of deployed(); track $index; let slot = $index) {
+        <button type="button" class="lineup-row" (click)="openDeployment(slot)">
+          <span class="slot-number">{{ slot + 1 }}</span>
+          @if (unit) {<span class="lineup-name">{{ unit.unitName }} <small>{{ unit.displayClassName }}</small></span><b>Lv {{ unit.level }}</b>}
+          @else {<span class="lineup-empty">Empty</span><span class="lineup-plus">+</span>}
+        </button>
+      }
+      @if (!summoned().length) {<a class="summon-link" routerLink="/battle-simulator/summon">Go to Summon</a>}
+      <div class="lineup-heading enemy-heading"><h3>Opponents</h3><span>{{ enemies().length }}/5</span></div>
+      @if (enemiesResult().error; as error) {<p class="arena-error" role="alert">{{ error }}</p>}
+      @else if (!enemies().length) {<p class="lineup-empty">No opponents yet</p>}
+      @for (enemy of enemies(); track enemy.id) {
+        <button type="button" class="lineup-row" [class.active]="selectedEnemy() === enemy.id" (click)="selectedEnemy.set(enemy.id)">
+          <span class="slot-number">{{ enemy.id + 1 }}</span><span class="lineup-name">{{ enemy.character }} <small>{{ enemy.className }}</small></span><b>Lv {{ enemy.level }}</b>
+        </button>
+      }
+      @if (inspectedEnemy(); as enemy) {
+        <section class="enemy-details" aria-label="Enemy stats">
+          <h4>{{ enemy.character }} <small>{{ enemy.role }}</small></h4>
+          @if (enemy.mountName) {<p>{{ enemy.mountName }}</p>}
+          <dl>@for (stat of statKeys; track stat) {<div><dt>{{ statLabels[stat] }}</dt><dd>{{ enemy.stats[stat] }}</dd></div>}</dl>
+        </section>
+      }
+    </aside>
   </div>
 </section>
+
+@if (pickerSlot() !== null) {
+  <app-picker-dialog title="Deploy Unit" eyebrow="Battle Arena" [groups]="pickerGroups()" [max]="1"
+    [selected]="pickerSelection()" (confirmed)="confirmDeployment($event)" (closed)="pickerSlot.set(null)" />
+}

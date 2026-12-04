@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, HostListener, inject, signal } from '@angular/core';
 import { DEFAULT_PROGRESSION_CONFIG, ProgressionConfig } from '../models/class-progression';
-import { STAT_KEYS, STAT_LABELS, StatKey } from '../models/growth.models';
+import { capBaseStats, GrowthRates, STAT_KEYS, STAT_LABELS, StatKey, sumGrowth } from '../models/growth.models';
 import {
   BattleRosterService,
   MAX_SAVED_UNITS,
@@ -9,10 +9,11 @@ import {
   RosterUnit,
 } from '../services/battle-roster.service';
 import { StatHistogramComponent } from '../stat-histogram/stat-histogram.component';
+import { PickerDialogComponent, PickerGroup } from '../picker-dialog/picker-dialog.component';
 
 @Component({
   selector: 'app-battle-roster',
-  imports: [StatHistogramComponent],
+  imports: [PickerDialogComponent, StatHistogramComponent],
   templateUrl: './battle-roster.component.html',
   styleUrl: './battle-roster.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,15 +34,47 @@ export class BattleRosterComponent {
   readonly maxTotal = MAX_TOTAL_UNITS;
 
   readonly detailOid = signal<string | null>(null);
+  readonly mergeBaseOid = signal<string | null>(null);
+  readonly mergeDonorOid = signal<string | null>(null);
+  readonly mergeBase = computed(() => this.roster.getByOid(this.mergeBaseOid()));
+  readonly mergeDonor = computed(() => this.roster.getByOid(this.mergeDonorOid()));
+  readonly mergePreview = computed(() => {
+    const base = this.mergeBase();
+    const donor = this.mergeDonor();
+    return base && donor ? this.roster.previewMerge(base.characterOid, donor.characterOid) : null;
+  });
+  readonly mergeGroups = computed<PickerGroup[]>(() => {
+    const base = this.mergeBase();
+    return [{ label: '', items: this.summoned().filter((unit) => unit.unitName === base?.unitName
+      && unit.characterOid !== base.characterOid).map((unit) => ({ id: unit.characterOid, name: unit.unitName,
+      description: `Lv ${unit.level} · ${unit.displayClassName} · ${unit.tier}` })) }];
+  });
   readonly detailUnit = computed<RosterUnit | null>(() => this.roster.getByOid(this.detailOid()));
+  readonly fullProgression = computed(() => {
+    const unit = this.detailUnit();
+    return unit ? this.roster.previewProgression(unit.characterOid) : null;
+  });
   readonly detailView = signal<'profile' | 'growth' | 'projection'>('profile');
   readonly selectedGrowthLevel = signal(1);
+  readonly selectedProjectionLevel = signal(99);
   readonly selectedProjectionStat = signal<StatKey>('hp');
+  readonly growthStartStats = computed(() => {
+    const history = this.fullProgression()?.history;
+    return history ? this.statsWithEvents(history.startStats, history.startLevel ?? 1) : null;
+  });
+  readonly growthRows = computed(() => this.fullProgression()?.history?.levels.map((row) => ({
+    ...row, stats: this.statsWithEvents(row.stats, row.level),
+  })) ?? []);
   readonly growthLevel = computed(
-    () => this.detailUnit()?.history?.levels.find((row) => row.level === this.selectedGrowthLevel()) ?? null,
+    () => this.growthRows().find((row) => row.level === this.selectedGrowthLevel()) ?? null,
   );
+  readonly projectionRows = computed(() => {
+    const unit = this.detailUnit();
+    const preview = this.fullProgression();
+    return unit && preview ? this.roster.comparisonAtLevel(unit.characterOid, this.selectedProjectionLevel(), preview) : [];
+  });
   readonly projectionRow = computed(
-    () => this.detailUnit()?.comparison.find((row) => row.stat === this.selectedProjectionStat()) ?? null,
+    () => this.projectionRows().find((row) => row.stat === this.selectedProjectionStat()) ?? null,
   );
   readonly statKeys = STAT_KEYS;
   readonly statLabels = STAT_LABELS;
@@ -62,11 +95,29 @@ export class BattleRosterComponent {
     this.roster.levelSummoned(id, targetLevel, config);
   }
 
+  canMerge(unit: RosterUnit): boolean {
+    return this.summoned().some((candidate) => candidate.unitName === unit.unitName && candidate.characterOid !== unit.characterOid);
+  }
+
+  chooseMerge(unit: RosterUnit): void { this.mergeBaseOid.set(unit.characterOid); }
+  selectMergeDonor(names: string[]): void {
+    const donor = this.mergeGroups()[0].items.find((item) => item.id === names[0]);
+    if (donor) this.mergeDonorOid.set(donor.id);
+    else this.closeMerge();
+  }
+  confirmMerge(): void {
+    const base = this.mergeBase();
+    const donor = this.mergeDonor();
+    if (base && donor && this.roster.mergeUnits(base.characterOid, donor.characterOid)) this.closeMerge();
+  }
+  closeMerge(): void { this.mergeBaseOid.set(null); this.mergeDonorOid.set(null); }
+
   openDetails(event: MouseEvent, unit: RosterUnit): void {
     if (!event.ctrlKey || (event.target as HTMLElement).closest('button')) return;
     event.preventDefault();
     this.detailView.set('profile');
     this.detailOid.set(unit.characterOid);
+    this.selectedProjectionLevel.set(this.fullProgression()?.level ?? unit.level);
   }
 
   openDetailsFromKeyboard(event: KeyboardEvent, unit: RosterUnit): void {
@@ -74,11 +125,27 @@ export class BattleRosterComponent {
     event.preventDefault();
     this.detailView.set('profile');
     this.detailOid.set(unit.characterOid);
+    this.selectedProjectionLevel.set(this.fullProgression()?.level ?? unit.level);
   }
 
   showGrowth(): void {
-    this.selectedGrowthLevel.set(this.detailUnit()?.history?.levels[0]?.level ?? 1);
+    this.selectedGrowthLevel.set(this.fullProgression()?.history?.levels[0]?.level ?? 1);
     this.detailView.set('growth');
+  }
+
+  setProjectionLevel(event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    const preview = this.fullProgression();
+    if (preview && Number.isInteger(value)) {
+      this.selectedProjectionLevel.set(Math.max(preview.history?.startLevel ?? 1, Math.min(preview.level, value)));
+    }
+  }
+
+  private statsWithEvents(stats: GrowthRates, level: number): GrowthRates {
+    const history = this.fullProgression()?.history;
+    const gains = [...(history?.boosterGains ?? []), ...(history?.mergeGains ?? [])]
+      .filter((entry) => entry.level === level).map((entry) => entry.gains);
+    return capBaseStats(sumGrowth(stats, ...gains));
   }
 
   fixed(value: number | null): string {
@@ -87,6 +154,7 @@ export class BattleRosterComponent {
 
   @HostListener('document:keydown.escape')
   closeDetails(): void {
+    if (this.mergeDonorOid()) { this.closeMerge(); return; }
     this.detailOid.set(null);
   }
 

@@ -112,7 +112,7 @@ describe('ProjectionBuildComponent', () => {
     beforeEach(() => { sword.BonusStats = [{ Spd: 4 }]; });
     afterEach(() => { sword.BonusStats = original; });
 
-    it('caps the base distribution before applying class and shared non-class bonuses', () => {
+    it('caps in-game and base distributions at 99', () => {
       sword.BonusStats = [{ Str: 20 }];
       const start = manualStart('Lysander', 10, { ...MAX_BASE_STATS });
       start.steps = [{ fromLevel: 10, unitClass: byName('Gladiator'), mount: null, bondLevel: null }];
@@ -120,12 +120,12 @@ describe('ProjectionBuildComponent', () => {
       build.onEquipmentConfirmed([sword.Name]);
       fixture.detectChanges();
       const strength = () => build.rows().find((row) => row.stat === 'str')!;
-      expect(strength().summary.mean).toBe(99 + byName('Gladiator').bonusStats.str + 10);
+      expect(strength().summary.mean).toBe(99);
       expect(result()!.totals.str.probs).toEqual([1]);
       build.view.set('base');
       fixture.detectChanges();
       expect(strength().summary.mean).toBe(99);
-      expect(build.totals()!.hp.min).toBe(120);
+      expect(build.totals()!.hp.min).toBe(99);
       for (const stat of STAT_KEYS) {
         expect(build.totals()![stat].min).toBe(MAX_BASE_STATS[stat]);
         expect(build.totals()![stat].probs).toEqual([1]);

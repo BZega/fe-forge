@@ -1444,8 +1444,8 @@ export class SeedMapperPageComponent {
 
       return {
         value: start === null ? null
-          : Math.min(MAX_BASE_STATS[stat], start - (startingClass?.bonusStats[stat] ?? 0) + gains[stat])
-            + (shownClass?.bonusStats[stat] ?? 0) + extra,
+          : Math.min(MAX_BASE_STATS[stat], Math.min(MAX_BASE_STATS[stat], start - (startingClass?.bonusStats[stat] ?? 0) + gains[stat])
+            + (shownClass?.bonusStats[stat] ?? 0) + extra),
         gained: gains[stat] - floorBoosts[stat],
         includesBoosters: (boosterUsage(this.seedMap().sections, section)[stat] ?? 0) > 0,
         classBonus,

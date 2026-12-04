@@ -62,6 +62,14 @@ export const routes: Routes = [
             (m) => m.BattleRosterComponent,
           ),
       },
+      {
+        path: 'arena',
+        title: 'Battle Simulator · Storefront',
+        loadComponent: () =>
+          import('./battle-storefront/battle-storefront.component').then(
+            (m) => m.BattleStorefrontComponent,
+          ),
+      },
       // {
       //   path: 'arena',
       //   title: 'Battle Simulator · Arena',

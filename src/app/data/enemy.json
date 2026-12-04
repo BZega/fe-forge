@@ -1,0 +1,74 @@
+[
+  {
+    "character": "Dietrich",
+    "role": "Physical",
+    "path": [
+      { "level": 1, "className": "Noble/Commoner" },
+      { "level": 5, "className": "Gladiator" },
+      { "level": 20, "className": "Myrmidon" },
+      { "level": 35, "className": "Shido" },
+      { "level": 45, "className": "Swordmaster" },
+      { "level": 60, "className": "The Blade" }
+    ]
+  },
+  {
+    "character": "Sirocco",
+    "role": "Mage",
+    "path": [
+      { "level": 1, "className": "Noble/Commoner" },
+      { "level": 5, "className": "Diviner" },
+      { "level": 20, "className": "Shaman" },
+      { "level": 35, "className": "Ovate" },
+      { "level": 45, "className": "Druid" },
+      { "level": 60, "className": "The Calamity" }
+    ]
+  },
+  {
+    "character": "Theodora",
+    "role": "Physical tank",
+    "path": [
+      { "level": 1, "className": "Noble/Commoner" },
+      { "level": 5, "className": "Soldier" },
+      { "level": 20, "className": "Armored Knight" },
+      { "level": 35, "className": "Dreadnought" },
+      { "level": 45, "className": "Castle Knight" },
+      { "level": 60, "className": "The Eternal" }
+    ]
+  },
+  {
+    "character": "Olympia",
+    "role": "Magic tank",
+    "path": [
+      { "level": 1, "className": "Noble/Commoner" },
+      { "level": 5, "className": "Diviner" },
+      { "level": 20, "className": "Priest" },
+      { "level": 35, "className": "Bishop" },
+      { "level": 45, "className": "Wiseman" },
+      { "level": 60, "className": "The Avatar" }
+    ]
+  },
+  {
+    "character": "Cai",
+    "role": "Cavalry",
+    "path": [
+      { "level": 1, "className": "Noble/Commoner" },
+      { "level": 5, "className": "Ornius Rider" },
+      { "level": 20, "className": "Light Cavalry" },
+      { "level": 35, "className": "Cataphract" },
+      { "level": 45, "className": "Great Knight" },
+      { "level": 60, "className": "The Cavalier" }
+    ]
+  },
+  {
+    "character": "Catania",
+    "role": "Flying",
+    "path": [
+      { "level": 1, "className": "Noble/Commoner" },
+      { "level": 5, "className": "Soldier" },
+      { "level": 20, "className": "Winged Soldier" },
+      { "level": 35, "className": "Caladrius" },
+      { "level": 45, "className": "Celestial Trooper" },
+      { "level": 60, "className": "Bau Lord" }
+    ]
+  }
+]
