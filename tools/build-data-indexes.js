@@ -26,6 +26,13 @@ const unitStats = units.map(({
   hp, str, mag, spd, dex, def, res, lck, cha, total,
 }));
 
+const skillAbilityFields = Object.keys(units[0] ?? {})
+  .filter((key) => key.endsWith('Ability') && key !== 'personalAbility');
+const unitSkillAbilities = units.map((unit) => ({
+  name: unit.name,
+  ...Object.fromEntries(skillAbilityFields.map((field) => [field, unit[field]])),
+}));
+
 const spoilerCatalog = {
   units: units.map(({ name }) => name),
   classes: classes.map(({ name, rank }) => ({ name, rank })),
@@ -33,8 +40,9 @@ const spoilerCatalog = {
 };
 
 writeIfChanged('unit-stats.json', unitStats);
+writeIfChanged('unit-skill-abilities.json', unitSkillAbilities);
 writeIfChanged('spoiler-catalog.json', spoilerCatalog);
 
 console.log(
-  `Data indexes: unit-stats=${unitStats.length} spoiler-catalog=(units=${spoilerCatalog.units.length}, classes=${spoilerCatalog.classes.length}, mounts=${spoilerCatalog.mounts.length})`,
+  `Data indexes: unit-stats=${unitStats.length} unit-skill-abilities=${unitSkillAbilities.length} spoiler-catalog=(units=${spoilerCatalog.units.length}, classes=${spoilerCatalog.classes.length}, mounts=${spoilerCatalog.mounts.length})`,
 );

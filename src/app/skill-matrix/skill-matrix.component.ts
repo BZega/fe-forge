@@ -7,10 +7,12 @@ import { SKILL_KEYS, SKILL_LABELS, SkillKey, SkillPreference, Unit } from '../mo
 import { blockedSkillsFor, fixedClassNameFor } from '../models/character-restrictions';
 import skillAbilityData from '../data/skill-abilities.json';
 import combatArtData from '../data/combat-arts.json';
+import unitSkillAbilityData from '../data/unit-skill-abilities.json';
 import unitClassData from '../data/unit-classes.json';
 
 type SkillUnlock = { name: string; rank: string | null; unlockLevel: number | null; note?: string };
 type SkillAbilityFields = Partial<Record<`${SkillKey}Ability`, SkillUnlock[]>>;
+type UnitSkillAbilities = SkillAbilityFields & { name: string };
 export type SkillTab = 'abilities' | 'combatArts' | 'magic';
 type SkillEntry = { key: string; ability: AbilityCardEntry; item: Item | null };
 
@@ -28,6 +30,7 @@ const PREFERENCE_LABELS: Record<SkillPreference, string> = { good: 'Strength', n
 const normalize = (name: string) => name.replace(/[’‘]/g, "'").toLowerCase();
 const SKILL_ABILITIES = new Map(skillAbilityData.map((ability) => [normalize(ability.name), ability]));
 const COMBAT_ARTS = new Map(combatArtData.map((ability) => [normalize(ability.name), ability]));
+const UNIT_SKILL_ABILITIES = new Map((unitSkillAbilityData as UnitSkillAbilities[]).map((unit) => [unit.name, unit]));
 const UNIT_CLASSES = unitClassData;
 const MAGIC_ITEMS = new Map(ITEMS.filter((item) => item.WeaponType === 'Black Magic' || item.WeaponType === 'White Magic')
   .map((item) => [item.Name, item]));
@@ -86,7 +89,8 @@ export class SkillMatrixComponent {
   readonly rows = computed(() => {
     const unit = this.unit();
     const tab = this.selectedTab();
-    const fields = unit as Unit & SkillAbilityFields;
+    const fields = UNIT_SKILL_ABILITIES.get(unit.name);
+    if (!fields) throw new Error(`Missing skill ability data for ${unit.name}.`);
     const fixedClassName = fixedClassNameFor(unit.name);
     const fixedClass = fixedClassName ? UNIT_CLASSES.find((candidate) => candidate.name === fixedClassName) : null;
     const blockedSkills = new Set(blockedSkillsFor(unit.name));
