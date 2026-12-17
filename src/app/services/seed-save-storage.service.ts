@@ -56,7 +56,12 @@ export class SeedSaveStorageService {
   }
 
   remove(id: string): void {
-    this.commit(this.saveList().filter((save) => save.id !== id));
+    this.removeMany([id]);
+  }
+
+  removeMany(ids: readonly string[]): void {
+    const removed = new Set(ids);
+    this.commit(this.saveList().filter((save) => !removed.has(save.id)));
   }
 
   upsert(save: SeedSave): SeedSave {

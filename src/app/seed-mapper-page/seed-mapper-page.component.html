@@ -87,6 +87,11 @@
       <h2>Saves</h2>
 
       <div class="saves-actions">
+        <app-searchable-select class="save-selector" label="Select save" placeholder="Select save"
+          [items]="saveOptions()" [value]="selectedSaveIndex()" [clearable]="false"
+          [disabled]="saves().length === 0" (valueChange)="selectSave($event)" />
+        <button type="button" class="ghost-button delete-multiple"
+          [disabled]="saves().length === 0" (click)="deletingMultiple.set(true)">Delete Multiple</button>
         <button
           type="button"
           class="ghost-button"
@@ -134,20 +139,6 @@
       </div>
     }
 
-    @if (pending(); as action) {
-      <div class="confirm" role="alertdialog">
-        <span>{{ action.message }}</span>
-        <div class="confirm-buttons">
-          <button type="button" class="ghost-button" (click)="confirmPending()">
-            Yes, continue
-          </button>
-          <button type="button" class="ghost-button" (click)="cancelPending()">
-            Cancel
-          </button>
-        </div>
-      </div>
-    }
-
     @if (status(); as message) {
       <p class="saves-status">{{ message }}</p>
     }
@@ -158,12 +149,8 @@
         JSON” gives you a file you can keep or share.
       </p>
     } @else {
-      <ul class="save-list">
-        @for (save of saves(); track save.id) {
-          <li
-            class="save-list-item"
-            [class.save-list-item--active]="loadedSave()?.id === save.id"
-          >
+      @if (selectedSave(); as save) {
+          <div class="save-list-item save-list-item--active">
             @if (renamingId() === save.id) {
               <input
                 class="save-name save-name--inline"
@@ -185,11 +172,7 @@
             } @else {
               @let exams = examCount(save);
 
-              <button
-                type="button"
-                class="save-list-load"
-                (click)="requestLoad(save)"
-              >
+              <div class="save-list-details">
                 <span class="save-list-name">{{ save.name }}</span>
                 <span class="save-list-meta">
                   @if (save.seed.unit) {
@@ -198,7 +181,7 @@
                   {{ exams }} {{ exams === 1 ? 'exam' : 'exams' }} ·
                   {{ save.savedAt | date: 'medium' }}
                 </span>
-              </button>
+              </div>
 
               <div class="save-list-tools">
                 <button
@@ -231,12 +214,20 @@
                 </button>
               </div>
             }
-          </li>
-        }
-      </ul>
+          </div>
+      }
     }
   </section>
 </div>
+
+@if (deletingMultiple()) {
+  <app-delete-saves-dialog [saves]="saves()" (deleteRequested)="requestDeleteMultiple($event)"
+    (cancelRequested)="requestCancelDeleteMultiple($event)" />
+}
+
+@if (pending(); as action) {
+  <app-confirm-dialog [message]="action.message" (confirmed)="confirmPending()" (closed)="cancelPending()" />
+}
 
 <ng-template #classesButton let-view="view">
   <button

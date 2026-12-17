@@ -35,6 +35,250 @@ describe('SeedMapperPageComponent starting stats', () => {
   const allow = (...names: string[]) =>
     names.forEach((name) => state.addAvailableClass(classes.find((unitClass) => unitClass.name === name)!.id));
 
+  describe('save confirmations', () => {
+    it('loads the chosen save only after confirming the discard of unsaved changes', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      state.setUnit(unitId('Cai'));
+      mapper.saveName.set('First map');
+      mapper.saveToList();
+      state.setStartStat('str', 42);
+      mapper.saveName.set('Second map');
+      mapper.saveToList();
+      state.setStartStat('str', 43);
+      fixture.detectChanges();
+
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('.save-selector input');
+      expect(input.closest('.saves-header')).not.toBeNull();
+      input.focus();
+      input.value = 'first';
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll('.save-selector .option[role=option]').length).toBe(1);
+      expect(fixture.nativeElement.querySelectorAll('.save-list-item').length).toBe(1);
+      fixture.nativeElement.querySelector('.save-selector .option[role=option]').click();
+      fixture.detectChanges();
+      expect(state.seedMap().startStats.str).toBe(43);
+      expect(fixture.nativeElement.querySelector('.save-list-name').textContent).toContain('Second map');
+      fixture.nativeElement.querySelector('app-confirm-dialog .button:not(.button--primary)').click();
+      fixture.detectChanges();
+      expect(state.seedMap().startStats.str).toBe(43);
+
+      input.focus();
+      input.value = 'first';
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('.save-selector .option[role=option]').click();
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('app-confirm-dialog .button--primary').click();
+      fixture.detectChanges();
+      expect(state.seedMap().startStats.str).toBe(11);
+      expect(fixture.nativeElement.querySelector('.save-list-name').textContent).toContain('First map');
+    });
+
+    it('selects saves in bulk and confirms both canceling and deletion', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      state.setUnit(unitId('Cai'));
+      mapper.saveName.set('First map');
+      mapper.saveToList();
+      mapper.saveName.set('Second map');
+      mapper.saveToList();
+      state.setStartStat('str', 42);
+      fixture.detectChanges();
+
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('.save-selector input');
+      input.focus();
+      input.value = 'First';
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.save-selector .panel-action')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.save-selector').nextElementSibling.classList.contains('delete-multiple')).toBeTrue();
+      fixture.nativeElement.querySelector('.delete-multiple').click();
+      fixture.detectChanges();
+      const bulk: HTMLElement = fixture.nativeElement.querySelector('app-delete-saves-dialog');
+      const checkboxes = bulk.querySelectorAll<HTMLInputElement>('input[type=checkbox]');
+      checkboxes[0].click();
+      fixture.detectChanges();
+      expect(checkboxes[1].checked && checkboxes[2].checked).toBeTrue();
+      checkboxes[1].click();
+      fixture.detectChanges();
+      expect(checkboxes[0].indeterminate).toBeTrue();
+      bulk.querySelector<HTMLButtonElement>('.button:not(.button--primary)')!.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('app-confirm-dialog').textContent).toContain('cancel');
+      fixture.nativeElement.querySelector('app-confirm-dialog .button:not(.button--primary)').click();
+      fixture.detectChanges();
+      expect(checkboxes[2].checked).toBeTrue();
+
+      bulk.querySelector<HTMLButtonElement>('.button--primary')!.click();
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('app-confirm-dialog .button:not(.button--primary)').click();
+      fixture.detectChanges();
+      expect(mapper.saves().length).toBe(2);
+      checkboxes[0].click();
+      fixture.detectChanges();
+      bulk.querySelector<HTMLButtonElement>('.button--primary')!.click();
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('app-confirm-dialog .button--primary').click();
+      fixture.detectChanges();
+      expect(mapper.saves().length).toBe(0);
+      expect(JSON.parse(localStorage.getItem('fe-forge.seed-saves')!)).toEqual([]);
+      expect(mapper.loadedSave()).toBeNull();
+      expect(state.seedMap().startStats.str).toBe(42);
+      expect(fixture.nativeElement.querySelector('app-delete-saves-dialog')).toBeNull();
+    });
+
+    it('deletes only checked saves and retains the other active save', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      state.setUnit(unitId('Cai'));
+      mapper.saveName.set('First map');
+      mapper.saveToList();
+      mapper.saveName.set('Second map');
+      mapper.saveToList();
+      const activeId = mapper.loadedSave()!.id;
+      mapper.deletingMultiple.set(true);
+      fixture.detectChanges();
+      fixture.nativeElement.querySelectorAll('app-delete-saves-dialog input')[1].click();
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('app-delete-saves-dialog .button--primary').click();
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('app-confirm-dialog .button--primary').click();
+      fixture.detectChanges();
+      expect(mapper.saves().map((save) => save.id)).toEqual([activeId]);
+      expect(mapper.loadedSave()!.id).toBe(activeId);
+      expect(JSON.parse(localStorage.getItem('fe-forge.seed-saves')!).map((save: { id: string }) => save.id)).toEqual([activeId]);
+    });
+
+    it('closes bulk deletion without confirmation when nothing is selected', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      state.setUnit(unitId('Cai'));
+      mapper.saveToList();
+      mapper.deletingMultiple.set(true);
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('app-delete-saves-dialog .button:not(.button--primary)').click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('app-delete-saves-dialog')).toBeNull();
+      expect(fixture.nativeElement.querySelector('app-confirm-dialog')).toBeNull();
+      expect(mapper.saves().length).toBe(1);
+    });
+
+    it('confirms discarding a bulk selection without deleting any saves', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      state.setUnit(unitId('Cai'));
+      mapper.saveToList();
+      mapper.deletingMultiple.set(true);
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('app-delete-saves-dialog input').click();
+      fixture.nativeElement.querySelector('app-delete-saves-dialog .button:not(.button--primary)').click();
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('app-confirm-dialog .button--primary').click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('app-delete-saves-dialog')).toBeNull();
+      expect(mapper.saves().length).toBe(1);
+    });
+
+    it('keeps a deleted active map marked unsaved so another load cannot discard it silently', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      state.setUnit(unitId('Cai'));
+      mapper.saveName.set('First map');
+      mapper.saveToList();
+      mapper.saveName.set('Second map');
+      mapper.saveToList();
+      expect(mapper.changeCount()).toBe(0);
+      mapper.requestDelete(mapper.saves()[1]);
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('app-confirm-dialog .button--primary').click();
+      fixture.detectChanges();
+      expect(mapper.changeCount()).toBeGreaterThan(0);
+      mapper.requestLoad(mapper.saves()[0]);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('app-confirm-dialog').textContent).toContain('unsaved change');
+    });
+
+    it('opens a modal for overwrite and only changes the save after confirmation', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      state.setUnit(unitId('Cai'));
+      mapper.saveName.set('My map');
+      mapper.saveToList();
+      const original = mapper.saves()[0];
+      state.setStartStat('str', 42);
+      fixture.detectChanges();
+
+      mapper.requestOverwrite(original);
+      fixture.detectChanges();
+      let dialog: HTMLDialogElement = fixture.nativeElement.querySelector('app-confirm-dialog dialog');
+      expect(dialog.open).toBeTrue();
+      expect(dialog.textContent).toContain('Are you sure you want to overwrite “My map”');
+      expect(mapper.saves()[0]).toEqual(original);
+      dialog.querySelector<HTMLButtonElement>('.button:not(.button--primary)')!.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('app-confirm-dialog')).toBeNull();
+      expect(mapper.saves()[0]).toEqual(original);
+
+      mapper.requestOverwrite(original);
+      fixture.detectChanges();
+      dialog = fixture.nativeElement.querySelector('app-confirm-dialog dialog');
+      dialog.querySelector<HTMLButtonElement>('.button--primary')!.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('app-confirm-dialog')).toBeNull();
+      expect(mapper.saves()[0].seed).not.toEqual(original.seed);
+    });
+
+    it('cancels a delete via Escape and deletes only on confirmation', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      state.setUnit(unitId('Cai'));
+      mapper.saveToList();
+      const save = mapper.saves()[0];
+      mapper.requestDelete(save);
+      fixture.detectChanges();
+      const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('app-confirm-dialog dialog');
+      expect(dialog.textContent).toContain('Are you sure you want to delete');
+      dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+      fixture.detectChanges();
+      expect(mapper.saves().length).toBe(1);
+      expect(fixture.nativeElement.querySelector('app-confirm-dialog')).toBeNull();
+
+      mapper.requestDelete(save);
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('app-confirm-dialog .button--primary').click();
+      fixture.detectChanges();
+      expect(mapper.saves().length).toBe(0);
+    });
+
+    it('warns about unsaved changes before loading or starting a new map', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      state.setUnit(unitId('Cai'));
+      mapper.saveToList();
+      const save = mapper.saves()[0];
+      state.setStartStat('str', 42);
+
+      mapper.requestLoad(save);
+      fixture.detectChanges();
+      let dialog: HTMLDialogElement = fixture.nativeElement.querySelector('app-confirm-dialog dialog');
+      expect(dialog.textContent).toContain('Are you sure you want to load');
+      expect(dialog.textContent).toContain('unsaved change');
+      dialog.querySelector<HTMLButtonElement>('.button:not(.button--primary)')!.click();
+      fixture.detectChanges();
+      expect(state.seedMap().startStats.str).toBe(42);
+
+      mapper.requestReset();
+      fixture.detectChanges();
+      dialog = fixture.nativeElement.querySelector('app-confirm-dialog dialog');
+      expect(dialog.textContent).toContain('Are you sure you want to start a new seed map?');
+      dialog.querySelector<HTMLButtonElement>('.button--primary')!.click();
+      fixture.detectChanges();
+      expect(state.seedMap().unitId).toBeNull();
+    });
+  });
+
   it('keeps the title and help in the scrolling content rather than the sticky header', () => {
     const fixture = TestBed.createComponent(SeedMapperPageComponent);
     fixture.componentInstance.betaView.set(true);

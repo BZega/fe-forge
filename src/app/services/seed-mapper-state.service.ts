@@ -393,6 +393,7 @@ export class SeedMapperStateService {
 
   forgetSave(): void {
     this.activeSave.set(null);
+    this.changes.update((count) => Math.max(1, count));
   }
 
   setUnit(unitId: number | null): void {

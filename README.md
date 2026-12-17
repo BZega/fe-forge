@@ -426,8 +426,9 @@ Some numbers are worked out rather than taken from the files:
 
 Growth Mapper state can be kept in three ways, all from the **Saves** section:
 
-- **Save to browser**: named entries in `localStorage`, loadable, renameable,
-  overwritable and deletable
+- **Save to browser**: named entries in `localStorage`. Use **Select save** to
+  load one and rename, overwrite, download or delete it. The **Delete Multiple** button
+  selects saves for deletion together, with confirmation before removal.
 - **Download JSON**: a portable save file
 - **Upload JSON**: restore from a file
 

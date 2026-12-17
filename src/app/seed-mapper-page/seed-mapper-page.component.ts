@@ -27,6 +27,8 @@ import { SpoilerService } from '../services/spoiler.service';
 import { ALWAYS_AVAILABLE_CLASS, availableClassIds, effectiveClassId, ExamDraft, InlineExam, MAX_LEVEL, MIN_LEVEL, rowSwitchesTo, SeedComparator, SeedMapperStateService, SeedMarkUpdate, SeedRow, SeedSection, switchesClass } from '../services/seed-mapper-state.service';
 import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.component';
 import { BattalionDialogComponent } from '../battalion-dialog/battalion-dialog.component';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
+import { DeleteSavesDialogComponent } from '../delete-saves-dialog/delete-saves-dialog.component';
 import { EquipmentSlot, equippedItems, equipmentSlot, equipmentWeapon, itemBonusDescription, itemBoosts } from '../models/equipment';
 import { classIcons, portraitUrl } from '../icon-links';
 import { hasStatBonus, statBreakdown } from '../models/stat-display';
@@ -36,10 +38,11 @@ import { BoosterCounts, BoosterEntry, boosterStats } from '../models/stat-booste
 import { boosterUsage } from '../services/seed-mapper-state.service';
 
 interface PendingAction {
-  kind: 'load' | 'upload' | 'overwrite' | 'delete' | 'reset';
+  kind: 'load' | 'upload' | 'overwrite' | 'delete' | 'reset' | 'delete-multiple' | 'cancel-delete-multiple';
   save?: SeedSave;
   file?: File;
-  message?: string;
+  ids?: string[];
+  message: string;
 }
 
 interface RowPosition {
@@ -172,6 +175,8 @@ const NO_ROLLS: RollEstimate[] = STAT_KEYS.map(() => estimateRoll([]));
   imports: [
     DatePipe,
     BattalionDialogComponent,
+    ConfirmDialogComponent,
+    DeleteSavesDialogComponent,
     ExamDialogComponent,
     EquipmentDialogComponent,
     HelpDialogComponent,
@@ -2187,6 +2192,13 @@ export class SeedMapperPageComponent {
   readonly renamingId = signal<string | null>(null);
   readonly renameValue = signal('');
   readonly pending = signal<PendingAction | null>(null);
+  readonly deletingMultiple = signal(false);
+  readonly selectedSave = computed(() => this.saves().find((save) => save.id === this.loadedSave()?.id) ?? null);
+  readonly saveOptions = computed(() => this.saves().map((save, index) => ({ id: index, name: save.name })));
+  readonly selectedSaveIndex = computed(() => {
+    const index = this.saves().findIndex((save) => save.id === this.loadedSave()?.id);
+    return index < 0 ? null : index;
+  });
 
   readonly saveProblems = computed<string[]>(() => {
     const problems: string[] = [];
@@ -2333,11 +2345,16 @@ export class SeedMapperPageComponent {
   }
 
   requestLoad(save: SeedSave): void {
-    this.guard({ kind: 'load', save }, () => this.apply(save));
+    this.guard({ kind: 'load', save, message: `Are you sure you want to load “${save.name}”?` }, () => this.apply(save));
+  }
+
+  selectSave(index: number | null): void {
+    const save = index === null ? undefined : this.saves()[index];
+    if (save) this.requestLoad(save);
   }
 
   requestReset(): void {
-    this.guard({ kind: 'reset' }, () => this.reset());
+    this.guard({ kind: 'reset', message: 'Are you sure you want to start a new seed map?' }, () => this.reset());
   }
 
   requestOverwrite(save: SeedSave): void {
@@ -2349,7 +2366,7 @@ export class SeedMapperPageComponent {
     this.pending.set({
       kind: 'overwrite',
       save,
-      message: `Replace “${save.name}” with the board as it is now?`,
+      message: `Are you sure you want to overwrite “${save.name}” with the current board?`,
     });
   }
 
@@ -2357,7 +2374,27 @@ export class SeedMapperPageComponent {
     this.pending.set({
       kind: 'delete',
       save,
-      message: `Delete “${save.name}”? This cannot be undone.`,
+      message: `Are you sure you want to delete “${save.name}”? This cannot be undone.`,
+    });
+  }
+
+  requestDeleteMultiple(ids: string[]): void {
+    if (ids.length === 0) return;
+    this.pending.set({
+      kind: 'delete-multiple',
+      ids,
+      message: `Are you sure you want to delete ${ids.length} ${ids.length === 1 ? 'save' : 'saves'}? This cannot be undone.`,
+    });
+  }
+
+  requestCancelDeleteMultiple(hasSelection: boolean): void {
+    if (!hasSelection) {
+      this.deletingMultiple.set(false);
+      return;
+    }
+    this.pending.set({
+      kind: 'cancel-delete-multiple',
+      message: 'Are you sure you want to cancel? Your selection will be discarded.',
     });
   }
 
@@ -2398,6 +2435,19 @@ export class SeedMapperPageComponent {
           this.status.set(`Deleted “${action.save.name}”.`);
         }
         break;
+      case 'delete-multiple':
+        if (action.ids) {
+          this.storage.removeMany(action.ids);
+          if (action.ids.includes(this.loadedSave()?.id ?? '')) {
+            this.state.forgetSave();
+          }
+          this.status.set(`Deleted ${action.ids.length} ${action.ids.length === 1 ? 'save' : 'saves'}.`);
+          this.deletingMultiple.set(false);
+        }
+        break;
+      case 'cancel-delete-multiple':
+        this.deletingMultiple.set(false);
+        break;
     }
   }
 
@@ -2431,7 +2481,7 @@ export class SeedMapperPageComponent {
       return;
     }
 
-    const active = this.loadedSave();
+    const active = this.selectedSave();
 
     this.downloadSave({
       version: CURRENT_SAVE_VERSION,
@@ -2465,7 +2515,7 @@ export class SeedMapperPageComponent {
     input.value = '';
 
     if (file) {
-      this.guard({ kind: 'upload', file }, () => void this.read(file));
+      this.guard({ kind: 'upload', file, message: `Are you sure you want to upload “${file.name}”?` }, () => void this.read(file));
     }
   }
 
@@ -2503,6 +2553,7 @@ export class SeedMapperPageComponent {
   private reset(): void {
     this.state.reset();
     this.timelineResetVersion.update((version) => version + 1);
+    this.renamingId.set(null);
     this.saveName.set('');
     this.attemptedSave.set(false);
     this.status.set('Started a new seed map.');
@@ -2518,7 +2569,7 @@ export class SeedMapperPageComponent {
 
     this.pending.set({
       ...action,
-      message: `You have ${count} unsaved change${count === 1 ? '' : 's'}. Discard ${count === 1 ? 'it' : 'them'}?`,
+      message: `${action.message} You have ${count} unsaved change${count === 1 ? '' : 's'} that will be discarded.`,
     });
   }
 
@@ -2530,6 +2581,7 @@ export class SeedMapperPageComponent {
       name: save.name,
     });
     this.timelineResetVersion.update((version) => version + 1);
+    this.renamingId.set(null);
 
     this.attemptedSave.set(false);
 
