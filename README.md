@@ -212,7 +212,7 @@ distributions also stop at the base caps before bonuses are added.
 Growth Mapper defaults to the original layout, with **Add levels**, **Seed RNG**,
 and **Exam / Reclass** in the top header. Use **BETA view** at the top to try the
 new stat-sheet layout, or **Exit BETA** to return. Switching layouts preserves the
-seed map and selected timeline; the view choice resets when the page is reopened.
+growth map and selected timeline; the view choice resets when the page is reopened.
 In BETA, Growth Mapper keeps the selected timeline's summary sticky while scrolling. The
 Timeline controls also stick below it, including the timeline selector, **Add levels**,
 **Seed RNG**, **Exam / Reclass**, Projected Stats, and the Stat Increase menu.
@@ -426,7 +426,7 @@ Some numbers are worked out rather than taken from the files:
 
 Growth Mapper state can be kept in three ways, all from the **Saves** section:
 
-- **Save to browser**: named entries in `localStorage`. Use **Select save** to
+- **Save to browser**: named entries in `localStorage`. Use **Select Save** to
   load one and rename, overwrite, download or delete it. The **Delete Multiple** button
   selects saves for deletion together, with confirmation before removal.
 - **Download JSON**: a portable save file

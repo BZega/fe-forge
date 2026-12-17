@@ -272,7 +272,7 @@ describe('SeedMapperPageComponent starting stats', () => {
       mapper.requestReset();
       fixture.detectChanges();
       dialog = fixture.nativeElement.querySelector('app-confirm-dialog dialog');
-      expect(dialog.textContent).toContain('Are you sure you want to start a new seed map?');
+      expect(dialog.textContent).toContain('Are you sure you want to start a new growth map?');
       dialog.querySelector<HTMLButtonElement>('.button--primary')!.click();
       fixture.detectChanges();
       expect(state.seedMap().unitId).toBeNull();

@@ -2320,7 +2320,7 @@ export class SeedMapperPageComponent {
     const unitId = this.seedMap().unitId;
     const unit = this.units().find((u) => u.id === unitId)?.name;
 
-    return unit ? `${unit} seed map` : 'Seed map';
+    return unit ? `${unit} Growth Map` : 'Growth Map';
   }
 
   examCount(save: SeedSave): number {
@@ -2354,7 +2354,7 @@ export class SeedMapperPageComponent {
   }
 
   requestReset(): void {
-    this.guard({ kind: 'reset', message: 'Are you sure you want to start a new seed map?' }, () => this.reset());
+    this.guard({ kind: 'reset', message: 'Are you sure you want to start a new growth map?' }, () => this.reset());
   }
 
   requestOverwrite(save: SeedSave): void {
@@ -2366,7 +2366,7 @@ export class SeedMapperPageComponent {
     this.pending.set({
       kind: 'overwrite',
       save,
-      message: `Are you sure you want to overwrite “${save.name}” with the current board?`,
+      message: `Are you sure you want to overwrite “${save.name}” with the current growth map?`,
     });
   }
 
@@ -2556,7 +2556,7 @@ export class SeedMapperPageComponent {
     this.renamingId.set(null);
     this.saveName.set('');
     this.attemptedSave.set(false);
-    this.status.set('Started a new seed map.');
+    this.status.set('Started a new growth map.');
   }
 
   private guard(action: PendingAction, run: () => void): void {

@@ -87,7 +87,7 @@
       <h2>Saves</h2>
 
       <div class="saves-actions">
-        <app-searchable-select class="save-selector" label="Select save" placeholder="Select save"
+        <app-searchable-select class="save-selector" label="Select Save" placeholder="Select Save"
           [items]="saveOptions()" [value]="selectedSaveIndex()" [clearable]="false"
           [disabled]="saves().length === 0" (valueChange)="selectSave($event)" />
         <button type="button" class="ghost-button delete-multiple"
@@ -98,7 +98,7 @@
           [disabled]="!canReset()"
           (click)="requestReset()"
         >
-          New seed map
+          New Growth Map
         </button>
         <input
           class="save-name"
