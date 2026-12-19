@@ -2171,7 +2171,7 @@
   {
     "id": 54,
     "name": "Aurora",
-    "origin": "Commoner",
+    "origin": "God",
     "gender": "Female",
     "canUseMounts": true,
     "hp": 35,
@@ -18366,7 +18366,7 @@
   {
     "id": 68,
     "name": "Jurah",
-    "origin": "Commoner",
+    "origin": "God",
     "gender": "Female",
     "canUseMounts": true,
     "hp": 45,
@@ -34055,7 +34055,7 @@
   {
     "id": 70,
     "name": "Smyrnos",
-    "origin": "Commoner",
+    "origin": "God",
     "gender": "Male",
     "canUseMounts": true,
     "hp": 35,

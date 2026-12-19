@@ -16,6 +16,8 @@ describe('BattalionDialogComponent', () => {
     const host: HTMLElement = fixture.nativeElement;
     const names = () => Array.from(host.querySelectorAll('.picker-item-name')).map((element) => element.textContent!.trim());
     expect(names()).toEqual(['Alpha · Magic', 'Beta · Defense', 'Zeta · Physical']);
+    expect(Array.from(host.querySelectorAll('.picker-item-name img'), (image) => image.getAttribute('src')))
+      .toEqual(['icons/battalions/magic.png', 'icons/battalions/defense.png', 'icons/battalions/physical.png']);
     const details = host.querySelector<HTMLDetailsElement>('.picker-item-details')!;
     expect(details.open).toBeFalse();
     expect(details.querySelector('.picker-item-chevron')).not.toBeNull();

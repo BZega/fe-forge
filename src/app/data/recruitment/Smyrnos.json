@@ -1,0 +1,790 @@
+{
+  "UnitId": "Smyrnos",
+  "PersonalAbility": {
+    "Name": "Arcane Wisdom",
+    "Description": "When using magic, reduces magic cost to 0 during combat (trigger % = 50). Halves cost of Smyrnos\u0027s blessing."
+  },
+  "Bloodmark": [
+    {
+      "Name": "Diadem of Sagacity",
+      "Description": "Restores some HP to unit and grants Atk\u002B5 when attacking. Trigger % = 10."
+    }
+  ],
+  "LevelUpPersonalAbilities": [],
+  "Blaze": null,
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Complete Science, Magic, Results"
+      },
+      "Chapters": [
+        {
+          "Chapter": 4,
+          "Level": 60,
+          "ClassName": "The Avatar",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "A",
+            "BlackMagic": "S",
+            "WhiteMagic": "S",
+            "Authority": "S",
+            "Infantry": "S",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Bolganone",
+                "Description": "Advanced fire magic that incinerates an enemy.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 0,
+                "Mt": 10,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Thoron",
+                "Description": "Advanced lightning magic that pierces an enemy with a powerful bolt of condensed lightning. Additional (double) damage during Rainy Weather.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 4,
+                "Mt": 20,
+                "Hit": 55,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 25,
+                "Avo": 0,
+                "Range": "1-3"
+              },
+              {
+                "Name": "Cutting Gale",
+                "Description": "Advanced wind magic that shreds an enemy with blades of air.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 7,
+                "Hit": 95,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Sagittae",
+                "Description": "Magic that attacks a foe with mystical arrows.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 3,
+                "Mt": 13,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 12,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Agnea\u0027s Arrow",
+                "Description": "The highest tier of fire magic that purifies with a blazing strike.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 1,
+                "Mt": 25,
+                "Hit": 90,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 15,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Bolting",
+                "Description": "High-level magic that attacks from a distance using a lightning storm. Cannot make a follow-up.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 1,
+                "Mt": 10,
+                "Hit": 50,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 30,
+                "Avo": 0,
+                "Range": "3-10"
+              },
+              {
+                "Name": "Fimbulvetr Night",
+                "Description": "Magic of the highest tier that draws upon eternal winter.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 1,
+                "Mt": 30,
+                "Hit": 80,
+                "Crit": 10,
+                "Curse": "--",
+                "Wt": 28,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Seraphim",
+                "Description": "Sacred magic that attacks with a ball of pure light. Effective vs. undead.",
+                "EffectiveType": [
+                  "Undead"
+                ],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 10,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Aura",
+                "Description": "Sacred magic that incinerates a target with light from the ground.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 22,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 18,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Lend Magic\u002B\u002B",
+                "Description": "Grants Mag \u002B5 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 15,
+            "Mag": 95,
+            "Spd": 45,
+            "Dex": 40,
+            "Def": 30,
+            "Res": 95,
+            "Lck": 65,
+            "Cha": 75
+          },
+          "Stats": {
+            "Hp": 52,
+            "Str": 12,
+            "Mag": 59,
+            "Spd": 31,
+            "Dex": 32,
+            "Def": 24,
+            "Res": 51,
+            "Lck": 36,
+            "Cha": 48,
+            "Mov": 6,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Infantry Move",
+              "Description": "[Infantry] Applies -1 to movement cost for terrain (cannot be reduced below 1)."
+            },
+            {
+              "Name": "Counter Mages\u002B",
+              "Description": "Inflicts Hit/Avo-5 on magic foes within 3 spaces."
+            },
+            {
+              "Name": "Steady Shot\u002B",
+              "Description": "[Infantry] When unit is equipped with a bow or magic, grants Hit\u002B10."
+            },
+            {
+              "Name": "Close-Call Evasion",
+              "Description": "[Infantry] If unit\u0027s HP \u2264 50%, grants Avo\u002B20 during combat."
+            },
+            {
+              "Name": "Infantry Canto",
+              "Description": "[Infantry] After combat, unit can move up to 1 space."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 60,
+          "ClassName": "The Avatar",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "A",
+            "BlackMagic": "S",
+            "WhiteMagic": "S",
+            "Authority": "S",
+            "Infantry": "S",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Bolganone",
+                "Description": "Advanced fire magic that incinerates an enemy.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 0,
+                "Mt": 10,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Thoron",
+                "Description": "Advanced lightning magic that pierces an enemy with a powerful bolt of condensed lightning. Additional (double) damage during Rainy Weather.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 4,
+                "Mt": 20,
+                "Hit": 55,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 25,
+                "Avo": 0,
+                "Range": "1-3"
+              },
+              {
+                "Name": "Cutting Gale",
+                "Description": "Advanced wind magic that shreds an enemy with blades of air.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 7,
+                "Hit": 95,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Sagittae",
+                "Description": "Magic that attacks a foe with mystical arrows.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 3,
+                "Mt": 13,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 12,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Agnea\u0027s Arrow",
+                "Description": "The highest tier of fire magic that purifies with a blazing strike.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 1,
+                "Mt": 25,
+                "Hit": 90,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 15,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Bolting",
+                "Description": "High-level magic that attacks from a distance using a lightning storm. Cannot make a follow-up.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 1,
+                "Mt": 10,
+                "Hit": 50,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 30,
+                "Avo": 0,
+                "Range": "3-10"
+              },
+              {
+                "Name": "Fimbulvetr Night",
+                "Description": "Magic of the highest tier that draws upon eternal winter.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 1,
+                "Mt": 30,
+                "Hit": 80,
+                "Crit": 10,
+                "Curse": "--",
+                "Wt": 28,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Seraphim",
+                "Description": "Sacred magic that attacks with a ball of pure light. Effective vs. undead.",
+                "EffectiveType": [
+                  "Undead"
+                ],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 10,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Aura",
+                "Description": "Sacred magic that incinerates a target with light from the ground.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 22,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 18,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Lend Magic\u002B\u002B",
+                "Description": "Grants Mag \u002B5 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 15,
+            "Mag": 95,
+            "Spd": 45,
+            "Dex": 40,
+            "Def": 30,
+            "Res": 95,
+            "Lck": 65,
+            "Cha": 75
+          },
+          "Stats": {
+            "Hp": 52,
+            "Str": 12,
+            "Mag": 59,
+            "Spd": 31,
+            "Dex": 32,
+            "Def": 24,
+            "Res": 51,
+            "Lck": 36,
+            "Cha": 48,
+            "Mov": 6,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Infantry Move",
+              "Description": "[Infantry] Applies -1 to movement cost for terrain (cannot be reduced below 1)."
+            },
+            {
+              "Name": "Counter Mages\u002B",
+              "Description": "Inflicts Hit/Avo-5 on magic foes within 3 spaces."
+            },
+            {
+              "Name": "Steady Shot\u002B",
+              "Description": "[Infantry] When unit is equipped with a bow or magic, grants Hit\u002B10."
+            },
+            {
+              "Name": "Close-Call Evasion",
+              "Description": "[Infantry] If unit\u0027s HP \u2264 50%, grants Avo\u002B20 during combat."
+            },
+            {
+              "Name": "Infantry Canto",
+              "Description": "[Infantry] After combat, unit can move up to 1 space."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 60,
+          "ClassName": "The Avatar",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "A",
+            "BlackMagic": "S",
+            "WhiteMagic": "S",
+            "Authority": "S",
+            "Infantry": "S",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Bolganone",
+                "Description": "Advanced fire magic that incinerates an enemy.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 0,
+                "Mt": 10,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Thoron",
+                "Description": "Advanced lightning magic that pierces an enemy with a powerful bolt of condensed lightning. Additional (double) damage during Rainy Weather.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 4,
+                "Mt": 20,
+                "Hit": 55,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 25,
+                "Avo": 0,
+                "Range": "1-3"
+              },
+              {
+                "Name": "Cutting Gale",
+                "Description": "Advanced wind magic that shreds an enemy with blades of air.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 7,
+                "Hit": 95,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Sagittae",
+                "Description": "Magic that attacks a foe with mystical arrows.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 3,
+                "Mt": 13,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 12,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Agnea\u0027s Arrow",
+                "Description": "The highest tier of fire magic that purifies with a blazing strike.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 1,
+                "Mt": 25,
+                "Hit": 90,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 15,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Bolting",
+                "Description": "High-level magic that attacks from a distance using a lightning storm. Cannot make a follow-up.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 1,
+                "Mt": 10,
+                "Hit": 50,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 30,
+                "Avo": 0,
+                "Range": "3-10"
+              },
+              {
+                "Name": "Fimbulvetr Night",
+                "Description": "Magic of the highest tier that draws upon eternal winter.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 1,
+                "Mt": 30,
+                "Hit": 80,
+                "Crit": 10,
+                "Curse": "--",
+                "Wt": 28,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Seraphim",
+                "Description": "Sacred magic that attacks with a ball of pure light. Effective vs. undead.",
+                "EffectiveType": [
+                  "Undead"
+                ],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 10,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Aura",
+                "Description": "Sacred magic that incinerates a target with light from the ground.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 22,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 18,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Lend Magic\u002B\u002B",
+                "Description": "Grants Mag \u002B5 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 15,
+            "Mag": 95,
+            "Spd": 45,
+            "Dex": 40,
+            "Def": 30,
+            "Res": 95,
+            "Lck": 65,
+            "Cha": 75
+          },
+          "Stats": {
+            "Hp": 52,
+            "Str": 12,
+            "Mag": 59,
+            "Spd": 31,
+            "Dex": 32,
+            "Def": 24,
+            "Res": 51,
+            "Lck": 36,
+            "Cha": 48,
+            "Mov": 6,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Infantry Move",
+              "Description": "[Infantry] Applies -1 to movement cost for terrain (cannot be reduced below 1)."
+            },
+            {
+              "Name": "Counter Mages\u002B",
+              "Description": "Inflicts Hit/Avo-5 on magic foes within 3 spaces."
+            },
+            {
+              "Name": "Steady Shot\u002B",
+              "Description": "[Infantry] When unit is equipped with a bow or magic, grants Hit\u002B10."
+            },
+            {
+              "Name": "Close-Call Evasion",
+              "Description": "[Infantry] If unit\u0027s HP \u2264 50%, grants Avo\u002B20 during combat."
+            },
+            {
+              "Name": "Infantry Canto",
+              "Description": "[Infantry] After combat, unit can move up to 1 space."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

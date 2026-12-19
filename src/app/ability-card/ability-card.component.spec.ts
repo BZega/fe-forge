@@ -46,4 +46,16 @@ describe('AbilityCardComponent', () => {
     expect(host.querySelector('details')).toBeNull();
     expect(host.querySelector('.ability-card-description')!.textContent).toContain('Base effect.');
   });
+
+  it('uses the combat art category icon while leaving abilities unchanged', () => {
+    fixture.componentRef.setInput('ability', { ...base, category: 'Spears' });
+    fixture.detectChanges();
+    expect(host.querySelector('summary img')?.getAttribute('src')).toBe('icons/combat-arts/spear.png');
+    fixture.componentRef.setInput('ability', { ...base, category: 'Authority' });
+    fixture.detectChanges();
+    expect(host.querySelector('summary img')?.getAttribute('src')).toBe('icons/combat-arts/support.png');
+    fixture.componentRef.setInput('ability', { ...base, isCombatArt: false, category: 'Spears' });
+    fixture.detectChanges();
+    expect(host.querySelector('summary img')).toBeNull();
+  });
 });

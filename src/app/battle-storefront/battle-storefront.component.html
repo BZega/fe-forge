@@ -38,7 +38,7 @@
                 @if (battalion(); as assigned) {
                   <span class="companion" tabindex="0" [class.unusable]="!!unit.mountName"
                     [title]="assigned.name + (unit.mountName ? ' (bonuses apply only while unmounted)' : '')"
-                    [attr.aria-label]="'Battalion: ' + assigned.name"><img [src]="battalionIcon" alt="" (error)="onImageError($event)" /></span>
+                    [attr.aria-label]="'Battalion: ' + assigned.name">@if (battalionIconUrl(assigned.type); as icon) {<img [src]="icon" alt="" (error)="onImageError($event)" />}</span>
                 }
               </div>
             </div>
@@ -159,7 +159,7 @@
         } @else {
           @for (slot of artSlots(); track slot) {
             @if (unit.combatArts[slot]; as name) {<div class="sheet-row ability-row">
-              <span class="icon-slot"><img [src]="abilityIconUrl(name)" alt="" (error)="onImageError($event)" /></span><span>{{ name }}</span></div>}
+              <span class="icon-slot">@if (combatArtIcon(name); as icon) {<img [src]="icon" alt="" (error)="onImageError($event)" />}</span><span>{{ name }}</span></div>}
             @else {<div class="sheet-row"><span class="empty-box"></span></div>}
           }
         }

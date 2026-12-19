@@ -3,6 +3,9 @@ import { characterKey, FEMALE_ONLY_CLASS_NAMES, MountType, SkillKey, Unit, UnitC
 const FIXED_CLASSES: Readonly<Record<string, string>> = {
   Klapka: 'Guardian',
   Tahonia: 'Battlemaster',
+  Aurora: 'The Trident',
+  Jurah: 'The Avatar',
+  Smyrnos: 'The Avatar'
 };
 
 const BLOCKED_SKILLS: Readonly<Partial<Record<string, readonly SkillKey[]>>> = {

@@ -52,6 +52,64 @@ export function abilityIconUrl(name: string): string {
   return `https://eoddb.com/fefw/img/abilities/${slug}.webp?v=3`;
 }
 
+const BLOODMARK_ICONS: Record<string, string> = {
+  'Diadem of Balance': 'diadem-of-balance',
+  'Diadem of Duality': 'diadem-of-duality',
+  'Diadem of Fetters': 'diadem-of-fetters',
+  'Diadem of Reflection': 'diadem-of-reflection',
+  'Diadem of Revival': 'diadem-of-revival',
+  'Diadem of Sagacity': 'diadem-of-sagacity',
+  'Diadem of the Apostle': 'diadem-of-the-apostle',
+  'Diadem of the Augur': 'diadem-of-the-auger',
+  'Diadem of the Earth': 'diadem-of-the-earth',
+  'Diadem of the Endless': 'diadem-of-the-endless',
+  'Diadem of the Fanatic': 'diadem-of-the-fanatic',
+  'Diadem of the Victor': 'diadem-of-the-victor',
+  'Diadem of Valor': 'diadem-of-valor',
+};
+
+export function bloodmarkIconUrl(name: string): string | null {
+  const icon = BLOODMARK_ICONS[name];
+  return icon ? `icons/bloodmarks/${icon}.png` : null;
+}
+
+export function battalionIconUrl(type: string): string | null {
+  const slug = type.toLowerCase();
+  return ['physical', 'magic', 'defense', 'recovery'].includes(slug) ? `icons/battalions/${slug}.png` : null;
+}
+
+const COMBAT_ART_ICONS: Readonly<Record<string, string>> = {
+  Sword: 'sword', Swords: 'sword', Spear: 'spear', Spears: 'spear',
+  Axe: 'axe', Axes: 'axe', Bow: 'bow', Bows: 'bow',
+  Gauntlet: 'gauntlet', Gauntlets: 'gauntlet',
+  Support: 'support', Authority: 'support', Armor: 'support', Other: 'support',
+};
+
+export function combatArtIconUrl(type: string | null | undefined): string | null {
+  const icon = type ? COMBAT_ART_ICONS[type] : null;
+  return icon ? `icons/combat-arts/${icon}.png` : null;
+}
+
+const BLAZE_ICONS: Readonly<Record<string, string>> = {
+  Automaton: 'automaton',
+  'Celestial Wells': 'celestial-wells',
+  Underworld: 'underworld',
+  'Blood Pattern': 'blood-pattern',
+  "Dhaba's Compass": 'dhabas-compass',
+  'Ink-Black Wen': 'ink-black-wen',
+  "Leader's Heart Core": 'leaders-heart-core',
+  "Mahadu's Right Arm": 'mahadus-arm',
+  'Mysterious Form': 'mysterious-form',
+  Obsidian: 'obsidian',
+  'Red Jewel': 'red-jewel',
+  'Seven-Star Engine': 'seven-star-engine',
+};
+
+export function blazeIconUrl(name: string | null | undefined): string | null {
+  const icon = name ? BLAZE_ICONS[name] : null;
+  return icon ? `icons/blaze/${icon}.png` : null;
+}
+
 export function skillIconUrl(skill: SkillKey, preference: SkillPreference = 'neutral'): string | null {
   return LINKS.skills[skill]?.[preference] ?? null;
 }

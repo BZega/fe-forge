@@ -1,0 +1,364 @@
+{
+  "UnitId": "Anna",
+  "PersonalAbility": {
+    "Name": "Elephant Rush",
+    "Description": "[Cavalry] If unit is an elephant rider, grants \u002B1 use to staggering blows."
+  },
+  "Bloodmark": [
+    {
+      "Name": "Diadem of the Fanatic",
+      "Description": "Grants Atk\u002B6, Hit\u002B5 when attacking. Trigger % = 3."
+    }
+  ],
+  "LevelUpPersonalAbilities": [],
+  "Blaze": null,
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Talk to her after buying all items from her shop"
+      },
+      "Chapters": [
+        {
+          "Chapter": 2,
+          "Level": 42,
+          "ClassName": "Elephant Rider",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "B",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "D",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 45,
+            "Mag": 30,
+            "Spd": 60,
+            "Dex": 30,
+            "Def": 45,
+            "Res": 30,
+            "Lck": 55,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 40,
+            "Str": 19,
+            "Mag": 15,
+            "Spd": 25,
+            "Dex": 26,
+            "Def": 19,
+            "Res": 18,
+            "Lck": 26,
+            "Cha": 18,
+            "Mov": 5,
+            "Bld": 4
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            },
+            {
+              "Name": "Counter Snipers",
+              "Description": "Inflicts Hit/Avo-5 on bow foes within 2 spaces."
+            }
+          ]
+        },
+        {
+          "Chapter": 3,
+          "Level": 60,
+          "ClassName": "Elephant Rider",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "B",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "D",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 45,
+            "Mag": 30,
+            "Spd": 60,
+            "Dex": 30,
+            "Def": 45,
+            "Res": 30,
+            "Lck": 55,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 42,
+            "Str": 21,
+            "Mag": 16,
+            "Spd": 26,
+            "Dex": 28,
+            "Def": 21,
+            "Res": 19,
+            "Lck": 28,
+            "Cha": 20,
+            "Mov": 5,
+            "Bld": 4
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            },
+            {
+              "Name": "Counter Snipers",
+              "Description": "Inflicts Hit/Avo-5 on bow foes within 2 spaces."
+            }
+          ]
+        },
+        {
+          "Chapter": 4,
+          "Level": 50,
+          "ClassName": "Elephant Rider",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "B",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "D",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 45,
+            "Mag": 30,
+            "Spd": 60,
+            "Dex": 30,
+            "Def": 45,
+            "Res": 30,
+            "Lck": 55,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 45,
+            "Str": 23,
+            "Mag": 17,
+            "Spd": 28,
+            "Dex": 31,
+            "Def": 23,
+            "Res": 20,
+            "Lck": 31,
+            "Cha": 22,
+            "Mov": 5,
+            "Bld": 5
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            },
+            {
+              "Name": "Counter Snipers",
+              "Description": "Inflicts Hit/Avo-5 on bow foes within 2 spaces."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 60,
+          "ClassName": "Elephant Rider",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "B",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "D",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 45,
+            "Mag": 30,
+            "Spd": 60,
+            "Dex": 30,
+            "Def": 45,
+            "Res": 30,
+            "Lck": 55,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 47,
+            "Str": 25,
+            "Mag": 19,
+            "Spd": 29,
+            "Dex": 34,
+            "Def": 25,
+            "Res": 21,
+            "Lck": 33,
+            "Cha": 24,
+            "Mov": 5,
+            "Bld": 5
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            },
+            {
+              "Name": "Counter Snipers",
+              "Description": "Inflicts Hit/Avo-5 on bow foes within 2 spaces."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 60,
+          "ClassName": "Elephant Rider",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "B",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "D",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 45,
+            "Mag": 30,
+            "Spd": 60,
+            "Dex": 30,
+            "Def": 45,
+            "Res": 30,
+            "Lck": 55,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 50,
+            "Str": 27,
+            "Mag": 20,
+            "Spd": 31,
+            "Dex": 37,
+            "Def": 27,
+            "Res": 23,
+            "Lck": 36,
+            "Cha": 26,
+            "Mov": 5,
+            "Bld": 5
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            },
+            {
+              "Name": "Counter Snipers",
+              "Description": "Inflicts Hit/Avo-5 on bow foes within 2 spaces."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

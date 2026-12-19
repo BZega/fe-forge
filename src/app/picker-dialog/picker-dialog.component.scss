@@ -153,6 +153,14 @@
   font-weight: 600;
 }
 
+.picker-item-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 0.35rem;
+}
+
 .picker-item-description {
   font-size: 0.78rem;
   opacity: 0.65;

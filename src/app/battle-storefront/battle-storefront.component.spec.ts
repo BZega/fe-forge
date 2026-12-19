@@ -179,6 +179,8 @@ describe('BattleStorefrontComponent', () => {
     }
     expect(roster.getByOid(unit.characterOid)?.battalion).toBe(battalion.name);
     expect(host.querySelector('.companions .companion[aria-label^="Battalion"]')?.getAttribute('title')).toContain(battalion.name);
+    expect(host.querySelector('.companions .companion[aria-label^="Battalion"] img')?.getAttribute('src'))
+      .toBe(`icons/battalions/${battalion.type.toLowerCase()}.png`);
     if (!unit.mountName) expect(component.totals()!.str).toBe(before + battalion.str);
   });
 
@@ -204,5 +206,14 @@ describe('BattleStorefrontComponent', () => {
     expect(component.artTabs()[0]).toBe('ALL');
     expect(component.selectionGroups().every((group) => group.tab === group.label)).toBeTrue();
     expect(host.querySelector('app-picker-dialog')).not.toBeNull();
+  });
+
+  it('uses combat art category icons in the picker and equipped slots', () => {
+    const fixture = TestBed.createComponent(BattleStorefrontComponent);
+    const component = fixture.componentInstance;
+    spyOn(component, 'arts').and.returnValue([{ name: 'Tempest Spear', description: '', category: 'Spears' }]);
+    component.selectionDialog.set('arts');
+    expect(component.combatArtIcon('Tempest Spear')).toBe('icons/combat-arts/spear.png');
+    expect(component.selectionGroups()[0].items[0].icon).toBe('icons/combat-arts/spear.png');
   });
 });

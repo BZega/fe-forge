@@ -1,0 +1,856 @@
+{
+  "UnitId": "Jurah",
+  "PersonalAbility": {
+    "Name": "Earthly Barrier",
+    "Description": "Grants Shld\u002B5, Ddg\u002B20 to adjacent allies. Halves cost of Jurah\u0027s blessing."
+  },
+  "Bloodmark": [
+    {
+      "Name": "Diadem of Revival",
+      "Description": "Restores a little HP to unit when attacking. Trigger % = 20."
+    }
+  ],
+  "LevelUpPersonalAbilities": [],
+  "Blaze": null,
+  "Paths": [
+    {
+      "Path": "Prologue",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Cai",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Leda",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Dietrich",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "Theodora",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "WarArc",
+      "IsRecruitable": false,
+      "Requirement": null,
+      "Chapters": []
+    },
+    {
+      "Path": "SalvationArc",
+      "IsRecruitable": true,
+      "Requirement": {
+        "SupportLv": 0,
+        "RenownLv": 0,
+        "RecruitmentNegotiation": "Complete Unspeakable Feelings"
+      },
+      "Chapters": [
+        {
+          "Chapter": 4,
+          "Level": 60,
+          "ClassName": "The Avatar",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "S",
+            "WhiteMagic": "S",
+            "Authority": "S",
+            "Infantry": "S",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Wind",
+                "Description": "Basic wind magic that strikes with a blade of evacuating air. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Cutting Gale",
+                "Description": "Advanced wind magic that shreds an enemy with blades of air.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 7,
+                "Hit": 95,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Blizzard",
+                "Description": "Basic ice magic that freezes the target.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 7,
+                "Mt": 4,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 6,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Fimbulvetr Night",
+                "Description": "Magic of the highest tier that draws upon eternal winter.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 1,
+                "Mt": 30,
+                "Hit": 80,
+                "Crit": 10,
+                "Curse": "--",
+                "Wt": 28,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Aura",
+                "Description": "Sacred magic that incinerates a target with light from the ground.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 22,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 18,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              },
+              {
+                "Name": "Recover",
+                "Description": "Sacred magic that heals wounds. Restores a lot of HP to an ally.",
+                "MagicType": "White",
+                "Uses": 5,
+                "Pwr": "30",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              },
+              {
+                "Name": "Fortify",
+                "Description": "Sacred magic that heals wounds in a wide area. Restores HP to all allies in range.",
+                "MagicType": "White",
+                "Uses": 2,
+                "Pwr": "20",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-5"
+              },
+              {
+                "Name": "Torch",
+                "Description": "Sacred magic that lights the darkness. Grants Vis\u002B3 until unit\u0027s next phase.",
+                "MagicType": "White",
+                "Uses": 5,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "Self"
+              },
+              {
+                "Name": "Restore",
+                "Description": "Sacred magic that restores the body to its normal state. Removes all status effects from an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-3"
+              },
+              {
+                "Name": "Barrier",
+                "Description": "Sacred magic that protects an ally with a holy barrier. Ally takes half damage during their next combat.",
+                "MagicType": "White",
+                "Uses": 2,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              },
+              {
+                "Name": "Ward",
+                "Description": "Magic that protects an ally from magical effects. Grants Res\u002B10 to an ally until unit\u0027s next phase. (Decreases by 2 every 1 turn.).",
+                "MagicType": "White",
+                "Uses": 3,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Lend Defense\u002B\u002B",
+                "Description": "Grants Def \u002B5 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 20,
+            "Mag": 85,
+            "Spd": 45,
+            "Dex": 40,
+            "Def": 30,
+            "Res": 95,
+            "Lck": 60,
+            "Cha": 75
+          },
+          "Stats": {
+            "Hp": 53,
+            "Str": 16,
+            "Mag": 55,
+            "Spd": 28,
+            "Dex": 28,
+            "Def": 23,
+            "Res": 53,
+            "Lck": 34,
+            "Cha": 51,
+            "Mov": 6,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Infantry Move",
+              "Description": "[Infantry] Applies -1 to movement cost for terrain (cannot be reduced below 1)."
+            },
+            {
+              "Name": "Defense Formation\u002B",
+              "Description": "Grants Shld\u002B2 to adjacent allies."
+            },
+            {
+              "Name": "Avoid Fatality",
+              "Description": "[Infantry] Grants Ddg\u002B10."
+            },
+            {
+              "Name": "Sniper Evasion\u002B",
+              "Description": "[Infantry] Grants Avo\u002B20 during combat against a foe 3\u002B spaces away."
+            },
+            {
+              "Name": "Dodge",
+              "Description": "[Infantry] If foe uses a bow or magic, grants Avo\u002B5 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 5,
+          "Level": 60,
+          "ClassName": "The Avatar",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "S",
+            "WhiteMagic": "S",
+            "Authority": "S",
+            "Infantry": "S",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Wind",
+                "Description": "Basic wind magic that strikes with a blade of evacuating air. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Cutting Gale",
+                "Description": "Advanced wind magic that shreds an enemy with blades of air.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 7,
+                "Hit": 95,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Blizzard",
+                "Description": "Basic ice magic that freezes the target.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 7,
+                "Mt": 4,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 6,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Fimbulvetr Night",
+                "Description": "Magic of the highest tier that draws upon eternal winter.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 1,
+                "Mt": 30,
+                "Hit": 80,
+                "Crit": 10,
+                "Curse": "--",
+                "Wt": 28,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Aura",
+                "Description": "Sacred magic that incinerates a target with light from the ground.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 22,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 18,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              },
+              {
+                "Name": "Recover",
+                "Description": "Sacred magic that heals wounds. Restores a lot of HP to an ally.",
+                "MagicType": "White",
+                "Uses": 5,
+                "Pwr": "30",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              },
+              {
+                "Name": "Fortify",
+                "Description": "Sacred magic that heals wounds in a wide area. Restores HP to all allies in range.",
+                "MagicType": "White",
+                "Uses": 2,
+                "Pwr": "20",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-5"
+              },
+              {
+                "Name": "Torch",
+                "Description": "Sacred magic that lights the darkness. Grants Vis\u002B3 until unit\u0027s next phase.",
+                "MagicType": "White",
+                "Uses": 5,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "Self"
+              },
+              {
+                "Name": "Restore",
+                "Description": "Sacred magic that restores the body to its normal state. Removes all status effects from an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-3"
+              },
+              {
+                "Name": "Barrier",
+                "Description": "Sacred magic that protects an ally with a holy barrier. Ally takes half damage during their next combat.",
+                "MagicType": "White",
+                "Uses": 2,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              },
+              {
+                "Name": "Ward",
+                "Description": "Magic that protects an ally from magical effects. Grants Res\u002B10 to an ally until unit\u0027s next phase. (Decreases by 2 every 1 turn.).",
+                "MagicType": "White",
+                "Uses": 3,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Lend Defense\u002B\u002B",
+                "Description": "Grants Def \u002B5 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 20,
+            "Mag": 85,
+            "Spd": 45,
+            "Dex": 40,
+            "Def": 30,
+            "Res": 95,
+            "Lck": 60,
+            "Cha": 75
+          },
+          "Stats": {
+            "Hp": 53,
+            "Str": 16,
+            "Mag": 55,
+            "Spd": 28,
+            "Dex": 28,
+            "Def": 23,
+            "Res": 53,
+            "Lck": 34,
+            "Cha": 51,
+            "Mov": 6,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Infantry Move",
+              "Description": "[Infantry] Applies -1 to movement cost for terrain (cannot be reduced below 1)."
+            },
+            {
+              "Name": "Defense Formation\u002B",
+              "Description": "Grants Shld\u002B2 to adjacent allies."
+            },
+            {
+              "Name": "Avoid Fatality",
+              "Description": "[Infantry] Grants Ddg\u002B10."
+            },
+            {
+              "Name": "Sniper Evasion\u002B",
+              "Description": "[Infantry] Grants Avo\u002B20 during combat against a foe 3\u002B spaces away."
+            },
+            {
+              "Name": "Dodge",
+              "Description": "[Infantry] If foe uses a bow or magic, grants Avo\u002B5 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 6,
+          "Level": 60,
+          "ClassName": "The Avatar",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "S",
+            "WhiteMagic": "S",
+            "Authority": "S",
+            "Infantry": "S",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Wind",
+                "Description": "Basic wind magic that strikes with a blade of evacuating air. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Cutting Gale",
+                "Description": "Advanced wind magic that shreds an enemy with blades of air.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 7,
+                "Hit": 95,
+                "Crit": 5,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Blizzard",
+                "Description": "Basic ice magic that freezes the target.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 7,
+                "Mt": 4,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 6,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Fimbulvetr Night",
+                "Description": "Magic of the highest tier that draws upon eternal winter.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 1,
+                "Mt": 30,
+                "Hit": 80,
+                "Crit": 10,
+                "Curse": "--",
+                "Wt": 28,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Aura",
+                "Description": "Sacred magic that incinerates a target with light from the ground.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 22,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 18,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              },
+              {
+                "Name": "Recover",
+                "Description": "Sacred magic that heals wounds. Restores a lot of HP to an ally.",
+                "MagicType": "White",
+                "Uses": 5,
+                "Pwr": "30",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              },
+              {
+                "Name": "Fortify",
+                "Description": "Sacred magic that heals wounds in a wide area. Restores HP to all allies in range.",
+                "MagicType": "White",
+                "Uses": 2,
+                "Pwr": "20",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-5"
+              },
+              {
+                "Name": "Torch",
+                "Description": "Sacred magic that lights the darkness. Grants Vis\u002B3 until unit\u0027s next phase.",
+                "MagicType": "White",
+                "Uses": 5,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "Self"
+              },
+              {
+                "Name": "Restore",
+                "Description": "Sacred magic that restores the body to its normal state. Removes all status effects from an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-3"
+              },
+              {
+                "Name": "Barrier",
+                "Description": "Sacred magic that protects an ally with a holy barrier. Ally takes half damage during their next combat.",
+                "MagicType": "White",
+                "Uses": 2,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              },
+              {
+                "Name": "Ward",
+                "Description": "Magic that protects an ally from magical effects. Grants Res\u002B10 to an ally until unit\u0027s next phase. (Decreases by 2 every 1 turn.).",
+                "MagicType": "White",
+                "Uses": 3,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Lend Defense\u002B\u002B",
+                "Description": "Grants Def \u002B5 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 20,
+            "Mag": 85,
+            "Spd": 45,
+            "Dex": 40,
+            "Def": 30,
+            "Res": 95,
+            "Lck": 60,
+            "Cha": 75
+          },
+          "Stats": {
+            "Hp": 53,
+            "Str": 16,
+            "Mag": 55,
+            "Spd": 28,
+            "Dex": 28,
+            "Def": 23,
+            "Res": 53,
+            "Lck": 34,
+            "Cha": 51,
+            "Mov": 6,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Infantry Move",
+              "Description": "[Infantry] Applies -1 to movement cost for terrain (cannot be reduced below 1)."
+            },
+            {
+              "Name": "Defense Formation\u002B",
+              "Description": "Grants Shld\u002B2 to adjacent allies."
+            },
+            {
+              "Name": "Avoid Fatality",
+              "Description": "[Infantry] Grants Ddg\u002B10."
+            },
+            {
+              "Name": "Sniper Evasion\u002B",
+              "Description": "[Infantry] Grants Avo\u002B20 during combat against a foe 3\u002B spaces away."
+            },
+            {
+              "Name": "Dodge",
+              "Description": "[Infantry] If foe uses a bow or magic, grants Avo\u002B5 to unit during combat."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { AbilityCardComponent, AbilityCardEntry } from '../ability-card/ability-card.component';
 import { skillIconUrl, useFallbackIcon } from '../icon-links';
 import { ItemCardComponent } from '../item-card/item-card.component';
 import { Item, ITEMS } from '../models/equipment';
 import { SKILL_KEYS, SKILL_LABELS, SkillKey, SkillPreference, Unit } from '../models/growth.models';
 import { blockedSkillsFor, fixedClassNameFor } from '../models/character-restrictions';
+import { RecruitmentDataService } from '../services/recruitment-data.service';
 import skillAbilityData from '../data/skill-abilities.json';
 import combatArtData from '../data/combat-arts.json';
 import unitSkillAbilityData from '../data/unit-skill-abilities.json';
@@ -13,7 +14,7 @@ import unitClassData from '../data/unit-classes.json';
 type SkillUnlock = { name: string; rank: string | null; unlockLevel: number | null; note?: string };
 type SkillAbilityFields = Partial<Record<`${SkillKey}Ability`, SkillUnlock[]>>;
 type UnitSkillAbilities = SkillAbilityFields & { name: string };
-export type SkillTab = 'abilities' | 'combatArts' | 'magic';
+export type SkillTab = 'abilities' | 'combatArts' | 'magic' | 'levelUp';
 type SkillEntry = { key: string; ability: AbilityCardEntry; item: Item | null };
 
 export const SKILL_TABS: readonly { key: SkillTab; label: string }[] = [
@@ -21,6 +22,8 @@ export const SKILL_TABS: readonly { key: SkillTab; label: string }[] = [
   { key: 'combatArts', label: 'Combat Arts' },
   { key: 'magic', label: 'Magic' },
 ];
+
+const LEVEL_UP_TAB = { key: 'levelUp' as const, label: 'Level-Up Abilities' };
 
 const UNRANKED = '—';
 const SKILL_RANKS = ['E', 'E+', 'D', 'D+', 'C', 'C+', 'B', 'B+', 'A', 'A+', 'S', 'S+', UNRANKED];
@@ -81,14 +84,24 @@ function cardAbility(name: string): AbilityCardEntry {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SkillMatrixComponent {
+  private readonly recruitment = inject(RecruitmentDataService);
   readonly unit = input.required<Unit>();
   readonly useFallbackIcon = useFallbackIcon;
-  readonly tabs = SKILL_TABS;
-  readonly selectedTab = signal<SkillTab>('abilities');
+  readonly levelUpAbilities = computed<readonly AbilityCardEntry[]>(() =>
+    (this.recruitment.forUnit(this.unit().name)?.levelUpAbilities ?? []).map((ability, id) => ({
+      id, name: ability.name, description: ability.description, isCombatArt: false, badge: `Lv ${ability.level}`,
+    })),
+  );
+  readonly tabs = computed(() => [...SKILL_TABS, ...(this.levelUpAbilities().length ? [LEVEL_UP_TAB] : [])]);
+  readonly selectedTab = linkedSignal<readonly { key: SkillTab }[], SkillTab>({
+    source: this.tabs,
+    computation: (tabs, previous) => tabs.some((tab) => tab.key === previous?.value) ? previous!.value : 'abilities',
+  });
 
   readonly rows = computed(() => {
     const unit = this.unit();
     const tab = this.selectedTab();
+    if (tab === 'levelUp') return [];
     const fields = UNIT_SKILL_ABILITIES.get(unit.name);
     if (!fields) throw new Error(`Missing skill ability data for ${unit.name}.`);
     const fixedClassName = fixedClassNameFor(unit.name);

@@ -117,6 +117,14 @@ thead .list-bonus {
   padding-right: 1.25rem;
 }
 
+.list-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 0.35rem;
+}
+
 .sort {
   display: flex;
   align-items: center;

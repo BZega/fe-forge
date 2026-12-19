@@ -39,6 +39,13 @@ describe('BattalionsPageComponent', () => {
     expect(groups()).toEqual(expectedGroups(battalions));
   });
 
+  it('shows the corresponding type icon for each battalion', () => {
+    for (const battalion of battalions) {
+      expect(rowNamed(battalion.name)!.querySelector('img')?.getAttribute('src'))
+        .toBe(`icons/battalions/${battalion.type.toLowerCase()}.png`);
+    }
+  });
+
   it('includes the added battalions and keeps data ordered by type, rank, then name', () => {
     const expected = [
       'Advance Corps', 'Barrage Soldiers', 'Battering Fists', 'Cavalry Crushers', 'Enclosing Shielders',

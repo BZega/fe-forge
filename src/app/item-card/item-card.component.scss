@@ -276,35 +276,3 @@
   margin: 0;
   font-weight: 400;
 }
-
-.effectiveness-badge {
-  max-width: 100%;
-  box-sizing: border-box;
-  overflow-wrap: anywhere;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  padding: 0.2rem 0.4rem;
-  font-size: 0.75rem;
-  color: #241306;
-  background: #ffba73;
-
-  &--enhanced {
-    color: #241306;
-    background: #ff9999;
-  }
-
-  &--icon {
-    display: inline-flex;
-    padding: 0;
-    border: 0;
-    background: transparent;
-
-    img {
-      display: block;
-      width: 1.5rem;
-      height: 1.5rem;
-      max-width: 100%;
-      object-fit: contain;
-    }
-  }
-}

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { toSignal } from '@angular/core/rxjs-interop';
 import { GrowthListComponent, GrowthListGroup } from '../growth-list/growth-list.component';
 import { HelpDialogComponent } from '../help-dialog/help-dialog.component';
+import { battalionIconUrl } from '../icon-links';
 import { LayoutSwitchComponent, ListLayout } from '../layout-switch/layout-switch.component';
 import { Battalion, BATTALION_RANK_ORDER, BATTALION_TYPE_ORDER, BonusStatKey, STAT_KEYS, toGrowth } from '../models/growth.models';
 import { GrowthDataService } from '../services/growth-data.service';
@@ -70,6 +71,7 @@ export class BattalionsPageComponent {
         .map((battalion) => ({
           id: battalion.id,
           name: battalion.name,
+          icon: battalionIconUrl(battalion.type),
           tag: { label: battalion.rank, order: BATTALION_RANK_ORDER.indexOf(battalion.rank) },
           growth: toGrowth(battalion),
           total: battalion.total,

@@ -1,345 +1,329 @@
 @let current = unit();
-
 @let info = recruitment();
 
 <header class="page-header">
-  <div class="page-header-title">
-    @if (portrait(); as src) {
-      <img
-        class="portrait"
-        [src]="src"
-        [alt]="current?.name + ' portrait'"
-        referrerpolicy="no-referrer"
-        (error)="portraitFailed.set(true)"
-      />
-    }
-    <div>
-      <a class="back" routerLink="/characters">&larr; Characters</a>
-      <h1>{{ current?.name ?? 'Character not found' }}</h1>
-    </div>
-  </div>
-
-  <!-- The character's own abilities, whatever route or chapter they're met in. -->
-  @if (info && (info.personalAbility || info.levelUpAbilities.length || info.bloodmark)) {
-    <div class="profile-abilities">
-      @if (info.personalAbility; as ability) {
-        <section class="card" aria-labelledby="personal-title">
-          <h2 class="section-title" id="personal-title">Personal Ability</h2>
-          <ng-container *ngTemplateOutlet="abilityList; context: { $implicit: [ability] }" />
-        </section>
-      }
-      @if (info.levelUpAbilities.length) {
-        <section class="card" aria-labelledby="level-up-title">
-          <h2 class="section-title" id="level-up-title">Level-Up Personal Abilities</h2>
-          <ng-container *ngTemplateOutlet="abilityList; context: { $implicit: info.levelUpAbilities }" />
-        </section>
-      }
-      @if (info.bloodmark; as ability) {
-        <section class="card" aria-labelledby="bloodmark-title">
-          <h2 class="section-title" id="bloodmark-title">Bloodmark</h2>
-          <ng-container *ngTemplateOutlet="abilityList; context: { $implicit: [ability] }" />
-        </section>
+  <a class="back" routerLink="/characters">&larr; Characters</a>
+  @if (current) {
+    <div class="view-switch" role="tablist" aria-label="Character view">
+      @for (option of views; track option.key) {
+        <button
+          type="button"
+          role="tab"
+          class="view-switch-button"
+          [class.view-switch-button--active]="view() === option.key"
+          [attr.aria-selected]="view() === option.key"
+          (click)="selectView(option.key)"
+        >
+          {{ option.label }}
+        </button>
       }
     </div>
   }
 </header>
 
 @if (current) {
-  <div class="tabs" role="tablist" aria-label="Character sections">
-    @for (tab of tabs(); track tab.key) {
-      <button
-        type="button"
-        role="tab"
-        class="tabs-tab"
-        [class.tabs-tab--active]="activeTab() === tab.key"
-        [attr.aria-selected]="activeTab() === tab.key"
-        (click)="selectTab(tab.key)"
-      >
-        {{ tab.label }}
-      </button>
-    }
-  </div>
-
-  <div class="tab-panel" role="tabpanel">
-    @switch (activeTab()) {
-      @case ('build') {
-        <div class="build-actions">
-          @if (!comparing()) {
-            <button type="button" class="compare-button" (click)="startCompare()">
-              Compare
-            </button>
+  <section class="game-frame" [attr.data-view]="view()">
+    <header class="frame-title">
+      @if (view() === 'recruitment' && activeRoute()) {
+        <button type="button" class="frame-step" aria-label="Previous chapter" title="Previous chapter (←)"
+          [disabled]="!chapterSteps().previous" (click)="stepChapter(-1)">&laquo;</button>
+      }
+      <h1 class="frame-name">
+        {{ current.name }}
+        <span class="frame-subtitle">
+          @if (view() === 'skills') {
+            Learned Skills
+          } @else if (chapter()) {
+            Chapter {{ chapter()!.chapter }}
+          } @else {
+            Recruitment
           }
-        </div>
+        </span>
+      </h1>
+      @if (view() === 'recruitment' && activeRoute()) {
+        <button type="button" class="frame-step" aria-label="Next chapter" title="Next chapter (→)"
+          [disabled]="!chapterSteps().next" (click)="stepChapter(1)">&raquo;</button>
+      }
+    </header>
 
-        @for (id of [current.id]; track id) {
-          <div class="panels">
-            <div class="panel">
-              <app-growth-calculator
-                heading="Build 1"
-                [slotKey]="slotA()"
-                [defaultUnitId]="id"
-                [lockUnit]="true"
-                [defaultClassId]="defaultClassId()"
-              />
-            </div>
-
-            @if (comparing()) {
-              <div class="panel">
-                <app-growth-calculator
-                  heading="Build 2"
-                  [slotKey]="slotB()"
-                  [defaultUnitId]="id"
-                  [lockUnit]="true"
-                  [defaultClassId]="defaultClassId()"
-                  [canRemove]="true"
-                  (removeRequested)="stopCompare()"
-                />
+    @if (view() === 'recruitment') {
+      @if (routes().length === 0) {
+        @if (fallbackView(); as fallback) {
+          <p class="sheet-notice">No recruitment data yet — showing {{ current.name }} as a {{ fallback.className }} with their growth rates.</p>
+          <div class="sheet-grid sheet-grid--fallback">
+            <section class="sheet-column identity-column" aria-label="Character summary">
+              <ng-container *ngTemplateOutlet="identityBlock; context: { $implicit: {
+                className: fallback.className, classIcon: fallback.classIcon, hp: { value: '--' }, level: '--',
+                mov: fallback.mov, movBoosted: fallback.movBoosted, build: { value: '--' } }, name: current.name }" />
+              <div class="sheet-heading">
+                <h4 id="combat-title">Growth Rates</h4>
+                @if (fallback.growthTotal !== null) {
+                  <span class="column-label growth-total">Total {{ fallback.growthTotal }}%</span>
+                }
               </div>
-            }
+              <dl class="sheet-stats growth-stats">
+                @for (stat of fallback.growth; track stat.key) {
+                  <div [class.growth-hp]="stat.key === 'hp'" [attr.title]="stat.title ?? null">
+                    <dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd>
+                  </div>
+                }
+              </dl>
+            </section>
+            <section class="sheet-column inventory-column" aria-label="Inventory and arts">
+              <div class="sheet-heading"><h4 id="bloodmark-title">Bloodmark</h4></div>
+              @for (mark of bloodmarks(); track mark.name) {
+                <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: mark }" />
+              } @empty {
+                <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: null }" />
+              }
+            </section>
+            <section class="sheet-column ability-column" aria-label="Abilities">
+              <div class="sheet-heading"><h4 id="personal-title">Personal Ability</h4></div>
+              <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: personalAbility() }" />
+              <div class="sheet-heading"><h4 id="class-abilities-title">Class Abilities</h4></div>
+              @for (ability of fallback.classAbilities; track $index) {
+                <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: ability }" />
+              }
+            </section>
           </div>
         }
-
-        @if (difference(); as diff) {
-          <section class="difference">
-            <p class="difference-caption">
-              How <strong>Build 1</strong> ({{ diff.labelA }}) compares to
-              <strong>Build 2</strong> ({{ diff.labelB }}).
-            </p>
-            <table class="difference-table">
-              <thead>
-                <tr>
-                  <th class="difference-corner"></th>
-                  @for (stat of statKeys; track stat) {
-                    <th scope="col">{{ statLabels[stat] }}</th>
-                  }
-                  <th scope="col" class="difference-total-head">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row" class="difference-label">Difference</th>
-                  @for (stat of statKeys; track stat) {
-                    <td
-                      [class.up]="diff.growth[stat] > 0"
-                      [class.down]="diff.growth[stat] < 0"
-                    >
-                      {{ diff.growth[stat] > 0 ? '+' : '' }}{{ diff.growth[stat] }}%
-                    </td>
-                  }
-                  <td
-                    class="difference-total"
-                    [class.up]="diff.total > 0"
-                    [class.down]="diff.total < 0"
-                  >
-                    {{ diff.total > 0 ? '+' : '' }}{{ diff.total }}%
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
-        }
-      }
-      @case ('recruitment') {
-        @if (routes().length === 0) {
-          <p class="empty empty--boxed">No recruitment data for {{ current.name }} yet.</p>
-        } @else {
-          <div class="route-bar">
-            <div class="route-tabs" role="tablist" aria-label="Routes">
-              @for (route of routes(); track route.key) {
-                <button
-                  type="button"
-                  role="tab"
-                  class="route-tabs-tab"
-                  [class.route-tabs-tab--active]="route.key === activeRouteKey()"
-                  [attr.aria-selected]="route.key === activeRouteKey()"
-                  (click)="selectRoute(route.key)"
-                >
-                  {{ route.label }}
-                </button>
-              }
-            </div>
-
-            @if (activeRoute(); as route) {
-              <label class="chapter-picker">
-                <span class="chapter-picker-label">Chapter</span>
-                <select
-                  class="chapter-picker-select"
-                  [value]="selectedChapter()"
-                  (change)="selectChapter($any($event.target).value)"
-                >
-                  @for (chapter of route.chapters; track chapter.chapter) {
-                    <option [value]="chapter.chapter" [selected]="chapter.chapter === selectedChapter()">
-                      Chapter {{ chapter.chapter }}
-                    </option>
-                  }
-                </select>
-              </label>
-
-              <button type="button" class="projection-button" (click)="projectionOpen.set(true)">
-                Projected stats
+      } @else {
+        <div class="route-bar">
+          <div class="route-tabs" role="tablist" aria-label="Routes">
+            @for (option of routes(); track option.key) {
+              <button
+                type="button"
+                role="tab"
+                class="route-tabs-tab"
+                [class.route-tabs-tab--active]="option.key === activeRouteKey()"
+                [attr.aria-selected]="option.key === activeRouteKey()"
+                (click)="selectRoute(option.key)"
+              >
+                {{ option.label }}
               </button>
             }
           </div>
 
-          @if (activeRoute(); as route) {
+          @if (activeRoute(); as active) {
             <p class="route-status">
-              <span class="tag" [class.tag--yes]="route.recruitable">
-                {{ route.recruitable ? 'Recruitable' : 'Not recruitable' }}
+              <span class="tag" [class.tag--yes]="active.recruitable">
+                {{ active.recruitable ? 'Recruitable' : 'Not recruitable' }}
               </span>
-              @if (route.recruitable && route.requirement; as requirement) {
+              @if (active.recruitable && active.requirement; as requirement) {
                 <span class="route-status-requirement">{{ requirementText(requirement) }}</span>
               }
             </p>
+            <button type="button" class="projection-button" (click)="projectionOpen.set(true)">Projected stats</button>
           }
+        </div>
 
-          @if (chapterView(); as view) {
-            <div class="chapter">
-              <div class="card sheet">
-                <div class="sheet-col">
-                  <section aria-labelledby="stats-title">
-                    <div class="profile">
-                      <span class="profile-class summary-value">{{ classLabel(view.chapter.className, unit()) }}</span>
-                      <app-stat-rows [items]="view.profile" />
-                    </div>
-                  </section>
-                  <section aria-labelledby="growth-title">
-                    <div class="sheet-head">
-                      <h2 class="sheet-title" id="growth-title">Growth Rates</h2>
-                      @if (view.growthTotal !== null) {
-                        <span class="section-hint">Total {{ view.growthTotal }}%</span>
+        @if (chapterView(); as sheet) {
+          <div class="sheet-grid" [attr.data-page]="page()">
+            <section class="sheet-column identity-column" aria-label="Character summary">
+              <ng-container *ngTemplateOutlet="identityBlock; context: { $implicit: {
+                className: sheet.className, classIcon: sheet.classIcon,
+                hp: { value: sheet.hp + '/ ' + sheet.hp, title: sheet.hpDetail.title, boosted: sheet.hpDetail.boosted },
+                level: sheet.chapter.level, mov: sheet.mov, movBoosted: sheet.movBoosted, build: sheet.build }, name: current.name }" />
+
+              @switch (page()) {
+                @case ('stats') {
+                  <div class="sheet-heading">
+                    <h4 id="combat-title">{{ showGrowth() ? 'Growth Rates' : 'Combat Stats' }}</h4>
+                    @if (showGrowth() && sheet.growthTotal !== null) {
+                      <span class="column-label growth-total">Total {{ sheet.growthTotal }}%</span>
+                    }
+                    <button type="button" class="small-button growth-toggle" (click)="showGrowth.set(!showGrowth())">
+                      {{ showGrowth() ? 'Combat Stats' : 'Growth Rates' }}
+                    </button>
+                  </div>
+                  @if (showGrowth()) {
+                    @if (sheet.growth.length) {
+                      <dl class="sheet-stats growth-stats">
+                        @for (stat of sheet.growth; track stat.key) {
+                          <div [class.growth-hp]="stat.key === 'hp'" [attr.title]="stat.title ?? null">
+                            <dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    } @else {
+                      <p class="sheet-empty">The class "{{ sheet.chapter.className }}" isn't in the class data, so growths can't be worked out.</p>
+                    }
+                  } @else {
+                    <dl class="sheet-stats combat-stats">
+                      @for (stat of sheet.combat; track stat.key) {
+                        <div [attr.title]="stat.title ?? null"><dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd></div>
                       }
-                    </div>
-                    @if (view.unitClass) {
-                      <app-stat-rows [items]="view.growth" [split]="true" />
-                    } @else {
-                      <p class="empty">The class "{{ view.chapter.className }}" isn't in the class data, so growths can't be worked out.</p>
+                    </dl>
+                  }
+                  <div class="sheet-heading">
+                    <h4 id="stats-title">Basic Stats</h4>
+                    <span class="column-label" [title]="sheet.rating.title">Rating <b [class.stat-bonus]="sheet.rating.boosted">{{ sheet.rating.value }}</b></span>
+                  </div>
+                  <dl class="sheet-stats basic-stats">
+                    @for (stat of sheet.stats; track stat.key) {
+                      <div [attr.title]="stat.title ?? null"><dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd></div>
                     }
-                  </section>
-                  <section aria-labelledby="stats-title">
-                    <h2 class="sheet-title" id="stats-title">Basic Stats</h2>
-                    <app-stat-rows [items]="view.stats" [split]="true" />
-                  </section>     
-                </div>
-
-                <div class="sheet-col">
-                  @for (group of view.inventory; track group.label) {
-                    <ng-container *ngTemplateOutlet="inventoryGroup; context: { $implicit: group }" />
-                  }
-
-                  @if (view.skillRanks.length) {
-                    <section aria-labelledby="ranks-title">
-                      <div class="sheet-head">
-                        <h2 class="sheet-title" id="ranks-title">Skill Lv</h2>
-                        <span class="section-hint">Gold border = usable</span>
-                      </div>
-                      <app-skill-grid [items]="view.skillRanks" />
-                    </section>
-                  }
-                </div>
-
-                <div class="sheet-col">
-                  <section aria-labelledby="equipped-title">
-                    <h2 class="sheet-title" id="equipped-title">Equipped Abilities</h2>
-                    @if (view.chapter.equippedAbilities.length) {
-                      <ng-container *ngTemplateOutlet="abilityList; context: { $implicit: view.chapter.equippedAbilities }" />
-                    } @else {
-                      <p class="empty">None equipped.</p>
+                  </dl>
+                }
+                @case ('arts') {
+                  <div class="sheet-heading"><h4 id="arts-title">Combat Arts</h4><span class="column-label">Cost</span></div>
+                  <div class="sheet-cards combat-arts-list">
+                    @for (art of sheet.combatArts; track $index) {
+                      @if (art) {
+                        <app-ability-card [ability]="art" />
+                      } @else {
+                        <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
+                      }
                     }
-                  </section>
-
-                  @if (view.combatArts; as group) {
-                    <ng-container *ngTemplateOutlet="inventoryGroup; context: { $implicit: group }" />
+                  </div>
+                }
+                @case ('unique') {
+                  @if (info?.blaze; as blaze) {
+                    @let blazeIcon = blazeIconUrl(blaze.type?.name);
+                    @if (blaze.type; as type) {
+                      <div class="sheet-heading"><h4 id="blaze-type-title">Blaze Type</h4></div>
+                      <ng-container *ngTemplateOutlet="featureRow; context: { $implicit: type, icon: blazeIcon }" />
+                    }
+                    @if (blaze.ability; as ability) {
+                      <div class="sheet-heading"><h4 id="blaze-ability-title">Blaze Ability</h4></div>
+                      <ng-container *ngTemplateOutlet="featureRow; context: { $implicit: ability, icon: blazeIcon }" />
+                    }
+                    @if (blaze.manage; as manage) {
+                      <div class="sheet-heading"><h4 id="manage-blaze-title">Manage Blaze</h4></div>
+                      <ng-container *ngTemplateOutlet="featureRow; context: { $implicit: manage, icon: blazeIcon }" />
+                    }
                   }
-                </div>
-              </div>
+                }
+              }
+            </section>
+
+            <section class="sheet-column inventory-column" aria-label="Inventory and arts">
+              @switch (page()) {
+                @case ('stats') {
+                  <div class="sheet-heading"><h4 id="equipped-title">Equipped</h4><span class="column-label">Durability</span></div>
+                  @if (sheet.equipped; as equipped) {
+                    <ng-container *ngTemplateOutlet="itemRow; context: { $implicit: equipped }" />
+                  } @else {
+                    <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
+                  }
+                  <div class="sheet-heading"><h4 id="items-title">Items</h4><span class="column-label">Durability</span></div>
+                  @for (entry of sheet.items; track $index) {
+                    <ng-container *ngTemplateOutlet="itemRow; context: { $implicit: entry }" />
+                  }
+                  @for (slot of sheet.emptyItemSlots; track slot) {
+                    <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
+                  }
+                  @if (sheet.skillRanks.length) {
+                    <div class="sheet-heading"><h4 id="ranks-title">Skill Lv</h4><span class="column-label">Gold border = usable</span></div>
+                    <app-skill-grid [items]="sheet.skillRanks" />
+                  }
+                  <div class="sheet-heading"><h4 id="bloodmark-title">Bloodmark</h4></div>
+                  @for (mark of bloodmarks(); track mark.name) {
+                    <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: mark }" />
+                  } @empty {
+                    <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: null }" />
+                  }
+                }
+                @case ('arts') {
+                  <div class="sheet-heading"><h4 id="attack-magic-title">Attack Magic</h4><span class="column-label">Left:</span></div>
+                  @for (entry of sheet.attackMagic; track $index) {
+                    <ng-container *ngTemplateOutlet="itemRow; context: { $implicit: entry }" />
+                  } @empty {
+                    <div class="sheet-row"><span class="empty-box"></span><span>None</span></div>
+                  }
+                  <div class="sheet-heading"><h4 id="assist-magic-title">Assist Magic</h4><span class="column-label">Left:</span></div>
+                  @for (entry of sheet.assistMagic; track $index) {
+                    <ng-container *ngTemplateOutlet="itemRow; context: { $implicit: entry }" />
+                  } @empty {
+                    <div class="sheet-row"><span class="empty-box"></span><span>None</span></div>
+                  }
+                }
+                @case ('unique') {
+                  <div class="sheet-heading"><h4 id="blaze-arts-title">Blaze Arts</h4><span class="column-label">HP Cost</span></div>
+                  <div class="sheet-cards blaze-arts-list">
+                    @for (art of blazeArts(); track art.id) {
+                      <app-ability-card [ability]="art" />
+                    } @empty {
+                      <p class="sheet-empty">No Blaze Arts listed.</p>
+                    }
+                  </div>
+                }
+              }
+            </section>
+
+            <section class="sheet-column ability-column" [class.sheet-column--empty]="page() === 'arts'" aria-label="Abilities">
+              @switch (page()) {
+                @case ('stats') {
+                  <div class="sheet-heading"><h4 id="personal-title">Personal Ability</h4></div>
+                  <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: personalAbility() }" />
+                  <div class="sheet-heading"><h4 id="class-abilities-title">Class Abilities</h4></div>
+                  @for (ability of sheet.classAbilities; track $index) {
+                    <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: ability }" />
+                  }
+                  <div class="sheet-heading"><h4 id="equipped-abilities-title">Equipped Abilities</h4></div>
+                  @for (ability of sheet.equippedAbilities; track $index) {
+                    <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: ability }" />
+                  }
+                  <div class="sheet-heading"><h4 id="mounted-title">Mounted Ability</h4></div>
+                  <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: null }" />
+                }
+                @case ('unique') {
+                  @if (info?.blaze?.source; as source) {
+                    <div class="sheet-heading"><h4 id="blaze-source-title">Source</h4></div>
+                    <ng-container *ngTemplateOutlet="featureRow; context: { $implicit: source, icon: blazeIconUrl(source.name) }" />
+                    @if (blazeIconUrl(source.name); as art) {
+                      <div class="source-art"><img [src]="art" [alt]="source.name" /></div>
+                    }
+                  }
+                }
+              }
+            </section>
+          </div>
+
+          <footer class="sheet-pager">
+            <button type="button" class="sheet-pager-step" aria-label="Previous page" (click)="stepPage(-1)">&laquo;</button>
+            <div class="sheet-pager-current">
+              <span class="sheet-pager-label">{{ pageLabel() }}</span>
+              <span class="sheet-pager-dots" role="tablist" aria-label="Sheet pages">
+                @for (option of pages(); track option.key) {
+                  <button
+                    type="button"
+                    role="tab"
+                    class="sheet-pager-dot"
+                    [class.sheet-pager-dot--active]="page() === option.key"
+                    [attr.aria-selected]="page() === option.key"
+                    [attr.aria-label]="option.label"
+                    [title]="option.label"
+                    (click)="selectPage(option.key)"
+                  ></button>
+                }
+              </span>
             </div>
-          }
+            <button type="button" class="sheet-pager-step" aria-label="Next page" (click)="stepPage(1)">&raquo;</button>
+          </footer>
         }
       }
-      @case ('skill') {
+    } @else {
+      <div class="frame-body">
         @defer (on immediate) {
           <app-skill-matrix [unit]="current" />
         } @placeholder {
           <p class="wip">Loading skills…</p>
         }
-      }
-      @case ('blaze') {
-        @if (recruitment()?.blaze; as blaze) {
-          <div class="card sheet blaze-sheet">
-            <div class="sheet-col">
-              @if (blaze.type; as type) {
-                <section aria-labelledby="blaze-type-title">
-                  <h2 class="sheet-title" id="blaze-type-title">{{ type.name }}</h2>
-                  <p class="inventory-description">{{ type.description }}</p>
-                </section>
-              }
-
-              @if (blaze.ability; as ability) {
-                <section aria-labelledby="blaze-ability-title">
-                  <h2 class="sheet-title" id="blaze-ability-title">Blaze Ability</h2>
-                  <ng-container *ngTemplateOutlet="abilityList; context: { $implicit: [ability] }" />
-                </section>
-              }
-
-              @if (blaze.manage; as manage) {
-                <section aria-labelledby="manage-blaze-title">
-                  <h2 class="sheet-title" id="manage-blaze-title">Manage Blaze</h2>
-                  <ng-container *ngTemplateOutlet="abilityList; context: { $implicit: [manage] }" />
-                </section>
-              }
-
-              @if (blaze.source; as source) {
-                <section aria-labelledby="blaze-source-title">
-                  <h2 class="sheet-title" id="blaze-source-title">{{ source.name }}</h2>
-                  <p class="inventory-description">{{ source.description }}</p>
-                </section>
-              }
-            </div>
-
-            <div class="sheet-col blaze-arts">
-              <section aria-labelledby="blaze-arts-title">
-                <h2 class="sheet-title" id="blaze-arts-title">Blaze Arts</h2>
-                <ul class="inventory">
-                  @for (art of blaze.arts; track $index) {
-                    <li class="inventory-entry">
-                      <span class="inventory-item">{{ art.name }}</span>
-                      <ul class="inventory-stats">
-                        @for (field of [
-                          { label: 'Atk', value: art.atk },
-                          { label: 'Type', value: art.damageType },
-                          { label: 'Hit', value: art.hit },
-                          { label: 'Crit', value: art.crit },
-                          { label: 'Rng', value: art.range },
-                          { label: 'Blaze', value: art.blazeCost },
-                          { label: 'HP', value: art.hpCost },
-                          { label: 'Lv', value: art.levelGained },
-                          { label: 'Req', value: art.req },
-                          { label: 'Eff', value: art.effectiveType.join(', ') },
-                        ]; track field.label) {
-                          @if (field.value) {
-                            <li class="inventory-stat"><span class="inventory-stat-label">{{ field.label }}</span> {{ field.value }}</li>
-                          }
-                        }
-                      </ul>
-                      @if (art.description) {
-                        <span class="inventory-description">{{ art.description }}</span>
-                      }
-                    </li>
-                  } @empty {
-                    <li class="empty">No Blaze Arts listed.</li>
-                  }
-                </ul>
-              </section>
-            </div>
-          </div>
-        }
-      }
-      @default {
-        <p class="wip">Work in progress</p>
-      }
+      </div>
     }
-  </div>
+  </section>
+
+  <nav class="character-steps" aria-label="Previous and next character">
+    @if (adjacentUnits().previous; as previous) {
+      <a class="back" [routerLink]="['/characters', routeSlug(previous.name)]" title="Previous character (↑)">&lsaquo; {{ previous.name }}</a>
+    }
+    @if (adjacentUnits().next; as next) {
+      <a class="back character-steps-next" [routerLink]="['/characters', routeSlug(next.name)]" title="Next character (↓)">{{ next.name }} &rsaquo;</a>
+    }
+  </nav>
 } @else {
+  <h1 class="not-found-title">Character not found</h1>
   <p class="wip">No character matches this link.</p>
 }
 
@@ -352,50 +336,60 @@
   />
 }
 
-<ng-template #abilityList let-abilities>
-  <ul class="abilities">
-    @for (ability of abilities; track ability.name) {
-      <li class="ability">
-        <div class="ability-head">
-          <span class="ability-name">{{ ability.name }}</span>
-          @if (ability.level) {
-            <span class="tag">Lv {{ ability.level }}</span>
-          }
-        </div>
-        <p class="ability-description">{{ ability.description }}</p>
-      </li>
+<ng-template #identityBlock let-facts let-name="name">
+  <div class="identity-block">
+    <div class="identity-facts">
+      <div class="identity-class">
+        @if (facts.classIcon) {<img [src]="facts.classIcon" alt="" (error)="onImageError($event)" />}
+        <strong class="profile-class">{{ facts.className }}</strong>
+      </div>
+      <div class="fact-hp" [attr.title]="facts.hp.title ?? null">
+        <span>HP</span><b [class.stat-bonus]="facts.hp.boosted">{{ facts.hp.value }}</b>
+      </div>
+      <div class="fact-pair">
+        <span class="fact fact-level-value"><span>Lv</span><b>{{ facts.level }}</b></span>
+      </div>
+      <div class="fact-pair">
+        <span class="fact"><span>Mov</span><b [class.stat-bonus]="facts.movBoosted">{{ facts.mov }}</b></span>
+        <span class="fact" [attr.title]="facts.build.title ?? null"><span>Bld</span><b [class.stat-bonus]="facts.build.boosted">{{ facts.build.value }}</b></span>
+      </div>
+    </div>
+    @if (portrait(); as src) {
+      <img class="sheet-portrait" [src]="src" [alt]="name + ' portrait'" referrerpolicy="no-referrer"
+        (error)="portraitFailed.set(true)" />
     }
-  </ul>
+  </div>
 </ng-template>
 
-<ng-template #inventoryGroup let-group>
-  <section [attr.aria-label]="group.label">
-    <div class="sheet-head">
-      <h2 class="sheet-title">{{ group.label }}</h2>
-    </div>
-    <ul class="inventory">
-      @for (entry of group.entries; track $index) {
-        <li class="inventory-entry">
-          @if (entry.item; as item) {
-            <app-item-card [item]="item" disclosureGroup="character-recruitment-inventory" />
-          } @else {
-            <span class="inventory-item">{{ entry.name }}</span>
-            <ul class="inventory-stats">
-              @for (column of group.columns; track column) {
-                @if (entry.values[column]) {
-                  <li class="inventory-stat">
-                    <span class="inventory-stat-label">{{ column }}</span>
-                    {{ entry.values[column] }}
-                  </li>
-                }
-              }
-            </ul>
-            @if (entry.description) {
-              <span class="inventory-description">{{ entry.description }}</span>
-            }
-          }
-        </li>
-      }
-    </ul>
-  </section>
+<ng-template #abilityRow let-ability>
+  @if (ability) {
+    <details class="sheet-row sheet-detail" name="character-sheet-details">
+      <summary class="sheet-detail-summary">
+        <span class="icon-slot">@if (ability.icon) {<img [src]="ability.icon" alt="" (error)="onImageError($event)" />}</span>
+        <span class="sheet-detail-name">{{ ability.name }}</span>
+        @if (ability.value) {<b class="sheet-detail-value">{{ ability.value }}</b>}
+      </summary>
+      <div class="sheet-popover">
+        <p class="sheet-description">{{ ability.description }}</p>
+        @if (ability.detail) {<p class="sheet-description sheet-description--stats">{{ ability.detail }}</p>}
+      </div>
+    </details>
+  } @else {
+    <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
+  }
+</ng-template>
+
+<ng-template #featureRow let-feature let-icon="icon">
+  <div class="sheet-row feature-row">
+    <span class="icon-slot">@if (icon) {<img [src]="icon" alt="" (error)="onImageError($event)" />}</span>
+    <span class="feature-name">{{ feature.name }}</span>
+  </div>
+  <p class="sheet-description feature-description">{{ feature.description }}</p>
+</ng-template>
+
+<ng-template #itemRow let-entry>
+  <div class="sheet-row sheet-item" [class.unusable]="!entry.usable">
+    @if (entry.equipped) {<span class="equipped-mark sheet-item-mark" aria-label="Equipped">E</span>}
+    <app-item-card [item]="entry.item" disclosureGroup="character-sheet-items" />
+  </div>
 </ng-template>

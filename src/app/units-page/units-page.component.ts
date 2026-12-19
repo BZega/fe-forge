@@ -36,8 +36,8 @@ export class UnitsPageComponent {
     'Personal growth rates for every recruitable character.',
     'You can sort characters by clicking any column header.',
     'Click any character name to open that character’s detail page.',
-    'The character detail page has a dedicated Calculator for Growth Rates, Abilities, and Recruitment info.',
-    'In the recruitment tab, you can view a character’s recruitment requirements, the chapter info, and can calculate projected stats.',
+    'Character pages show a game-style recruitment sheet and every skill, combat art, spell, and level-up ability the character can learn.',
+    'On the recruitment sheet, use ← and → to step through chapters, ↑ and ↓ to switch characters, and Projected stats to estimate future stats.',
     'Projected stats are calculated based on the character’s growth rates, class growth rates, and base stats for each chapter.',
     'Some character data is still a WIP so please be patient with the developer.'
   ];

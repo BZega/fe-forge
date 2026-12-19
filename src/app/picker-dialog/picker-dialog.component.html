@@ -82,7 +82,10 @@
               (change)="toggle(item)"
             />
             <span class="picker-item-text">
-              <span class="picker-item-name">{{ item.name }}</span>
+              <span class="picker-item-name">
+                @if (item.icon; as icon) { <img class="picker-item-icon" [src]="icon" alt="" /> }
+                {{ item.name }}
+              </span>
               @if (item.description) {
                 <span class="picker-item-description">{{ item.description }}</span>
               }

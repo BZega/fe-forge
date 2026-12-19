@@ -6,6 +6,7 @@ let nextPickerId = 0;
 export interface PickerItem {
   id: string;
   name: string;
+  icon?: string | null;
   description?: string;
   fixed?: boolean;
   family?: string;

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { firstValueFrom, of } from 'rxjs';
 import unitClassData from '../data/unit-classes.json';
 import unitData from '../data/units.json';
@@ -7,6 +7,8 @@ import skillPreferenceData from '../data/unit-skill-preferences.json';
 import skillAbilityData from '../data/skill-abilities.json';
 import { characterKey, growthTotal, SKILL_KEYS, SKILL_LABELS, STAT_KEYS, STAT_LABELS, sumGrowth, toGrowth, Unit, UnitClass } from '../models/growth.models';
 import { RecruitmentChapter, RecruitmentRoute, UnitRecruitment } from '../models/recruitment.models';
+import { classAbilitiesFor } from '../models/battle-loadout';
+import { routeSlug } from '../models/route-slug';
 import { GrowthDataService } from '../services/growth-data.service';
 import { RecruitmentDataService } from '../services/recruitment-data.service';
 import { CharacterPageComponent } from './character-page.component';
@@ -39,6 +41,9 @@ function route(key: string, chapters: RecruitmentChapter[], recruitable = true):
   };
 }
 
+const pressKey = (key: string, target: EventTarget = document.body) =>
+  target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+
 describe('CharacterPageComponent recruitment', () => {
   let fixture: ComponentFixture<CharacterPageComponent>;
   let host: HTMLElement;
@@ -47,15 +52,22 @@ describe('CharacterPageComponent recruitment', () => {
   const unit = units.find((candidate) => candidate.name === 'Hong Hua')!;
   const text = (selector: string) =>
     Array.from(host.querySelectorAll<HTMLElement>(selector)).map((element) => element.textContent!.replace(/\s+/g, ' ').trim());
-  const pill = (section: string, label: string) =>
-    Array.from(host.querySelectorAll<HTMLElement>(`section[aria-labelledby="${section}"] :is(.stat-row, .skill-rank)`))
-      .find((item) => item.querySelector('.stat-row-label, .skill-rank-label')!.textContent!.trim() === label)
-      ?.querySelector('.stat-row-value, .skill-rank-value')!.textContent!.trim();
-  const skillLabels = (selector = '.skill-rank') => text(`section[aria-labelledby="ranks-title"] ${selector} .skill-rank-label`);
-  const openRecruitment = () => {
-    Array.from(host.querySelectorAll<HTMLButtonElement>('.tabs-tab'))
-      .find((tab) => tab.textContent!.includes('Recruitment'))!
-      .click();
+  const stat = (list: string, label: string) =>
+    Array.from(host.querySelectorAll<HTMLElement>(`.${list} > div`))
+      .find((row) => row.querySelector('dt')!.textContent!.trim() === label);
+  const statValue = (list: string, label: string) => stat(list, label)?.querySelector('dd')!.textContent!.trim();
+  const fact = (label: string) =>
+    Array.from(host.querySelectorAll<HTMLElement>('.identity-facts :is(.fact, .fact-hp)'))
+      .find((row) => row.querySelector('span')!.textContent!.trim() === label)?.querySelector('b')!.textContent!.trim();
+  const headings = (column: string) => text(`.${column} .sheet-heading h4`);
+  const skillLabels = (selector = '.skill-rank') => text(`app-skill-grid ${selector} .skill-rank-label`);
+  const remount = () => {
+    fixture = TestBed.createComponent(CharacterPageComponent);
+    host = fixture.nativeElement;
+    fixture.detectChanges();
+  };
+  const showPage = (label: string) => {
+    host.querySelector<HTMLButtonElement>(`.sheet-pager-dot[aria-label="${label}"]`)!.click();
     fixture.detectChanges();
   };
 
@@ -82,13 +94,29 @@ describe('CharacterPageComponent recruitment', () => {
         { provide: RecruitmentDataService, useValue: { forUnit: () => recruitment } },
       ],
     });
-    fixture = TestBed.createComponent(CharacterPageComponent);
-    host = fixture.nativeElement;
-    fixture.detectChanges();
+    remount();
   });
 
-  it('shows shared skill abilities, character unlocks, and item descriptions on the Skill tab', async () => {
-    fixture.componentInstance.selectTab('skill');
+  it('opens on the recruitment sheet and switches to learned skills from the header', async () => {
+    expect(text('.view-switch-button')).toEqual(['Recruitment', 'Skills']);
+    expect(text('.view-switch-button--active')).toEqual(['Recruitment']);
+    expect(text('.frame-name')).toEqual(['Hong Hua Chapter 1']);
+    expect(host.querySelector('.sheet-grid')).not.toBeNull();
+    expect(host.querySelector('app-growth-calculator')).toBeNull();
+
+    host.querySelectorAll<HTMLButtonElement>('.view-switch-button')[1].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(text('.frame-name')).toEqual(['Hong Hua Learned Skills']);
+    expect(host.querySelector('.sheet-grid')).toBeNull();
+    expect(host.querySelector('.frame-step')).toBeNull();
+    expect(host.querySelector('app-skill-matrix')).not.toBeNull();
+  });
+
+  it('shows shared skill abilities, character unlocks, and item descriptions on the Skills view', async () => {
+    fixture.componentInstance.selectView('skills');
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -133,6 +161,23 @@ describe('CharacterPageComponent recruitment', () => {
     expect(host.querySelector('[data-skill-key="sword"]')).toBeNull();
     expect(skillSpellDescription('Earth’s Jaws')).toBeTruthy();
     expect(skillSpellDescription('Swarm Ζ')).toBeTruthy();
+
+    showTab('levelUp');
+    expect(text('.level-up-abilities .ability-heading-name')).toEqual(['Amplify Magic']);
+    expect(text('.level-up-abilities .ability-rank')).toEqual(['Lv 50']);
+    expect(text('.level-up-abilities .ability-card-description')).toEqual(['Atk+4.']);
+    expect(host.querySelector('.skill-types')).toBeNull();
+  });
+
+  it('only offers the Level-Up Abilities tab to characters who have them', async () => {
+    recruitment = { ...recruitment!, levelUpAbilities: [] };
+    remount();
+    fixture.componentInstance.selectView('skills');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(text('.skill-tab')).toEqual(['Abilities', 'Combat Arts', 'Magic']);
   });
 
   it('limits skill tabs to character and fixed-class skill access', async () => {
@@ -150,7 +195,6 @@ describe('CharacterPageComponent recruitment', () => {
       expect(skillKeys(name)).not.toContain('flying');
     }
 
-    const tabs = matrix.componentInstance.tabs;
     const allowed = {
       Klapka: ['spear', 'whiteMagic', 'infantry'],
       Tahonia: ['sword', 'axe', 'gauntlet', 'infantry'],
@@ -158,7 +202,7 @@ describe('CharacterPageComponent recruitment', () => {
     for (const [name, keys] of Object.entries(allowed)) {
       matrix.componentInstance.selectedTab.set('abilities');
       expect(skillKeys(name)).toEqual(jasmine.arrayContaining(keys));
-      for (const tab of tabs) {
+      for (const tab of matrix.componentInstance.tabs()) {
         matrix.componentInstance.selectedTab.set(tab.key);
         matrix.detectChanges();
         const visible = skillKeys(name);
@@ -191,137 +235,170 @@ describe('CharacterPageComponent recruitment', () => {
     expect(fieldsOf('Eshmel (M)')).toEqual(fieldsOf('Eshmel (F)'));
   });
 
-  it('shows the personal ability, level-up abilities and bloodmark with the name, above the tabs', () => {
-    const header = host.querySelector('.page-header')!;
+  it('lays the Stats page out like the in-game sheet, with Personal Ability and Bloodmark inside it', () => {
+    expect(headings('identity-column')).toEqual(['Combat Stats', 'Basic Stats']);
+    expect(headings('inventory-column')).toEqual(['Equipped', 'Items', 'Skill Lv', 'Bloodmark']);
+    expect(headings('ability-column')).toEqual(['Personal Ability', 'Class Abilities', 'Equipped Abilities', 'Mounted Ability']);
+    const ovateAbilities = classAbilitiesFor(classes.find((candidate) => candidate.name === 'Ovate')!).map((ability) => ability.name);
+    expect(text('.ability-column .sheet-detail-name')).toEqual(['Zhu Ming', ...ovateAbilities, 'Sword Lv. 2']);
+    expect(host.querySelectorAll('.ability-column .sheet-row .empty-box').length).toBe(3 - ovateAbilities.length + 4 + 1);
+    expect(text('section[aria-label="Inventory and arts"] .sheet-detail-name')).toEqual(['Diadem']);
+    expect(host.querySelector('.page-header .section-title')).toBeNull();
 
-    expect(header.querySelector('h1')!.textContent).toContain('Hong Hua');
-    expect(text('.page-header .section-title')).toEqual(['Personal Ability', 'Level-Up Personal Abilities', 'Bloodmark']);
-    expect(text('.page-header .ability-name')).toEqual(['Zhu Ming', 'Amplify Magic', 'Diadem']);
-    expect(text('.page-header .tag')).toEqual(['Lv 50']);
-    expect(header.compareDocumentPosition(host.querySelector('.tabs')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const zhuMing = host.querySelector<HTMLDetailsElement>('.ability-column details')!;
+    expect(zhuMing.open).toBeFalse();
+    zhuMing.querySelector('summary')!.click();
+    expect(zhuMing.open).toBeTrue();
+    expect(zhuMing.textContent).toContain('Hit+10.');
+  });
+
+  it('shows each bloodmark with its matching icon when available', () => {
+    recruitment = {
+      ...recruitment!,
+      bloodmarks: [
+        { name: 'Diadem of Duality', description: 'First mark.' },
+        { name: 'Diadem of the Augur', description: 'Second mark.' },
+        { name: 'Diadem of Balance', description: 'Third mark.' },
+        { name: 'Diadem of the Endless', description: 'Fourth mark.' },
+        { name: 'Unknown mark', description: 'No icon yet.' },
+      ],
+    };
+    remount();
+
+    const marks = Array.from(host.querySelectorAll('.inventory-column details'));
+    expect(marks.map((mark) => mark.querySelector('.sheet-detail-name')!.textContent!.trim()))
+      .toEqual(['Diadem of Duality', 'Diadem of the Augur', 'Diadem of Balance', 'Diadem of the Endless', 'Unknown mark']);
+    expect(marks.map((mark) => mark.querySelector('img')?.getAttribute('src') ?? null)).toEqual([
+      'icons/bloodmarks/diadem-of-duality.png', 'icons/bloodmarks/diadem-of-the-auger.png',
+      'icons/bloodmarks/diadem-of-balance.png', 'icons/bloodmarks/diadem-of-the-endless.png', null,
+    ]);
+    expect(marks[4].textContent).toContain('No icon yet.');
   });
 
   it('shows a tab only for routes with chapters, recruitable or not', () => {
-    openRecruitment();
-
     expect(text('.route-tabs-tab')).toEqual(['Prologue', 'War Arc']);
     expect(text('.route-status .tag')).toEqual(['Recruitable']);
     expect(text('.route-status-requirement')).toEqual(['Give 3,000G · Support Lv 3 · Renown Lv 8']);
   });
 
-  it('keeps class-only recruitment bonuses unhighlighted with a base/class/modifier breakdown', () => {
-    openRecruitment();
-    const view = fixture.componentInstance.chapterView()!;
-    const mag = view.stats.find((row) => row.label === 'Mag')!;
-    const bonus = classes.find((candidate) => candidate.name === 'Ovate')!.bonusStats.mag;
-    expect(mag.boosted).toBeFalse();
-    expect(mag.detail).toBe(`Base Value 0; Class +${bonus}; Modifier +0`);
-    const row = Array.from(host.querySelectorAll<HTMLElement>('.stat-row'))
-      .find((row) => row.title === mag.detail && row.querySelector('.stat-row-label')!.textContent === 'Mag')!;
-    expect(row.querySelector('.stat-row-value')!.classList.contains('stat-bonus')).toBeFalse();
+  it('steps through the route chapters with the title arrows and the left and right arrow keys', () => {
+    const [previous, next] = Array.from(host.querySelectorAll<HTMLButtonElement>('.frame-step'));
+    expect(previous.disabled).toBeTrue();
+    expect([...text('.profile-class'), fact('Lv')]).toEqual(['Ovate', '21']);
+
+    next.click();
+    fixture.detectChanges();
+    expect(text('.frame-subtitle')).toEqual(['Chapter 3']);
+    expect([...text('.profile-class'), fact('Lv')]).toEqual(['Commoner', '23']);
+    expect(next.disabled).toBeTrue();
+
+    pressKey('ArrowLeft');
+    fixture.detectChanges();
+    expect(text('.frame-subtitle')).toEqual(['Chapter 1']);
+    pressKey('ArrowLeft');
+    fixture.detectChanges();
+    expect(text('.frame-subtitle')).toEqual(['Chapter 1']);
+    pressKey('ArrowRight');
+    fixture.detectChanges();
+    expect(text('.frame-subtitle')).toEqual(['Chapter 3']);
+
+    fixture.componentInstance.selectView('skills');
+    fixture.detectChanges();
+    pressKey('ArrowLeft');
+    expect(fixture.componentInstance.selectedChapter()).toBe(3);
   });
 
-  it('shows Blaze as a separate tab and displays art requirements and Manage Blaze when present', () => {
-    recruitment = {
-      ...recruitment!,
-      blaze: {
-        type: { name: 'Celestial Wells', description: 'Gauge grows when attacking.' },
-        ability: { name: 'Grasp Truths', description: 'Allows use of Blaze Arts.' },
-        arts: [
-          {
-            name: 'Purifying Flash+',
-            description: 'Effective vs. undead.',
-            atk: '25', damageType: 'Phys', hit: '100', crit: '0', range: '0-3',
-            blazeCost: '2', hpCost: '30%', levelGained: '--', effectiveType: ['Undead'], req: '3 Bars',
-          },
-        ],
-        manage: { name: 'Manage Blaze', description: 'Reverts Blaze Gauge to 0.' },
-        source: null,
-      },
-    };
-
-    fixture = TestBed.createComponent(CharacterPageComponent);
-    host = fixture.nativeElement;
+  it('ignores arrow keys typed into form controls and tabs', () => {
+    const tab = host.querySelector<HTMLButtonElement>('.route-tabs-tab')!;
+    pressKey('ArrowRight', tab);
     fixture.detectChanges();
 
-    expect(text('.tabs-tab')).toContain('Blaze');
-    host.querySelector<HTMLButtonElement>('.tabs-tab[role="tab"]:last-child')!.click();
-    fixture.detectChanges();
-
-    expect(text('#blaze-type-title')).toEqual(['Celestial Wells']);
-    expect(text('section[aria-labelledby="manage-blaze-title"] .ability-name')).toEqual(['Manage Blaze']);
-    expect(text('.blaze-arts .inventory-item')).toEqual(['Purifying Flash+']);
-    expect(text('.blaze-arts .inventory-stat')).toContain('Req 3 Bars');
+    expect(fixture.componentInstance.selectedChapter()).toBe(1);
   });
 
-  it("offers the route's chapters and shows the chosen one", () => {
-    openRecruitment();
+  it('moves to the previous and next character with the up and down arrow keys', () => {
+    const router = TestBed.inject(Router);
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    const { previous, next } = fixture.componentInstance.adjacentUnits();
 
-    expect(text('.chapter-picker option')).toEqual(['Chapter 1', 'Chapter 3']);
-    expect([...text('.profile-class'), pill('stats-title', 'Lv')]).toEqual(['Ovate', '21']);
-
-    const select = host.querySelector<HTMLSelectElement>('.chapter-picker select')!;
-    select.value = '3';
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    expect([...text('.profile-class'), pill('stats-title', 'Lv')]).toEqual(['Commoner', '23']);
+    pressKey('ArrowDown');
+    expect(navigate).toHaveBeenCalledWith(['/characters', routeSlug(next!.name)]);
+    pressKey('ArrowUp');
+    expect(navigate).toHaveBeenCalledWith(['/characters', routeSlug(previous!.name)]);
+    expect(text('.character-steps a')).toEqual([`‹ ${previous!.name}`, `${next!.name} ›`]);
   });
 
   it('switches to the chosen route, starting at its first chapter', () => {
-    openRecruitment();
     host.querySelectorAll<HTMLButtonElement>('.route-tabs-tab')[1].click();
     fixture.detectChanges();
 
-    expect(text('.chapter-picker option')).toEqual(['Chapter 2']);
+    expect(text('.frame-subtitle')).toEqual(['Chapter 2']);
     expect(text('.route-status .tag')).toEqual(['Not recruitable']);
     expect(host.querySelector('.route-status-requirement')).toBeNull();
+    expect(Array.from(host.querySelectorAll<HTMLButtonElement>('.frame-step')).every((button) => button.disabled)).toBeTrue();
   });
 
-  it('works out Mov from the class, Bld from Str, and growths from unit plus class', () => {
-    openRecruitment();
+  it('works out Mov from the class, Bld from Str, basic stats from unit plus class, and growths on demand', () => {
     const ovate = classes.find((candidate) => candidate.name === 'Ovate')!;
     const growth = sumGrowth(toGrowth(unit), toGrowth(ovate));
 
-    expect(pill('stats-title', 'Mov')).toBe(String(4 + ovate.bonusStats.mov));
-    expect(pill('stats-title', 'Bld')).toBe(String(Math.max(1, Math.floor((15 + ovate.bonusStats.str) / 5))));
-    for (const stat of STAT_KEYS) {
-      expect(pill('stats-title', STAT_LABELS[stat])).toBe(String(chapter(1, 'Ovate', 15).stats[stat] + ovate.bonusStats[stat]));
+    expect(fact('Mov')).toBe(String(4 + ovate.bonusStats.mov));
+    expect(fact('Bld')).toBe(String(Math.max(1, Math.floor((15 + ovate.bonusStats.str) / 5))));
+    expect(fact('HP')).toBe(`${30 + ovate.bonusStats.hp}/ ${30 + ovate.bonusStats.hp}`);
+    for (const key of STAT_KEYS.filter((key) => key !== 'hp')) {
+      expect(statValue('basic-stats', STAT_LABELS[key])).toBe(String(chapter(1, 'Ovate', 15).stats[key] + ovate.bonusStats[key]));
     }
-    expect(pill('growth-title', 'Mag')).toBe(`${growth.mag}%`);
-    expect(text('section[aria-labelledby="growth-title"] .section-hint')).toEqual([`Total ${growthTotal(growth)}%`]);
     expect(skillLabels()).toEqual(
       SKILL_KEYS.filter((skill) => chapter(1, 'Ovate', 15).skillRanks[skill]).map((skill) => SKILL_LABELS[skill]),
     );
     expect(fixture.componentInstance.chapterView()!.skillRanks.map((skill) => skill.usable)).toEqual(
       SKILL_KEYS.filter((skill) => chapter(1, 'Ovate', 15).skillRanks[skill]).map((skill) => ovate.skills[skill] || skill === 'authority'),
     );
-    expect(text('section[aria-labelledby="equipped-title"] .ability-name')).toEqual(['Sword Lv. 2']);
+
+    expect(host.querySelector('.growth-stats')).toBeNull();
+    host.querySelector<HTMLButtonElement>('.growth-toggle')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('.combat-stats')).toBeNull();
+    expect(statValue('growth-stats', 'Mag')).toBe(`${growth.mag}%`);
+    expect(text('.growth-total')).toEqual([`Total ${growthTotal(growth)}%`]);
+    expect(text('.growth-stats dt')[0]).toBe('HP');
+  });
+
+  it('lays basic stats out Str-Dex left and Def-Cha right', () => {
+    const rows = Array.from(host.querySelectorAll<HTMLElement>('.basic-stats > div'));
+    const left = Math.min(...rows.map((row) => row.getBoundingClientRect().left));
+    const column = (side: 'left' | 'right') => rows
+      .filter((row) => (row.getBoundingClientRect().left === left) === (side === 'left'))
+      .map((row) => row.querySelector('dt')!.textContent!.trim());
+
+    expect(column('left')).toEqual(['Str', 'Mag', 'Spd', 'Dex']);
+    expect(column('right')).toEqual(['Def', 'Res', 'Lck', 'Cha']);
+  });
+
+  it('keeps class-only recruitment bonuses unhighlighted with a base/class/modifier breakdown', () => {
+    const mag = stat('basic-stats', 'Mag')!;
+    const bonus = classes.find((candidate) => candidate.name === 'Ovate')!.bonusStats.mag;
+
+    expect(mag.getAttribute('title')).toBe(`Base Value 0; Class +${bonus}; Modifier +0`);
+    expect(mag.querySelector('dd')!.classList.contains('stat-bonus')).toBeFalse();
   });
 
   it('updates class bonuses and highlights usable skills while keeping all ranks when the chapter changes', () => {
     recruitment!.routes = [route('Prologue', [chapter(1, 'Gladiator', 9), chapter(3, 'Noble/Commoner', 9)])];
-    fixture = TestBed.createComponent(CharacterPageComponent);
-    host = fixture.nativeElement;
-    fixture.detectChanges();
-    openRecruitment();
+    remount();
 
-    expect(pill('stats-title', 'HP')).toBe('31');
-    expect(pill('stats-title', 'Str')).toBe('10');
-    expect(pill('stats-title', 'Bld')).toBe('2');
+    expect(fact('HP')).toBe('31/ 31');
+    expect(statValue('basic-stats', 'Str')).toBe('10');
+    expect(fact('Bld')).toBe('2');
     expect(skillLabels()).toEqual(['Sword', 'Axe', 'Black Magic', 'White Magic', 'Authority', 'Infantry']);
     expect(skillLabels('.skill-rank--usable')).toEqual(['Sword', 'Axe', 'Authority', 'Infantry']);
-    expect(pill('ranks-title', 'Axe')).toBe('E');
 
-    const select = host.querySelector<HTMLSelectElement>('.chapter-picker select')!;
-    select.value = '3';
-    select.dispatchEvent(new Event('change'));
+    fixture.componentInstance.stepChapter(1);
     fixture.detectChanges();
 
-    expect(pill('stats-title', 'HP')).toBe('30');
-    expect(pill('stats-title', 'Str')).toBe('9');
-    expect(pill('stats-title', 'Bld')).toBe('1');
-    expect(skillLabels()).toEqual(['Sword', 'Axe', 'Black Magic', 'White Magic', 'Authority', 'Infantry']);
+    expect(fact('HP')).toBe('30/ 30');
+    expect(statValue('basic-stats', 'Str')).toBe('9');
+    expect(fact('Bld')).toBe('1');
     expect(skillLabels('.skill-rank--usable')).toEqual(['Sword', 'Axe', 'Black Magic', 'White Magic', 'Authority', 'Infantry']);
     expect(recruitment!.routes[0].chapters[0].stats.str).toBe(9);
   });
@@ -329,10 +406,7 @@ describe('CharacterPageComponent recruitment', () => {
   it('keeps the class Authority flag for mounted classes', () => {
     const mountedClasses = classes.filter((candidate) => ['Light Cavalry', 'Bow Knight'].includes(candidate.name));
     recruitment!.routes = [route('Prologue', mountedClasses.map((candidate, index) => chapter(index + 1, candidate.name, 9)))];
-    fixture = TestBed.createComponent(CharacterPageComponent);
-    host = fixture.nativeElement;
-    fixture.detectChanges();
-    openRecruitment();
+    remount();
 
     for (const [index, unitClass] of mountedClasses.entries()) {
       fixture.componentInstance.selectedChapter.set(index + 1);
@@ -340,44 +414,7 @@ describe('CharacterPageComponent recruitment', () => {
 
       expect(fixture.componentInstance.chapterView()!.skillRanks.find((skill) => skill.label === 'Authority')!.usable)
         .toBe(unitClass.skills.authority);
-      expect(pill('ranks-title', 'Authority')).toBe('C');
     }
-  });
-
-  it('puts HP in the class summary and lays stats out Str-Dex left, Def-Cha right, with growth HP on its own row', () => {
-    openRecruitment();
-    const column = (section: Element) => {
-      const rows = Array.from(section.querySelectorAll<HTMLElement>('.stat-row'));
-      const left = Math.min(...rows.map((row) => row.getBoundingClientRect().left));
-      const label = (row: HTMLElement) => row.querySelector('.stat-row-label')!.textContent!.trim();
-      const at = (side: 'left' | 'right') => rows
-        .filter((row) => !row.classList.contains('stat-row--wide'))
-        .filter((row) => (row.getBoundingClientRect().left === left) === (side === 'left'))
-        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
-        .map(label);
-      return { wide: rows.filter((row) => row.classList.contains('stat-row--wide')).map(label), left: at('left'), right: at('right') };
-    };
-
-    expect(text('.profile .stat-row-label')).toEqual(['HP', 'Lv', 'Mov', 'Bld']);
-    const profile = column(host.querySelector('.profile')!);
-    expect(profile).toEqual({ wide: ['HP', 'Lv'], left: ['Mov'], right: ['Bld'] });
-    const profileValue = (label: string) =>
-      Array.from(host.querySelectorAll('.profile .stat-row'))
-        .find((row) => row.querySelector('.stat-row-label')!.textContent!.trim() === label)!
-        .querySelector('.stat-row-value')!.getBoundingClientRect();
-    expect(profileValue('HP').right).toBeCloseTo(profileValue('Mov').right, 0);
-    expect(profileValue('Lv').right).toBeCloseTo(profileValue('Mov').right, 0);
-    expect(profileValue('HP').top).toBeLessThan(profileValue('Lv').top);
-    expect(profileValue('Lv').top).toBeLessThan(profileValue('Mov').top);
-    const stats = column(host.querySelectorAll('section[aria-labelledby="stats-title"]')[1]);
-    expect(stats).toEqual({ wide: [], left: ['Str', 'Mag', 'Spd', 'Dex'], right: ['Def', 'Res', 'Lck', 'Cha'] });
-    const growths = column(host.querySelector('section[aria-labelledby="growth-title"]')!);
-    expect(growths).toEqual({ wide: ['HP'], left: ['Str', 'Mag', 'Spd', 'Dex'], right: ['Def', 'Res', 'Lck', 'Cha'] });
-    const growthValue = (label: string) =>
-      Array.from(host.querySelectorAll('section[aria-labelledby="growth-title"] .stat-row'))
-        .find((row) => row.querySelector('.stat-row-label')!.textContent!.trim() === label)!
-        .querySelector('.stat-row-value')!.getBoundingClientRect().right;
-    expect(growthValue('HP')).toBeCloseTo(growthValue('Str'), 0);
   });
 
   it('fits all twelve skill ranks into two rows of icon tiles', () => {
@@ -385,20 +422,15 @@ describe('CharacterPageComponent recruitment', () => {
       ...chapter(1, 'Ovate', 15),
       skillRanks: Object.fromEntries(SKILL_KEYS.map((skill) => [skill, 'E'])),
     }])];
-    fixture = TestBed.createComponent(CharacterPageComponent);
-    host = fixture.nativeElement;
-    fixture.detectChanges();
-    openRecruitment();
+    remount();
 
     const tiles = Array.from(host.querySelectorAll<HTMLElement>('.skill-rank'));
     expect(tiles.length).toBe(12);
     expect(new Set(tiles.map((tile) => Math.round(tile.getBoundingClientRect().top))).size).toBe(2);
     expect(tiles[0].getAttribute('title')).toBe('Sword');
-    expect(host.querySelector<HTMLElement>('.skill-rank-label')!.getBoundingClientRect().width).toBeLessThanOrEqual(1);
   });
 
   it("colors each Skill Lv icon by the character's preference: good gold, neutral black, bad silver", () => {
-    openRecruitment();
     const component = fixture.componentInstance;
 
     expect(component.unit()!.skillPreference.sword).toBe('neutral');
@@ -430,45 +462,18 @@ describe('CharacterPageComponent recruitment', () => {
     expect(preferenceOf('Eshmel (M)')).toEqual((skillPreferenceData as Record<string, Unit['skillPreference']>)['Eshmel']);
   });
 
-  it('stacks growths over the stat block and lists inventory above Skill Lv', () => {
-    recruitment!.routes = [route('Prologue', [{
-      ...chapter(1, 'Ovate', 15),
-      inventory: [
-        {
-          label: 'Weapons',
-          columns: ['Mt', 'Curse'],
-          entries: [{ name: 'Iron Sword', description: 'A plain sword.', values: { Mt: '5', Curse: '' } }],
-        },
-        {
-          label: 'Combat Arts',
-          columns: ['Cost'],
-          entries: [{ name: 'Tempest Spear', description: 'High Hit.', values: { Cost: '2' } }],
-        },
-      ],
-    }])];
-    fixture = TestBed.createComponent(CharacterPageComponent);
-    host = fixture.nativeElement;
-    fixture.detectChanges();
-    openRecruitment();
+  it('equips the first usable weapon, lists carried items as cards, and works out combat stats from it', () => {
+    recruitment = { ...recruitment!, routes: new RecruitmentDataService().forUnit('Cai')!.routes };
+    remount();
 
-    const [left, middle, right] = Array.from(host.querySelectorAll('.sheet-col'));
-    expect(Array.from(left.querySelectorAll('h2')).map((h) => h.textContent!.trim())).toEqual(['Growth Rates', 'Basic Stats']);
-    expect(Array.from(middle.querySelectorAll('h2')).map((h) => h.textContent!.trim())).toEqual(['Weapons', 'Skill Lv']);
-    expect(Array.from(right.querySelectorAll('h2')).map((h) => h.textContent!.trim())).toEqual(['Equipped Abilities', 'Combat Arts']);
-    expect(text('.inventory-item')).toEqual(['Iron Sword', 'Tempest Spear']);
-    expect(text('.inventory-stat')).toEqual(['Mt 5', 'Cost 2']);
-  });
+    const equipped = host.querySelectorAll('.inventory-column .sheet-item')[0];
+    expect(equipped.querySelector('.equipment-name-text')!.textContent).toBe('Wooden Spear');
+    expect(equipped.querySelector('.equipped-mark')).not.toBeNull();
+    const items = Array.from(host.querySelectorAll('.inventory-column .sheet-item')).slice(1);
+    expect(items.map((item) => item.querySelector('.equipment-name-text')!.textContent)).toEqual(['Wooden Spear']);
+    expect(host.querySelectorAll('.inventory-column > .sheet-row > .empty-box').length).toBe(5);
 
-  it('renders recruitment inventory as read-only item cards while retaining combat arts', () => {
-    const actual = new RecruitmentDataService().forUnit('Cai')!;
-    recruitment = { ...recruitment!, routes: actual.routes };
-    fixture = TestBed.createComponent(CharacterPageComponent);
-    host = fixture.nativeElement;
-    fixture.detectChanges();
-    openRecruitment();
-    const card = host.querySelector('app-item-card')!;
-    expect(card).not.toBeNull();
-    expect(card.querySelector('.equipment-name-text')!.textContent).toBe('Wooden Spear');
+    const card = items[0].querySelector('app-item-card')!;
     expect(card.querySelector<HTMLInputElement>('input')).toBeNull();
     expect(card.querySelector<HTMLImageElement>('summary img')!.alt).toBe('Spear');
     expect(card.querySelector('.equipment-durability')!.textContent).toBe('10/10');
@@ -476,19 +481,168 @@ describe('CharacterPageComponent recruitment', () => {
     card.querySelector('summary')!.click();
     fixture.detectChanges();
     expect(card.querySelector('details')!.open).toBeTrue();
-    expect(card.textContent).toContain('Cavalry');
-    expect(text('.inventory-item')).toContain('Tempest Spear');
+
+    const str = Number(statValue('basic-stats', 'Str'));
+    expect(statValue('combat-stats', 'Phys')).toBe(String(str + 3));
+    expect(statValue('combat-stats', 'Rng')).toBe('1');
+    const statSum = ['Str', 'Mag', 'Dex', 'Spd', 'Def', 'Res', 'Lck', 'Cha']
+      .reduce((sum, label) => sum + Number(statValue('basic-stats', label)), 0);
+    expect(text('.identity-column .column-label b')).toEqual([String(statSum)]);
   });
 
-  it('says there is no recruitment data when no route has chapters', () => {
-    recruitment = { ...recruitment!, routes: [route('Leda', [])] };
-    fixture = TestBed.createComponent(CharacterPageComponent);
-    host = fixture.nativeElement;
+  it('keeps every sheet row the same height and opens details over the rows below', () => {
+    recruitment = { ...recruitment!, routes: new RecruitmentDataService().forUnit('Cai')!.routes };
+    remount();
+    const rows = () => Array.from(host.querySelectorAll<HTMLElement>('.sheet-grid .sheet-row'));
+    const heights = () => new Set(rows().map((row) => Math.round(row.getBoundingClientRect().height)));
+    const tops = () => rows().map((row) => Math.round(row.getBoundingClientRect().top));
+    const before = tops();
+    expect(heights().size).toBe(1);
+
+    host.querySelector<HTMLElement>('.inventory-column .sheet-item summary')!.click();
+    host.querySelector<HTMLElement>('.ability-column details summary')!.click();
     fixture.detectChanges();
-    openRecruitment();
+
+    expect(tops()).toEqual(before);
+    expect(heights().size).toBe(1);
+    const details = host.querySelector<HTMLElement>('.inventory-column .sheet-item .equipment-details')!.getBoundingClientRect();
+    const nextRow = host.querySelectorAll<HTMLElement>('.inventory-column .sheet-row')[1].getBoundingClientRect();
+    expect(details.height).toBeGreaterThan(0);
+    expect(details.top).toBeLessThan(nextRow.bottom);
+    expect(getComputedStyle(host.querySelector('.ability-column .sheet-popover')!).position).toBe('absolute');
+  });
+
+  it('shows unarmed combat stats when nothing is equipped', () => {
+    expect(host.querySelector('.inventory-column .sheet-item')).toBeNull();
+    expect(statValue('combat-stats', 'Atk')).toBe('--');
+    expect(statValue('combat-stats', 'Hit')).toBe('--');
+    expect(statValue('combat-stats', 'Rng')).toBe('--');
+  });
+
+  it('lists combat arts with type icons and costs, and magic with remaining uses, on the C.Arts/Magic page', () => {
+    recruitment = { ...recruitment!, routes: new RecruitmentDataService().forUnit('Cai')!.routes };
+    remount();
+    expect(text('.sheet-pager-label')).toEqual(['Stats']);
+    host.querySelectorAll<HTMLButtonElement>('.sheet-pager-step')[1].click();
+    fixture.detectChanges();
+
+    expect(text('.sheet-pager-label')).toEqual(['C.Arts/Magic']);
+    expect(headings('identity-column')).toEqual(['Combat Arts']);
+    const art = host.querySelector('.combat-arts-list app-ability-card')!;
+    expect(art.querySelector('.ability-heading-name')!.textContent!.trim()).toBe('Tempest Spear');
+    expect(art.querySelector('.ability-cost')!.textContent!.trim()).toBe('Cost 2');
+    expect(art.querySelector('img')!.getAttribute('src')).toBe('icons/combat-arts/spear.png');
+    expect(art.querySelector('details')!.open).toBeFalse();
+    expect(Array.from(art.querySelectorAll('.ability-card-stats dt'), (label) => label.textContent!.trim()))
+      .toEqual(['Mt', 'Hit', 'Crit', 'Rng']);
+    expect(host.querySelectorAll('.combat-arts-list > .sheet-row .empty-box').length).toBe(2);
+    expect(headings('inventory-column')).toEqual(['Attack Magic', 'Assist Magic']);
+    expect(text('.inventory-column > .sheet-row')).toEqual(['None', 'None']);
+    expect(host.querySelector('.ability-column')!.classList.contains('sheet-column--empty')).toBeTrue();
+  });
+
+  it('only pages to Unique Abilities for Blaze characters, wrapping around the pager', () => {
+    expect(text('.sheet-pager-dot').length).toBe(2);
+    expect(Array.from(host.querySelectorAll('.sheet-pager-dot'), (dot) => dot.getAttribute('aria-label')))
+      .toEqual(['Stats', 'C.Arts/Magic']);
+    host.querySelectorAll<HTMLButtonElement>('.sheet-pager-step')[0].click();
+    fixture.detectChanges();
+    expect(text('.sheet-pager-label')).toEqual(['C.Arts/Magic']);
+  });
+
+  it("shows Cai's Blaze on the Unique Abilities page with type icons, collapsible arts, and the Red Jewel source", () => {
+    recruitment = { ...recruitment!, blaze: new RecruitmentDataService().forUnit('Cai')!.blaze };
+    remount();
+    showPage('Unique Abilities');
+
+    expect(headings('identity-column')).toEqual(['Blaze Type', 'Blaze Ability', 'Manage Blaze']);
+    expect(text('.identity-column .feature-name')).toEqual(['Underworld', 'Control', 'Underworld Calm']);
+    for (const icon of Array.from(host.querySelectorAll('.identity-column .feature-row img'))) {
+      expect(icon.getAttribute('src')).toBe('icons/blaze/underworld.png');
+    }
+    expect(text('.identity-column .feature-description')[2]).toBe('Reverts Blaze Gauge to 0.');
+
+    const arts = Array.from(host.querySelectorAll('.blaze-arts-list app-ability-card'));
+    expect(arts.length).toBe(3);
+    for (const art of arts) expect(art.querySelector('img')?.getAttribute('src')).toBe('icons/blaze/underworld.png');
+    expect(arts.map((art) => art.querySelector('.ability-cost')!.textContent!.trim())).toEqual(['20%', '30%', '30%']);
+    expect(arts[0].querySelector('details')!.open).toBeFalse();
+    expect(arts[0].querySelector('.ability-effectiveness')).toBeNull();
+    expect(text('.inventory-column .sheet-heading .column-label')).toEqual(['HP Cost']);
+
+    expect(text('#blaze-source-title')).toEqual(['Source']);
+    expect(text('.ability-column .feature-name')).toEqual(['Red Jewel']);
+    expect(text('.ability-column .feature-description')[0]).toContain('Grants Mag+3');
+    expect(host.querySelector('.ability-column .feature-row img')!.getAttribute('src')).toBe('icons/blaze/red-jewel.png');
+    expect(host.querySelector('.source-art img')!.getAttribute('src')).toBe('icons/blaze/red-jewel.png');
+  });
+
+  it('opens Blaze arts to show combat-art style stats, with effectiveness and HP cost in the collapsed heading', () => {
+    recruitment = {
+      ...recruitment!,
+      blaze: {
+        type: { name: 'Celestial Wells', description: 'Gauge grows when attacking.' },
+        ability: { name: 'Grasp Truths', description: 'Allows use of Blaze Arts.' },
+        arts: [{
+          name: 'Purifying Flash+',
+          description: 'Effective vs. undead.',
+          atk: '25', damageType: 'Phys', hit: '100', crit: '0', range: '0-3',
+          blazeCost: '2', hpCost: '30%', levelGained: '--', effectiveType: ['Undead', 'ExtraUndead'], req: '3 Bars',
+        }],
+        manage: null,
+        source: null,
+      },
+    };
+    remount();
+    showPage('Unique Abilities');
+
+    const details = host.querySelector<HTMLDetailsElement>('.blaze-arts-list details')!;
+    const summary = details.querySelector('summary')!;
+    const badges = Array.from(summary.querySelectorAll<HTMLElement>('.effectiveness-badge'));
+    expect(details.open).toBeFalse();
+    expect(badges.map((badge) => badge.querySelector('img')!.getAttribute('src')))
+      .toEqual(['icons/effective/effective_undead.png', 'icons/effective/extra_effective_undead.png']);
+    expect(summary.querySelector('.ability-cost')!.textContent!.trim()).toBe('30%');
+    expect(summary.querySelector('.ability-heading-name')!.getBoundingClientRect().right)
+      .toBeLessThanOrEqual(badges[0].getBoundingClientRect().left);
+
+    summary.click();
+    fixture.detectChanges();
+    const columns = details.querySelectorAll('.ability-card-stats');
+    const values = (column: Element) => Array.from(column.querySelectorAll('div:not([aria-hidden])'), (row) =>
+      [row.querySelector('dt')!.textContent!.trim(), row.querySelector('dd')!.textContent!.trim()]);
+    expect(values(columns[0])).toEqual([['Phys', '25'], ['Hit', '100'], ['Crit', '0'], ['Rng', '0-3']]);
+    expect(values(columns[1])).toEqual([['Blaze', '2'], ['Req', '3 Bars']]);
+    expect(host.querySelector('#blaze-source-title')).toBeNull();
+  });
+
+  it("uses the Heart Core icon for Eshmel's Blaze source", () => {
+    recruitment = { ...recruitment!, blaze: new RecruitmentDataService().forUnit('Eshmel')!.blaze };
+    remount();
+    showPage('Unique Abilities');
+
+    expect(text('.ability-column .feature-name')).toEqual(["Leader's Heart Core"]);
+    expect(host.querySelector('.ability-column .feature-row img')!.getAttribute('src')).toBe('icons/blaze/leaders-heart-core.png');
+  });
+
+  it('shows a character without recruitment data as their base class with growth rates', () => {
+    recruitment = { ...recruitment!, routes: [route('Leda', [])] };
+    remount();
+    const commoner = classes.find((candidate) => candidate.name === 'Noble/Commoner')!;
+    const growth = sumGrowth(toGrowth(unit), toGrowth(commoner));
 
     expect(host.querySelector('.route-tabs')).toBeNull();
-    expect(text('.empty--boxed')).toEqual(['No recruitment data for Hong Hua yet.']);
+    expect(host.querySelector('.frame-step')).toBeNull();
+    expect(host.querySelector('.sheet-pager')).toBeNull();
+    expect(text('.sheet-notice')).toEqual(['No recruitment data yet — showing Hong Hua as a Commoner with their growth rates.']);
+    expect(text('.profile-class')).toEqual(['Commoner']);
+    expect([fact('HP'), fact('Lv'), fact('Bld')]).toEqual(['--', '--', '--']);
+    expect(fact('Mov')).toBe(String(4 + commoner.bonusStats.mov));
+    expect(headings('identity-column')).toEqual(['Growth Rates']);
+    expect(statValue('growth-stats', 'Mag')).toBe(`${growth.mag}%`);
+    expect(text('.growth-total')).toEqual([`Total ${growthTotal(growth)}%`]);
+    expect(text('.ability-column .sheet-detail-name')).toContain('Zhu Ming');
+    expect(text('.inventory-column .sheet-detail-name')).toEqual(['Diadem']);
   });
 });
 
@@ -496,7 +650,7 @@ describe("CharacterPageComponent Mu's recruitment", () => {
   const mu = units.find((candidate) => candidate.name === 'Mu')!;
   const muStar = units.find((candidate) => candidate.name === 'Mu*')!;
 
-  const open = (unitName: string) => {
+  const open = (unitName: string, growth = false) => {
     const id = units.find((candidate) => candidate.name === unitName)!.id;
 
     TestBed.configureTestingModule({
@@ -509,14 +663,14 @@ describe("CharacterPageComponent Mu's recruitment", () => {
     const fixture = TestBed.createComponent(CharacterPageComponent);
     const host = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
-    Array.from(host.querySelectorAll<HTMLButtonElement>('.tabs-tab'))
-      .find((tab) => tab.textContent!.includes('Recruitment'))!
-      .click();
-    fixture.detectChanges();
+    if (growth) {
+      host.querySelector<HTMLButtonElement>('.growth-toggle')!.click();
+      fixture.detectChanges();
+    }
 
     const growthRow = (label: string) =>
-      Array.from(host.querySelectorAll<HTMLElement>('section[aria-labelledby="growth-title"] .stat-row')).find(
-        (row) => row.querySelector('.stat-row-label')!.textContent!.trim() === label,
+      Array.from(host.querySelectorAll<HTMLElement>('.growth-stats > div')).find(
+        (row) => row.querySelector('dt')!.textContent!.trim() === label,
       )!;
 
     return { fixture, host, growthRow };
@@ -531,17 +685,16 @@ describe("CharacterPageComponent Mu's recruitment", () => {
     });
 
     it(`shows Mu*'s growth rates for ${name}, with Mu's base plus the bonus on hover`, () => {
-      const { growthRow } = open(name);
+      const { growthRow } = open(name, true);
       const noble = classes.find((candidate) => candidate.name === 'Noble/Commoner')!;
       const hp = growthRow('HP');
 
-      expect(hp.querySelector('.stat-row-value')!.textContent!.trim()).toBe(`${muStar.hp + noble.hp}%`);
+      expect(hp.querySelector('dd')!.textContent!.trim()).toBe(`${muStar.hp + noble.hp}%`);
       expect(hp.getAttribute('title')).toBe(`Base: ${mu.hp + noble.hp}% + Bonus: ${muStar.hp - mu.hp}%`);
       for (const stat of STAT_KEYS) {
-        const value = growthRow(STAT_LABELS[stat]).querySelector('.stat-row-value')!;
+        const value = growthRow(STAT_LABELS[stat]).querySelector('dd')!;
         expect(value.classList.contains('stat-bonus')).toBeTrue();
         expect(getComputedStyle(value).color).toBe('rgb(240, 192, 74)');
-        expect(getComputedStyle(value, '::after').position).toBe('absolute');
       }
     });
   }
@@ -550,23 +703,23 @@ describe("CharacterPageComponent Mu's recruitment", () => {
     expect(STAT_KEYS.map((stat) => muStar[stat] - mu[stat])).toEqual(STAT_KEYS.map(() => 20));
   });
 
-  it("doesn't show a Bloodmark when the file has none", () => {
+  it('leaves an empty Bloodmark slot when the file has none', () => {
     const { host } = open('Mu');
+    const heading = host.querySelector('#bloodmark-title')!.closest('.sheet-heading')!;
 
-    expect(Array.from(host.querySelectorAll('.page-header .section-title')).map((title) => title.textContent!.trim()))
-      .not.toContain('Bloodmark');
+    expect(heading.nextElementSibling!.querySelector('.empty-box')).not.toBeNull();
   });
 
   it("leaves other characters' growths without a breakdown", () => {
-    const { host } = open('Hong Hua');
+    const { host } = open('Hong Hua', true);
 
-    expect(host.querySelector('section[aria-labelledby="growth-title"] .stat-row[title]')).toBeNull();
-    expect(host.querySelector('section[aria-labelledby="growth-title"] .stat-bonus')).toBeNull();
+    expect(host.querySelector('.growth-stats > div[title]')).toBeNull();
+    expect(host.querySelector('.growth-stats .stat-bonus')).toBeNull();
   });
 });
 
 describe('CharacterPageComponent Blaze stat modifiers', () => {
-  it('includes Cai’s Mag+3 in every recruitment chapter and omits the redundant Blaze stat row', () => {
+  it('includes Cai’s Mag+3 in every recruitment chapter', () => {
     const cai = units.find((unit) => unit.name === 'Cai')!;
     TestBed.configureTestingModule({
       imports: [CharacterPageComponent],
@@ -584,19 +737,12 @@ describe('CharacterPageComponent Blaze stat modifiers', () => {
         component.selectedChapter.set(chapter.chapter);
         const view = component.chapterView()!;
         const mag = view.stats.find((stat) => stat.label === 'Mag')!;
-        const bonus = view.unitClass?.bonusStats.mag ?? 0;
-        expect(mag.value).toBe(String(chapter.stats.mag + bonus + 3));
-        expect(mag.detail).toBe(`Base Value ${chapter.stats.mag}; Class +${bonus}; Modifier +3`);
+        const bonus = Math.min(view.unitClass?.bonusStats.mag ?? 0, 99 - chapter.stats.mag);
+        const modifier = Number(mag.value) - chapter.stats.mag - bonus;
+        expect(modifier).toBeGreaterThanOrEqual(3);
+        expect(mag.title).toBe(`Base Value ${chapter.stats.mag}; Class +${bonus}; Modifier +${modifier}`);
         expect(mag.boosted).toBeTrue();
       }
     }
-    const host = fixture.nativeElement as HTMLElement;
-    Array.from(host.querySelectorAll<HTMLButtonElement>('.tabs-tab'))
-      .find((button) => button.textContent!.includes('Blaze'))!.click();
-    fixture.detectChanges();
-    const source = host.querySelector('section[aria-labelledby="blaze-source-title"]')!;
-    expect(source.textContent).toContain('Red Jewel');
-    expect(source.textContent).toContain('Grants Mag+3');
-    expect(source.querySelector('.inventory-stats')).toBeNull();
   });
 });

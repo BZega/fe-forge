@@ -1,25 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { EffectivenessBadgesComponent, effectivenessOf } from '../effectiveness-badges/effectiveness-badges.component';
 import { equipmentIconUrl, skillIconUrl, useFallbackIcon } from '../icon-links';
 import { Item, itemBaseName, itemBonusDescription } from '../models/equipment';
 import { SKILL_KEYS, SKILL_LABELS, SkillKey } from '../models/growth.models';
 
-const EFFECTIVENESS_ICONS: Readonly<Record<string, string>> = {
-  armor: 'effective_armor',
-  beast: 'effective_beast',
-  cavalry: 'effective_cavalry',
-  dragon: 'effective_dragon',
-  flying: 'effective_flying',
-  undead: 'effective_undead',
-  extraarmor: 'extra_effective_armor',
-  extracavalry: 'extra_effective_cavalry',
-  extraflying: 'extra_effective_flying',
-  extraundead: 'extra_effective_undead',
-};
-
 @Component({
   selector: 'app-item-card',
-  imports: [NgTemplateOutlet],
+  imports: [EffectivenessBadgesComponent, NgTemplateOutlet],
   templateUrl: './item-card.component.html',
   styleUrl: './item-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -77,18 +65,7 @@ export class ItemCardComponent {
       [item.Pwr ?? item.Mt, item.Hit, item.Crit, item.Curse, item.Wt, item.Avo, item.Range]
         .some((value) => typeof value === 'number' || (value.trim() !== '' && value.trim() !== '--'));
   });
-  readonly effectiveness = computed(() => this.item().EffectiveType.map((value) => {
-    const raw = value.trim();
-    const enhanced = /^extra/i.test(raw) || /^effective\s*\+/i.test(raw);
-    const target = raw.replace(/^(?:extra|effective\s*\+?)\s*/i, '')
-      .replace(/([a-z])([A-Z])/g, '$1 $2').trim();
-    const label = `${enhanced ? 'Effective+' : 'Effective'} ${target}`;
-    const iconName = EFFECTIVENESS_ICONS[`${enhanced ? 'extra' : ''}${target.toLowerCase()}`];
-    return {
-      target, label, enhanced, title: `${label}: ${enhanced ? 3 : 2}x weapon Might`,
-      icon: iconName ? `icons/effective/${iconName}.png` : null,
-    };
-  }));
+  readonly effectiveness = computed(() => effectivenessOf(this.item().EffectiveType, true));
 
   variantLabel(item: Item): string {
     if (item.Name.endsWith(' Charm') && itemBaseName(item.Name) !== item.Name) return 'Charm';

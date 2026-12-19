@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, HostListener, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { abilityIconUrl, equipmentIconUrl, skillIconUrl } from '../icon-links';
+import { abilityIconUrl, battalionIconUrl, combatArtIconUrl, equipmentIconUrl, skillIconUrl } from '../icon-links';
 import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classAbilitiesFor, classFromName, classHistory, combatArtLimit, itemSkill, learnedMagic, learnedOptions, statTotals } from '../models/battle-loadout';
 import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.component';
 import { BattalionDialogComponent } from '../battalion-dialog/battalion-dialog.component';
@@ -21,7 +21,7 @@ import { RecruitmentDataService } from '../services/recruitment-data.service';
   selector: 'app-battle-storefront',
   imports: [BattalionDialogComponent, EquipmentDialogComponent, PickerDialogComponent, RouterLink, StatIncreaseMenuComponent],
   templateUrl: './battle-storefront.component.html',
-  styleUrl: './battle-storefront.component.scss',
+  styleUrls: ['../styles/character-sheet.scss', './battle-storefront.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BattleStorefrontComponent {
@@ -53,8 +53,8 @@ export class BattleStorefrontComponent {
   readonly classSlots = [0, 1, 2];
   readonly abilitySlots = [0, 1, 2, 3, 4];
   readonly abilityIconUrl = abilityIconUrl;
+  readonly battalionIconUrl = battalionIconUrl;
   readonly ridingIcon = skillIconUrl('riding', 'neutral');
-  readonly battalionIcon = skillIconUrl('heavyArmor', 'neutral');
   readonly selectedUnit = computed<RosterUnit | null>(() => this.roster.getByOid(this.selectedOid()));
   readonly unitClass = computed(() => {
     const unit = this.selectedUnit();
@@ -91,12 +91,18 @@ export class BattleStorefrontComponent {
   readonly assistMagic = computed(() => this.magic().filter((spell) => !spell.attack));
   readonly inventoryItems = ITEMS.filter((item) => !['Black Magic', 'White Magic'].includes(item.WeaponType));
   readonly selectionGroups = computed<PickerGroup[]>(() => {
-    const toItem = (entry: { name: string; description: string }) => ({ id: entry.name, name: entry.name, description: entry.description });
+    const toItem = (entry: { name: string; description: string; category?: string }) => ({
+      id: entry.name, name: entry.name, description: entry.description,
+      icon: this.selectionDialog() === 'arts' ? combatArtIconUrl(entry.category) : null,
+    });
     if (this.selectionDialog() !== 'arts') return [{ label: '', items: this.abilities().map(toItem) }];
     return this.artTabs().slice(1).map((category) => ({ label: category, tab: category,
       items: this.arts().filter((art) => (art.category ?? 'Class') === category).map(toItem) }));
   });
   readonly artTabs = computed(() => ['ALL', ...new Set(this.arts().map((art) => art.category ?? 'Class'))]);
+  combatArtIcon(name: string): string | null {
+    return combatArtIconUrl(this.arts().find((art) => art.name === name)?.category);
+  }
   readonly filteredUnits = computed(() => {
     const query = this.pickerQuery().trim().toLowerCase();
     return this.summoned().filter((unit) => `${unit.unitName} ${unit.displayClassName} ${unit.tier}`.toLowerCase().includes(query));

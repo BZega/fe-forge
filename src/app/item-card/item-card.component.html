@@ -28,19 +28,7 @@
           </span>}</span>
         </span>
         @if (effectiveness().length) {
-          <span class="effectiveness" role="list" aria-label="Effectiveness">
-            @for (effective of effectiveness(); track $index) {
-              <span class="effectiveness-badge" role="listitem"
-                [class.effectiveness-badge--icon]="effective.icon"
-                [class.effectiveness-badge--enhanced]="effective.enhanced"
-                [attr.aria-label]="effective.title"
-                [title]="effective.title">@if (effective.icon) {
-                  <img [src]="effective.icon" alt="" aria-hidden="true" />
-                } @else {
-                  {{ effective.target }}
-                }</span>
-            }
-          </span>
+          <span class="effectiveness" appEffectivenessBadges [entries]="effectiveness()"></span>
         }
         <span class="equipment-durability" [class.stat-bonus]="improvedFields().has('Durability')" [attr.aria-label]="'Durability ' + item.Durability" title="Durability">{{ item.Durability }}</span>
       </span>

@@ -1,5 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { EffectivenessBadgesComponent, effectivenessOf } from '../effectiveness-badges/effectiveness-badges.component';
+import { combatArtIconUrl } from '../icon-links';
 
 export interface AbilityCardEntry {
   id: number;
@@ -13,6 +15,10 @@ export interface AbilityCardEntry {
   crit?: string | null;
   range?: string | null;
   badge?: string;
+  icon?: string | null;
+  effectiveTypes?: readonly string[];
+  headingStat?: { label: string; value: string; hideLabel?: boolean } | null;
+  statColumns?: readonly (readonly ({ label: string; value: string } | null)[])[];
 }
 
 const STAT_FIELDS = ['mt', 'hit', 'crit', 'range'] as const;
@@ -34,7 +40,7 @@ export function abilityFamily(name: string): AbilityFamily {
 
 @Component({
   selector: 'app-ability-card',
-  imports: [NgTemplateOutlet],
+  imports: [EffectivenessBadgesComponent, NgTemplateOutlet],
   templateUrl: './ability-card.component.html',
   styleUrl: './ability-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +50,9 @@ export class AbilityCardComponent {
   readonly variants = input<readonly AbilityCardEntry[]>([]);
   readonly alwaysExpanded = input(false);
   readonly variantChange = output<string>();
+  readonly combatArtIcon = computed(() => this.ability().icon
+    ?? (this.ability().isCombatArt ? combatArtIconUrl(this.ability().category) : null));
+  readonly effectiveness = computed(() => effectivenessOf(this.ability().effectiveTypes ?? []));
 
   readonly family = computed(() => abilityFamily(this.ability().name));
   readonly headingName = computed(() => this.variants().length > 1 ? this.family().prefix : this.ability().name);

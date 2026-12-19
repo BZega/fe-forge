@@ -194,7 +194,7 @@ export class ClassPageComponent {
     return [
       { name: 'Noble', description: noble },
       { name: 'Commoner', description: commoner },
-      { name: 'God', description: 'WIP' },
+      { name: 'God', description: 'A god who rules over Dagda. Has power unthinkable to humans.' },
     ];
   });
 
