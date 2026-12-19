@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { EQUIPMENT_SLOTS, equippedItems, equipmentSlot, ITEMS, Item, itemBaseName, itemVariants } from '../models/equipment';
+import { EQUIPMENT_SLOTS, equippedItems, equipmentLimit, equipmentSlot, ITEMS, Item, itemBaseName, itemVariants, MAX_INVENTORY_ITEMS } from '../models/equipment';
 import { PickerDialogComponent, PickerGroup } from '../picker-dialog/picker-dialog.component';
 import { ItemCardComponent } from '../item-card/item-card.component';
 import { skillIconUrl, useFallbackIcon } from '../icon-links';
@@ -23,12 +23,21 @@ export class EquipmentDialogComponent {
   readonly eyebrow = input('Growth Mapper');
   readonly selected = input<readonly string[]>([]);
   readonly items = input<readonly Item[]>(ITEMS);
+  readonly maxItems = input(MAX_INVENTORY_ITEMS);
+  readonly inventoryMode = input(false);
   readonly confirmed = output<string[]>();
   readonly closed = output<void>();
   readonly byName = computed(() => new Map(this.items().map((item) => [item.Name, item])));
   private readonly chosenVariants = signal<ReadonlyMap<string, string>>(new Map());
   readonly itemVariants = itemVariants;
   readonly useFallbackIcon = useFallbackIcon;
+  readonly selectionLimit = (names: readonly string[]): number => {
+    const items = names.flatMap((name) => {
+      const item = this.byName().get(name);
+      return item ? [item] : [];
+    });
+    return this.inventoryMode() ? this.maxItems() : equipmentLimit(items);
+  };
 
   tabSkill(tab: string): SkillKey | null {
     if (tab === 'Equipment') return 'heavyArmor';

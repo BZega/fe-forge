@@ -6,6 +6,7 @@
   },
   "Bloodmark": [],
   "LevelUpPersonalAbilities": [],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -45,7 +46,133 @@
         "RenownLv": 0,
         "RecruitmentNegotiation": "Joins automatically if you defeated him with Creek during Part 2 Chapter 3."
       },
-      "Chapters": []
+      "Chapters": [
+        {
+          "Chapter": 4,
+          "Level": 40,
+          "ClassName": "Bardinger",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "B",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "D",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "C",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Guandao\u002B2",
+                "Description": "A powerful polearm with a heavy, broad blade.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 21,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 9,
+                "Avo": 10,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  },
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "B"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "Hight Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Armored Blow",
+                "Description": "After defeating a foe, grants Prt\u002B3 until unit\u0027s next phase. Cannot make a follow-up.",
+                "Cost": "4",
+                "SkillType": "Spear",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Vanguard Spear",
+                "Description": "Grants Atk\u002B5 for the attack. Trigger % = Str \u00F7 2.",
+                "Cost": "5",
+                "SkillType": "Spear",
+                "Mt": 7,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 65,
+            "Str": 70,
+            "Mag": 10,
+            "Spd": 25,
+            "Dex": 60,
+            "Def": 50,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 50,
+            "Str": 35,
+            "Mag": 8,
+            "Spd": 15,
+            "Dex": 34,
+            "Def": 28,
+            "Res": 10,
+            "Lck": 16,
+            "Cha": 18,
+            "Mov": 6,
+            "Bld": 7
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Spears Lv. 2",
+              "Description": "When equipped with a spear, grants Hit\u002B5."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            },
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Narrow Defense",
+              "Description": "Grants Shld\u002B3 when attacked. Trigger % = 25."
+            }
+          ]
+        }
+      ]
     },
     {
       "Path": "SalvationArc",

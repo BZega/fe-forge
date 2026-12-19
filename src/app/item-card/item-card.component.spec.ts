@@ -45,6 +45,15 @@ describe('ItemCardComponent', () => {
     });
   }
 
+  for (const type of ['Outfit', 'Headpiece']) {
+    it(`shows the ${type} icon`, () => {
+      const { fixture, host } = open();
+      fixture.componentRef.setInput('item', ITEMS.find((item) => item.WeaponType === type)!);
+      fixture.detectChanges();
+      expect(host.querySelector('.equipment-name img')!.getAttribute('src')).toBe(`icons/equipment/${type.toLowerCase()}.png`);
+    });
+  }
+
   it('highlights increased maximum durability without shifting the value', () => {
     const { fixture, host } = open();
     const base = { ...ITEMS[0], Durability: '10/10' };

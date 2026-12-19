@@ -15400,5 +15400,189 @@
         "SkillRank": "--"
       }
     ]
+  },
+  {
+    "Name": "Lop Ears",
+    "Description": "A headpiece made to resemble the form of an exiled prince from a foreign fable. (Can only be equipped by Eshmel.)",
+    "Durability": "",
+    "EffectiveType": [],
+    "Mt": "--",
+    "Hit": "--",
+    "Crit": "--",
+    "Curse": "--",
+    "Wt": "0",
+    "Avo": "--",
+    "Range": "--",
+    "WeaponType": "Headpiece",
+    "BonusStats": null,
+    "Skills": [
+      {
+        "SkillType": "",
+        "SkillRank": "--"
+      }
+    ]
+  },
+  {
+    "Name": "Bull Horns",
+    "Description": "A headpiece made to resemble the form of a bull knight from a foreign fable.",
+    "Durability": "",
+    "EffectiveType": [],
+    "Mt": "--",
+    "Hit": "--",
+    "Crit": "--",
+    "Curse": "--",
+    "Wt": "0",
+    "Avo": "--",
+    "Range": "--",
+    "WeaponType": "Headpiece",
+    "BonusStats": null,
+    "Skills": [
+      {
+        "SkillType": "",
+        "SkillRank": "--"
+      }
+    ]
+  },
+  {
+    "Name": "Wolf Ears",
+    "Description": "A headpiece made to resemble the form of a shadowy wolf from a foreign fable.",
+    "Durability": "",
+    "EffectiveType": [],
+    "Mt": "--",
+    "Hit": "--",
+    "Crit": "--",
+    "Curse": "--",
+    "Wt": "0",
+    "Avo": "--",
+    "Range": "--",
+    "WeaponType": "Headpiece",
+    "BonusStats": null,
+    "Skills": [
+      {
+        "SkillType": "",
+        "SkillRank": "--"
+      }
+    ]
+  },
+  {
+    "Name": "Hare Ears",
+    "Description": "A headpiece made to resemble the form of a hunter hare from a foreign fable.",
+    "Durability": "",
+    "EffectiveType": [],
+    "Mt": "--",
+    "Hit": "--",
+    "Crit": "--",
+    "Curse": "--",
+    "Wt": "0",
+    "Avo": "--",
+    "Range": "--",
+    "WeaponType": "Headpiece",
+    "BonusStats": null,
+    "Skills": [
+      {
+        "SkillType": "",
+        "SkillRank": "--"
+      }
+    ]
+  },
+  {
+    "Name": "Sunbearer Finery",
+    "Description": "Ceremonial dress like that worn by the god of the sun. Traditionally reserved for priests. Grants Dex+1",
+    "Durability": "",
+    "EffectiveType": [],
+    "Mt": "--",
+    "Hit": "--",
+    "Crit": "--",
+    "Curse": "--",
+    "Wt": "0",
+    "Avo": "--",
+    "Range": "--",
+    "WeaponType": "Outfit",
+    "BonusStats": [
+      {
+        "Dex": 1
+      }
+    ],
+    "Skills": [
+      {
+        "SkillType": "",
+        "SkillRank": "--"
+      }
+    ]
+  },
+  {
+    "Name": "Agarthan Uniform",
+    "Description": "Battle gear for rank-and-file combatants of the mysterious organization Agartha. Grants Mag+1",
+    "Durability": "",
+    "EffectiveType": [],
+    "Mt": "--",
+    "Hit": "--",
+    "Crit": "--",
+    "Curse": "--",
+    "Wt": "0",
+    "Avo": "--",
+    "Range": "--",
+    "WeaponType": "Outfit",
+    "BonusStats": [
+      {
+        "Mag": 1
+      }
+    ],
+    "Skills": [
+      {
+        "SkillType": "",
+        "SkillRank": "--"
+      }
+    ]
+  },
+  {
+    "Name": "Har Hali Regalia",
+    "Description": "Ceremonial garb donned by shamans of the Har Hali tribe for important rituals. Grants Spd+1",
+    "Durability": "",
+    "EffectiveType": [],
+    "Mt": "--",
+    "Hit": "--",
+    "Crit": "--",
+    "Curse": "--",
+    "Wt": "0",
+    "Avo": "--",
+    "Range": "--",
+    "WeaponType": "Outfit",
+    "BonusStats": [
+      {
+        "Spd": 1
+      }
+    ],
+    "Skills": [
+      {
+        "SkillType": "",
+        "SkillRank": "--"
+      }
+    ]
+  },
+  {
+    "Name": "Arena-King Garb",
+    "Description": "Clothing resembling that of a mighty fighter who was known as the king of gladiators. Grants Str+1",
+    "Durability": "",
+    "EffectiveType": [],
+    "Mt": "--",
+    "Hit": "--",
+    "Crit": "--",
+    "Curse": "--",
+    "Wt": "0",
+    "Avo": "--",
+    "Range": "--",
+    "WeaponType": "Outfit",
+    "BonusStats": [
+      {
+        "Str": 1
+      }
+    ],
+    "Skills": [
+      {
+        "SkillType": "",
+        "SkillRank": "--"
+      }
+    ]
   }
 ]

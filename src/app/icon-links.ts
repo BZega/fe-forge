@@ -117,6 +117,9 @@ export function skillIconUrl(skill: SkillKey, preference: SkillPreference = 'neu
 export function equipmentIconUrl(item: Item, checked: boolean): string | null {
   const type = item.WeaponType.trim().toLowerCase();
   const cursed = item.Curse.trim() !== '--';
+  if (type === 'headpiece' || type === 'outfit') {
+    return `icons/equipment/${type}.png`;
+  }
   if (['shield', 'staff', 'mask', 'accessory'].includes(type)) {
     return `icons/equipment/${cursed ? 'cursed_' : ''}${type}.png`;
   }

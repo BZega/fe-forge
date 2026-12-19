@@ -7,7 +7,7 @@ import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.c
 import { BattalionDialogComponent } from '../battalion-dialog/battalion-dialog.component';
 import { StatIncreaseMenuComponent } from '../stat-increase-menu/stat-increase-menu.component';
 import { inGameBonus, personalBonusesAt } from '../models/bonuses';
-import { equipmentSlot, ITEMS, Item } from '../models/equipment';
+import { equipmentSlot, ITEMS, Item, MAX_INVENTORY_ITEMS } from '../models/equipment';
 import { Battalion, GrowthRates, Mount, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, toGrowth, Unit, UnitClass } from '../models/growth.models';
 import { buildFromStrength, levelUpGrowth } from '../models/recruitment.models';
 import { hasStatBonus, statBreakdown } from '../models/stat-display';
@@ -49,7 +49,7 @@ export class BattleStorefrontComponent {
   readonly sheetStatKeys: StatKey[] = ['str', 'def', 'mag', 'res', 'spd', 'lck', 'dex', 'cha'];
   readonly statLabels = STAT_LABELS;
   readonly boosters = STAT_BOOSTERS;
-  readonly inventorySlots = [0, 1, 2, 3, 4, 5];
+  readonly inventorySlots = Array.from({ length: MAX_INVENTORY_ITEMS }, (_, index) => index);
   readonly classSlots = [0, 1, 2];
   readonly abilitySlots = [0, 1, 2, 3, 4];
   readonly abilityIconUrl = abilityIconUrl;

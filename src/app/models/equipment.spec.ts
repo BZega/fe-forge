@@ -220,11 +220,11 @@ describe('equipment', () => {
   });
 
   it('allows one weapon total and one item per equipment type', () => {
-    const types = ['Sword', 'Axe', 'Shield', 'Shield', 'Mask', 'Staff', 'Accessory'];
+    const types = ['Sword', 'Black Magic', 'Shield', 'Shield', 'Mask', 'Staff', 'Accessory', 'Outfit', 'Headpiece'];
     const items: Item[] = types.map((WeaponType, index) => ({ ...sword, WeaponType, Name: String(index) }));
     const equipped = equippedItems(items.map((item) => item.Name), items);
-    expect(equipped.map((item) => item.Name)).toEqual(['1', '3', '4', '5', '6']);
-    expect(equipped.map(equipmentSlot)).toEqual(['Weapon', 'Shield', 'Mask', 'Staff', 'Accessory']);
+    expect(equipped.map((item) => item.Name)).toEqual(['1', '3', '4', '5', '6', '7', '8']);
+    expect(equipped.map(equipmentSlot)).toEqual(['Weapon', 'Shield', 'Mask', 'Staff', 'Accessory', 'Outfit', 'Headpiece']);
   });
 
   it('uses only the equipped inventory weapon type', () => {

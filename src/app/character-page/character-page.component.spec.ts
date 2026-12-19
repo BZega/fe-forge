@@ -644,6 +644,15 @@ describe('CharacterPageComponent recruitment', () => {
     expect(text('.ability-column .sheet-detail-name')).toContain('Zhu Ming');
     expect(text('.inventory-column .sheet-detail-name')).toEqual(['Diadem']);
   });
+
+  it('omits the Bloodmark section on the fallback sheet when there are no bloodmarks', () => {
+    recruitment = { ...recruitment!, bloodmark: null, bloodmarks: [], routes: [route('Leda', [])] };
+    remount();
+
+    expect(host.querySelector('#bloodmark-title')).toBeNull();
+    expect(host.querySelector('.inventory-column .empty-box')).toBeNull();
+    expect(text('.ability-column .sheet-detail-name')).toContain('Zhu Ming');
+  });
 });
 
 describe("CharacterPageComponent Mu's recruitment", () => {
@@ -703,11 +712,10 @@ describe("CharacterPageComponent Mu's recruitment", () => {
     expect(STAT_KEYS.map((stat) => muStar[stat] - mu[stat])).toEqual(STAT_KEYS.map(() => 20));
   });
 
-  it('leaves an empty Bloodmark slot when the file has none', () => {
+  it('omits the Bloodmark section when the file has none', () => {
     const { host } = open('Mu');
-    const heading = host.querySelector('#bloodmark-title')!.closest('.sheet-heading')!;
 
-    expect(heading.nextElementSibling!.querySelector('.empty-box')).not.toBeNull();
+    expect(host.querySelector('#bloodmark-title')).toBeNull();
   });
 
   it("leaves other characters' growths without a breakdown", () => {

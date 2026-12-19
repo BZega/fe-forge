@@ -84,7 +84,7 @@ describe('WeaponsPageComponent', () => {
   });
 
   it('uses icon tabs and groups equipment slots under Equipment', () => {
-    const items = ['Sword', 'Shield', 'Mask', 'Staff', 'Accessory', 'New type'].map((type): Item => ({
+    const items = ['Sword', 'Shield', 'Mask', 'Staff', 'Outfit', 'Headpiece', 'Accessory', 'New type'].map((type): Item => ({
       ...ITEMS[0], Name: `${type} example`, WeaponType: type,
     }));
     const { fixture, host, page } = open(items);
@@ -94,11 +94,11 @@ describe('WeaponsPageComponent', () => {
     expect(host.querySelector('.catalog-tab[aria-label="Equipment"] img')!.getAttribute('src')).toBe('icons/equipment/shield.png');
     host.querySelector<HTMLButtonElement>('.catalog-tab[aria-label="Equipment"]')!.click();
     fixture.detectChanges();
-    expect(page.groups().map((group) => group.type)).toEqual(['Shield', 'Mask', 'Staff', 'Accessory']);
+    expect(page.groups().map((group) => group.type)).toEqual(['Shield', 'Mask', 'Staff', 'Outfit', 'Headpiece', 'Accessory']);
     expect(host.querySelector('.catalog-tab[aria-label="Equipment"]')!.getAttribute('aria-pressed')).toBe('true');
     host.querySelector<HTMLButtonElement>('.catalog-tab[aria-label="All types"]')!.click();
     fixture.detectChanges();
-    expect(page.resultCount()).toBe(6);
+    expect(page.resultCount()).toBe(8);
   });
 
   it('keeps cards equal height across types and centers incomplete rows', async () => {

@@ -5,7 +5,7 @@ import { Item, ITEMS, itemBaseName, itemVariants, EQUIPMENT_SLOTS } from '../mod
 import { skillIconUrl, useFallbackIcon } from '../icon-links';
 import { SKILL_KEYS, SKILL_LABELS, SkillKey } from '../models/growth.models';
 
-const TYPE_ORDER = ['Sword', 'Spear', 'Axe', 'Bow', 'Gauntlets', 'Black Magic', 'White Magic', 'Shield', 'Mask', 'Staff', 'Accessory'];
+const TYPE_ORDER = ['Sword', 'Spear', 'Axe', 'Bow', 'Gauntlets', 'Black Magic', 'White Magic', 'Shield', 'Mask', 'Staff', 'Outfit', 'Headpiece', 'Accessory'];
 
 @Component({
   selector: 'app-weapons-page',
@@ -84,7 +84,7 @@ export class WeaponsPageComponent {
     'Browse weapons, magic and equipment. Use the icon tabs to filter by weapon type or Equipment, or search by name, type or description. ALL shows every type.',
     'Details are always visible. Use each item’s version dropdown to compare upgrades and named forms, including combat values, skill requirements and effectiveness.',
     'Yellow values with an up arrow indicate improvements over the original weapon. Reduced Weight also counts as an improvement.',
-    'Equipment types, including Shields, Masks, Staffs and Accessories, appear automatically when items of those types are added to the catalog.',
+    'Equipment types, including Shields, Masks, Staffs, Outfits, Headpieces and Accessories, appear automatically when items of those types are added to the catalog.',
   ];
 
   readonly types = computed(() => [...new Set(this.items().map((item) => item.WeaponType))].sort((a, b) => {

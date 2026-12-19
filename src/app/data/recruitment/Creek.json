@@ -6,6 +6,7 @@
   },
   "Bloodmark": [],
   "LevelUpPersonalAbilities": [],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -45,7 +46,127 @@
         "RenownLv": 0,
         "RecruitmentNegotiation": "Joins Automatically if you completed his subquest \u0022My Late Sister\u0027s Accessory\u0022, which is available from Chapter 9 (Dietrich or Leda) by speaking to him at Dagsion and you defeated him during Part 2 Chapter 2."
       },
-      "Chapters": []
+      "Chapters": [
+        {
+          "Chapter": 3,
+          "Level": 40,
+          "ClassName": "Bardinger",
+          "SkillRanks": {
+            "Sword": "B",
+            "Spear": "D",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "D",
+            "Infantry": "E",
+            "Riding": "B",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Whirlwind Blade\u002B2",
+                "Description": "A sword imbued with the power of wind spirits.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 17,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 2,
+                "Avo": 10,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Haze Slice",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Crosswise Cut",
+                "Description": "After combat, grants Dex\u002B2 until the end of the map. (Max \u002B10)",
+                "Cost": "5",
+                "SkillType": "Sword",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Skysplit",
+                "Description": "Grants AS\u002B5 during combat.",
+                "Cost": "5",
+                "SkillType": "Sword",
+                "Mt": 1,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 60,
+            "Mag": 10,
+            "Spd": 60,
+            "Dex": 50,
+            "Def": 40,
+            "Res": 30,
+            "Lck": 35,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 46,
+            "Str": 30,
+            "Mag": 7,
+            "Spd": 33,
+            "Dex": 26,
+            "Def": 22,
+            "Res": 15,
+            "Lck": 18,
+            "Cha": 22,
+            "Mov": 6,
+            "Bld": 6
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Swords Lv. 2",
+              "Description": "When unit is equipped with a sword, grants Hit\u002B5."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            },
+            {
+              "Name": "Vanguard",
+              "Description": "[Cavalry] If unit attacks first, grants Shld\u002B2 during combat."
+            },
+            {
+              "Name": "Rein",
+              "Description": "Inflicts Avo-3 on adjacent foes."
+            }
+          ]
+        }
+      ]
     },
     {
       "Path": "SalvationArc",

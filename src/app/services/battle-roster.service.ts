@@ -13,7 +13,7 @@ import {
   ProgressionState,
   seededRandom,
 } from '../models/class-progression';
-import { equippedItems, equipmentSlot, ITEMS } from '../models/equipment';
+import { equippedItems, equipmentSlot, ITEMS, MAX_INVENTORY_ITEMS } from '../models/equipment';
 import { canEquipItem, classFromName, classHistory, combatArtLimit, learnedMagic, learnedOptions } from '../models/battle-loadout';
 import {
   baseStatsOf,
@@ -267,7 +267,7 @@ export class BattleRosterService {
   addInventoryItem(characterOid: string, name: string): RosterUnit | null {
     const unit = this.getByOid(characterOid);
     const item = ITEMS.find((entry) => entry.Name === name);
-    if (!unit || !item || unit.inventory.length >= 6 || ['Black Magic', 'White Magic'].includes(item.WeaponType)) return null;
+    if (!unit || !item || unit.inventory.length >= MAX_INVENTORY_ITEMS || ['Black Magic', 'White Magic'].includes(item.WeaponType)) return null;
     return this.patchUnit(characterOid, (entry) => ({ ...entry, inventory: [...entry.inventory, name] }));
   }
 
@@ -753,7 +753,7 @@ export class BattleRosterService {
           ? equippedItems(entry['equipment']).map((item) => item.Name)
           : [];
         const abilities = validStringArray(entry['abilities']) ? [...entry['abilities']] : [];
-        const inventory = validStringArray(entry['inventory']) ? entry['inventory'].slice(0, 6) : [...equipment];
+        const inventory = validStringArray(entry['inventory']) ? entry['inventory'].slice(0, MAX_INVENTORY_ITEMS) : [...equipment];
         const combatArts = validStringArray(entry['combatArts']) ? entry['combatArts'] : [];
         const equippedMagic = nullableString(entry['equippedMagic']) ? entry['equippedMagic'] : null;
         const boosters = isRecord(entry['boosters']) ? Object.fromEntries(STAT_BOOSTERS.flatMap(({ key, max }) => {

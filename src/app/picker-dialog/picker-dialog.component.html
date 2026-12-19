@@ -51,7 +51,7 @@
       (input)="query.set($any($event.target).value)"
     />
     <span class="picker-count" [class.picker-count--full]="full()">
-      {{ count() }}{{ max() === null ? '' : '/' + max() }} selected
+      {{ count() }}{{ currentMax() === null ? '' : '/' + currentMax() }} selected
     </span>
   </div>
 

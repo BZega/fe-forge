@@ -20,7 +20,8 @@ export interface Item {
   Skills: readonly { SkillType: string; SkillRank: string }[];
 }
 
-export const EQUIPMENT_SLOTS = ['Weapon', 'Shield', 'Mask', 'Staff', 'Accessory'] as const;
+export const MAX_INVENTORY_ITEMS = 6;
+export const EQUIPMENT_SLOTS = ['Weapon', 'Shield', 'Mask', 'Staff', 'Outfit', 'Headpiece', 'Accessory'] as const;
 export type EquipmentSlot = (typeof EQUIPMENT_SLOTS)[number];
 export const ITEMS: readonly Item[] = itemData;
 const ANSWERER_FORMS = ['Answerer Arisen', 'Answerer Breaker', 'Answerer Huang'];
@@ -59,6 +60,16 @@ export function itemVariants(item: Item, catalog: readonly Item[]): Item[] {
 
 export function equipmentSlot(item: Item): EquipmentSlot {
   return EQUIPMENT_SLOTS.find((slot) => slot.toLowerCase() === item.WeaponType.toLowerCase()) ?? 'Weapon';
+}
+
+export function isAttackMagic(item: Item): boolean {
+  const type = item.WeaponType.trim().toLowerCase();
+  return (type === 'black magic' || type === 'white magic')
+    && (typeof item.Mt === 'number' || (typeof item.Mt === 'string' && /^\d+$/.test(item.Mt)));
+}
+
+export function equipmentLimit(items: readonly Item[]): number {
+  return MAX_INVENTORY_ITEMS + (items.some(isAttackMagic) ? 1 : 0);
 }
 
 export function equippedItems(names: readonly string[] = [], catalog: readonly Item[] = ITEMS): Item[] {

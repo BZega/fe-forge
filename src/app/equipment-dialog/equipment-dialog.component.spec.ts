@@ -7,9 +7,9 @@ import { ItemCardComponent } from '../item-card/item-card.component';
 import { skillIconUrl } from '../icon-links';
 
 describe('EquipmentDialogComponent', () => {
-  const open = (selected: string[] = []) => {
+  const open = (selected: string[] = [], extraTypes: string[] = []) => {
     const fixture = TestBed.createComponent(EquipmentDialogComponent);
-    const types = ['Sword', 'Axe', 'Shield', 'Shield', 'Mask', 'Staff', 'Accessory', 'Spear', 'Bow', 'Gauntlet'];
+    const types = ['Sword', 'Axe', 'Shield', 'Shield', 'Mask', 'Staff', 'Accessory', 'Spear', 'Bow', 'Gauntlet', ...extraTypes];
     fixture.componentRef.setInput('items', types.map((WeaponType, index) => ({
       ...ITEMS[0], WeaponType, Name: `Item ${index}`,
     })));
@@ -20,14 +20,75 @@ describe('EquipmentDialogComponent', () => {
     return { fixture, dialog: fixture.componentInstance, picker, item };
   };
 
-  it('replaces items in the same slot even when all five slots are full', () => {
+  it('replaces items in the same slot', () => {
     const { picker, item } = open(['Item 0', 'Item 2', 'Item 4', 'Item 5', 'Item 6']);
-    expect(picker.full()).toBeTrue();
+    expect(picker.full()).toBeFalse();
     picker.toggle(item('Item 1'));
     picker.toggle(item('Item 3'));
     expect(picker.picked()).toEqual(['Item 1', 'Item 3', 'Item 4', 'Item 5', 'Item 6']);
     picker.toggle(item('Item 1'));
     expect(picker.picked()).toEqual(['Item 3', 'Item 4', 'Item 5', 'Item 6']);
+  });
+
+  it('allows six carried items plus attack magic, but blocks a weapon until a slot is freed', () => {
+    const { fixture, picker, item } = open(
+      ['Item 2', 'Item 4', 'Item 5', 'Item 6', 'Item 10', 'Item 11'],
+      ['Outfit', 'Headpiece', 'Black Magic'],
+    );
+    expect(picker.currentMax()).toBe(6);
+    expect(picker.isDisabled(item('Item 0'))).toBeTrue();
+    expect(picker.isDisabled(item('Item 12'))).toBeFalse();
+    picker.toggle(item('Item 12'));
+    fixture.detectChanges();
+    expect(picker.picked().length).toBe(7);
+    expect(picker.currentMax()).toBe(7);
+    expect((fixture.nativeElement as HTMLElement).querySelector('.picker-count')!.textContent).toContain('7/7');
+    expect(picker.isDisabled(item('Item 0'))).toBeTrue();
+    expect(picker.isDisabled(item('Item 3'))).toBeFalse();
+    picker.toggle(item('Item 3'));
+    picker.toggle(item('Item 11'));
+    expect(picker.isDisabled(item('Item 0'))).toBeFalse();
+    picker.toggle(item('Item 0'));
+    expect(picker.picked().length).toBe(6);
+    expect(picker.picked()).not.toContain('Item 12');
+    expect(picker.isDisabled(item('Item 11'))).toBeTrue();
+  });
+
+  it('does not give assist magic an extra inventory slot', () => {
+    const { fixture, dialog, picker, item } = open(
+      ['Item 2', 'Item 4', 'Item 5', 'Item 6', 'Item 10', 'Item 11'],
+      ['Outfit', 'Headpiece', 'White Magic'],
+    );
+    fixture.componentRef.setInput('items', dialog.items().map((entry) =>
+      entry.Name === 'Item 12' ? { ...entry, Mt: '--' } : entry));
+    fixture.detectChanges();
+    expect(picker.isDisabled(item('Item 12'))).toBeTrue();
+  });
+
+  it('limits inventory additions to the remaining capacity', () => {
+    const { fixture, picker, item } = open();
+    fixture.componentRef.setInput('inventoryMode', true);
+    fixture.componentRef.setInput('maxItems', 2);
+    fixture.detectChanges();
+    picker.toggle(item('Item 0'));
+    picker.toggle(item('Item 2'));
+    expect(picker.currentMax()).toBe(2);
+    expect(picker.isDisabled(item('Item 4'))).toBeTrue();
+    expect(picker.isDisabled(item('Item 3'))).toBeFalse();
+  });
+
+  it('lists the new catalog items under their equipment types', () => {
+    const { fixture, picker } = open();
+    fixture.componentRef.setInput('items', ITEMS);
+    fixture.detectChanges();
+    picker.activeTab.set('Equipment');
+    const groups = picker.filtered();
+    expect(groups.find((group) => group.label === 'Outfit')!.items.map((entry) => entry.name))
+      .toContain('Sunbearer Finery');
+    expect(groups.find((group) => group.label === 'Headpiece')!.items.map((entry) => entry.name))
+      .toContain('Lop Ears');
+    expect(picker.groups().flatMap((group) => group.items).find((entry) => entry.name === 'Lop Ears')!.family)
+      .toBe('Headpiece');
   });
 
   it('applies the draft only on confirm and cancels without applying', () => {

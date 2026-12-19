@@ -165,7 +165,7 @@ export interface SummaryProfile {
 const STR_INDEX = STAT_KEYS.indexOf('str');
 
 const SHORT_SLOT_LABELS: Readonly<Record<EquipmentSlot, string>> = {
-  Weapon: 'Wpn', Shield: 'Shld', Mask: 'Mask', Staff: 'Stf', Accessory: 'Acc',
+  Weapon: 'Wpn', Shield: 'Shld', Mask: 'Mask', Staff: 'Stf', Outfit: 'Outfit', Headpiece: 'Head', Accessory: 'Acc',
 };
 
 const NO_ROLLS: RollEstimate[] = STAT_KEYS.map(() => estimateRoll([]));
@@ -261,7 +261,7 @@ export class SeedMapperPageComponent {
     'Starting stats exclude mount bonuses. Each timeline adds its mount’s bonus at the selected bond level.',
     'Stat boosters adds permanent base stats at the selected mapped level, after its level up, or before the timeline starts. Enter starting stats before these recorded boosters. Each item has a timeline-wide use limit; branches inherit uses before the fork and track the remaining allowance independently.',
     'Use Classes to choose classes the unit already has available; Noble/Commoner is always available. Use Abilities to equip up to five stat-boosting abilities for each section.',
-    'Use the Inventory button for each item the unit has equipped to equip one weapon and one each of Shield, Mask, Staff, and Accessory. Item stat bonuses share the +10 non-class bonus limit with mounts and abilities; they do not change level-up growth.',
+    'Use Inventory to equip one weapon or magic and one each of Shield, Mask, Staff, Outfit, Headpiece, and Accessory. Up to six items fit in inventory; equipped attack magic does not use a slot. Item stat bonuses share the +10 non-class bonus limit with mounts and abilities; they do not change level-up growth.',
     'Use the Timeline selector to focus a branch, or Current to follow the latest branch. A marked stat may fill automatically when the same roll raised another stat with an equal or lower growth rate, once a level up on that roll raised 3 or more stats.',
     'Press + beside a level to branch off with an exam in place of that level up, or choose Exam / Reclass to continue the seed with an exam row and a new level. Passing an exam raises stats below the new class floor; the added points appear on the exam line and the pass chance is available in Seed RNG.',
     'Choose Reclass in the same dialog to switch to a class the unit already has from that level on. The level stays, and the new class growth rates appear on a reclass row above it.',

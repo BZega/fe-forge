@@ -70,11 +70,11 @@
               </dl>
             </section>
             <section class="sheet-column inventory-column" aria-label="Inventory and arts">
-              <div class="sheet-heading"><h4 id="bloodmark-title">Bloodmark</h4></div>
-              @for (mark of bloodmarks(); track mark.name) {
-                <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: mark }" />
-              } @empty {
-                <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: null }" />
+              @if (bloodmarks().length) {
+                <div class="sheet-heading"><h4 id="bloodmark-title">Bloodmark</h4></div>
+                @for (mark of bloodmarks(); track mark.name) {
+                  <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: mark }" />
+                }
               }
             </section>
             <section class="sheet-column ability-column" aria-label="Abilities">
@@ -217,11 +217,11 @@
                     <div class="sheet-heading"><h4 id="ranks-title">Skill Lv</h4><span class="column-label">Gold border = usable</span></div>
                     <app-skill-grid [items]="sheet.skillRanks" />
                   }
-                  <div class="sheet-heading"><h4 id="bloodmark-title">Bloodmark</h4></div>
-                  @for (mark of bloodmarks(); track mark.name) {
-                    <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: mark }" />
-                  } @empty {
-                    <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: null }" />
+                  @if (bloodmarks().length) {
+                    <div class="sheet-heading"><h4 id="bloodmark-title">Bloodmark</h4></div>
+                    @for (mark of bloodmarks(); track mark.name) {
+                      <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: mark }" />
+                    }
                   }
                 }
                 @case ('arts') {

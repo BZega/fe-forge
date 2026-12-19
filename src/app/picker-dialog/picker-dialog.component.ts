@@ -38,6 +38,7 @@ export class PickerDialogComponent implements OnInit {
   readonly tabTemplate = input<TemplateRef<{ $implicit: string; selected: boolean }> | null>(null);
   readonly selected = input<readonly string[]>([]);
   readonly max = input<number | null>(null);
+  readonly maxForSelection = input<((ids: readonly string[]) => number) | null>(null);
   readonly weaponNeeded = input(false);
   readonly itemTemplate = input<TemplateRef<{ $implicit: PickerItem; picker: PickerDialogComponent }> | null>(null);
 
@@ -51,8 +52,9 @@ export class PickerDialogComponent implements OnInit {
   private readonly items = computed(() => this.groups().flatMap((group) => group.items));
 
   readonly count = computed(() => this.picked().length);
+  readonly currentMax = computed(() => this.maxForSelection()?.(this.picked()) ?? this.max());
   readonly full = computed(() => {
-    const max = this.max();
+    const max = this.currentMax();
     return max !== null && this.count() >= max;
   });
 
@@ -107,7 +109,11 @@ export class PickerDialogComponent implements OnInit {
       return true;
     }
 
-    return !this.isPicked(item) && this.full() && !this.familyMember(item);
+    if (this.isPicked(item)) return false;
+    const swapped = this.familyMember(item);
+    const next = swapped ? this.picked().map((id) => id === swapped ? item.id : id) : [...this.picked(), item.id];
+    const max = this.maxForSelection()?.(next) ?? this.max();
+    return max !== null && next.length > max;
   }
 
   toggle(item: PickerItem): void {

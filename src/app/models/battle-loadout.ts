@@ -2,7 +2,7 @@ import unitData from '../data/units.json';
 import combatArts from '../data/combat-arts.json';
 import skillAbilities from '../data/skill-abilities.json';
 import classAbilities from '../data/class-abilities.json';
-import { Item, equippedItems, equipmentSlot, ITEMS } from './equipment';
+import { Item, equippedItems, equipmentSlot, isAttackMagic, ITEMS } from './equipment';
 import { capBaseStats, characterKey, ClassAbility, GrowthRates, SKILL_KEYS, SkillKey, UnitClass } from './growth.models';
 
 export interface LearnedEntry { name: string; rank: string | null; unlockLevel: number | null }
@@ -86,7 +86,7 @@ export function learnedMagic(unitName: string, level: number, unitClass: UnitCla
     const item = ITEMS.find((candidate) => normalize(candidate.Name) === normalize(entry.name)
       && candidate.WeaponType.toLowerCase() === (skill === 'blackMagic' ? 'black magic' : 'white magic'));
     if (!item) continue;
-    const attack = typeof item.Mt === 'number' || (typeof item.Mt === 'string' && /^\d+$/.test(item.Mt));
+    const attack = isAttackMagic(item);
     result.set(normalize(item.Name), { name: item.Name, description: item.Description, skill,
       rank: entry.rank, item, attack, usable: !!unitClass?.skills[skill] });
   }

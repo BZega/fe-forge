@@ -358,6 +358,36 @@ describe('BattleRosterComponent', () => {
     expect(service.getByOid(unit.characterOid)!.equipment).toEqual([spear.Name]);
   });
 
+  it('equips all six accessory types alongside attack magic and persists them', () => {
+    const fixture = TestBed.createComponent(BattleRosterComponent);
+    fixture.detectChanges();
+    const service = TestBed.inject(BattleRosterService);
+    spyOn(Math, 'random').and.returnValue(0);
+    const unit = service.summonRandom()!;
+    const names = ['Wooden Shield', 'Charm Mask', 'Magic Staff', 'Sunbearer Finery', 'Lop Ears', 'Archer Ring'];
+    for (const [index, name] of names.entries()) {
+      expect(service.addInventoryItem(unit.characterOid, name)).not.toBeNull();
+      expect(service.toggleEquippedItem(unit.characterOid, index)).not.toBeNull();
+    }
+    expect(service.equipMagic(unit.characterOid, 'Wind')).not.toBeNull();
+    expect(service.getByOid(unit.characterOid)!.equipment).toEqual(names);
+    expect(service.getByOid(unit.characterOid)!.equippedMagic).toBe('Wind');
+    expect(service.addInventoryItem(unit.characterOid, 'Iron Sword')).toBeNull();
+    fixture.destroy();
+
+    configure();
+    const restored = TestBed.createComponent(BattleRosterComponent);
+    restored.detectChanges();
+    const reloaded = TestBed.inject(BattleRosterService);
+    expect(reloaded.getByOid(unit.characterOid)!.equipment).toEqual(names);
+    expect(reloaded.getByOid(unit.characterOid)!.equippedMagic).toBe('Wind');
+    reloaded.removeInventoryItem(unit.characterOid, 4);
+    reloaded.addInventoryItem(unit.characterOid, 'Iron Sword');
+    reloaded.toggleEquippedItem(unit.characterOid, 5);
+    expect(reloaded.getByOid(unit.characterOid)!.equipment.length).toBe(6);
+    expect(reloaded.getByOid(unit.characterOid)!.equippedMagic).toBeNull();
+  });
+
   it('purchases a capped permanent booster and preserves it and the gold charge after reload', () => {
     const fixture = TestBed.createComponent(BattleRosterComponent);
     fixture.detectChanges();

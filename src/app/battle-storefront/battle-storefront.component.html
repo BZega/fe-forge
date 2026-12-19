@@ -237,7 +237,8 @@
 }
 
 @if (inventoryOpen()) {
-  <app-equipment-dialog eyebrow="Battle Simulator" [items]="inventoryItems" (confirmed)="addItem($event)" (closed)="inventoryOpen.set(false)" />
+  <app-equipment-dialog eyebrow="Battle Simulator" [items]="inventoryItems" [inventoryMode]="true"
+    [maxItems]="inventorySlots.length - (selectedUnit()?.inventory?.length ?? 0)" (confirmed)="addItem($event)" (closed)="inventoryOpen.set(false)" />
 }
 @if (mountOpen()) {
   <app-picker-dialog title="Assign Mount" eyebrow="Battle Simulator" context="Mounted classes use a mount instead of a battalion."
