@@ -2,7 +2,7 @@ import enemyData from '../data/enemy.json';
 import { classIcons, portraitUrl } from '../icon-links';
 import { classUnlockLevel } from './class-levels';
 import { applyClassTransition, createProgression, DEFAULT_PROGRESSION_CONFIG, levelProgression, ProgressionContext, seededRandom } from './class-progression';
-import { GrowthRates, hasBondLevels, Mount, MountType, Unit, UnitClass } from './growth.models';
+import { classLabel, GrowthRates, hasBondLevels, Mount, MountType, Unit, UnitClass } from './growth.models';
 
 export interface EnemyPathStep {
   level: number;
@@ -72,9 +72,9 @@ export function generateArenaEnemies(level: number, seed: number, count: number,
       }
     }
     const finalClass = classes.find((entry) => entry.id === state.classId)!;
+    const icons = classIcons(classLabel(finalClass.name, unit));
     return { id: index, character: unit.name, role: archetype.role, level: state.level, className: finalClass.name,
       mountName: mounts.find((entry) => entry.id === state.mountId)?.name ?? null, stats: state.stats,
-      portrait: portraitUrl(unit.name), classImage: (classIcons(finalClass.name).find((icon) => icon.label === unit.gender)
-        ?? classIcons(finalClass.name)[0])?.src ?? null };
+      portrait: portraitUrl(unit.name), classImage: (icons.find((icon) => icon.label === unit.gender) ?? icons[0])?.src ?? null };
   });
 }

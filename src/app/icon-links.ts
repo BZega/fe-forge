@@ -20,7 +20,7 @@ const CLASS_ICON_SLUGS = new Set(`
   archer armored_knight armored_ornius_rider bardinger battlemaster bau_lord bishop
   blacksmith bow_adept bow_knight brigand caladrius castle_knight cataphract
   celestial_trooper charioteer commoner dancer diviner dragoon dreadnought druid
-  elephant_rider forest_knight gladiator great_knight guardian high_savant hunter
+  elephant_rider forest_knight gladiator god great_knight guardian high_savant hunter
   light_cavalry myrmidon noble orichaldia ornius_rider ovate priest pugilist ranger
   rogue sentinel shadow_seeker shaman shido sniper soldier swordmaster
   the_apsara the_avatar the_blade the_calamity the_cavalier the_eternal the_godhand

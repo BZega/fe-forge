@@ -140,8 +140,10 @@ describe('ClassPageComponent class switcher keyboard', () => {
 
     tabs()[2].click();
     page.fixture.detectChanges();
-    expect(text()).toEqual(['WIP']);
-    expect(page.host.querySelector('.portrait-glyph')!.textContent!.trim()).toBe('GO');
+    expect(text()).toEqual(['A god who rules over Dagda. Has power unthinkable to humans.']);
+    expect(Array.from(page.host.querySelectorAll<HTMLImageElement>('.portrait-sprite'), (image) => image.getAttribute('src')))
+      .toEqual(['icons/classes/god_male.png', 'icons/classes/god_female.png']);
+    expect(page.host.querySelector('.portrait-glyph')).toBeNull();
   });
 
   it('has no origin toggle on other classes', () => {

@@ -942,8 +942,7 @@ export class BattleRosterService {
     if (!unit) return null;
     const baseStats = baseStatsOf(unit.name) ?? toGrowth(unit);
     const stats = capBaseStats(Object.fromEntries(STAT_KEYS.map((stat) => [stat, inputStats?.[stat] ?? baseStats[stat]])) as GrowthRates);
-    const imageClassName = className === ORIGIN_CLASS ? (unit.origin === 'God' ? '' : unit.origin) : className;
-    const classImage = classIcons(imageClassName).find((icon) => icon.label === unit.gender)?.src ?? null;
+    const classImage = classIcons(classLabel(className, unit)).find((icon) => icon.label === unit.gender)?.src ?? null;
     const distributions = history
       ? baselineDistributions(this.api.withGrowthBonus(unit), plan ? 99 : level, this.classes(), {
           mounts: this.mounts(),

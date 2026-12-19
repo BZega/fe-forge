@@ -529,6 +529,31 @@ describe('BattleRosterComponent', () => {
     expect(FEMALE_ONLY_CLASS_NAMES.has(summoned.className)).toBeFalse();
   });
 
+  it('shows the God class icon for God-origin characters in their origin class', () => {
+    TestBed.inject(SpoilerService).setAllHidden(false);
+    const service = TestBed.inject(BattleRosterService);
+    const isGod = (name: string) => service.summonableUnits().find((candidate) => candidate.name === name)?.origin === 'God';
+    let summoned = null;
+    for (let seed = 1; seed < 500 && !summoned; seed++) {
+      const unit = service.summonRandom(seed)!;
+      if (isGod(unit.unitName)) summoned = unit;
+      else service.removeByOid(unit.characterOid);
+    }
+    expect(summoned).withContext('a God-origin summon').not.toBeNull();
+    const god = service.summonableUnits().find((candidate) => candidate.name === summoned!.unitName)!;
+    const stored = JSON.parse(localStorage.getItem(ROSTER_STORAGE_KEY)!);
+    stored.units[0].className = 'Noble/Commoner';
+    localStorage.setItem(ROSTER_STORAGE_KEY, JSON.stringify(stored));
+
+    configure();
+    TestBed.inject(SpoilerService).setAllHidden(false);
+    const reloaded = TestBed.inject(BattleRosterService);
+    reloaded.ensureRestored();
+    const restored = reloaded.getByOid(summoned!.characterOid)!;
+    expect(restored.displayClassName).toBe('God');
+    expect(restored.classImage).toBe(`icons/classes/god_${god.gender.toLowerCase()}.png`);
+  });
+
   it('caps generated stats without changing the base stats of later summons', () => {
     const fixture = TestBed.createComponent(BattleRosterComponent);
     fixture.detectChanges();
