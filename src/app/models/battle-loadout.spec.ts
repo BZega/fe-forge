@@ -1,7 +1,7 @@
 import { firstValueFrom } from 'rxjs';
 import { GrowthDataService } from '../services/growth-data.service';
 import { personalBonusesAt } from './bonuses';
-import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classHistory, combatArtLimit, learnedMagic, learnedOptions } from './battle-loadout';
+import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classHistory, combatArtLimit, learnedMagic, learnedOptions, skillEntryAvailable } from './battle-loadout';
 import { ITEMS } from './equipment';
 
 describe('battle loadout rules', () => {
@@ -150,5 +150,29 @@ describe('battle loadout rules', () => {
     expect(learnedOptions('Alexandra', 10, visited, 'arts').every((entry) => !!entry.category)).toBeTrue();
     const capacityClass = classes.find((entry) => combatArtLimit(entry) > 3)!;
     expect(combatArtLimit(capacityClass)).toBeGreaterThan(3);
+  });
+
+  it('unlocks skill arts, abilities, and magic at the exact rank without changing legacy callers', () => {
+    expect(learnedOptions('Cai', 10, [], 'arts', {}).some((art) => art.name === 'Wrath Strike')).toBeFalse();
+    expect(learnedOptions('Cai', 10, [], 'arts', { sword: 'E+' }).some((art) => art.name === 'Wrath Strike')).toBeFalse();
+    expect(learnedOptions('Cai', 10, [], 'arts', { sword: 'D' }).some((art) => art.name === 'Wrath Strike')).toBeTrue();
+    expect(learnedOptions('Cai', 10, [], 'abilities', { sword: 'S' }).some((ability) => ability.name === 'Swordfaire')).toBeFalse();
+    expect(learnedOptions('Cai', 10, [], 'abilities', { sword: 'S+' }).some((ability) => ability.name === 'Swordfaire')).toBeTrue();
+    expect(skillEntryAvailable('Cai', 'Swordfaire', 10, { sword: 'S' })).toBeFalse();
+    expect(learnedMagic('Cai', 10, null, { blackMagic: 'D' }).map((spell) => spell.name)).toEqual(['Fire']);
+    expect(learnedMagic('Cai', 10, null, {}).length).toBe(0);
+    expect(learnedMagic('Cai', 10, null).some((spell) => spell.name === 'Thoron')).toBeTrue();
+    expect(learnedOptions('Cai', 10, [], 'abilities', { heavyArmor: 'B+' }).some((ability) => ability.name === 'Build')).toBeFalse();
+    expect(learnedOptions('Cai', 10, [], 'abilities', { heavyArmor: 'A' }).some((ability) => ability.name === 'Build')).toBeTrue();
+  });
+
+  it('requires both the equipment skill rank and the current class weapon skill', async () => {
+    const classes = await firstValueFrom(api.getClasses());
+    const gladiator = classes.find((entry) => entry.name === 'Gladiator')!;
+    const sword = ITEMS.find((item) => item.Name === 'Iron Sword')!;
+    expect(canEquipItem(sword, gladiator, {})).toBeFalse();
+    expect(canEquipItem(sword, gladiator, { sword: 'E+' })).toBeFalse();
+    expect(canEquipItem(sword, gladiator, { sword: 'D' })).toBeTrue();
+    expect(canEquipItem(ITEMS.find((item) => item.Name === 'Iron Spear')!, gladiator, { spear: 'S+' })).toBeFalse();
   });
 });

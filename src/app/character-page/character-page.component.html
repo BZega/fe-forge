@@ -214,7 +214,7 @@
                     <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
                   }
                   @if (sheet.skillRanks.length) {
-                    <div class="sheet-heading"><h4 id="ranks-title">Skill Lv</h4><span class="column-label">Gold border = usable</span></div>
+                    <div class="sheet-heading"><h4 id="ranks-title">Skill Lv</h4><span class="column-label">Dimmed = not usable</span></div>
                     <app-skill-grid [items]="sheet.skillRanks" />
                   }
                   @if (bloodmarks().length) {

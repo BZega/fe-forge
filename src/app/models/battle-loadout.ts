@@ -1,9 +1,10 @@
 import unitData from '../data/units.json';
+import unitSkillData from '../data/unit-skill-abilities.json';
 import combatArts from '../data/combat-arts.json';
 import skillAbilities from '../data/skill-abilities.json';
 import classAbilities from '../data/class-abilities.json';
 import { Item, equippedItems, equipmentSlot, isAttackMagic, ITEMS } from './equipment';
-import { capBaseStats, characterKey, ClassAbility, GrowthRates, SKILL_KEYS, SkillKey, UnitClass } from './growth.models';
+import { capBaseStats, characterKey, ClassAbility, GrowthRates, meetsSkillRank, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillRanks, UnitClass } from './growth.models';
 
 export interface LearnedEntry { name: string; rank: string | null; unlockLevel: number | null }
 export interface LearnedOption { name: string; description: string; skill?: SkillKey; rank?: string | null; category?: string }
@@ -11,6 +12,7 @@ export interface LearnedMagic extends LearnedOption { item: Item; attack: boolea
 type RawUnit = { name: string } & Record<string, unknown>;
 
 const allUnits = unitData as RawUnit[];
+const skillUnits = unitSkillData as RawUnit[];
 const classDefinitions = classAbilities as ClassAbility[];
 const skillCatalog = skillAbilities as { name: string; description: string; isCombatArt: boolean }[];
 const artCatalog = combatArts as { name: string; description: string; category: string }[];
@@ -18,16 +20,27 @@ const normalize = (name: string) => name.replace(/[’‘]/g, "'").replace(/Ζ/g
 const byName = <T extends { name: string }>(entries: readonly T[], name: string) =>
   entries.find((entry) => normalize(entry.name) === normalize(name));
 
-export function characterLearnset(unitName: string, level: number): { skill: SkillKey; entry: LearnedEntry }[] {
-  const unit = allUnits.find((candidate) => candidate.name === unitName)
-    ?? allUnits.find((candidate) => characterKey(candidate.name) === characterKey(unitName));
+function skillEntries(unitName: string, ranked: boolean): { skill: SkillKey; entry: LearnedEntry }[] {
+  const units = ranked ? skillUnits : allUnits;
+  const unit = units.find((candidate) => candidate.name === unitName)
+    ?? units.find((candidate) => characterKey(candidate.name) === characterKey(unitName));
   if (!unit) return [];
   return SKILL_KEYS.flatMap((skill) => {
     const entries = unit[`${skill}Ability`];
-    return Array.isArray(entries) ? (entries as LearnedEntry[])
-      .filter((entry) => entry.unlockLevel === null || entry.unlockLevel <= level)
-      .map((entry) => ({ skill, entry })) : [];
+    return Array.isArray(entries) ? (entries as LearnedEntry[]).map((entry) => ({ skill, entry })) : [];
   });
+}
+
+export function characterLearnset(unitName: string, level: number, ranks?: SkillRanks): { skill: SkillKey; entry: LearnedEntry }[] {
+  return skillEntries(unitName, !!ranks).filter(({ skill, entry }) =>
+    (entry.unlockLevel === null || entry.unlockLevel <= level)
+    && (!ranks || meetsSkillRank(ranks[skill] ?? 'E', entry.rank)));
+}
+
+export function skillEntryAvailable(unitName: string, name: string, level: number, ranks: SkillRanks): boolean {
+  const matches = ({ entry }: { entry: LearnedEntry }) => normalize(entry.name) === normalize(name);
+  return !skillEntries(unitName, true).some(matches)
+    || characterLearnset(unitName, level, ranks).some(matches);
 }
 
 export function classFromName(name: string, classes: readonly UnitClass[]): UnitClass | null {
@@ -55,12 +68,12 @@ export function combatArtLimit(unitClass: UnitClass | null): number {
   }, 0);
 }
 
-export function learnedOptions(unitName: string, level: number, classes: readonly UnitClass[], kind: 'arts' | 'abilities'): LearnedOption[] {
+export function learnedOptions(unitName: string, level: number, classes: readonly UnitClass[], kind: 'arts' | 'abilities', ranks?: SkillRanks): LearnedOption[] {
   const result = new Map<string, LearnedOption>();
   const arts = kind === 'arts';
   const catalog: readonly { name: string; description: string; category?: string }[] = arts
     ? artCatalog : skillCatalog.filter((entry) => !entry.isCombatArt);
-  for (const { skill, entry } of characterLearnset(unitName, level)) {
+  for (const { skill, entry } of characterLearnset(unitName, level, ranks)) {
     const definition = byName(catalog, entry.name);
     if (definition) result.set(normalize(definition.name), { name: definition.name, description: definition.description,
       skill, rank: entry.rank, ...(arts ? { category: definition.category } : {}) });
@@ -79,9 +92,9 @@ export function learnedOptions(unitName: string, level: number, classes: readonl
   return [...result.values()].sort((first, second) => first.name.localeCompare(second.name));
 }
 
-export function learnedMagic(unitName: string, level: number, unitClass: UnitClass | null): LearnedMagic[] {
+export function learnedMagic(unitName: string, level: number, unitClass: UnitClass | null, ranks?: SkillRanks): LearnedMagic[] {
   const result = new Map<string, LearnedMagic>();
-  for (const { skill, entry } of characterLearnset(unitName, level)) {
+  for (const { skill, entry } of characterLearnset(unitName, level, ranks)) {
     if (skill !== 'blackMagic' && skill !== 'whiteMagic') continue;
     const item = ITEMS.find((candidate) => normalize(candidate.Name) === normalize(entry.name)
       && candidate.WeaponType.toLowerCase() === (skill === 'blackMagic' ? 'black magic' : 'white magic'));
@@ -98,7 +111,20 @@ export function itemSkill(item: Item): SkillKey | null {
     'black magic': 'blackMagic', 'white magic': 'whiteMagic' } as Record<string, SkillKey>)[item.WeaponType.toLowerCase()] ?? null;
 }
 
-export function canEquipItem(item: Item, unitClass: UnitClass | null): boolean {
+export function itemRankRequirement(item: Item, ranks: SkillRanks): string | null {
+  for (const requirement of item.Skills) {
+    if (!requirement.SkillType && requirement.SkillRank === '--') continue;
+    const skill = SKILL_KEYS.find((key) => SKILL_LABELS[key] === requirement.SkillType
+      || (key === 'gauntlet' && requirement.SkillType === 'Gauntlets'));
+    if (!skill || !meetsSkillRank(ranks[skill] ?? 'E', requirement.SkillRank)) {
+      return `Requires ${requirement.SkillType} rank ${requirement.SkillRank}.`;
+    }
+  }
+  return null;
+}
+
+export function canEquipItem(item: Item, unitClass: UnitClass | null, ranks?: SkillRanks): boolean {
+  if (ranks && itemRankRequirement(item, ranks)) return false;
   if (equipmentSlot(item) !== 'Weapon') return true;
   const skill = itemSkill(item);
   return !!skill && !!unitClass?.skills[skill];

@@ -31,6 +31,7 @@
   @if (byName().get(entry.id); as item) {
     <app-item-card
       [item]="item"
+      [attr.title]="entry.locked ?? null"
       [selectable]="true"
       [selected]="picker.isPicked(entry)"
       [disabled]="picker.isDisabled(entry)"

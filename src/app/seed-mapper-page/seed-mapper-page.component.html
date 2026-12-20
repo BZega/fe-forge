@@ -10,7 +10,7 @@
 </ng-template>
 
 <ng-template #mapperHeader>
-  <header #pageHeader class="page-header">
+  <header #pageHeader class="page-header" [class.page-header--expanded]="betaView() && sheetExpanded()">
     @if (!betaView()) {
       <ng-container [ngTemplateOutlet]="pageTitle" />
       <div class="page-header-actions">
@@ -22,7 +22,7 @@
         </button>
         <button type="button" class="ghost-button" [disabled]="!canOpenRng()"
           [title]="canOpenRng() ? 'Show the roll ranges for every section' : 'Pick a unit and class first'"
-          (click)="openRng()">Seed RNG</button>
+          (click)="openRng()">Growth RNG</button>
         <button type="button" class="ghost-button" [disabled]="!canAppendExam(focusedTimeline())"
           [title]="appendExamHint(focusedTimeline())" (click)="openAppendExam(focusedTimeline())">
           Exam / Reclass
@@ -30,17 +30,21 @@
       </div>
     }
     @if (betaView() && focusedTimeline(); as focus) {
-      <app-seed-mapper-summary
+      @if (sheetExpanded()) {
+        <ng-container [ngTemplateOutlet]="expandedSheet" />
+      } @else {
+        <app-seed-mapper-summary
         [profile]="summaryProfile(focus)"
         [growth]="endGrowth(focus)"
         [growthDetails]="rowGrowthDetails(focus, focus.section.rows.length - 1, true)"
         [totals]="summaryTotals(focus)"
         [level]="endLevelOf(focus)"
         [maxLevel]="maxLevel"
-        [equipment]="summaryEquipment(focus)"
-        [abilities]="summaryAbilities(focus)"
-        [(showsGrowth)]="summaryShowsGrowth"
-      />
+        [companionEnabled]="!!currentClass(focus)"
+        (companionSelected)="openSheetCompanion(focus)"
+        [(expanded)]="sheetExpanded"
+        />
+      }
     }
   </header>
 </ng-template>
@@ -49,15 +53,350 @@
   <ng-container [ngTemplateOutlet]="mapperHeader" />
 }
 
+<ng-template #expandedSheet>
+  @if (focusedTimeline(); as focus) {
+    @let profile = summaryProfile(focus);
+    @let currentClass = this.currentClass(focus);
+    @let sheet = sheetStats(focus);
+    @let recruitment = sheetUnit();
+    @let page = activeSheetPage();
+    @let previousTimeline = sheetTimelineStep(-1);
+    @let nextTimeline = sheetTimelineStep(1);
+    <section #expandedSheetElement id="mapper-character-sheet" class="game-frame mapper-character-sheet" aria-label="Character sheet">
+      <header class="frame-title">
+        <button type="button" class="frame-step" aria-label="Previous timeline"
+          [title]="previousTimeline ? 'Previous timeline: ' + previousTimeline.title : 'No previous timeline'"
+          [disabled]="!previousTimeline" (click)="stepSheetTimeline(-1)">&laquo;</button>
+        <h2 class="frame-name">
+          {{ profile.unitName ?? 'Character' }}
+          <span class="frame-subtitle">{{ focus.title }}</span>
+        </h2>
+        <button type="button" class="frame-step" aria-label="Next timeline"
+          [title]="nextTimeline ? 'Next timeline: ' + nextTimeline.title : 'No next timeline'"
+          [disabled]="!nextTimeline" (click)="stepSheetTimeline(1)">&raquo;</button>
+      </header>
+
+      <div class="sheet-grid" [attr.data-page]="page">
+        <section class="sheet-column identity-column" aria-label="Character summary">
+          <div #expandedIdentity class="identity-block mapper-identity">
+            <div class="identity-facts">
+              <div class="identity-class">
+                @if (profile.classIcon) {<img [src]="profile.classIcon" alt="" (error)="$any($event.target).hidden = true" />}
+                <strong class="profile-class">{{ profile.className }}</strong>
+              </div>
+              <div class="fact-pair hp-row">
+                <div class="fact-hp" [title]="summaryTotals(focus)[0].title">
+                  <span>HP</span><b [class.stat-bonus]="summaryTotals(focus)[0].boosted">{{ summaryTotals(focus)[0].value ?? '—' }}/ {{ summaryTotals(focus)[0].value ?? '—' }}</b>
+                </div>
+                @if (currentClass) {
+                  <button type="button" class="companion companion-button"
+                    [attr.aria-label]="profile.companion.label + ': ' + profile.companion.value"
+                    [title]="profile.companion.label + ': ' + profile.companion.value + (profile.companion.title ? ' — ' + profile.companion.title : '')"
+                    (click)="openSheetCompanion(focus)">
+                    @if (profile.companion.icon; as icon) {<img [src]="icon" alt="" />} @else {<span class="companion-empty"></span>}
+                  </button>
+                }
+              </div>
+              <div class="fact-pair">
+                <span class="fact fact-level-value"><span>Lv</span><b>{{ endLevelOf(focus) }}</b></span>
+              </div>
+              <div class="fact-pair">
+                <span class="fact" [title]="profile.movTitle"><span>Mov</span><b>{{ profile.mov ?? '—' }}</b></span>
+                <span class="fact"><span>Bld</span><b>{{ profile.bld ?? '—' }}</b></span>
+              </div>
+            </div>
+            @if (profile.portrait) {
+              <img class="sheet-portrait" [src]="profile.portrait" [alt]="profile.unitName + ' portrait'" referrerpolicy="no-referrer"
+                (error)="$any($event.target).hidden = true" />
+            }
+          </div>
+
+          @switch (page) {
+            @case ('stats') {
+              <div class="sheet-heading">
+                <h4>{{ sheetGrowth() ? 'Growth Rates' : 'Combat Stats' }}</h4>
+                <button type="button" class="small-button growth-toggle" (click)="sheetGrowth.set(!sheetGrowth())">Toggle Info</button>
+              </div>
+              @if (sheetGrowth()) {
+                @let growth = endGrowth(focus);
+                @let growthDetails = rowGrowthDetails(focus, focus.section.rows.length - 1, true);
+                <dl class="sheet-stats growth-stats">
+                  @for (stat of sheetGrowthStatKeys; track stat) {
+                    <div [class.growth-hp]="stat === 'hp'" [title]="growthDetails[stat].title">
+                      <dt>{{ statLabels[stat] }}</dt>
+                      <dd [class.stat-bonus]="growthDetails[stat].boosted">{{ growth ? growth[stat] + '%' : '—' }}</dd>
+                    </div>
+                  }
+                </dl>
+              } @else if (sheet) {
+                <dl class="sheet-stats combat-stats">
+                  @for (stat of sheet.combat; track stat.key) {
+                    <div [attr.title]="stat.title ?? null"><dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd></div>
+                  }
+                </dl>
+              } @else {
+                <p class="sheet-empty">Enter starting stats to calculate combat stats.</p>
+              }
+              <div class="sheet-heading">
+                <h4>Basic Stats</h4>
+                @if (sheet) {
+                  <span class="column-label" [title]="sheet.rating.title ?? ''">Rating <b [class.stat-bonus]="sheet.rating.boosted">{{ sheet.rating.value }}</b></span>
+                }
+              </div>
+              @if (sheet) {
+                <dl class="sheet-stats basic-stats">
+                  @for (stat of sheet.basic; track stat.key) {
+                    <div [attr.title]="stat.title ?? null"><dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd></div>
+                  }
+                </dl>
+              } @else {
+                <p class="sheet-empty">Enter starting stats to calculate basic stats.</p>
+              }
+            }
+            @case ('arts') {
+              <div class="sheet-heading">
+                <h4>Combat Arts</h4>
+                <button type="button" class="small-button heading-action" (click)="sheetPicker.set('arts')">Change</button>
+                <span class="column-label">Cost</span>
+              </div>
+              <div class="sheet-cards combat-arts-list">
+                @for (art of sheetCombatArtSlots(focus); track $index) {
+                  @if (art) {
+                    <app-ability-card [ability]="art" />
+                  } @else {
+                    <button type="button" class="sheet-row item-action" aria-label="Choose combat arts" (click)="sheetPicker.set('arts')">
+                      <span class="empty-box empty-box--round"></span>
+                    </button>
+                  }
+                }
+              </div>
+            }
+            @case ('unique') {
+              @if (recruitment?.blaze; as blaze) {
+                @let blazeIcon = blazeIconUrl(blaze.type?.name);
+                @if (blaze.type; as type) {
+                  <div class="sheet-heading"><h4>Blaze Type</h4></div>
+                  <ng-container [ngTemplateOutlet]="sheetFeature" [ngTemplateOutletContext]="{ $implicit: type, icon: blazeIcon }" />
+                }
+                @if (blaze.ability; as ability) {
+                  <div class="sheet-heading"><h4>Blaze Ability</h4></div>
+                  <ng-container [ngTemplateOutlet]="sheetFeature" [ngTemplateOutletContext]="{ $implicit: ability, icon: blazeIcon }" />
+                }
+                @if (blaze.manage; as manage) {
+                  <div class="sheet-heading"><h4>Manage Blaze</h4></div>
+                  <ng-container [ngTemplateOutlet]="sheetFeature" [ngTemplateOutletContext]="{ $implicit: manage, icon: blazeIcon }" />
+                }
+              }
+            }
+          }
+        </section>
+
+        <section class="sheet-column inventory-column" aria-label="Inventory and arts">
+          @switch (page) {
+            @case ('stats') {
+              @let weapon = sheetWeapon(focus);
+              <div class="sheet-heading"><h4>Equipped</h4><span class="column-label">Durability</span></div>
+              @if (weapon) {
+                <ng-container [ngTemplateOutlet]="sheetItemRow" [ngTemplateOutletContext]="{ $implicit: weapon, focus: focus, equipped: true }" />
+              } @else {
+                <button type="button" class="sheet-row item-action" aria-label="Choose a weapon" (click)="equipmentSectionId.set(focus.section.id)">
+                  <span class="empty-box"></span>
+                </button>
+              }
+              <div class="sheet-heading"><h4>Items</h4><span class="column-label">Durability</span></div>
+              @for (item of sheetItems(focus); track $index) {
+                @if (item) {
+                  <ng-container [ngTemplateOutlet]="sheetItemRow"
+                    [ngTemplateOutletContext]="{ $implicit: item, focus: focus, equipped: item === weapon }" />
+                } @else {
+                  <button type="button" class="sheet-row item-action" aria-label="Choose equipment" (click)="equipmentSectionId.set(focus.section.id)">
+                    <span class="empty-box"></span>
+                  </button>
+                }
+              }
+              <app-skill-grid [items]="sheetSkillRanks(focus)" [editable]="true" (rankChanged)="onSkillRankChange($event)" />
+              @if (recruitment?.bloodmarks?.length) {
+                <div class="sheet-heading"><h4>Bloodmark</h4></div>
+                @for (mark of recruitment!.bloodmarks; track mark.name) {
+                  <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: mark, icon: bloodmarkIconUrl(mark.name) }" />
+                }
+              }
+            }
+            @case ('arts') {
+              <div class="sheet-heading"><h4>Attack Magic</h4><span class="column-label">Left:</span></div>
+              @for (spell of sheetMagic(); track spell.name) {
+                @if (spell.attack) {
+                  <button type="button" class="sheet-row item-action" [class.unusable]="!spell.usable" [disabled]="!spell.usable"
+                    [title]="spell.description" (click)="equipSheetMagic(focus, spell.item)">
+                    <span class="icon-slot">
+                      @if (sheetItemIcon(spell.item); as icon) {<img [src]="icon" alt="" />}
+                      @if (equipmentNames(focus).includes(spell.name)) {<span class="equipped-mark" aria-label="Equipped">E</span>}
+                    </span>
+                    <span class="sheet-detail-name">{{ spell.name }}</span>
+                    @if (sheetDurability(spell.item); as uses) {<b class="sheet-detail-value">{{ uses }}</b>}
+                  </button>
+                }
+              }
+              @if (!sheetHasMagic(true)) {
+                <div class="sheet-row"><span class="empty-box"></span><span>None</span></div>
+              }
+              <div class="sheet-heading"><h4>Assist Magic</h4><span class="column-label">Left:</span></div>
+              @for (spell of sheetMagic(); track spell.name) {
+                @if (!spell.attack) {
+                  <div class="sheet-row" [class.unusable]="!spell.usable" [title]="spell.description">
+                    <span class="icon-slot">@if (sheetItemIcon(spell.item); as icon) {<img [src]="icon" alt="" />}</span>
+                    <span class="sheet-detail-name">{{ spell.name }}</span>
+                    @if (sheetDurability(spell.item); as uses) {<b class="sheet-detail-value">{{ uses }}</b>}
+                  </div>
+                }
+              }
+              @if (!sheetHasMagic(false)) {
+                <div class="sheet-row"><span class="empty-box"></span><span>None</span></div>
+              }
+            }
+            @case ('unique') {
+              <div class="sheet-heading"><h4>Blaze Arts</h4><span class="column-label">HP Cost</span></div>
+              <div class="sheet-cards blaze-arts-list">
+                @for (art of sheetArtCards(); track art.id) {
+                  <app-ability-card [ability]="art" />
+                } @empty {
+                  <p class="sheet-empty">No Blaze Arts listed.</p>
+                }
+              </div>
+            }
+          }
+        </section>
+
+        <section class="sheet-column ability-column" [class.sheet-column--empty]="page === 'arts'" aria-label="Abilities">
+          @switch (page) {
+            @case ('stats') {
+              <div class="sheet-heading"><h4>Personal Ability</h4></div>
+              <ng-container [ngTemplateOutlet]="sheetDetail"
+                [ngTemplateOutletContext]="{ $implicit: recruitment?.personalAbility ?? null, icon: recruitment?.personalAbility ? abilityIconUrl(recruitment!.personalAbility!.name) : null }" />
+              <div class="sheet-heading"><h4>Class Abilities</h4></div>
+              @for (ability of sheetClassAbilities(focus); track $index) {
+                <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: ability, icon: ability ? abilityIconUrl(ability.name) : null }" />
+              }
+              <div class="sheet-heading">
+                <h4>Equipped Abilities</h4>
+                <button type="button" class="small-button heading-action" (click)="sheetPicker.set('abilities')">Change</button>
+              </div>
+              @for (name of sheetEquippedAbilities(focus); track $index) {
+                <button type="button" class="sheet-row item-action" [attr.aria-label]="name ?? 'Choose abilities'"
+                  [title]="name ? sheetAbilityDescription(name) : 'Choose abilities'" (click)="sheetPicker.set('abilities')">
+                  @if (name) {
+                    <span class="icon-slot"><img [src]="abilityIconUrl(name)" alt="" (error)="$any($event.target).hidden = true" /></span>
+                    <span class="sheet-detail-name">{{ name }}</span>
+                  } @else {
+                    <span class="empty-box"></span>
+                  }
+                </button>
+              }
+              <div class="sheet-heading"><h4>Mounted Ability</h4></div>
+              @let mount = rowMount(focus, focus.section.rows.length - 1);
+              @if (currentClass && isMountedClass(currentClass.name) && mount.mount) {
+                <button type="button" class="sheet-row item-action" [title]="'Change mount or bond level'" (click)="sheetMountOpen.set(true)">
+                  <span class="icon-slot">@if (profile.companion.icon; as icon) {<img [src]="icon" alt="" />}</span>
+                  <span class="sheet-detail-name">{{ mount.mount.name }}</span>
+                  @if (mount.level !== null) {<b class="sheet-detail-value">Bond {{ mount.level }}</b>}
+                </button>
+              } @else {
+                <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
+              }
+            }
+            @case ('unique') {
+              @if (recruitment?.blaze?.source; as source) {
+                <div class="sheet-heading"><h4>Source</h4></div>
+                <ng-container [ngTemplateOutlet]="sheetFeature" [ngTemplateOutletContext]="{ $implicit: source, icon: blazeIconUrl(source.name) }" />
+                @if (blazeIconUrl(source.name); as art) {
+                  <div class="source-art"><img [src]="art" [alt]="source.name" /></div>
+                }
+              }
+            }
+          }
+        </section>
+      </div>
+
+      <footer class="sheet-pager">
+        <button type="button" class="sheet-pager-step" aria-label="Previous page" (click)="stepSheetPage(-1)">&laquo;</button>
+        <div class="sheet-pager-current">
+          <span class="sheet-pager-label">{{ sheetPageLabel() }}</span>
+          <span class="sheet-pager-dots" role="tablist" aria-label="Sheet pages">
+            @for (option of sheetPages(); track option.key) {
+              <button type="button" role="tab" class="sheet-pager-dot" [class.sheet-pager-dot--active]="page === option.key"
+                [attr.aria-selected]="page === option.key" [attr.aria-label]="option.label" [title]="option.label"
+                (click)="sheetPage.set(option.key)"></button>
+            }
+          </span>
+        </div>
+        <button type="button" class="sheet-pager-step" aria-label="Next page" (click)="stepSheetPage(1)">&raquo;</button>
+        <button type="button" class="small-button sheet-collapse" aria-expanded="true" aria-controls="mapper-character-sheet"
+          (click)="sheetExpanded.set(false)">Collapse</button>
+      </footer>
+    </section>
+  }
+</ng-template>
+
+<ng-template #sheetItemRow let-item let-focus="focus" let-equipped="equipped">
+  <button type="button" class="sheet-row item-action sheet-item-row" [class.unusable]="!!itemLock(item)"
+    [title]="itemLock(item) ?? item.Description" (click)="equipmentSectionId.set(focus.section.id)">
+    <span class="icon-slot">
+      @if (sheetItemIcon(item); as icon) {<img [src]="icon" alt="" (error)="$any($event.target).hidden = true" />}
+      @if (equipped) {<span class="equipped-mark" aria-label="Equipped">E</span>}
+    </span>
+    <span class="sheet-detail-name">{{ item.Name }}</span>
+    @if (sheetDurability(item); as durability) {<b class="sheet-detail-value">{{ durability }}</b>}
+  </button>
+</ng-template>
+
+<ng-template #sheetDetail let-ability let-icon="icon">
+  @if (ability) {
+    <details class="sheet-row sheet-detail" name="mapper-sheet-details">
+      <summary class="sheet-detail-summary">
+        <span class="icon-slot">@if (icon) {<img [src]="icon" alt="" (error)="$any($event.target).hidden = true" />}</span>
+        <span class="sheet-detail-name">{{ ability.name }}</span>
+      </summary>
+      <div class="sheet-popover"><p class="sheet-description">{{ ability.description }}</p></div>
+    </details>
+  } @else {
+    <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
+  }
+</ng-template>
+
+<ng-template #sheetFeature let-feature let-icon="icon">
+  <div class="sheet-row feature-row">
+    <span class="icon-slot">@if (icon) {<img [src]="icon" alt="" (error)="$any($event.target).hidden = true" />}</span>
+    <span class="feature-name">{{ feature.name }}</span>
+  </div>
+  <p class="sheet-description feature-description">{{ feature.description }}</p>
+</ng-template>
+
 <div class="seeds">
   @if (betaView()) {
     <ng-container [ngTemplateOutlet]="pageTitle" />
+    @if (sheetExpanded() && focusedTimeline(); as focus) {
+      <div #stickySummary class="mobile-sticky-summary" [class.mobile-sticky-summary--visible]="stickyVisible()"
+        [attr.aria-hidden]="stickyVisible() && !keyboardAdjusting() ? null : 'true'"
+        [attr.inert]="stickyVisible() && !keyboardAdjusting() ? null : ''">
+        <app-seed-mapper-summary
+          [profile]="summaryProfile(focus)"
+          [growth]="endGrowth(focus)"
+          [growthDetails]="rowGrowthDetails(focus, focus.section.rows.length - 1, true)"
+          [totals]="summaryTotals(focus)"
+          [level]="endLevelOf(focus)"
+          [maxLevel]="maxLevel"
+          [companionEnabled]="!!currentClass(focus)"
+          [stickyReveal]="stickyProgress()"
+          (companionSelected)="openSheetCompanion(focus)"
+          (returnToSheet)="returnToExpandedSheet()" />
+      </div>
+    }
     <ng-container [ngTemplateOutlet]="mapperHeader" />
   }
   @if (sectionViews()[0]; as seedView) {
     <section class="seed seed--setup" aria-label="Seed setup">
       <header class="seed-header">
-        <h2>Seed</h2>
+        <h2>Manual Selection</h2>
         <div class="picker picker--inline">
           <app-searchable-select class="compact" label="Unit" placeholder="— Select a unit —"
             [items]="units()" [value]="seedMap().unitId" (valueChange)="onUnitChange($event)" />
@@ -380,10 +719,28 @@
 
 @if (equipmentSection(); as section) {
   <app-equipment-dialog
-    [selected]="section.equipment ?? []"
+    [selected]="seedMap().loadout?.equipment ?? section.equipment ?? []"
+    [itemLock]="betaView() ? itemLock : null"
     (confirmed)="onEquipmentConfirmed($event)"
     (closed)="equipmentSectionId.set(null)"
   />
+}
+
+@if (sheetPicker(); as kind) {
+  <app-picker-dialog [title]="kind === 'arts' ? 'Combat Arts' : 'Abilities'" [groups]="sheetPickerGroups()"
+    [selected]="sheetPickerSelected()" [max]="kind === 'arts' ? combatArtLimit(focusedTimeline() ? currentClass(focusedTimeline()!) : null) : 5"
+    context="Selections apply to the entire mapped character." (confirmed)="confirmSheetPicker($event)" (closed)="sheetPicker.set(null)" />
+}
+
+@if (sheetMountOpen() && focusedTimeline(); as focus) {
+  @let last = focus.section.rows.length - 1;
+  @let mount = rowMount(focus, last);
+  @if (mount.mount; as currentMount) {
+    <app-mount-dialog [level]="endLevelOf(focus)" [mounts]="mountItems(rowClassId(focus, last), currentMount.id)"
+      [mountId]="currentMount.id" [bondLevels]="bondLevelsOf(currentMount)" [bondLevel]="mount.level"
+      (mountChange)="onRowMountChange(focus, last, $event)" (bondLevelChange)="onRowMountLevelChange(focus, last, $event)"
+      (closed)="sheetMountOpen.set(false)" />
+  }
 }
 
 @if (boosterEditor(); as editor) {

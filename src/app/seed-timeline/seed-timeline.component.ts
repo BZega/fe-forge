@@ -1,8 +1,8 @@
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, model, signal, untracked, viewChild } from '@angular/core';
-import { GrowthRates, Mount, mountBonusAt, mountGrowthAt, STAT_KEYS, STAT_LABELS, StatKey } from '../models/growth.models';
+import { GrowthRates, isEquippedMount, Mount, STAT_KEYS, STAT_LABELS, StatKey } from '../models/growth.models';
 import type { SectionView, SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
 import { MountDialogComponent } from '../mount-dialog/mount-dialog.component';
-import { skillIconUrl, useFallbackIcon } from '../icon-links';
+import { mountIconUrl } from '../icon-links';
 import { boosterDescription } from '../models/stat-boosters';
 import { StatIncreaseMenuComponent } from '../stat-increase-menu/stat-increase-menu.component';
 
@@ -21,7 +21,6 @@ interface TimelineLevel {
   mount: Mount | null;
   bondLevel: number | null;
   mountEditable: boolean;
-  mountHasBonus: boolean;
 }
 
 interface ForkOption {
@@ -70,7 +69,6 @@ interface TimelineOption {
 export class SeedTimelineComponent {
   readonly mapper = input.required<SeedMapperPageComponent>();
   readonly mountEditorKey = signal<string | null>(null);
-  readonly useFallbackIcon = useFallbackIcon;
   readonly timelineBar = viewChild<ElementRef<HTMLElement>>('timelineBar');
   readonly barHeight = signal(0);
 
@@ -205,8 +203,6 @@ export class SeedTimelineComponent {
     if (boosters) note = [note, boosters].filter(Boolean).join(' · ');
 
     const { mount, level: bondLevel } = mapper.rowMount(view, rowIndex);
-    const mountGrowth = mountGrowthAt(mount, bondLevel);
-    const mountBonus = mountBonusAt(mount, bondLevel);
 
     for (const stat of this.statKeys) {
       const room = mapper.statRoomAt(view, rowIndex, stat);
@@ -229,7 +225,6 @@ export class SeedTimelineComponent {
       mount,
       bondLevel,
       mountEditable: !inherited,
-      mountHasBonus: this.statKeys.some((stat) => mountGrowth[stat] !== 0 || mountBonus[stat] !== 0),
     };
   }
 
@@ -337,14 +332,8 @@ export class SeedTimelineComponent {
     this.mapper().setSharedMark(item.view, item.rowIndex, stat, value);
   }
 
-  mountIcon(item: TimelineLevel): string {
-    const preference = item.mountEditable && this.mountEditorKey() === item.key ? 'neutral' : item.mountHasBonus ? 'good' : 'bad';
-    return skillIconUrl('riding', preference) ?? this.mountFallbackIcon(item);
-  }
-
-  mountFallbackIcon(item: TimelineLevel): string {
-    const color = item.mountEditable && this.mountEditorKey() === item.key ? 'black' : item.mountHasBonus ? 'gold' : 'silver';
-    return `icons/skills/${color}/riding.svg`;
+  mountIcon(item: TimelineLevel): string | null {
+    return item.mount ? mountIconUrl(item.mount.type, isEquippedMount(item.mount)) : null;
   }
 
   branchFrom(item: TimelineLevel): void {

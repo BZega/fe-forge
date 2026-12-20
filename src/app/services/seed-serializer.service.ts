@@ -26,6 +26,12 @@ export class SeedSerializerService {
       unit: this.nameOf(this.units(), snapshot.unitId),
       statsLevel: snapshot.statsLevel,
       startStats: { ...snapshot.startStats },
+      ...(snapshot.skillRanks ? { skillRanks: { ...snapshot.skillRanks } } : {}),
+      ...(snapshot.loadout ? { loadout: {
+        equipment: [...snapshot.loadout.equipment],
+        abilities: [...snapshot.loadout.abilities],
+        combatArts: [...snapshot.loadout.combatArts],
+      } } : {}),
       availableClasses: snapshot.availableClassIds.flatMap((id) => {
         const name = this.nameOf(this.classes(), id);
         return name === null ? [] : [name];
@@ -82,6 +88,12 @@ export class SeedSerializerService {
       unitId: this.idOf(this.units(), seed.unit),
       statsLevel: seed.statsLevel,
       startStats: { ...seed.startStats },
+      ...(seed.skillRanks ? { skillRanks: { ...seed.skillRanks } } : {}),
+      ...(seed.loadout ? { loadout: {
+        equipment: [...seed.loadout.equipment],
+        abilities: [...seed.loadout.abilities],
+        combatArts: [...seed.loadout.combatArts],
+      } } : {}),
       availableClassIds: seed.availableClasses.flatMap((name) => {
         const id = this.idOf(this.classes(), name);
         return id === null ? [] : [id];
@@ -146,6 +158,9 @@ export class SeedSerializerService {
     };
 
     check(this.units(), seed.unit);
+    for (const name of seed.loadout?.equipment ?? []) {
+      if (!ITEMS.some((item) => item.Name === name)) missing.add(name);
+    }
 
     for (const name of seed.availableClasses) {
       check(this.classes(), name);

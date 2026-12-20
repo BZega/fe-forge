@@ -50,6 +50,156 @@ button.skill-rank {
   color: var(--text);
 }
 
+.skill-grid--game {
+  gap: 0.35rem 0.45rem;
+
+  .skill-rank {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0.15rem;
+    min-width: 0;
+    padding: 0.15rem 0 0.45rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    opacity: 1;
+
+    // In-game rank progress track beneath each skill.
+    &::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      border-radius: 1px;
+      background: rgb(0 0 0 / 55%);
+      box-shadow: 0 1px 0 rgb(236 228 204 / 10%);
+    }
+
+    &:not(.skill-rank--usable) > .skill-rank-icon,
+    &:not(.skill-rank--usable) > .skill-rank-value,
+    &:not(.skill-rank--usable) > .skill-rank-anchor > .skill-rank-trigger {
+      opacity: 0.45;
+    }
+
+    &--open {
+      z-index: 40;
+    }
+  }
+
+  .skill-rank-icon {
+    flex: none;
+    box-sizing: border-box;
+    width: 1.45rem;
+    height: 1.45rem;
+    padding: 0.08rem;
+    border-radius: 2px;
+    background: rgb(0 0 0 / 35%);
+    object-fit: contain;
+  }
+
+  .skill-rank-value {
+    position: relative;
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-color: rgb(236 228 204 / 90%);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+}
+
+.skill-rank-anchor {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+// Sits on the ring's lower-right edge; the outline knocks out the ring behind it like the in-game rank badge.
+// The glyph is a vector mask so every rank renders the same stroke width regardless of subpixel position.
+.skill-rank-plus {
+  position: absolute;
+  right: -0.2rem;
+  bottom: -0.18rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  font-size: 0;
+  color: inherit;
+  filter: drop-shadow(0 0 1px #071315) drop-shadow(0 0 1px #071315);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    $plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 1v8M1 5h8' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    -webkit-mask: $plus center / contain no-repeat;
+    mask: $plus center / contain no-repeat;
+  }
+}
+
+.skill-rank-option--current .skill-rank-plus {
+  filter: drop-shadow(0 0 1px var(--accent)) drop-shadow(0 0 1px var(--accent));
+}
+
+.skill-grid--editable .skill-rank--open {
+  z-index: 40;
+}
+
+.skill-rank-trigger,
+.skill-rank-option {
+  padding: 0;
+  background: transparent;
+  font-family: inherit;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.skill-rank-trigger[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.skill-rank-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 50%;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, 1.4rem);
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  background: #102629;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 55%);
+  transform: translateX(-50%);
+}
+
+.skill-rank-option {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.skill-rank-option--current {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #102124;
+
+  &:hover,
+  &:focus-visible {
+    color: #102124;
+  }
+}
+
 .skill-rank-label {
   position: absolute;
   width: 1px;

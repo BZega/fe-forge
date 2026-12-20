@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 
-import { DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, MAX_BASE_STATS, MAX_EQUIPPED_ABILITIES, STAT_KEYS, StatKey, WeaponKey, ZERO_GROWTH } from '../models/growth.models';
-import { EMPTY_STATS, SeedMapSnapshot, StatValues } from '../models/seed-save';
+import { DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, MAX_BASE_STATS, MAX_EQUIPPED_ABILITIES, SKILL_KEYS, SKILL_RANKS, SkillKey, SkillRank, SkillRanks, STAT_KEYS, StatKey, WeaponKey, ZERO_GROWTH } from '../models/growth.models';
+import { CharacterLoadout, EMPTY_STATS, SeedMapSnapshot, StatValues } from '../models/seed-save';
 import { GrowthDataService } from './growth-data.service';
 import { equippedItems, equipmentWeapon } from '../models/equipment';
 import { BoosterCounts, boosterError, sumBoosters } from '../models/stat-boosters';
@@ -81,6 +81,8 @@ export interface SeedMap {
   statsLevel: number;
   startStats: StatValues;
   availableClassIds: number[];
+  loadout?: CharacterLoadout;
+  skillRanks?: SkillRanks;
   sections: SeedSection[];
 }
 
@@ -240,7 +242,13 @@ export class SeedMapperStateService {
       unitId: map.unitId,
       statsLevel: map.statsLevel,
       startStats: { ...map.startStats },
+      ...(map.skillRanks ? { skillRanks: { ...map.skillRanks } } : {}),
       availableClassIds: [...map.availableClassIds],
+      ...(map.loadout ? { loadout: {
+        equipment: [...map.loadout.equipment],
+        abilities: [...map.loadout.abilities],
+        combatArts: [...map.loadout.combatArts],
+      } } : {}),
       sections: map.sections.map((section) => {
         const exam = section.exam;
         const parent = exam
@@ -368,6 +376,12 @@ export class SeedMapperStateService {
       startStats: Object.fromEntries(STAT_KEYS.map((stat) => [stat, snapshot.startStats[stat] === null
         ? null : Math.min(MAX_BASE_STATS[stat], snapshot.startStats[stat]!)])) as SeedMap['startStats'],
       availableClassIds: [...snapshot.availableClassIds],
+      ...(snapshot.skillRanks ? { skillRanks: { ...snapshot.skillRanks } } : {}),
+      ...(snapshot.loadout ? { loadout: {
+        equipment: [...snapshot.loadout.equipment],
+        abilities: [...snapshot.loadout.abilities],
+        combatArts: [...snapshot.loadout.combatArts],
+      } } : {}),
       sections: foldEndExams(sections),
     };
 
@@ -502,6 +516,10 @@ export class SeedMapperStateService {
   }
 
   setAbilities(sectionId: number, abilities: readonly string[]): void {
+    if (this.mapState().loadout) {
+      this.setCharacterLoadout(sectionId, { abilities: [...new Set(abilities)].slice(0, MAX_EQUIPPED_ABILITIES) });
+      return;
+    }
     this.patch(sectionId, (section) => ({
       ...section,
       abilities: [...new Set(abilities)].slice(0, MAX_EQUIPPED_ABILITIES),
@@ -510,7 +528,29 @@ export class SeedMapperStateService {
 
   setEquipment(sectionId: number, names: readonly string[]): void {
     const equipment = equippedItems(names).map((item) => item.Name);
+    if (this.mapState().loadout) {
+      this.setCharacterLoadout(sectionId, { equipment });
+      return;
+    }
     this.patch(sectionId, (section) => ({ ...section, equipment, weapon: equipmentWeapon(equipment) }));
+  }
+
+  setCharacterLoadout(sectionId: number, change: Partial<CharacterLoadout>): void {
+    const section = this.mapState().sections.find((entry) => entry.id === sectionId);
+    if (!section) throw new Error('Cannot update the loadout of a missing timeline.');
+    this.mutate((map) => ({
+      ...map,
+      loadout: {
+        equipment: [...(change.equipment ?? map.loadout?.equipment ?? section.equipment ?? [])],
+        abilities: [...(change.abilities ?? map.loadout?.abilities ?? section.abilities)],
+        combatArts: [...(change.combatArts ?? map.loadout?.combatArts ?? [])],
+      },
+    }));
+  }
+
+  setSkillRank(skill: SkillKey, rank: SkillRank): void {
+    if (!SKILL_KEYS.includes(skill) || !SKILL_RANKS.includes(rank)) throw new Error('Invalid skill rank.');
+    this.mutate((map) => ({ ...map, skillRanks: { ...map.skillRanks, [skill]: rank } }));
   }
 
   setMountLevel(sectionId: number, mountLevel: number): void {

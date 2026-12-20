@@ -411,6 +411,25 @@ describe('EquipmentDialogComponent', () => {
     expect(confirmed).toHaveBeenCalledWith(['Answerer Huang']);
   });
 
+  it('prevents a selected item from bypassing a rank lock through its upgrade selector', () => {
+    const fixture = TestBed.createComponent(EquipmentDialogComponent);
+    fixture.componentRef.setInput('items', ITEMS.filter((item) => item.Name.startsWith('Wooden Sword')));
+    fixture.componentRef.setInput('selected', ['Wooden Sword']);
+    fixture.componentRef.setInput('itemLock', (item: { Name: string }) =>
+      item.Name === 'Wooden Sword' ? null : 'Requires a higher skill rank.');
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const picker = fixture.debugElement.query(By.directive(PickerDialogComponent)).componentInstance as PickerDialogComponent;
+    const select = host.querySelector<HTMLSelectElement>('.equipment-upgrade')!;
+    select.value = 'Wooden Sword+1';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(picker.picked()).toEqual([]);
+    const entry = fixture.componentInstance.groups().flatMap((group) => group.items)
+      .find((item) => item.id === 'Wooden Sword+1')!;
+    expect(picker.isDisabled(entry)).toBeTrue();
+  });
+
   it('can preview an upgrade without equipping it or applying a cancelled draft', () => {
     const fixture = TestBed.createComponent(EquipmentDialogComponent);
     fixture.detectChanges();

@@ -31,9 +31,9 @@
             <div class="fact-pair">
               <div class="fact-hp" [title]="statDetails()?.hp?.title"><span>HP</span><b [class.stat-bonus]="statDetails()?.hp?.boosted">{{ totals()?.hp ?? unit.maxHp }}/ {{ totals()?.hp ?? unit.maxHp }}</b></div>
               <div class="companions">
-                @if (unit.mountName) {
-                  <span class="companion" tabindex="0" [title]="unit.mountName + (unit.mountBondLevel !== null ? ' · Bond ' + unit.mountBondLevel : '')"
-                    [attr.aria-label]="'Mount: ' + unit.mountName"><img [src]="ridingIcon" alt="" (error)="onImageError($event)" /></span>
+                @if (mountIcon(); as icon) {
+                  <span class="companion" tabindex="0" [title]="mountEquipped() ? unit.mountName + (unit.mountBondLevel !== null ? ' · Bond ' + unit.mountBondLevel : '') : 'No mount equipped'"
+                    [attr.aria-label]="'Mount: ' + (mountEquipped() ? unit.mountName : 'None')"><img [src]="icon" alt="" (error)="onImageError($event)" /></span>
                 }
                 @if (battalion(); as assigned) {
                   <span class="companion" tabindex="0" [class.unusable]="!!unit.mountName"

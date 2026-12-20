@@ -72,7 +72,7 @@ export const MOUNT_TYPE_ORDER: readonly MountType[] = [
 
 export type BattalionType = 'Physical' | 'Magic' | 'Defense' | 'Recovery';
 
-export const BATTALION_RANK_ORDER: readonly string[] = [
+export const SKILL_RANKS = [
   'E',
   'E+',
   'D',
@@ -85,7 +85,16 @@ export const BATTALION_RANK_ORDER: readonly string[] = [
   'A+',
   'S',
   'S+',
-];
+] as const;
+
+export type SkillRank = (typeof SKILL_RANKS)[number];
+export type SkillRanks = Partial<Record<SkillKey, SkillRank>>;
+export const BATTALION_RANK_ORDER: readonly string[] = SKILL_RANKS;
+
+export function meetsSkillRank(rank: SkillRank, required: string | null): boolean {
+  return required === null || SKILL_RANKS.some((candidate, index) =>
+    candidate === required && SKILL_RANKS.indexOf(rank) >= index);
+}
 
 export const BATTALION_TYPE_ORDER: readonly BattalionType[] = [
   'Physical',
@@ -316,6 +325,10 @@ export interface Mount extends GrowthRates {
   type: MountType;
   total: number;
   bondLevels: readonly MountBondLevel[];
+}
+
+export function isEquippedMount(mount: Mount | null | undefined): boolean {
+  return !!mount && mount.type !== 'None' && mount.name !== mount.type;
 }
 
 export const DEFAULT_MOUNT_BOND_LEVEL = 1;

@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, HostListener, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { abilityIconUrl, battalionIconUrl, combatArtIconUrl, equipmentIconUrl, skillIconUrl } from '../icon-links';
+import { abilityIconUrl, battalionIconUrl, combatArtIconUrl, equipmentIconUrl, mountIconUrl, skillIconUrl } from '../icon-links';
 import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classAbilitiesFor, classFromName, classHistory, combatArtLimit, itemSkill, learnedMagic, learnedOptions, statTotals } from '../models/battle-loadout';
 import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.component';
 import { BattalionDialogComponent } from '../battalion-dialog/battalion-dialog.component';
 import { StatIncreaseMenuComponent } from '../stat-increase-menu/stat-increase-menu.component';
 import { inGameBonus, personalBonusesAt } from '../models/bonuses';
 import { equipmentSlot, ITEMS, Item, MAX_INVENTORY_ITEMS } from '../models/equipment';
-import { Battalion, GrowthRates, Mount, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, toGrowth, Unit, UnitClass } from '../models/growth.models';
+import { Battalion, GrowthRates, isEquippedMount, Mount, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, toGrowth, Unit, UnitClass } from '../models/growth.models';
 import { buildFromStrength, levelUpGrowth } from '../models/recruitment.models';
 import { hasStatBonus, statBreakdown } from '../models/stat-display';
 import { BoosterKey, STAT_BOOSTERS } from '../models/stat-boosters';
@@ -54,7 +54,6 @@ export class BattleStorefrontComponent {
   readonly abilitySlots = [0, 1, 2, 3, 4];
   readonly abilityIconUrl = abilityIconUrl;
   readonly battalionIconUrl = battalionIconUrl;
-  readonly ridingIcon = skillIconUrl('riding', 'neutral');
   readonly selectedUnit = computed<RosterUnit | null>(() => this.roster.getByOid(this.selectedOid()));
   readonly unitClass = computed(() => {
     const unit = this.selectedUnit();
@@ -121,6 +120,12 @@ export class BattleStorefrontComponent {
   readonly mountedClass = computed(() => {
     const unitClass = this.unitClass();
     return !!unitClass && this.api.mountTypeOfClass(unitClass.name) !== 'None';
+  });
+  readonly mountEquipped = computed(() =>
+    isEquippedMount(this.mounts().find((entry) => entry.name === this.selectedUnit()?.mountName)));
+  readonly mountIcon = computed(() => {
+    const unitClass = this.unitClass();
+    return unitClass ? mountIconUrl(this.api.mountTypeOfClass(unitClass.name), this.mountEquipped()) : null;
   });
   readonly mountOptions = computed(() => {
     const unit = this.selectedUnit();

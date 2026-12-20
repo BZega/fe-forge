@@ -3,7 +3,7 @@ import { AbilityCardComponent, AbilityCardEntry } from '../ability-card/ability-
 import { skillIconUrl, useFallbackIcon } from '../icon-links';
 import { ItemCardComponent } from '../item-card/item-card.component';
 import { Item, ITEMS } from '../models/equipment';
-import { SKILL_KEYS, SKILL_LABELS, SkillKey, SkillPreference, Unit } from '../models/growth.models';
+import { SKILL_KEYS, SKILL_LABELS, SKILL_RANKS as RANKS, SkillKey, SkillPreference, Unit } from '../models/growth.models';
 import { blockedSkillsFor, fixedClassNameFor } from '../models/character-restrictions';
 import { RecruitmentDataService } from '../services/recruitment-data.service';
 import skillAbilityData from '../data/skill-abilities.json';
@@ -26,7 +26,7 @@ export const SKILL_TABS: readonly { key: SkillTab; label: string }[] = [
 const LEVEL_UP_TAB = { key: 'levelUp' as const, label: 'Level-Up Abilities' };
 
 const UNRANKED = '—';
-const SKILL_RANKS = ['E', 'E+', 'D', 'D+', 'C', 'C+', 'B', 'B+', 'A', 'A+', 'S', 'S+', UNRANKED];
+const SKILL_RANKS: readonly string[] = [...RANKS, UNRANKED];
 const ICON_COLORS: Record<SkillPreference, string> = { good: 'gold', neutral: 'black', bad: 'silver' };
 const PREFERENCE_LABELS: Record<SkillPreference, string> = { good: 'Strength', neutral: 'Neutral', bad: 'Weakness' };
 

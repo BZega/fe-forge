@@ -1,5 +1,5 @@
 import data from './data/icon-links.json';
-import { SkillKey, SkillPreference } from './models/growth.models';
+import { MountType, SkillKey, SkillPreference } from './models/growth.models';
 import type { Item } from './models/equipment';
 
 const LINKS = data as unknown as {
@@ -76,6 +76,10 @@ export function bloodmarkIconUrl(name: string): string | null {
 export function battalionIconUrl(type: string): string | null {
   const slug = type.toLowerCase();
   return ['physical', 'magic', 'defense', 'recovery'].includes(slug) ? `icons/battalions/${slug}.png` : null;
+}
+
+export function mountIconUrl(type: MountType, equipped: boolean): string | null {
+  return type === 'None' ? null : `icons/mounts/${type.toLowerCase()}_${equipped ? 'active' : 'inactive'}.png`;
 }
 
 const COMBAT_ART_ICONS: Readonly<Record<string, string>> = {

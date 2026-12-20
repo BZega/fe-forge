@@ -9,6 +9,66 @@
   padding: 1.5rem 1.25rem 0;
 }
 
+.mapper-character-sheet {
+  flex: 1 0 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.mapper-character-sheet .sheet-grid {
+  min-height: 30rem;
+}
+
+.mapper-character-sheet .sheet-heading .heading-action {
+  margin: 0 0 0 auto;
+}
+
+.mapper-character-sheet .sheet-heading .heading-action + .column-label {
+  margin-left: 0.5rem;
+}
+
+.mapper-character-sheet .sheet-grid > .sheet-column > .sheet-heading:first-child {
+  margin-top: 0;
+}
+
+.mapper-character-sheet .sheet-heading .growth-toggle {
+  margin: 0 0 0 auto;
+}
+
+.mapper-character-sheet .fact-level-value {
+  grid-column: 1;
+}
+
+.companion-empty {
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 1px dashed var(--panel-border);
+  border-radius: 50%;
+}
+
+.mapper-character-sheet .item-action {
+  height: 2.25rem;
+  padding: 0;
+}
+
+.mapper-character-sheet .item-action:hover:not(:disabled) .sheet-detail-name {
+  color: var(--accent);
+}
+
+.empty-box--round {
+  border-radius: 50%;
+}
+
+.sheet-pager {
+  position: relative;
+}
+
+.sheet-collapse {
+  position: absolute;
+  right: 1rem;
+  margin: 0;
+}
+
 .page-header {
   position: sticky;
   top: 0;
@@ -21,6 +81,16 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.6rem;
+}
+
+.page-header.page-header--expanded {
+  position: relative;
+  top: auto;
+  z-index: auto;
+}
+
+.mobile-sticky-summary {
+  display: none;
 }
 
 .page-header-title {
@@ -447,6 +517,34 @@
     overflow: visible;
   }
 
+  .mobile-sticky-summary {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    display: block;
+    height: 0;
+    margin-bottom: -1.25rem;
+    visibility: hidden;
+    pointer-events: none;
+
+    app-seed-mapper-summary {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+    }
+
+    &--visible {
+      visibility: visible;
+      pointer-events: auto;
+    }
+  }
+
+  :host(.keyboard-adjusting) .mobile-sticky-summary {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   .page-header {
     flex-direction: column;
     flex-wrap: nowrap;
@@ -458,7 +556,7 @@
     transition: top 180ms ease;
   }
 
-  :host(.keyboard-adjusting) .page-header {
+  :host(.keyboard-adjusting) .page-header:not(.page-header--expanded) {
     top: calc(-1 * var(--mapper-legacy-header-height, 0px) - 8px);
   }
 

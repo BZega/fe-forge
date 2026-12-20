@@ -2,6 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { BattleRosterService } from '../services/battle-roster.service';
 import { BattleStorefrontComponent } from './battle-storefront.component';
+import { GrowthDataService } from '../services/growth-data.service';
+import { firstValueFrom } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('BattleStorefrontComponent', () => {
   beforeEach(() => {
@@ -182,6 +185,32 @@ describe('BattleStorefrontComponent', () => {
     expect(host.querySelector('.companions .companion[aria-label^="Battalion"] img')?.getAttribute('src'))
       .toBe(`icons/battalions/${battalion.type.toLowerCase()}.png`);
     if (!unit.mountName) expect(component.totals()!.str).toBe(before + battalion.str);
+  });
+
+  it('shows a class-specific mount icon even when no mount is equipped', async () => {
+    const roster = TestBed.inject(BattleRosterService);
+    const unit = roster.summonRandom(101)!;
+    const classes = await firstValueFrom(TestBed.inject(GrowthDataService).getClasses());
+    const fixture = TestBed.createComponent(BattleStorefrontComponent);
+    const component = fixture.componentInstance;
+    component.selectUnit(unit);
+    const currentClass = signal(classes.find((entry) => entry.name === 'Dragoon')!);
+    const currentUnit = signal({ ...unit, mountName: null as string | null, mountBondLevel: null as number | null });
+    spyOn(component, 'unitClass').and.callFake(currentClass);
+    spyOn(component, 'selectedUnit').and.callFake(currentUnit);
+    const icon = () => fixture.nativeElement.querySelector('.companions .companion[aria-label^="Mount"] img') as HTMLImageElement | null;
+    fixture.detectChanges();
+    expect(icon()?.getAttribute('src')).toBe('icons/mounts/bau_inactive.png');
+    currentUnit.update((entry) => ({ ...entry, mountName: 'Bau' }));
+    fixture.detectChanges();
+    expect(icon()?.getAttribute('src')).toBe('icons/mounts/bau_inactive.png');
+    expect(icon()?.parentElement?.getAttribute('aria-label')).toBe('Mount: None');
+    currentUnit.update((entry) => ({ ...entry, mountName: 'Wild Bau', mountBondLevel: 1 }));
+    fixture.detectChanges();
+    expect(icon()?.getAttribute('src')).toBe('icons/mounts/bau_active.png');
+    currentClass.set(classes.find((entry) => entry.name === 'Gladiator')!);
+    fixture.detectChanges();
+    expect(icon()).toBeNull();
   });
 
   it('opens a categorized combat arts modal and keeps an empty icon box for abilities without art', () => {

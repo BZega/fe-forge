@@ -62,7 +62,7 @@ const COMBAT_ARTS = new Map((combatArtData as AbilityCardEntry[]).map((art) => [
   selector: 'app-character-page',
   imports: [AbilityCardComponent, ItemCardComponent, NgTemplateOutlet, ProjectionDialogComponent, RouterLink, SkillGridComponent, SkillMatrixComponent],
   templateUrl: './character-page.component.html',
-  styleUrls: ['../styles/detail-cards.scss', '../styles/character-sheet.scss', './character-page.component.scss'],
+  styleUrls: ['../styles/detail-cards.scss', '../styles/character-sheet.scss', '../styles/game-sheet.scss', './character-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CharacterPageComponent {

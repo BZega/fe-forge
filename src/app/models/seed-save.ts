@@ -1,4 +1,4 @@
-import { DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, STAT_KEYS, StatKey, WEAPON_KEYS, WeaponKey, ZERO_GROWTH } from './growth.models';
+import { DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, SKILL_KEYS, SKILL_RANKS, SkillRanks, STAT_KEYS, StatKey, WEAPON_KEYS, WeaponKey, ZERO_GROWTH } from './growth.models';
 import { BoosterCounts, boosterError, STAT_BOOSTERS, sumBoosters } from './stat-boosters';
 
 export interface BoosterUseDto {
@@ -97,7 +97,15 @@ export interface SeedMapSnapshot {
   statsLevel: number | null;
   startStats: StatValues;
   availableClassIds: number[];
+  loadout?: CharacterLoadout;
+  skillRanks?: SkillRanks;
   sections: SectionSnapshot[];
+}
+
+export interface CharacterLoadout {
+  equipment: string[];
+  abilities: string[];
+  combatArts: string[];
 }
 
 export interface ComparatorDto {
@@ -139,6 +147,8 @@ export interface SeedMapDto {
   statsLevel: number | null;
   startStats: StatValues;
   availableClasses: string[];
+  loadout?: CharacterLoadout;
+  skillRanks?: SkillRanks;
   sections: SectionDto[];
 }
 
@@ -294,8 +304,35 @@ function readSeedMap(raw: unknown): SeedMapDto {
         : fromFirstRowLevel(raw['startLevel']),
     startStats: readStats(raw['startStats']),
     availableClasses: readNames(raw['availableClasses']),
+    ...(raw['loadout'] === undefined ? {} : { loadout: readLoadout(raw['loadout']) }),
+    ...(raw['skillRanks'] === undefined ? {} : { skillRanks: readSkillRanks(raw['skillRanks']) }),
     sections,
   };
+}
+
+function readSkillRanks(raw: unknown): SkillRanks {
+  if (!isRecord(raw) || Array.isArray(raw) || Object.keys(raw).some((key) => !SKILL_KEYS.some((skill) => skill === key))) {
+    return fail('invalid skill ranks');
+  }
+  const ranks: SkillRanks = {};
+  for (const skill of SKILL_KEYS) {
+    if (raw[skill] === undefined) continue;
+    const rank = SKILL_RANKS.find((candidate) => candidate === raw[skill]);
+    if (!rank) return fail(`invalid ${skill} rank`);
+    ranks[skill] = rank;
+  }
+  return ranks;
+}
+
+function readLoadout(raw: unknown): CharacterLoadout {
+  if (!isRecord(raw)) return fail('invalid character loadout');
+  const names = (value: unknown) => {
+    if (!Array.isArray(value) || value.some((entry) => typeof entry !== 'string' || !entry.trim())) {
+      return fail('invalid character loadout items');
+    }
+    return [...value] as string[];
+  };
+  return { equipment: names(raw['equipment']), abilities: names(raw['abilities']), combatArts: names(raw['combatArts']) };
 }
 
 function readBoosters(raw: unknown, rowCount: number): BoosterUseDto[] {

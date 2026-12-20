@@ -1,0 +1,359 @@
+// Game-style framed character sheet shared by Character Detail and the Growth Mapper.
+
+// --- Game-style frame ----------------------------------------------------------
+
+.game-frame {
+  border: 1px solid var(--gold-line);
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 50% 45%, rgb(240 192 74 / 5%), transparent 60%),
+    var(--panel);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+}
+
+.frame-title {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  border-radius: 8px 8px 0 0;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--gold-line);
+  background: linear-gradient(180deg, rgb(240 192 74 / 8%), transparent);
+}
+
+.frame-name {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.25rem 0.7rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.frame-subtitle {
+  color: rgb(236 228 204 / 70%);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+}
+
+.frame-step,
+.sheet-pager-step {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.35rem;
+  line-height: 1;
+
+  &:hover:not(:disabled) {
+    border-color: var(--gold-line);
+    background: rgb(240 192 74 / 8%);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.25;
+  }
+}
+
+.frame-title > .frame-step:last-child {
+  grid-column: 3;
+}
+
+.frame-body {
+  padding: 1.2rem;
+}
+
+// --- Sheet contents ------------------------------------------------------------
+
+.sheet-grid {
+  min-height: 34rem;
+}
+
+.sheet-grid--fallback {
+  min-height: 0;
+}
+
+.sheet-notice {
+  margin: 0;
+  padding: 0.6rem 1.2rem;
+  border-bottom: 1px solid var(--panel-border);
+  color: rgb(236 228 204 / 72%);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.sheet-grid > .sheet-column > .sheet-heading:first-child {
+  margin-top: 0;
+}
+
+.sheet-heading .growth-toggle {
+  margin: 0 0 0 auto;
+}
+
+.growth-total {
+  margin-left: auto;
+}
+
+.growth-total + .growth-toggle {
+  margin-left: 0.5rem;
+}
+
+.fact-level-value {
+  grid-column: 1;
+}
+
+// Every sheet row keeps a fixed height; opened details float over the rows below.
+$row-height: 2.25rem;
+
+.sheet-grid .sheet-row,
+.sheet-cards app-ability-card {
+  position: relative;
+  box-sizing: border-box;
+  height: $row-height;
+  min-height: $row-height;
+}
+
+.sheet-grid .sheet-row:has(details[open]),
+.sheet-cards app-ability-card:has(details[open]) {
+  z-index: 30;
+}
+
+@mixin sheet-popover {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 30;
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  background: #102629;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 55%);
+}
+
+.sheet-detail {
+  display: block;
+  padding: 0;
+}
+
+.sheet-popover {
+  @include sheet-popover;
+
+  > .sheet-description:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.sheet-detail-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: $row-height;
+  cursor: pointer;
+  list-style: none;
+  overflow: hidden;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover .sheet-detail-name {
+    color: var(--accent);
+  }
+}
+
+.sheet-detail-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feature-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sheet-detail-value {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-description {
+  margin: 0 0 0.5rem;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: rgb(236 228 204 / 72%);
+}
+
+.sheet-description--stats {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.feature-description {
+  margin-top: 0.45rem;
+}
+
+.sheet-item {
+  padding: 0;
+
+  app-item-card {
+    flex: 1;
+    min-width: 0;
+  }
+
+  ::ng-deep {
+    .picker-item {
+      padding: 0 0 0 0.1rem;
+      border-radius: 0;
+
+      &:hover {
+        background: transparent;
+      }
+    }
+
+    .picker-item-details .picker-item-name {
+      height: $row-height;
+      min-height: 0;
+      font-size: 0.82rem;
+      overflow: hidden;
+    }
+
+    .equipment-base-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .equipment-details {
+      @include sheet-popover;
+    }
+  }
+}
+
+.sheet-item-mark {
+  top: 0.35rem;
+  left: -0.3rem;
+  z-index: 1;
+}
+
+.sheet-cards {
+  display: grid;
+
+  app-ability-card {
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  ::ng-deep {
+    .ability-card {
+      height: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .ability-card-heading {
+      height: $row-height;
+      min-height: 0;
+      font-size: 0.82rem;
+      overflow: hidden;
+    }
+
+    .ability-heading-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ability-card-body {
+      @include sheet-popover;
+    }
+  }
+}
+
+.source-art {
+  display: grid;
+  place-items: center;
+  min-height: 14rem;
+  margin-top: 0.75rem;
+  border: 1px solid var(--panel-border);
+  background: radial-gradient(circle, rgb(70 195 214 / 12%), transparent 70%), rgb(0 0 0 / 18%);
+
+  img {
+    width: 6rem;
+    height: 6rem;
+    object-fit: contain;
+  }
+}
+
+.sheet-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 0.45rem 1rem 0.6rem;
+  border-top: 1px solid var(--panel-border);
+}
+
+.sheet-pager-current {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  min-width: 10rem;
+}
+
+.sheet-pager-label {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+}
+
+.sheet-pager-dots {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.sheet-pager-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(236 228 204 / 30%);
+  cursor: pointer;
+
+  &--active {
+    background: var(--accent);
+  }
+}
+
+@media (max-width: 900px) {
+  .sheet-grid {
+    min-height: 0;
+  }
+
+  .sheet-column--empty {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .frame-name {
+    font-size: 1.1rem;
+  }
+}

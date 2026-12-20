@@ -125,8 +125,7 @@
                   [attr.aria-controls]="level.key + '-mount'"
                   (click)="mountEditorKey.set(mountEditorKey() === level.key ? null : level.key)"
                 >
-                  <img [src]="mountIcon(level)" alt="" referrerpolicy="no-referrer"
-                    (error)="useFallbackIcon($event, mountFallbackIcon(level))" />
+                  <img [src]="mountIcon(level)" alt="" />
                 </button>
               }
             </span>

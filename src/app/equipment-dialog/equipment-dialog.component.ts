@@ -25,6 +25,7 @@ export class EquipmentDialogComponent {
   readonly items = input<readonly Item[]>(ITEMS);
   readonly maxItems = input(MAX_INVENTORY_ITEMS);
   readonly inventoryMode = input(false);
+  readonly itemLock = input<((item: Item) => string | null) | null>(null);
   readonly confirmed = output<string[]>();
   readonly closed = output<void>();
   readonly byName = computed(() => new Map(this.items().map((item) => [item.Name, item])));
@@ -72,6 +73,11 @@ export class EquipmentDialogComponent {
 
   changeVariant(item: Item, name: string, picker: PickerDialogComponent): void {
     this.chosenVariants.update((current) => new Map(current).set(itemBaseName(item.Name), name));
+    const variant = this.byName().get(name);
+    if (variant && this.itemLock()?.(variant)) {
+      picker.picked.update((names) => names.filter((current) => current !== item.Name));
+      return;
+    }
     picker.picked.update((names) => names.map((current) => current === item.Name ? name : current));
   }
 
@@ -99,6 +105,7 @@ export class EquipmentDialogComponent {
       name: item.Name,
       description: item.Description,
       family: equipmentSlot(item),
+      locked: this.itemLock()?.(item) ?? undefined,
     })),
   })));
 }
