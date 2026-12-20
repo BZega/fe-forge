@@ -1,4 +1,4 @@
-import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, model, signal, untracked, viewChild } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, effect, ElementRef, HostListener, input, model, signal, untracked, viewChild } from '@angular/core';
 import { GrowthRates, isEquippedMount, Mount, STAT_KEYS, STAT_LABELS, StatKey } from '../models/growth.models';
 import type { SectionView, SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
 import { MountDialogComponent } from '../mount-dialog/mount-dialog.component';
@@ -71,6 +71,11 @@ export class SeedTimelineComponent {
   readonly mountEditorKey = signal<string | null>(null);
   readonly timelineBar = viewChild<ElementRef<HTMLElement>>('timelineBar');
   readonly barHeight = signal(0);
+  readonly actionMenu = viewChild<ElementRef<HTMLElement>>('actionMenu');
+  readonly actionsTrigger = viewChild<ElementRef<HTMLButtonElement>>('actionsTrigger');
+  readonly actionsOpen = signal(false);
+  readonly actionsAbove = signal(false);
+  readonly actionsMaxHeight = signal(0);
 
   readonly statKeys = STAT_KEYS;
   readonly statLabels = STAT_LABELS;
@@ -90,6 +95,15 @@ export class SeedTimelineComponent {
   });
 
   constructor() {
+    afterRenderEffect((onCleanup) => {
+      if (!this.actionsOpen()) return;
+      this.updateActionsPlacement();
+      const menu = this.actionMenu()?.nativeElement;
+      const scrollers = [menu?.closest('main'), menu?.closest('.seeds')];
+      const close = () => this.closeActions();
+      scrollers.forEach((scroller) => scroller?.addEventListener('scroll', close, { passive: true }));
+      onCleanup(() => scrollers.forEach((scroller) => scroller?.removeEventListener('scroll', close)));
+    });
     afterRenderEffect((onCleanup) => {
       const bar = this.timelineBar()?.nativeElement;
       if (!bar) return;
@@ -115,6 +129,53 @@ export class SeedTimelineComponent {
         });
       }
     });
+  }
+
+  toggleActions(): void {
+    if (this.actionsOpen()) {
+      this.closeActions();
+      return;
+    }
+    this.updateActionsPlacement();
+    this.actionsOpen.set(true);
+  }
+
+  private updateActionsPlacement(): void {
+    const trigger = this.actionsTrigger()?.nativeElement;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const viewport = trigger.closest('main')?.getBoundingClientRect();
+    const below = Math.max(0, Math.min(window.innerHeight, viewport?.bottom ?? window.innerHeight) - rect.bottom - 8);
+    const above = Math.max(0, rect.top - Math.max(0, viewport?.top ?? 0) - 8);
+    const opensAbove = below < 240 && above > below;
+    this.actionsAbove.set(opensAbove);
+    this.actionsMaxHeight.set(opensAbove ? above : below);
+  }
+
+  onActionClick(event: MouseEvent): void {
+    if (this.actionsOpen() && event.target instanceof Element && event.target.closest('button:not(:disabled)')) {
+      this.closeActions(true);
+    }
+  }
+
+  onActionsEscape(event: Event): void {
+    if (!this.actionsOpen()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.closeActions(true);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onOutsideActionsClick(event: MouseEvent): void {
+    if (event.target instanceof Node && !this.actionMenu()?.nativeElement.contains(event.target)) {
+      this.closeActions();
+    }
+  }
+
+  @HostListener('window:resize')
+  closeActions(returnFocus = false): void {
+    this.actionsOpen.set(false);
+    if (returnFocus) this.actionsTrigger()?.nativeElement.focus();
   }
 
   private chainOf(view: SectionView): SectionView[] {

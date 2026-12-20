@@ -216,6 +216,10 @@ growth map and selected timeline; the view choice resets when the page is reopen
 In BETA, Growth Mapper keeps the selected timeline's summary sticky while scrolling. The
 Timeline controls also stick below it, including the timeline selector, **Add levels**,
 **Seed RNG**, **Exam / Reclass**, Projected Stats, and the Stat Increase menu.
+At mobile widths (720px and below), the Timeline utilities are grouped under
+**Actions** beside the timeline selector. **Stat Increase** expands within that
+dropdown. Choosing an action, tapping outside, or pressing Escape closes it;
+disabled actions retain their usual restrictions. Desktop buttons are unchanged.
 The summary reads like the in-game stat sheet: the unit card shows the current
 class, portrait, HP, level, Mov (4 + class Mov bonus), Bld (Str ÷ 5, minimum 1),
 and either the mount and bond level (mounted classes) or the battalion. Next to it

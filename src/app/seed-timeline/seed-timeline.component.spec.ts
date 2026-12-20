@@ -296,6 +296,82 @@ describe('SeedTimelineComponent', () => {
     expect(host.querySelector('.saves')).toBeNull();
   });
 
+  it('closes Actions after choosing an action, on outside clicks, and on Escape', () => {
+    const { fixture, page, host } = render();
+    const trigger = host.querySelector<HTMLButtonElement>('.timeline-actions-trigger')!;
+    const openLevels = spyOn(page, 'openLevelEntry');
+    const restoreFocus = spyOn(trigger, 'focus');
+
+    trigger.click();
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    toggleButton(host, 'Add levels')!.click();
+    fixture.detectChanges();
+    expect(openLevels).toHaveBeenCalledWith(page.focusedTimeline());
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(restoreFocus).toHaveBeenCalled();
+
+    trigger.click();
+    fixture.detectChanges();
+    document.body.click();
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    trigger.click();
+    fixture.detectChanges();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('preserves disabled actions and keeps Stat Increase usable inside Actions', () => {
+    const { fixture, page, host } = render();
+    const trigger = host.querySelector<HTMLButtonElement>('.timeline-actions-trigger')!;
+    state.reset();
+    fixture.detectChanges();
+    trigger.click();
+    fixture.detectChanges();
+    const rng = toggleButton(host, 'Seed RNG')!;
+    expect(rng.disabled).toBeTrue();
+    rng.click();
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+    const statMenu = host.querySelector<HTMLDetailsElement>('.timeline-actions .stat-menu')!;
+    statMenu.querySelector<HTMLElement>('summary')!.click();
+    fixture.detectChanges();
+    expect(statMenu.open).toBeTrue();
+    statMenu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(statMenu.open).toBeFalse();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    statMenu.querySelector<HTMLElement>('summary')!.click();
+    fixture.detectChanges();
+    Array.from(statMenu.querySelectorAll('button')).find((button) => button.textContent!.trim() === 'Inventory')!.click();
+    fixture.detectChanges();
+    expect(page.equipmentSectionId()).toBe(seed().id);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(host.querySelector('app-equipment-dialog')).not.toBeNull();
+  });
+
+  it('opens Actions upward when space below is limited and closes when its scroller moves', async () => {
+    const { fixture, host } = render();
+    const trigger = host.querySelector<HTMLButtonElement>('.timeline-actions-trigger')!;
+    spyOn(trigger, 'getBoundingClientRect').and.returnValues(
+      DOMRect.fromRect({ y: window.innerHeight - 80, height: 40 }),
+      DOMRect.fromRect({ y: window.innerHeight - 160, height: 40 }),
+    );
+    trigger.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.querySelector('.timeline-actions--above')).not.toBeNull();
+    expect(host.querySelector<HTMLElement>('.timeline-actions')!.style.getPropertyValue('--actions-max-height'))
+      .toBe(`${window.innerHeight - 168}px`);
+    host.querySelector('.seeds')!.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('applies recruitment data for the selected route and chapter to a new map', () => {
     const { fixture, page, host } = render(false);
     state.reset();

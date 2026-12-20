@@ -3,6 +3,27 @@
   font-size: 0.85rem;
 }
 
+@media (max-width: 720px) {
+  :host(.timeline-stat-menu) {
+    display: block;
+
+    .stat-menu-trigger {
+      width: 100%;
+      min-height: 2.5rem;
+      border: 0;
+      justify-content: space-between;
+    }
+
+    .stat-menu-options {
+      position: static;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+  }
+}
+
 .stat-menu {
   position: relative;
 }

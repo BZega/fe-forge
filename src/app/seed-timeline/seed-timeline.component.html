@@ -4,7 +4,7 @@
   @let mapperRef = mapper();
 
   <section class="timeline" aria-label="Timeline">
-    <header #timelineBar class="timeline-bar">
+    <header #timelineBar class="timeline-bar" [class.timeline-bar--actions-open]="actionsOpen()">
       <label class="timeline-picker">
         <span class="timeline-picker-label">Timeline</span>
         <select class="timeline-select" (change)="onTimelineChange($any($event.target).value)">
@@ -15,53 +15,61 @@
         </select>
       </label>
 
-      <div class="timeline-actions">
-        @if (mapperRef.betaView()) {
-        <button type="button" class="ghost-button"
-          [disabled]="!mapperRef.canAddLevel(focus)"
-          [title]="'Add levels to ' + focus.title"
-          (click)="mapperRef.openLevelEntry(focus)">
-          Add levels
+      <div #actionMenu class="timeline-action-menu" (keydown.escape)="onActionsEscape($event)">
+        <button #actionsTrigger type="button" class="ghost-button timeline-actions-trigger"
+          aria-controls="timeline-actions" [attr.aria-expanded]="actionsOpen()" (click)="toggleActions()">
+          Actions <span class="actions-chevron" aria-hidden="true"></span>
         </button>
-        <button type="button" class="ghost-button"
-          [disabled]="!mapperRef.canOpenRng()"
-          [title]="mapperRef.canOpenRng() ? 'Show the roll ranges for every section' : 'Pick a unit and class first'"
-          (click)="mapperRef.openRng()">
-          Seed RNG
-        </button>
-        <button type="button" class="ghost-button"
-          [disabled]="!mapperRef.canAppendExam(focus)"
-          [title]="mapperRef.appendExamHint(focus)"
-          (click)="mapperRef.openAppendExam(focus)">
-          Exam / Reclass
-        </button>
-        }
-        <app-stat-increase-menu [abilitiesEnabled]="mapperRef.hasAvailableAbilities(focus)"
-          (items)="mapperRef.openBoosters(focus)" (inventory)="mapperRef.equipmentSectionId.set(focus.section.id)"
-          (abilities)="mapperRef.openAbilityPicker(focus)" (assign)="mapperRef.battalionSectionId.set(focus.section.id)" />
-        <button
-          type="button"
-          class="ghost-button"
-          [disabled]="!mapperRef.canProject(focus)"
-          [title]="mapperRef.projectionHint(focus)"
-          (click)="mapperRef.openProjection(focus)"
-        >
-          Projected Stats
-        </button>
-        <button type="button" class="ghost-button" [disabled]="!mapperRef.canReset()"
-          (click)="mapperRef.requestReset()">New Growth Map</button>
-        <button type="button" class="ghost-button" (click)="mapperRef.saveToList()">Save to Browser</button>
-        @if (focus.section.exam) {
+        <div id="timeline-actions" class="timeline-actions" [class.timeline-actions--open]="actionsOpen()"
+          [class.timeline-actions--above]="actionsAbove()" [style.--actions-max-height]="actionsMaxHeight() + 'px'"
+          (click)="onActionClick($event)">
+          @if (mapperRef.betaView()) {
+            <button type="button" class="ghost-button"
+              [disabled]="!mapperRef.canAddLevel(focus)"
+              [title]="'Add levels to ' + focus.title"
+              (click)="mapperRef.openLevelEntry(focus)">
+              Add levels
+            </button>
+            <button type="button" class="ghost-button"
+              [disabled]="!mapperRef.canOpenRng()"
+              [title]="mapperRef.canOpenRng() ? 'Show the roll ranges for every section' : 'Pick a unit and class first'"
+              (click)="mapperRef.openRng()">
+              Seed RNG
+            </button>
+            <button type="button" class="ghost-button"
+              [disabled]="!mapperRef.canAppendExam(focus)"
+              [title]="mapperRef.appendExamHint(focus)"
+              (click)="mapperRef.openAppendExam(focus)">
+              Exam / Reclass
+            </button>
+          }
+          <app-stat-increase-menu class="timeline-stat-menu" [abilitiesEnabled]="mapperRef.hasAvailableAbilities(focus)"
+            (items)="mapperRef.openBoosters(focus)" (inventory)="mapperRef.equipmentSectionId.set(focus.section.id)"
+            (abilities)="mapperRef.openAbilityPicker(focus)" (assign)="mapperRef.battalionSectionId.set(focus.section.id)" />
           <button
             type="button"
-            class="ghost-button ghost-button--danger"
-            [disabled]="!mapperRef.canRemoveSection(focus)"
-            [title]="mapperRef.canRemoveSection(focus) ? 'Remove this branch' : 'Remove the branches taken from it first'"
-            (click)="removeBranch(focus)"
+            class="ghost-button"
+            [disabled]="!mapperRef.canProject(focus)"
+            [title]="mapperRef.projectionHint(focus)"
+            (click)="mapperRef.openProjection(focus)"
           >
-            Remove branch
+            Projected Stats
           </button>
-        }
+          <button type="button" class="ghost-button" [disabled]="!mapperRef.canReset()"
+            (click)="mapperRef.requestReset()">New Growth Map</button>
+          <button type="button" class="ghost-button" (click)="mapperRef.saveToList()">Save to Browser</button>
+          @if (focus.section.exam) {
+            <button
+              type="button"
+              class="ghost-button ghost-button--danger"
+              [disabled]="!mapperRef.canRemoveSection(focus)"
+              [title]="mapperRef.canRemoveSection(focus) ? 'Remove this branch' : 'Remove the branches taken from it first'"
+              (click)="removeBranch(focus)"
+            >
+              Remove branch
+            </button>
+          }
+        </div>
       </div>
     </header>
 

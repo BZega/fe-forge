@@ -326,7 +326,7 @@ export class SeedMapperPageComponent {
     'For a new, unstarted map, Recruitment selection fills the starting class, level, stats, skill ranks, abilities, combat arts, and supported equipment from a character’s route and chapter. Unsupported items are omitted.',
     'Saved selection loads a browser save or uploads a JSON file. New Growth Map and Save to Browser are in the Timeline utilities. The bottom Saves panel appears for the selected save, with Overwrite, Rename, Download, and Delete actions.',
     'Add levels opens a draft for the selected timeline, with one level ready to mark. Choose a count to enter a batch up to Lv 99, then confirm. Cancel leaves the timeline unchanged.',
-    'The main actions and Timeline controls stay visible while scrolling. Add levels and Exam / Reclass apply to the selected timeline; Current follows the latest branch.',
+    'The main actions and Timeline controls stay visible while scrolling. On mobile, open Actions beside the timeline selector for the Timeline utilities. Add levels and Exam / Reclass apply to the selected timeline; Current follows the latest branch.',
     'Starting stats exclude mount bonuses. Each timeline adds its mount’s bonus at the selected bond level.',
     'Stat boosters adds permanent base stats at the selected mapped level, after its level up, or before the timeline starts. Enter starting stats before these recorded boosters. Each item has a timeline-wide use limit; branches inherit uses before the fork and track the remaining allowance independently.',
     'Use Classes to choose classes the unit already has available; Noble/Commoner is always available. Use Abilities to equip up to five stat-boosting abilities for each section.',
