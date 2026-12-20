@@ -78,7 +78,6 @@ export function learnedOptions(unitName: string, level: number, classes: readonl
     if (definition) result.set(normalize(definition.name), { name: definition.name, description: definition.description,
       skill, rank: entry.rank, ...(arts ? { category: definition.category } : {}) });
   }
-  // Classes contribute master abilities; innate class abilities stay with the active class.
   for (const unitClass of classes) {
     for (const id of arts ? [...unitClass.classAbilities, ...unitClass.masterAbilities] : unitClass.masterAbilities) {
       const ability = classDefinitions.find((candidate) => candidate.id === id);

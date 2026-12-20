@@ -1,5 +1,4 @@
 :host { display: block; flex: 1 0 100%; min-width: 0; }
-// Column widths, gaps and padding mirror the expanded sheet's .sheet-grid so the identity card is the same size in both views.
 .mapper-summary {
   position: relative;
   display: grid;
@@ -10,7 +9,6 @@
   border-radius: 8px;
   background: var(--panel);
   font-variant-numeric: tabular-nums;
-  // While the table takes over, the card's top edge travels down with the clip so the rounded border stays visible.
   clip-path: inset(var(--mapper-identity-offset, 0px) 0 0 0 round 8px);
 }
 .mapper-summary::before {
@@ -28,7 +26,6 @@
 .summary-table-reveal { grid-column: 2 / -1; min-width: 0; }
 .summary-table-wrap { min-width: 0; overflow-x: auto; text-align: right; }
 .mapper-summary--sticky .summary-table-reveal { max-height: calc(var(--summary-reveal) * var(--sticky-table-height, 0px)); overflow: hidden; }
-// Mirrors the timeline grid: dark stat headers, blue growth cells, boxed values and bold current totals.
 .summary-table { width: 100%; border-collapse: separate; border-spacing: 0.2rem; text-align: center; font-size: 0.75rem; }
 .summary-table th, .summary-table td { padding: 0.3rem 0.35rem; border-radius: 4px; white-space: nowrap; }
 .summary-table tbody th { padding-left: 0; background: transparent; color: var(--text); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em; text-align: left; text-transform: uppercase; }
@@ -43,8 +40,7 @@
 .summary-current td { background: #1b3639; font-size: 0.85rem; font-weight: 700; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .summary-expand { margin-top: 0.35rem; padding: 0.25rem 0.65rem; border: 1px solid var(--gold-line); border-radius: 4px; background: transparent; color: var(--text); cursor: pointer; }
-// Breakpoints follow the expanded sheet so the card keeps its size: two columns up to 900px, one column up to 560px.
-// Below 900px the table moves to its own full-width row instead of sharing half the width with the card.
+
 @media (max-width: 900px) {
   .mapper-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .summary-identity-column { border-right: 0; }

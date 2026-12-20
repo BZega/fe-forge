@@ -1,5 +1,3 @@
-// Game-style framed character sheet shared by Character Detail and the Growth Mapper.
-
 // --- Game-style frame ----------------------------------------------------------
 
 .game-frame {
@@ -114,7 +112,6 @@
   grid-column: 1;
 }
 
-// Every sheet row keeps a fixed height; opened details float over the rows below.
 $row-height: 2.25rem;
 
 .sheet-grid .sheet-row,

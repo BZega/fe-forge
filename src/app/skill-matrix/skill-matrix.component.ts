@@ -112,7 +112,6 @@ export class SkillMatrixComponent {
       const preference = unit.skillPreference[key];
       const cells = new Map<string, SkillEntry[]>();
       unlocks.forEach((entry, index) => {
-        // Spells without a rank are learned at a character level instead.
         const label = entry.rank ?? (entry.unlockLevel ? `Lv ${entry.unlockLevel}` : UNRANKED);
         cells.set(label, [...cells.get(label) ?? [], {
           key: `${entry.name}:${index}`, ability: cardAbility(entry.name), item: spellItem(entry.name),

@@ -25,8 +25,6 @@ const STAT_FIELDS = ['mt', 'hit', 'crit', 'range'] as const;
 
 export interface AbilityFamily { key: string; prefix: string; label: string; order: number; spaced: boolean }
 
-// Groups "X+"/"X++" under X, "Swords Lv. N" plus "Swordfaire" under "Swords", and
-// "Black Magic Lv. N" plus "Black-Magic Mastery" under "Black Magic".
 export function abilityFamily(name: string): AbilityFamily {
   const level = /^(.*) (Lv\. (\d+))$/.exec(name);
   if (level) return { key: level[1], prefix: level[1], label: level[2], order: Number(level[3]), spaced: true };

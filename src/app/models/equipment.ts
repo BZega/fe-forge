@@ -72,7 +72,6 @@ export function equipmentLimit(items: readonly Item[]): number {
   return MAX_INVENTORY_ITEMS + (items.some(isAttackMagic) ? 1 : 0);
 }
 
-// Attack magic any unit can use regardless of class or skill rank; once selected it is kept as a known spell.
 export const UNIVERSAL_SPELLS: readonly string[] = [
   'Mire B', 'Death Γ', 'Swarm Z', 'Banshee Θ', 'Dark Spikes T', "Agnea's Arrow", 'Fimbulvetr Night',
 ];

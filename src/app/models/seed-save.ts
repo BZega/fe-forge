@@ -106,7 +106,6 @@ export interface SeedMapSnapshot {
 export interface CharacterLoadout {
   equipment: string[];
   inventory?: string[];
-  // Universal spells the unit has picked up; they stay known and never occupy an inventory slot.
   spells?: string[];
   abilities: string[];
   combatArts: string[];

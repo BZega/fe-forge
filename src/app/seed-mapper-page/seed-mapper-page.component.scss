@@ -591,7 +591,6 @@
       right: 0;
       left: 0;
       transform: translateY(calc(-1 * var(--mapper-identity-offset, 0px)));
-      // Opaque backdrop so the scrolled content never shows around the card's rounded corners.
       background: var(--page-gradient), var(--bg);
       background-attachment: fixed;
     }

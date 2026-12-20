@@ -69,7 +69,6 @@ export class ItemCardComponent {
   readonly effectiveness = computed(() => effectivenessOf(this.item().EffectiveType, true));
 
   onHeadingClick(event: Event): void {
-    // Equipping must not open or close the details; only the separate arrow does that.
     event.preventDefault();
     event.stopPropagation();
     if (!this.disabled()) this.selectionChange.emit();

@@ -173,7 +173,6 @@ export interface SummaryProfile {
 }
 
 const STR_INDEX = STAT_KEYS.indexOf('str');
-// Two-column sheet order: Str/Mag/Spd/Dex on the left, Def/Res/Lck/Cha on the right.
 const SHEET_STAT_KEYS: readonly StatKey[] = ['str', 'def', 'mag', 'res', 'spd', 'lck', 'dex', 'cha'];
 const CLASS_ABILITY_SLOTS = 3;
 const SHEET_PAGES = [
@@ -1177,8 +1176,6 @@ export class SeedMapperPageComponent {
     return this.sheetPicker() === 'arts' ? this.seedMap().loadout?.combatArts ?? [] : [...this.abilityNames(view)];
   });
 
-  // Abilities the expanded sheet may equip regardless of level: the character's skill-tree abilities (locked until
-  // the skill rank is reached), their character abilities, and the masteries of classes they started in or passed.
   abilityPool(section: SeedSection): Map<string, AbilityPoolEntry> {
     const map = this.seedMap();
     const classIds = availableClassIds(map, section, []);

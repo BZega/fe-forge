@@ -64,7 +64,6 @@ button.skill-rank {
     background: transparent;
     opacity: 1;
 
-    // In-game rank progress track beneath each skill.
     &::after {
       content: '';
       position: absolute;
@@ -117,8 +116,6 @@ button.skill-rank {
   flex: none;
 }
 
-// Sits on the ring's lower-right edge; the outline knocks out the ring behind it like the in-game rank badge.
-// The glyph is a vector mask so every rank renders the same stroke width regardless of subpixel position.
 .skill-rank-plus {
   position: absolute;
   right: -0.2rem;

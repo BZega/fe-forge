@@ -24,7 +24,6 @@ const ART_CATEGORY_SKILLS: Readonly<Record<string, SkillKey>> = {
 const ART_CATEGORIES = [...Object.keys(ART_CATEGORY_SKILLS), OTHER];
 const ABILITY_CATEGORIES = [...SKILL_KEYS.map((key) => SKILL_LABELS[key]), OTHER];
 
-// An ability's category is the first skill type (in SKILL_KEYS order) any unit learns it under.
 const abilityCategory = new Map<string, string>();
 for (const key of SKILL_KEYS) {
   for (const unit of unitData as Record<string, unknown>[]) {

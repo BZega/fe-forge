@@ -49,7 +49,6 @@ export interface SheetItem {
 }
 
 const SKILL_ICON_COLORS: Record<SkillPreference, string> = { good: 'gold', neutral: 'black', bad: 'silver' };
-// Two-column sheet order: Str/Mag/Spd/Dex on the left, Def/Res/Lck/Cha on the right.
 const SHEET_STAT_KEYS: readonly StatKey[] = ['str', 'def', 'mag', 'res', 'spd', 'lck', 'dex', 'cha'];
 const INVENTORY_SLOTS = 6;
 const CLASS_ABILITY_SLOTS = 3;
