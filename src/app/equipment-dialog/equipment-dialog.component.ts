@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { EQUIPMENT_SLOTS, equippedItems, equipmentLimit, equipmentSlot, ITEMS, Item, itemBaseName, itemVariants, MAX_INVENTORY_ITEMS } from '../models/equipment';
+import { EQUIPMENT_SLOTS, equippedItems, equipmentLimit, equipmentSlot, isUniversalSpell, ITEMS, Item, itemBaseName, itemVariants, MAX_INVENTORY_ITEMS } from '../models/equipment';
 import { PickerDialogComponent, PickerGroup } from '../picker-dialog/picker-dialog.component';
 import { ItemCardComponent } from '../item-card/item-card.component';
 import { skillIconUrl, useFallbackIcon } from '../icon-links';
@@ -25,6 +25,7 @@ export class EquipmentDialogComponent {
   readonly items = input<readonly Item[]>(ITEMS);
   readonly maxItems = input(MAX_INVENTORY_ITEMS);
   readonly inventoryMode = input(false);
+  readonly manageInventory = input(false);
   readonly itemLock = input<((item: Item) => string | null) | null>(null);
   readonly confirmed = output<string[]>();
   readonly closed = output<void>();
@@ -37,6 +38,7 @@ export class EquipmentDialogComponent {
       const item = this.byName().get(name);
       return item ? [item] : [];
     });
+    if (this.manageInventory()) return this.maxItems() + items.filter(isUniversalSpell).length;
     return this.inventoryMode() ? this.maxItems() : equipmentLimit(items);
   };
 
@@ -56,6 +58,7 @@ export class EquipmentDialogComponent {
     return `icons/skills/black/${skill}.svg`;
   }
   private readonly displayItems = computed(() => {
+    if (this.manageInventory()) return this.items();
     const seen = new Set<string>();
     return this.items().filter((item) => {
       const base = itemBaseName(item.Name);
@@ -81,7 +84,9 @@ export class EquipmentDialogComponent {
     picker.picked.update((names) => names.map((current) => current === item.Name ? name : current));
   }
 
-  readonly selection = computed(() => equippedItems(this.selected(), this.items()).map((item) => item.Name));
+  readonly selection = computed(() => this.manageInventory()
+    ? this.selected().filter((name) => this.byName().has(name))
+    : equippedItems(this.selected(), this.items()).map((item) => item.Name));
   readonly tabs = computed(() => [
     'ALL',
     ...new Set([...WEAPON_TABS, ...this.items().filter((item) => equipmentSlot(item) === 'Weapon').map(weaponTab)]),
@@ -104,7 +109,7 @@ export class EquipmentDialogComponent {
       id: item.Name,
       name: item.Name,
       description: item.Description,
-      family: equipmentSlot(item),
+      family: this.manageInventory() ? undefined : equipmentSlot(item),
       locked: this.itemLock()?.(item) ?? undefined,
     })),
   })));

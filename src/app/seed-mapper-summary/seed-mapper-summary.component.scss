@@ -1,16 +1,28 @@
 :host { display: block; flex: 1 0 100%; min-width: 0; }
 // Column widths, gaps and padding mirror the expanded sheet's .sheet-grid so the identity card is the same size in both views.
 .mapper-summary {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(15rem, 0.9fr) minmax(16rem, 1fr) minmax(16rem, 1fr);
   gap: 1rem;
   padding: 1.2rem;
-  border: 1px solid var(--gold-line);
+  border: 1px solid transparent;
   border-radius: 8px;
   background: var(--panel);
   font-variant-numeric: tabular-nums;
+  // While the table takes over, the card's top edge travels down with the clip so the rounded border stays visible.
+  clip-path: inset(var(--mapper-identity-offset, 0px) 0 0 0 round 8px);
+}
+.mapper-summary::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--mapper-identity-offset, 0px) - 1px) -1px -1px;
+  border: 1px solid var(--gold-line);
+  border-radius: 8px;
+  pointer-events: none;
 }
 .summary-identity-column { min-width: 0; padding-right: 1rem; border-right: 1px solid var(--panel-border); }
+.summary-identity-column--hidden { visibility: hidden; }
 .fact-level-value { grid-column: 1; }
 .companion-empty { width: 1.2rem; height: 1.2rem; border: 1px dashed var(--panel-border); border-radius: 50%; }
 .summary-table-reveal { grid-column: 2 / -1; min-width: 0; }

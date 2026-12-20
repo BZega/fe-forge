@@ -1,5 +1,5 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BranchMode, ExamDialogComponent } from '../exam-dialog/exam-dialog.component';
 import { PickerDialogComponent, PickerGroup } from '../picker-dialog/picker-dialog.component';
@@ -7,10 +7,10 @@ import { classUnlockLevel, snapRank } from '../class-plan/class-plan.component';
 import { PlanStep } from '../class-plan/class-plan.component';
 import { ProjectionDialogComponent } from '../projection-dialog/projection-dialog.component';
 import { ProjectionActual } from '../projection-start-dialog/projection-start-dialog.component';
-import { BASE_MOVE, buildFromStrength, classLevelGate, levelUpGrowth, RecruitmentChapter } from '../models/recruitment.models';
-import { Battalion, BATTALION_TYPE_ORDER, CLASS_LEVEL_CONFIGS, MAX_BASE_STATS } from '../models/growth.models';
+import { BASE_MOVE, buildFromStrength, classLevelGate, levelUpGrowth, RecruitmentChapter, SIGNATURE_MOUNTS } from '../models/recruitment.models';
+import { Battalion, BATTALION_TYPE_ORDER, CLASS_LEVEL_CONFIGS, MAX_BASE_STATS, meetsSkillRank } from '../models/growth.models';
 import { isMountedClass } from '../models/bonuses';
-import { AbilityBonusStatKey, abilitiesFor, abilityBoosts, baseStatsOf, bondLevelOf, characterKey, ClassAbility, classLabel, CLASS_RANK_ORDER, ClassRank, DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, isEquippedMount, MAX_EQUIPPED_ABILITIES, Mount, MountBondLevel, mountBonusAt, mountGrowthAt, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillRank, SkillRanks, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, sumGrowth, toGrowth, Unit, UnitClass, WeaponKey, ZERO_GROWTH } from '../models/growth.models';
+import { AbilityBonusStatKey, abilitiesFor, abilityBoosts, baseStatsOf, bondLevelOf, characterKey, ClassAbility, classLabel, CLASS_RANK_ORDER, ClassRank, DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, isEquippedMount, MAX_EQUIPPED_ABILITIES, Mount, MountBondLevel, mountBonusAt, mountGrowthAt, SKILL_KEYS, SKILL_LABELS, SKILL_RANKS, SkillKey, SkillRank, SkillRanks, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, sumGrowth, toGrowth, Unit, UnitClass, WeaponKey, ZERO_GROWTH } from '../models/growth.models';
 import { abilitiesAt, abilityAt, abilityLock, blazeBonusOf, MAX_EXTRA_BONUS, personalBonusesAt, statAbilityPickerGroups, usesWeapon } from '../models/bonuses';
 import { estimateRoll, MAX_UNRELIABLE_GAINS, MIN_READINGS_TO_FILL, RollBounds, rollBounds, RollEstimate, RollObservation, UNKNOWN_ROLL } from '../models/seed-roll';
 import { CURRENT_SAVE_VERSION, migrateSave, newSaveId, SeedSave } from '../models/seed-save';
@@ -24,16 +24,17 @@ import { GrowthDataService } from '../services/growth-data.service';
 import { SeedSaveStorageService } from '../services/seed-save-storage.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
 import { SpoilerService } from '../services/spoiler.service';
-import { ALWAYS_AVAILABLE_CLASS, availableClassIds, effectiveClassId, ExamDraft, InlineExam, MAX_LEVEL, MIN_LEVEL, rowSwitchesTo, SeedComparator, SeedMapperStateService, SeedMarkUpdate, SeedRow, SeedSection, switchesClass } from '../services/seed-mapper-state.service';
+import { ALWAYS_AVAILABLE_CLASS, availableClassIds, canSelectRecruitment, effectiveClassId, ExamDraft, InlineExam, MAX_LEVEL, MIN_LEVEL, rowSwitchesTo, SeedComparator, SeedMapperStateService, SeedMarkUpdate, SeedRow, SeedSection, switchesClass } from '../services/seed-mapper-state.service';
 import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.component';
 import { BattalionDialogComponent } from '../battalion-dialog/battalion-dialog.component';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { DeleteSavesDialogComponent } from '../delete-saves-dialog/delete-saves-dialog.component';
-import { EquipmentSlot, equippedItems, equipmentSlot, equipmentWeapon, isAttackMagic, itemBonusDescription, itemBoosts, Item, ITEMS, MAX_INVENTORY_ITEMS } from '../models/equipment';
+import { EquipmentSlot, equippedItems, equipmentSlot, equipmentWeapon, isAttackMagic, isUniversalSpell, itemBonusDescription, itemBoosts, Item, ITEMS, MAX_INVENTORY_ITEMS } from '../models/equipment';
 import { abilityIconUrl, battalionIconUrl, blazeIconUrl, bloodmarkIconUrl, classIcons, equipmentIconUrl, mountIconUrl, portraitUrl, skillIconUrl } from '../icon-links';
-import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classAbilitiesFor, combatArtLimit, itemRankRequirement, itemSkill, learnedMagic, learnedOptions, skillEntryAvailable } from '../models/battle-loadout';
+import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classAbilitiesFor, combatArtLimit, itemRankRequirement, itemSkill, LearnedMagic, learnedMagic, learnedOptions, skillEntryAvailable } from '../models/battle-loadout';
 import { RecruitmentDataService } from '../services/recruitment-data.service';
 import { AbilityCardComponent, AbilityCardEntry } from '../ability-card/ability-card.component';
+import { ItemCardComponent } from '../item-card/item-card.component';
 import { MountDialogComponent } from '../mount-dialog/mount-dialog.component';
 import { SkillGridComponent } from '../skill-grid/skill-grid.component';
 import combatArtData from '../data/combat-arts.json';
@@ -182,6 +183,13 @@ const SHEET_PAGES = [
 ] as const;
 export type MapperSheetPage = (typeof SHEET_PAGES)[number]['key'];
 
+export interface AbilityPoolEntry {
+  name: string;
+  description: string;
+  kind: 'skill' | 'mastery' | 'character';
+  locked?: string;
+}
+
 export interface MapperSheetStat {
   key: string;
   label: string;
@@ -210,6 +218,7 @@ const NO_ROLLS: RollEstimate[] = STAT_KEYS.map(() => estimateRoll([]));
     ExamDialogComponent,
     EquipmentDialogComponent,
     AbilityCardComponent,
+    ItemCardComponent,
     MountDialogComponent,
     SkillGridComponent,
     HelpDialogComponent,
@@ -227,8 +236,9 @@ const NO_ROLLS: RollEstimate[] = STAT_KEYS.map(() => estimateRoll([]));
   styleUrls: ['../styles/character-sheet.scss', '../styles/game-sheet.scss', './seed-mapper-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[style.--mapper-header-height]': '(betaView() && !sheetExpanded() ? headerHeight() : keyboardAdjusting() ? 0 : stickyHeaderHeight()) + "px"',
-    '[style.--mapper-legacy-header-height]': '(betaView() && sheetExpanded() ? keyboardAdjusting() ? 0 : stickyHeaderHeight() : headerHeight()) + "px"',
+    '[style.--mapper-header-height]': '(betaView() && !sheetExpanded() ? headerHeight() - identityOffset() : keyboardAdjusting() || !stickyHeaderHeight() ? 0 : stickyHeaderHeight() - identityOffset()) + "px"',
+    '[style.--mapper-legacy-header-height]': '(betaView() && sheetExpanded() ? keyboardAdjusting() || !stickyHeaderHeight() ? 0 : stickyHeaderHeight() - identityOffset() : headerHeight() - identityOffset()) + "px"',
+    '[style.--mapper-identity-offset]': 'identityOffset() + "px"',
     '[class.beta-view]': 'betaView()',
     '[class.keyboard-adjusting]': 'betaView() && keyboardAdjusting()',
     '(dropdownkeyboardwillopen)': 'onDropdownKeyboardWillOpen($event)',
@@ -250,6 +260,7 @@ export class SeedMapperPageComponent {
   readonly status = signal<string | null>(null);
   readonly statKeys = STAT_KEYS;
   readonly sheetGrowthStatKeys: readonly StatKey[] = ['hp', ...SHEET_STAT_KEYS];
+  readonly classLabel = classLabel;
   readonly summaryShowsGrowth = signal(false);
   readonly sheetExpanded = signal(false);
   readonly sheetPage = signal<MapperSheetPage>('stats');
@@ -279,6 +290,9 @@ export class SeedMapperPageComponent {
   readonly stickyVisible = signal(false);
   readonly stickyProgress = signal(0);
   readonly stickyHeaderHeight = signal(0);
+  readonly timelineElement = viewChild<ElementRef<HTMLElement>>('timelineElement');
+  readonly timelineTableOnly = signal(false);
+  readonly identityOffset = signal(0);
   readonly boosterEditor = signal<{ sectionId: number; entries: BoosterEntry[]; inherited: BoosterCounts } | null>(null);
   readonly boosterEditorError = signal<string | null>(null);
 
@@ -310,12 +324,13 @@ export class SeedMapperPageComponent {
   }
   readonly helpText = [
     'Enter the unit’s stats and change the starting level if it is not 1. Mark which stats rose on each level up.',
+    'For a new, unstarted map, Recruitment selection fills the starting class, level, stats, skill ranks, abilities, combat arts, and supported equipment from a character’s route and chapter. Unsupported items are omitted.',
     'Add levels opens a draft for the selected timeline, with one level ready to mark. Choose a count to enter a batch up to Lv 99, then confirm. Cancel leaves the timeline unchanged.',
     'The main actions and Timeline controls stay visible while scrolling. Add levels and Exam / Reclass apply to the selected timeline; Current follows the latest branch.',
     'Starting stats exclude mount bonuses. Each timeline adds its mount’s bonus at the selected bond level.',
     'Stat boosters adds permanent base stats at the selected mapped level, after its level up, or before the timeline starts. Enter starting stats before these recorded boosters. Each item has a timeline-wide use limit; branches inherit uses before the fork and track the remaining allowance independently.',
     'Use Classes to choose classes the unit already has available; Noble/Commoner is always available. Use Abilities to equip up to five stat-boosting abilities for each section.',
-    'Use Inventory to equip one weapon or magic and one each of Shield, Mask, Staff, Outfit, Headpiece, and Accessory. Up to six items fit in inventory; equipped attack magic does not use a slot. Item stat bonuses share the +10 non-class bonus limit with mounts and abilities; they do not change level-up growth.',
+    'Use Inventory to carry up to six items, including multiple weapons, and equip one weapon or attack magic and one each of Shield, Mask, Staff, Outfit, Headpiece, and Accessory. On the expanded sheet, select a carried item to equip or unequip it. Attack magic does not use an inventory slot. Item stat bonuses share the +10 non-class bonus limit with mounts and abilities; they do not change level-up growth.',
     'In BETA, Expand opens the character sheet. On mobile, the character card stays visible and reveals the compact summary as you scroll; scroll back up or use Expand to return to the sheet. Edit Skill Lv ranks from E through S+ to unlock the unit’s eligible equipment, abilities, combat arts, and magic. Ranks and sheet loadout changes apply to the entire mapped character and are saved with the map. Lowering a rank retains selections but disables bonuses from ineligible items and abilities.',
     'Use the Timeline selector to focus a branch, or Current to follow the latest branch. A marked stat may fill automatically when the same roll raised another stat with an equal or lower growth rate, once a level up on that roll raised 3 or more stats.',
     'Press + beside a level to branch off with an exam in place of that level up, or choose Exam / Reclass to continue the seed with an exam row and a new level. Passing an exam raises stats below the new class floor; the added points appear on the exam line and the pass chance is available in Seed RNG.',
@@ -372,6 +387,29 @@ export class SeedMapperPageComponent {
   }
 
   readonly units = computed(() => this.api.pickableUnits(this.spoilers.filter(this.allUnits())));
+  readonly canSelectRecruitment = computed(() => !this.loadedSave() && canSelectRecruitment(this.seedMap()));
+  readonly setupSource = linkedSignal<boolean, 'manual' | 'recruitment'>({
+    source: this.canSelectRecruitment,
+    computation: (allowed, previous) => allowed ? previous?.value ?? 'manual' : 'manual',
+  });
+  readonly recruitmentUnits = computed(() =>
+    this.units().filter((unit) => this.recruitmentData.routesWithChapters(unit.name).length > 0),
+  );
+  readonly recruitmentUnitId = signal<number | null>(null);
+  readonly recruitmentUnit = computed(() =>
+    this.recruitmentUnits().find((unit) => unit.id === this.recruitmentUnitId()) ?? null,
+  );
+  readonly recruitmentRoutes = computed(() => {
+    const unit = this.recruitmentUnit();
+    return unit ? this.recruitmentData.routesWithChapters(unit.name) : [];
+  });
+  readonly recruitmentRouteKey = signal<string | null>(null);
+  readonly recruitmentRoute = computed(() =>
+    this.recruitmentRoutes().find((route) => route.key === this.recruitmentRouteKey()) ?? null,
+  );
+  readonly recruitmentChapterNumber = signal<number | null>(null);
+  readonly recruitmentNotice = signal('');
+  private readonly allMounts = toSignal(this.api.getMounts(), { initialValue: [] as Mount[] });
 
   readonly classGroups = computed<SelectItemGroup[]>(() =>
     this.groupClasses(this.visibleClasses()),
@@ -542,6 +580,50 @@ export class SeedMapperPageComponent {
         observer.disconnect();
         scroller.removeEventListener('scroll', schedule);
         mobile.removeEventListener('change', schedule);
+        window.removeEventListener('resize', schedule);
+        if (frame) cancelAnimationFrame(frame);
+      });
+    });
+    afterRenderEffect((onCleanup) => {
+      const timeline = this.timelineElement()?.nativeElement;
+      const summary = (this.sheetExpanded() ? this.stickySummary()?.nativeElement : this.header()?.nativeElement)
+        ?.querySelector<HTMLElement>('.mapper-summary');
+      const identity = summary?.querySelector<HTMLElement>('.summary-identity-column');
+      const seeds = timeline?.closest<HTMLElement>('.seeds');
+      const main = timeline?.closest<HTMLElement>('main');
+      if (!this.betaView() || !timeline || !summary || !identity || !seeds || !main) {
+        this.timelineTableOnly.set(false);
+        this.identityOffset.set(0);
+        return;
+      }
+
+      const stacked = matchMedia('(max-width: 900px)');
+      let frame = 0;
+      const update = () => {
+        frame = 0;
+        const scroller = getComputedStyle(seeds).overflowY === 'visible' ? main : seeds;
+        const gap = parseFloat(getComputedStyle(summary).rowGap) || 0;
+        const distance = identity.getBoundingClientRect().height + gap;
+        const overlap = scroller.getBoundingClientRect().top + summary.getBoundingClientRect().height - timeline.getBoundingClientRect().top;
+        const progress = stacked.matches && distance > 0 ? Math.min(1, Math.max(0, overlap / (distance * 2))) : 0;
+        this.timelineTableOnly.set(progress === 1);
+        this.identityOffset.set(distance * progress);
+      };
+      const schedule = () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      };
+      const observer = new ResizeObserver(schedule);
+      [timeline, summary, identity, seeds, main].forEach((element) => observer.observe(element));
+      main.addEventListener('scroll', schedule, { passive: true });
+      seeds.addEventListener('scroll', schedule, { passive: true });
+      stacked.addEventListener('change', schedule);
+      window.addEventListener('resize', schedule);
+      schedule();
+      onCleanup(() => {
+        observer.disconnect();
+        main.removeEventListener('scroll', schedule);
+        seeds.removeEventListener('scroll', schedule);
+        stacked.removeEventListener('change', schedule);
         window.removeEventListener('resize', schedule);
         if (frame) cancelAnimationFrame(frame);
       });
@@ -717,8 +799,24 @@ export class SeedMapperPageComponent {
     return this.seedMap().loadout?.equipment ?? view.section.equipment ?? [];
   }
 
+  inventoryNames(section: SeedSection): readonly string[] {
+    return this.seedMap().loadout?.inventory ?? (this.seedMap().loadout?.equipment ?? section.equipment ?? [])
+      .filter((name) => {
+        const item = ITEMS.find((candidate) => candidate.Name === name);
+        return item && !isAttackMagic(item);
+      });
+  }
+
   abilityNames(view: SectionView): readonly string[] {
     return this.seedMap().loadout?.abilities ?? view.section.abilities;
+  }
+
+  spellNames(): readonly string[] {
+    return this.seedMap().loadout?.spells ?? [];
+  }
+
+  inventoryPickerNames(section: SeedSection): string[] {
+    return [...this.inventoryNames(section), ...this.spellNames()];
   }
 
   currentClass(view: SectionView): UnitClass | null {
@@ -732,7 +830,10 @@ export class SeedMapperPageComponent {
   }
 
   sheetEquipment(view: SectionView): Item[] {
-    return equippedItems(this.equipmentNames(view));
+    return this.inventoryNames(view.section).flatMap((name) => {
+      const item = ITEMS.find((candidate) => candidate.Name === name);
+      return item ? [item] : [];
+    });
   }
 
   sheetInventorySlots(view: SectionView): number[] {
@@ -767,7 +868,7 @@ export class SeedMapperPageComponent {
     const ranks = this.skillRanks();
     const requirement = itemRankRequirement(item, ranks);
     if (requirement) return requirement;
-    if (['Black Magic', 'White Magic'].includes(item.WeaponType) &&
+    if (['Black Magic', 'White Magic'].includes(item.WeaponType) && !this.spellNames().includes(item.Name) &&
       !learnedMagic(this.unitName(), level, unitClass, ranks)
         .some((spell) => spell.name === item.Name && spell.attack && spell.usable)) {
       return 'This unit has not learned this attack magic at its current skill rank and level.';
@@ -946,12 +1047,40 @@ export class SeedMapperPageComponent {
 
   readonly equipmentSectionId = signal<number | null>(null);
   readonly equipmentSection = computed(() => this.seedMap().sections.find((section) => section.id === this.equipmentSectionId()) ?? null);
+  readonly allEquipment = ITEMS;
+  readonly inventoryItems = ITEMS.filter((item) =>
+    !['Black Magic', 'White Magic'].includes(item.WeaponType) || isUniversalSpell(item));
+  readonly manageInventory = computed(() => this.betaView() || this.seedMap().loadout?.inventory !== undefined);
 
   onEquipmentConfirmed(names: string[]): void {
     const section = this.equipmentSection();
     if (section) {
-      if (this.betaView()) this.state.setCharacterLoadout(section.id, { equipment: names });
-      else this.state.setEquipment(section.id, names);
+      if (this.manageInventory()) {
+        const spells = names.filter((name) => isUniversalSpell(name));
+        const carried = names.filter((name) => !isUniversalSpell(name));
+        if (carried.length > MAX_INVENTORY_ITEMS || new Set(names).size !== names.length
+          || names.some((name) => !this.inventoryItems.some((item) => item.Name === name))) {
+          throw new Error('Invalid inventory selection.');
+        }
+        const previous = new Set([...this.inventoryNames(section), ...this.spellNames()]);
+        const previouslyEquipped = equippedItems(this.seedMap().loadout?.equipment ?? section.equipment);
+        const kept = (item: Item) => (isAttackMagic(item) && !isUniversalSpell(item)) || names.includes(item.Name);
+        const vacated = new Set(previouslyEquipped.filter((item) => !kept(item)).map(equipmentSlot));
+        const equipment = previouslyEquipped.filter(kept);
+        const slots = new Set(equipment.map(equipmentSlot));
+        const view = this.sectionViews().find((candidate) => candidate.section.id === section.id);
+        const usable = (item: Item) => !view || this.equipmentLock(item, this.currentClass(view), this.endLevelOf(view)) === null;
+        for (const name of names) {
+          const item = this.inventoryItems.find((candidate) => candidate.Name === name);
+          if (item && usable(item) && (!previous.has(name) || vacated.has(equipmentSlot(item))) && !slots.has(equipmentSlot(item))) {
+            equipment.push(item);
+            slots.add(equipmentSlot(item));
+          }
+        }
+        this.state.setCharacterLoadout(section.id, { inventory: carried, spells, equipment: equipment.map((item) => item.Name) });
+      } else {
+        this.state.setEquipment(section.id, names);
+      }
     }
     this.equipmentSectionId.set(null);
   }
@@ -1004,17 +1133,20 @@ export class SeedMapperPageComponent {
     const view = this.focusedTimeline();
     return view ? this.availableClasses(view) : [];
   });
-  readonly sheetAbilities = computed(() => {
-    const view = this.focusedTimeline();
-    return view ? learnedOptions(this.unitName(), this.endLevelOf(view), this.sheetClasses(), 'abilities', this.skillRanks()) : [];
-  });
   readonly sheetArts = computed(() => {
     const view = this.focusedTimeline();
     return view ? learnedOptions(this.unitName(), this.endLevelOf(view), this.sheetClasses(), 'arts', this.skillRanks()) : [];
   });
   readonly sheetMagic = computed(() => {
     const view = this.focusedTimeline();
-    return view ? learnedMagic(this.unitName(), this.endLevelOf(view), this.currentClass(view), this.skillRanks()) : [];
+    if (!view) return [];
+    const learned = learnedMagic(this.unitName(), this.endLevelOf(view), this.currentClass(view), this.skillRanks());
+    const known = this.spellNames().flatMap((name): LearnedMagic[] => {
+      const item = ITEMS.find((candidate) => candidate.Name === name);
+      return item && !learned.some((spell) => spell.name === name)
+        ? [{ name, description: item.Description, item, attack: true, usable: true }] : [];
+    });
+    return [...learned, ...known].sort((first, second) => first.name.localeCompare(second.name));
   });
   readonly sheetPickerGroups = computed<PickerGroup[]>(() => {
     const view = this.focusedTimeline();
@@ -1026,27 +1158,47 @@ export class SeedMapperPageComponent {
           locked: 'Requires a higher skill rank or level.' }));
       return [{ label: 'Combat Arts', items: arts }, { label: 'Unavailable selections', items: unavailable }];
     }
-    const statGroups = statAbilityPickerGroups(this.unitAbilities().filter((ability) =>
-      this.missingClassesFor(ability, view.section.id).length === 0
-        && this.skillAbilityAvailable(ability.name, this.endLevelOf(view))), this.endLevelOf(view));
-    const known = new Set(statGroups.flatMap((group) => group.items.map((item) => item.id)));
-    const others = this.sheetAbilities().filter((ability) => !known.has(ability.name)).map((ability) => ({
-      id: ability.name, name: ability.name, description: ability.description,
-    }));
-    const listed = new Set([...known, ...others.map((item) => item.id)]);
-    const unavailable = this.abilityNames(view).filter((name) => !listed.has(name))
-      .map((name) => ({ id: name, name, description: 'Not available at the current skill rank, level, or class.',
-        locked: 'Requires a higher skill rank, level, or available class.' }));
-    return [...statGroups, { label: 'Other abilities', items: others }, { label: 'Unavailable selections', items: unavailable }];
+    const pool = this.abilityPool(view.section);
+    const items = (kind: AbilityPoolEntry['kind']) => [...pool.values()].filter((entry) => entry.kind === kind)
+      .map((entry) => ({ id: entry.name, name: entry.name, description: entry.description, locked: entry.locked }));
+    const unavailable = this.abilityNames(view).filter((name) => !pool.has(name))
+      .map((name) => ({ id: name, name, description: 'This character cannot learn this ability.',
+        locked: 'Not in this character\'s skill tree, character abilities, or mastered classes.' }));
+    return [
+      { label: 'Skill abilities', items: items('skill') },
+      { label: 'Class masteries', items: items('mastery') },
+      { label: 'Character abilities', items: items('character') },
+      { label: 'Unavailable selections', items: unavailable },
+    ];
   });
   readonly sheetPickerSelected = computed(() => {
     const view = this.focusedTimeline();
     if (!view) return [];
-    return this.sheetPicker() === 'arts' ? this.seedMap().loadout?.combatArts ?? [] : this.abilityNames(view).map((name) => {
-      const ability = this.unitAbilities().find((candidate) => candidate.name === name);
-      return ability ? familyOf(ability) : name;
-    });
+    return this.sheetPicker() === 'arts' ? this.seedMap().loadout?.combatArts ?? [] : [...this.abilityNames(view)];
   });
+
+  // Abilities the expanded sheet may equip regardless of level: the character's skill-tree abilities (locked until
+  // the skill rank is reached), their character abilities, and the masteries of classes they started in or passed.
+  abilityPool(section: SeedSection): Map<string, AbilityPoolEntry> {
+    const map = this.seedMap();
+    const classIds = availableClassIds(map, section, []);
+    const start = map.sections[0]?.classId;
+    if (start != null) classIds.add(start);
+    const ranks = this.skillRanks();
+    const pool = new Map<string, AbilityPoolEntry>();
+    for (const option of learnedOptions(this.unitName(), Infinity, this.classes().filter((unitClass) => classIds.has(unitClass.id)), 'abilities')) {
+      const { skill, rank } = option;
+      pool.set(option.name, { name: option.name, description: option.description, kind: skill ? 'skill' : 'mastery',
+        ...(skill && rank && !meetsSkillRank(ranks[skill] ?? 'E', rank)
+          ? { locked: `Requires ${SKILL_LABELS[skill]} rank ${rank}.` } : {}) });
+    }
+    for (const ability of this.unitAbilities()) {
+      if (ability.characters && !ability.upgradeOf && !pool.has(ability.name)) {
+        pool.set(ability.name, { name: ability.name, description: ability.description, kind: 'character' });
+      }
+    }
+    return pool;
+  }
 
   confirmSheetPicker(names: string[]): void {
     const view = this.focusedTimeline();
@@ -1060,13 +1212,29 @@ export class SeedMapperPageComponent {
     return equipmentIconUrl(item, true) ?? (skill ? skillIconUrl(skill) : null);
   }
 
-  equipSheetMagic(view: SectionView, item: Item): void {
-    if (this.itemLock(item)) return;
+  toggleSheetMagic(view: SectionView, item: Item): void {
+    const equipped = this.sheetWeapon(view)?.Name === item.Name;
+    if (!equipped && this.itemLock(item)) return;
     const equipment = this.equipmentNames(view).filter((name) => {
       const current = ITEMS.find((entry) => entry.Name === name);
       return current && equipmentSlot(current) !== 'Weapon';
     });
-    this.state.setCharacterLoadout(view.section.id, { equipment: [...equipment, item.Name] });
+    this.state.setCharacterLoadout(view.section.id, {
+      inventory: [...this.inventoryNames(view.section)],
+      equipment: equipped ? equipment : [...equipment, item.Name],
+    });
+  }
+
+  selectSheetItem(view: SectionView, item: Item): void {
+    const equipped = this.equipmentNames(view).includes(item.Name);
+    if (!equipped && this.itemLock(item)) return;
+    const equipment = equippedItems(this.equipmentNames(view))
+      .filter((current) => equipmentSlot(current) !== equipmentSlot(item))
+      .map((current) => current.Name);
+    this.state.setCharacterLoadout(view.section.id, {
+      inventory: [...this.inventoryNames(view.section)],
+      equipment: equipped ? equipment : [...equipment, item.Name],
+    });
   }
 
   sheetStats(view: SectionView): { combat: MapperSheetStat[]; rating: MapperSheetStat; basic: MapperSheetStat[] } | null {
@@ -1142,7 +1310,7 @@ export class SeedMapperPageComponent {
   }
 
   sheetWeapon(view: SectionView): Item | null {
-    return this.sheetEquipment(view).find((item) => equipmentSlot(item) === 'Weapon') ?? null;
+    return equippedItems(this.equipmentNames(view)).find((item) => equipmentSlot(item) === 'Weapon') ?? null;
   }
 
   sheetItems(view: SectionView): (Item | null)[] {
@@ -1159,9 +1327,10 @@ export class SeedMapperPageComponent {
   }
 
   sheetAbilityDescription(name: string): string {
+    const view = this.focusedTimeline();
     return this.unitAbilities().find((ability) => ability.name === name)?.description
-      ?? this.sheetAbilities().find((ability) => ability.name === name)?.description
-      ?? 'Not available at the current skill rank, level, or class.';
+      ?? (view ? this.abilityPool(view.section).get(name)?.description : undefined)
+      ?? 'This character cannot learn this ability.';
   }
 
   sheetCombatArtSlots(view: SectionView): (AbilityCardEntry | null)[] {
@@ -1908,13 +2077,16 @@ export class SeedMapperPageComponent {
 
   private equippedAbilitiesOf(names: readonly string[], sectionId: number): StatBoostAbility[] {
     const byFamily = new Map<string, StatBoostAbility>();
+    const section = this.seedMap().sections.find((candidate) => candidate.id === sectionId);
+    const pool = this.seedMap().loadout && section ? this.abilityPool(section) : null;
+    const allowed = (name: string) => !!pool?.has(name) && !pool.get(name)!.locked;
 
     for (const name of names) {
       const ability = this.unitAbilities().find((candidate) => candidate.name === name);
 
-      if (ability && this.missingClassesFor(ability, sectionId).length === 0
-        && (!(this.seedMap().loadout || this.seedMap().skillRanks)
-          || this.skillAbilityAvailable(ability.name, Infinity))) {
+      if (ability && (pool ? allowed(familyOf(ability)) || allowed(ability.name)
+        : this.missingClassesFor(ability, sectionId).length === 0
+          && (!this.seedMap().skillRanks || this.skillAbilityAvailable(ability.name, Infinity)))) {
         byFamily.delete(familyOf(ability));
         byFamily.set(familyOf(ability), ability);
       }
@@ -1987,6 +2159,108 @@ export class SeedMapperPageComponent {
     if (!saved || saved.select !== select) return;
 
     saved.scroller.scrollTo({ top: saved.top, behavior: 'auto' });
+  }
+
+  setSetupSource(source: 'manual' | 'recruitment'): void {
+    if (source === 'recruitment' && !this.canSelectRecruitment()) return;
+    this.setupSource.set(source);
+    if (source === 'recruitment') {
+      this.recruitmentUnitId.set(null);
+      this.recruitmentRouteKey.set(null);
+      this.recruitmentChapterNumber.set(null);
+      this.recruitmentNotice.set('');
+    }
+  }
+
+  selectRecruitmentUnit(id: number | null): void {
+    if (!this.canSelectRecruitment()) return;
+    this.recruitmentUnitId.set(id);
+    const route = this.recruitmentRoutes()[0] ?? null;
+    this.recruitmentRouteKey.set(route?.key ?? null);
+    this.recruitmentChapterNumber.set(route?.chapters[0]?.chapter ?? null);
+    this.applyRecruitment();
+  }
+
+  selectRecruitmentRoute(key: string): void {
+    if (!this.canSelectRecruitment()) return;
+    this.recruitmentRouteKey.set(key);
+    this.recruitmentChapterNumber.set(this.recruitmentRoute()?.chapters[0]?.chapter ?? null);
+    this.applyRecruitment();
+  }
+
+  selectRecruitmentChapter(chapter: number): void {
+    if (!this.canSelectRecruitment()) return;
+    this.recruitmentChapterNumber.set(chapter);
+    this.applyRecruitment();
+  }
+
+  private applyRecruitment(): void {
+    const unit = this.recruitmentUnit();
+    const chapter = this.recruitmentRoute()?.chapters.find((entry) => entry.chapter === this.recruitmentChapterNumber());
+    if (!unit || !chapter) {
+      this.recruitmentNotice.set('Select a character, route, and chapter with recruitment data.');
+      return;
+    }
+    const unitClass = this.classes().find((candidate) => candidate.name === chapter.className);
+    if (!unitClass || !this.api.canUseClass(unit, unitClass) || chapter.level < MIN_LEVEL || chapter.level >= MAX_LEVEL) {
+      this.recruitmentNotice.set(`Cannot apply the recruitment class or level for ${unit.name} in this chapter.`);
+      return;
+    }
+
+    const skillRanks: SkillRanks = {};
+    for (const skill of SKILL_KEYS) {
+      const rank = SKILL_RANKS.find((candidate) => candidate === chapter.skillRanks[skill]);
+      if (rank) skillRanks[skill] = rank;
+    }
+    const inventory: string[] = [];
+    const spells: string[] = [];
+    for (const group of chapter.inventory.filter((entry) => entry.label === 'Weapons' || entry.label === 'Items')) {
+      for (const entry of group.entries) {
+        const item = ITEMS.find((candidate) => candidate.Name.toLowerCase() === entry.name.toLowerCase());
+        if (item && isUniversalSpell(item)) {
+          if (!spells.includes(item.Name)) spells.push(item.Name);
+          continue;
+        }
+        if (!item || inventory.includes(item.Name) || inventory.length >= MAX_INVENTORY_ITEMS) continue;
+        inventory.push(item.Name);
+      }
+    }
+    const equipment: string[] = [];
+    const slots = new Set<EquipmentSlot>();
+    for (const name of inventory) {
+      const item = ITEMS.find((candidate) => candidate.Name === name)!;
+      const slot = equipmentSlot(item);
+      if (!slots.has(slot) && canEquipItem(item, unitClass, skillRanks)) {
+        slots.add(slot);
+        equipment.push(name);
+      }
+    }
+    const abilities = chapter.equippedAbilities.map((ability) => ability.name);
+    const arts = chapter.inventory.find((group) => group.label === 'Combat Arts')?.entries.map((entry) => entry.name) ?? [];
+    this.state.setRecruitmentStart({
+      unitId: unit.id,
+      classId: unitClass.id,
+      level: chapter.level,
+      stats: chapter.stats,
+      skillRanks,
+      loadout: {
+        equipment,
+        inventory,
+        ...(spells.length ? { spells } : {}),
+        abilities: abilities.slice(0, MAX_EQUIPPED_ABILITIES),
+        combatArts: arts.slice(0, combatArtLimit(unitClass)),
+      },
+    });
+    this.loadMounts(unitClass.id);
+    const signature = SIGNATURE_MOUNTS[unit.name];
+    const mount = signature && this.allMounts().find((candidate) =>
+      candidate.name === signature.mount && candidate.type === this.api.mountTypeOfClass(unitClass.name));
+    if (mount && signature) {
+      const sectionId = this.seedMap().sections[0].id;
+      this.state.setMount(sectionId, mount.id);
+      this.state.setMountLevel(sectionId, signature.bondLevel);
+    }
+    this.recruitmentNotice.set('');
   }
 
   onUnitChange(id: number | null): void {

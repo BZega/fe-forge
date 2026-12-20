@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 
 import { DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, MAX_BASE_STATS, MAX_EQUIPPED_ABILITIES, SKILL_KEYS, SKILL_RANKS, SkillKey, SkillRank, SkillRanks, STAT_KEYS, StatKey, WeaponKey, ZERO_GROWTH } from '../models/growth.models';
-import { CharacterLoadout, EMPTY_STATS, SeedMapSnapshot, StatValues } from '../models/seed-save';
+import { CharacterLoadout, copyLoadout, EMPTY_STATS, SeedMapSnapshot, StatValues } from '../models/seed-save';
 import { GrowthDataService } from './growth-data.service';
 import { equippedItems, equipmentWeapon } from '../models/equipment';
 import { BoosterCounts, boosterError, sumBoosters } from '../models/stat-boosters';
@@ -84,6 +84,15 @@ export interface SeedMap {
   loadout?: CharacterLoadout;
   skillRanks?: SkillRanks;
   sections: SeedSection[];
+}
+
+export function canSelectRecruitment(map: SeedMap): boolean {
+  const section = map.sections[0];
+  const row = section?.rows[0];
+  return map.sections.length === 1 && !!section && !section.exam && section.rows.length === 1 && !!row
+    && !row.exam && row.reclassTo === undefined && !row.mount
+    && STAT_KEYS.every((stat) => row.marks[stat] === 0)
+    && section.comparators.length === 0 && !section.boosters?.length;
 }
 
 export interface ExamDraft {
@@ -244,11 +253,7 @@ export class SeedMapperStateService {
       startStats: { ...map.startStats },
       ...(map.skillRanks ? { skillRanks: { ...map.skillRanks } } : {}),
       availableClassIds: [...map.availableClassIds],
-      ...(map.loadout ? { loadout: {
-        equipment: [...map.loadout.equipment],
-        abilities: [...map.loadout.abilities],
-        combatArts: [...map.loadout.combatArts],
-      } } : {}),
+      ...(map.loadout ? { loadout: copyLoadout(map.loadout) } : {}),
       sections: map.sections.map((section) => {
         const exam = section.exam;
         const parent = exam
@@ -377,11 +382,7 @@ export class SeedMapperStateService {
         ? null : Math.min(MAX_BASE_STATS[stat], snapshot.startStats[stat]!)])) as SeedMap['startStats'],
       availableClassIds: [...snapshot.availableClassIds],
       ...(snapshot.skillRanks ? { skillRanks: { ...snapshot.skillRanks } } : {}),
-      ...(snapshot.loadout ? { loadout: {
-        equipment: [...snapshot.loadout.equipment],
-        abilities: [...snapshot.loadout.abilities],
-        combatArts: [...snapshot.loadout.combatArts],
-      } } : {}),
+      ...(snapshot.loadout ? { loadout: copyLoadout(snapshot.loadout) } : {}),
       sections: foldEndExams(sections),
     };
 
@@ -446,6 +447,41 @@ export class SeedMapperStateService {
       })) : map.sections;
       return { ...map, unitId, availableClassIds, sections };
     });
+  }
+
+  setRecruitmentStart(start: {
+    unitId: number;
+    classId: number;
+    level: number;
+    stats: GrowthRates;
+    skillRanks: SkillRanks;
+    loadout: CharacterLoadout;
+  }): void {
+    const unit = this.api.unitById(start.unitId);
+    if (this.activeSave() || !canSelectRecruitment(this.mapState())
+      || !unit || !this.api.classesForUnit(unit).some((unitClass) => unitClass.id === start.classId)) {
+      throw new Error('Recruitment can only be applied to an unstarted growth map with a valid class.');
+    }
+
+    this.mutate((map) => ({
+      ...map,
+      unitId: start.unitId,
+      statsLevel: start.level,
+      startStats: { ...start.stats },
+      availableClassIds: this.alwaysAvailable.includes(start.classId) ? [] : [start.classId],
+      skillRanks: { ...start.skillRanks },
+      loadout: copyLoadout(start.loadout),
+      sections: map.sections.map((section) => ({
+        ...section,
+        classId: start.classId,
+        mountId: null,
+        mountLevel: DEFAULT_MOUNT_BOND_LEVEL,
+        battalionId: null,
+        equipment: [],
+        abilities: [],
+        weapon: null,
+      })),
+    }));
   }
 
   setStatsLevel(level: number | null): void {
@@ -538,14 +574,20 @@ export class SeedMapperStateService {
   setCharacterLoadout(sectionId: number, change: Partial<CharacterLoadout>): void {
     const section = this.mapState().sections.find((entry) => entry.id === sectionId);
     if (!section) throw new Error('Cannot update the loadout of a missing timeline.');
-    this.mutate((map) => ({
-      ...map,
-      loadout: {
-        equipment: [...(change.equipment ?? map.loadout?.equipment ?? section.equipment ?? [])],
-        abilities: [...(change.abilities ?? map.loadout?.abilities ?? section.abilities)],
-        combatArts: [...(change.combatArts ?? map.loadout?.combatArts ?? [])],
-      },
-    }));
+    this.mutate((map) => {
+      const inventory = change.inventory ?? map.loadout?.inventory;
+      const spells = change.spells ?? map.loadout?.spells;
+      return {
+        ...map,
+        loadout: {
+          equipment: [...(change.equipment ?? map.loadout?.equipment ?? section.equipment ?? [])],
+          ...(inventory ? { inventory: [...inventory] } : {}),
+          ...(spells?.length ? { spells: [...spells] } : {}),
+          abilities: [...(change.abilities ?? map.loadout?.abilities ?? section.abilities)],
+          combatArts: [...(change.combatArts ?? map.loadout?.combatArts ?? [])],
+        },
+      };
+    });
   }
 
   setSkillRank(skill: SkillKey, rank: SkillRank): void {

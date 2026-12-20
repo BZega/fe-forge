@@ -182,6 +182,21 @@ $row-height: 2.25rem;
   white-space: nowrap;
 }
 
+.sheet-detail-chevron {
+  flex: 0 0 0.45rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: 0 0.7rem 0.2rem auto;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+.sheet-detail[open] .sheet-detail-chevron {
+  margin-bottom: -0.2rem;
+  transform: rotate(225deg);
+}
+
 .feature-name {
   min-width: 0;
   overflow-wrap: anywhere;

@@ -30,6 +30,20 @@ describe('EquipmentDialogComponent', () => {
     expect(picker.picked()).toEqual(['Item 3', 'Item 4', 'Item 5', 'Item 6']);
   });
 
+  it('allows multiple weapons and items of the same type in mapper inventory', () => {
+    const { fixture, picker, item } = open();
+    fixture.componentRef.setInput('manageInventory', true);
+    fixture.detectChanges();
+    picker.toggle(item('Item 0'));
+    picker.toggle(item('Item 1'));
+    picker.toggle(item('Item 2'));
+    picker.toggle(item('Item 7'));
+    picker.toggle(item('Item 3'));
+    expect(picker.picked()).toEqual(['Item 0', 'Item 1', 'Item 2', 'Item 7', 'Item 3']);
+    picker.toggle(item('Item 4'));
+    expect(picker.isDisabled(item('Item 5'))).toBeTrue();
+  });
+
   it('allows six carried items plus attack magic, but blocks a weapon until a slot is freed', () => {
     const { fixture, picker, item } = open(
       ['Item 2', 'Item 4', 'Item 5', 'Item 6', 'Item 10', 'Item 11'],

@@ -15,6 +15,7 @@ import { SKILL_KEYS, SKILL_LABELS, SkillKey } from '../models/growth.models';
 export class ItemCardComponent {
   readonly item = input.required<Item>();
   readonly selectable = input(false);
+  readonly toggleOnHeading = input(false);
   readonly selected = input(false);
   readonly disabled = input(false);
   readonly disclosureGroup = input<string | null>(null);
@@ -66,6 +67,13 @@ export class ItemCardComponent {
         .some((value) => typeof value === 'number' || (value.trim() !== '' && value.trim() !== '--'));
   });
   readonly effectiveness = computed(() => effectivenessOf(this.item().EffectiveType, true));
+
+  onHeadingClick(event: Event): void {
+    // Equipping must not open or close the details; only the separate arrow does that.
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.disabled()) this.selectionChange.emit();
+  }
 
   variantLabel(item: Item): string {
     if (item.Name.endsWith(' Charm') && itemBaseName(item.Name) !== item.Name) return 'Charm';

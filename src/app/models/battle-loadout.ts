@@ -3,7 +3,7 @@ import unitSkillData from '../data/unit-skill-abilities.json';
 import combatArts from '../data/combat-arts.json';
 import skillAbilities from '../data/skill-abilities.json';
 import classAbilities from '../data/class-abilities.json';
-import { Item, equippedItems, equipmentSlot, isAttackMagic, ITEMS } from './equipment';
+import { Item, equippedItems, equipmentSlot, isAttackMagic, isUniversalSpell, ITEMS } from './equipment';
 import { capBaseStats, characterKey, ClassAbility, GrowthRates, meetsSkillRank, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillRanks, UnitClass } from './growth.models';
 
 export interface LearnedEntry { name: string; rank: string | null; unlockLevel: number | null }
@@ -125,7 +125,7 @@ export function itemRankRequirement(item: Item, ranks: SkillRanks): string | nul
 
 export function canEquipItem(item: Item, unitClass: UnitClass | null, ranks?: SkillRanks): boolean {
   if (ranks && itemRankRequirement(item, ranks)) return false;
-  if (equipmentSlot(item) !== 'Weapon') return true;
+  if (equipmentSlot(item) !== 'Weapon' || isUniversalSpell(item)) return true;
   const skill = itemSkill(item);
   return !!skill && !!unitClass?.skills[skill];
 }

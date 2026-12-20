@@ -19,6 +19,24 @@
   min-height: 30rem;
 }
 
+.sheet-tab-panels {
+  display: grid;
+}
+
+.sheet-tab-panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.sheet-tab-panel--hidden {
+  visibility: hidden;
+}
+
+.inventory-column .sheet-tab-panel > .sheet-heading:first-child,
+.ability-column .sheet-tab-panel > .sheet-heading:first-child {
+  margin-top: 0;
+}
+
 .mapper-character-sheet .sheet-heading .heading-action {
   margin: 0 0 0 auto;
 }
@@ -87,6 +105,12 @@
   position: relative;
   top: auto;
   z-index: auto;
+}
+
+@media (max-width: 900px) {
+  :host(.beta-view) .page-header:not(.page-header--expanded) {
+    top: calc(-1 * var(--mapper-identity-offset, 0px));
+  }
 }
 
 .mobile-sticky-summary {
@@ -173,6 +197,7 @@
 .seed-header {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 0.9rem;
 
@@ -180,6 +205,39 @@
     height: 1.9rem;
     padding-top: 0;
     padding-bottom: 0;
+  }
+
+  .setup-mode {
+    display: inline-flex;
+    gap: 0.25rem;
+
+    .active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+
+  .setup-select {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+
+    select {
+      max-width: 100%;
+      min-height: 1.9rem;
+      padding: 0 0.5rem;
+      border: 1px solid var(--panel-border);
+      border-radius: 4px;
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+    }
+  }
+
+  .setup-notice {
+    margin: 0 0 0.9rem;
+    font-size: 0.8rem;
   }
 
   .icon--danger {
@@ -532,6 +590,10 @@
       top: 0;
       right: 0;
       left: 0;
+      transform: translateY(calc(-1 * var(--mapper-identity-offset, 0px)));
+      // Opaque backdrop so the scrolled content never shows around the card's rounded corners.
+      background: var(--page-gradient), var(--bg);
+      background-attachment: fixed;
     }
 
     &--visible {
@@ -554,6 +616,10 @@
     margin-inline: -3px;
     padding-inline: 3px;
     transition: top 180ms ease;
+  }
+
+  :host(.beta-view:not(.keyboard-adjusting)) .page-header:not(.page-header--expanded) {
+    transition: none;
   }
 
   :host(.keyboard-adjusting) .page-header:not(.page-header--expanded) {

@@ -3,7 +3,8 @@
 <section class="mapper-summary" [class.mapper-summary--sticky]="stickyReveal() !== null"
   [style.--summary-reveal]="stickyReveal()" aria-label="Selected timeline summary">
   <!-- Same identity block, column width, and breakpoints as the expanded character sheet. -->
-  <div class="summary-identity-column">
+  <div class="summary-identity-column" [class.summary-identity-column--hidden]="tableOnly()"
+    [attr.inert]="tableOnly() ? '' : null" [attr.aria-hidden]="tableOnly() ? 'true' : null">
     <div class="identity-block mapper-identity summary-identity" role="group" [attr.aria-label]="profile.unitName ?? 'Unit'">
       <div class="identity-facts">
         <div class="identity-class">

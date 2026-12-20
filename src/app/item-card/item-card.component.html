@@ -1,5 +1,5 @@
 @let item = this.item();
-<div class="picker-item" [class.picker-item--static]="alwaysExpanded()" [class.picker-item--disabled]="disabled()" [class.picker-item--on]="selected()">
+<div class="picker-item" [class.picker-item--static]="alwaysExpanded()" [class.picker-item--disabled]="disabled()" [class.picker-item--on]="selected() && selectable()">
   @if (selectable()) {
     <input type="checkbox" [attr.aria-label]="'Equip ' + item.Name"
       [checked]="selected()" [disabled]="disabled()" (change)="selectionChange.emit()" />
@@ -81,9 +81,19 @@
     </div>
   } @else {
     <details class="picker-item-details" [attr.name]="disclosureGroup()">
-      <summary class="picker-item-name">
-        <ng-container *ngTemplateOutlet="heading" />
-        <span class="picker-item-chevron" aria-hidden="true"></span>
+      <summary class="picker-item-name" [class.picker-item-name--split]="toggleOnHeading()"
+        [attr.aria-label]="toggleOnHeading() ? 'Details for ' + item.Name : null">
+        @if (toggleOnHeading()) {
+          <span class="equipment-toggle" role="button" tabindex="0" [attr.aria-pressed]="selected()"
+            [attr.aria-disabled]="disabled() || null" [attr.aria-label]="(selected() ? 'Unequip ' : 'Equip ') + item.Name"
+            (click)="onHeadingClick($event)" (keydown.enter)="onHeadingClick($event)" (keydown.space)="onHeadingClick($event)">
+            <ng-container *ngTemplateOutlet="heading" />
+          </span>
+          <span class="picker-item-disclosure" title="Show details"><span class="picker-item-chevron" aria-hidden="true"></span></span>
+        } @else {
+          <ng-container *ngTemplateOutlet="heading" />
+          <span class="picker-item-chevron" aria-hidden="true"></span>
+        }
       </summary>
       <ng-container *ngTemplateOutlet="body" />
     </details>

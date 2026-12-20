@@ -1,5 +1,6 @@
 import { DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, SKILL_KEYS, SKILL_RANKS, SkillRanks, STAT_KEYS, StatKey, WEAPON_KEYS, WeaponKey, ZERO_GROWTH } from './growth.models';
 import { BoosterCounts, boosterError, STAT_BOOSTERS, sumBoosters } from './stat-boosters';
+import { isUniversalSpell, MAX_INVENTORY_ITEMS } from './equipment';
 
 export interface BoosterUseDto {
   row: number | null;
@@ -104,8 +105,21 @@ export interface SeedMapSnapshot {
 
 export interface CharacterLoadout {
   equipment: string[];
+  inventory?: string[];
+  // Universal spells the unit has picked up; they stay known and never occupy an inventory slot.
+  spells?: string[];
   abilities: string[];
   combatArts: string[];
+}
+
+export function copyLoadout(loadout: CharacterLoadout): CharacterLoadout {
+  return {
+    equipment: [...loadout.equipment],
+    ...(loadout.inventory ? { inventory: [...loadout.inventory] } : {}),
+    ...(loadout.spells?.length ? { spells: [...loadout.spells] } : {}),
+    abilities: [...loadout.abilities],
+    combatArts: [...loadout.combatArts],
+  };
 }
 
 export interface ComparatorDto {
@@ -332,7 +346,21 @@ function readLoadout(raw: unknown): CharacterLoadout {
     }
     return [...value] as string[];
   };
-  return { equipment: names(raw['equipment']), abilities: names(raw['abilities']), combatArts: names(raw['combatArts']) };
+  const inventory = raw['inventory'] === undefined ? undefined : names(raw['inventory']);
+  if (inventory && (inventory.length > MAX_INVENTORY_ITEMS || new Set(inventory).size !== inventory.length)) {
+    return fail('invalid character inventory');
+  }
+  const spells = raw['spells'] === undefined ? undefined : names(raw['spells']);
+  if (spells && (new Set(spells).size !== spells.length || spells.some((name) => !isUniversalSpell(name)))) {
+    return fail('invalid character spells');
+  }
+  return {
+    equipment: names(raw['equipment']),
+    ...(inventory ? { inventory } : {}),
+    ...(spells?.length ? { spells } : {}),
+    abilities: names(raw['abilities']),
+    combatArts: names(raw['combatArts']),
+  };
 }
 
 function readBoosters(raw: unknown, rowCount: number): BoosterUseDto[] {

@@ -28,6 +28,7 @@ export class SeedMapperSummaryComponent {
   readonly companionEnabled = input(true);
   readonly companionSelected = output<void>();
   readonly stickyReveal = input<number | null>(null);
+  readonly tableOnly = input(false);
   readonly returnToSheet = output<void>();
   readonly statKeys = STAT_KEYS;
   readonly summaryStatKeys = STAT_KEYS.slice(1);

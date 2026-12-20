@@ -3,14 +3,18 @@ import { computed, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import unitClassData from '../data/unit-classes.json';
+import classAbilityData from '../data/class-abilities.json';
 import unitData from '../data/units.json';
 import { CLASS_LEVEL_CONFIGS, mountGrowthAt, scaleGrowth, STAT_KEYS, StatKey, sumGrowth, toGrowth, Unit, UnitClass, ZERO_GROWTH } from '../models/growth.models';
 import { SeedMapperStateService } from '../services/seed-mapper-state.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
+import { RecruitmentDataService } from '../services/recruitment-data.service';
 import { SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
 import { SeedTimelineComponent } from './seed-timeline.component';
+import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.component';
 import { SearchableSelectComponent } from '../searchable-select/searchable-select.component';
 import { migrateSave } from '../models/seed-save';
+import { ITEMS } from '../models/equipment';
 import { MAX_LEVEL } from '../services/seed-mapper-state.service';
 
 const classes = unitClassData as UnitClass[];
@@ -292,6 +296,162 @@ describe('SeedTimelineComponent', () => {
     expect(host.querySelector('.saves')).not.toBeNull();
   });
 
+  it('applies recruitment data for the selected route and chapter to a new map', () => {
+    const { fixture, page, host } = render(false);
+    state.reset();
+    fixture.detectChanges();
+    const before = state.snapshot();
+    host.querySelectorAll<HTMLButtonElement>('.setup-mode button')[1].click();
+    fixture.detectChanges();
+    expect(state.snapshot()).toEqual(before);
+    expect(host.querySelector('.seed-header h2')!.textContent).toContain('Recruitment Selection');
+    expect(host.querySelector('.seed-header')!.textContent).not.toContain('Classes (');
+
+    page.selectRecruitmentUnit(unitId('Anatolia'));
+    fixture.detectChanges();
+    const recruitment = TestBed.inject(RecruitmentDataService).forUnit('Anatolia')!;
+    const route = recruitment.routes.find((entry) => entry.key === 'Cai')!;
+    const chapter = route.chapters.find((entry) => entry.chapter === 5)!;
+    const chapterSelect = host.querySelector<HTMLSelectElement>('[aria-label="Recruitment chapter"]')!;
+    chapterSelect.value = '5';
+    chapterSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(state.seedMap().unitId).toBe(unitId('Anatolia'));
+    expect(seed().classId).toBe(classId(chapter.className));
+    expect(state.seedMap().availableClassIds).toContain(seed().classId!);
+    expect(state.seedMap().statsLevel).toBe(chapter.level);
+    expect(state.seedMap().startStats).toEqual(chapter.stats);
+    expect<string | undefined>(state.seedMap().skillRanks?.blackMagic).toBe(chapter.skillRanks.blackMagic);
+    expect(state.seedMap().loadout?.abilities).toEqual(chapter.equippedAbilities.map((ability) => ability.name));
+    expect(state.seedMap().loadout?.combatArts)
+      .toEqual(chapter.inventory.find((group) => group.label === 'Combat Arts')?.entries.map((entry) => entry.name) ?? []);
+
+    const routeSelect = host.querySelector<HTMLSelectElement>('[aria-label="Recruitment route"]')!;
+    routeSelect.value = 'SalvationArc';
+    routeSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    const other = recruitment.routes.find((entry) => entry.key === 'SalvationArc')!.chapters[0];
+    expect(state.seedMap().statsLevel).toBe(other.level);
+    expect(state.seedMap().startStats).toEqual(other.stats);
+    expect(seed().classId).toBe(classId(other.className));
+    expect(state.seedMap().availableClassIds).not.toContain(classId(chapter.className));
+    expect(state.seedMap().loadout?.equipment).toContain('Salamander');
+    expect(state.seedMap().loadout?.inventory).toEqual(['Salamander', 'Da Mina Gauntlets+1']);
+    expect(state.seedMap().loadout?.equipment).not.toContain('Da Mina Gauntlets+1');
+    expect(host.querySelector('.setup-notice')).toBeNull();
+
+    const serializer = TestBed.inject(SeedSerializerService);
+    const restored = serializer.fromDto(serializer.toDto(state.snapshot()));
+    expect(restored.skillRanks).toEqual(state.seedMap().skillRanks);
+    expect(restored.loadout).toEqual(state.seedMap().loadout);
+    const selected = state.snapshot();
+    host.querySelectorAll<HTMLButtonElement>('.setup-mode button')[0].click();
+    fixture.detectChanges();
+    expect(state.snapshot()).toEqual(selected);
+    expect(host.querySelector('.seed-header')!.textContent).toContain('Classes (');
+  });
+
+  it('keeps multiple recruitment weapons and switches the equipped weapon without losing inventory', () => {
+    const { fixture, page, host } = render();
+    state.reset();
+    fixture.detectChanges();
+    page.setSetupSource('recruitment');
+    page.selectRecruitmentUnit(unitId('Diego'));
+    fixture.detectChanges();
+    const view = () => page.sectionViews()[0];
+    expect(page.inventoryNames(seed())).toEqual(['Bronze Sword', 'Wooden Bow']);
+    expect(page.equipmentNames(view())).toEqual(['Bronze Sword']);
+    expect(page.sheetWeapon(view())?.Name).toBe('Bronze Sword');
+    host.querySelector<HTMLButtonElement>('.summary-expand')!.click();
+    fixture.detectChanges();
+    const bow = Array.from(host.querySelectorAll<HTMLElement>('.inventory-column .sheet-item-row'))
+      .find((button) => button.textContent!.includes('Wooden Bow'))!;
+    expect(bow).toBeDefined();
+    const bowHeading = bow.querySelector<HTMLElement>('.equipment-toggle')!;
+    const bowDetails = bow.querySelector<HTMLDetailsElement>('details')!;
+    bowHeading.click();
+    fixture.detectChanges();
+    expect(bowDetails.open).toBeFalse();
+    expect(page.sheetWeapon(view())?.Name).toBe('Wooden Bow');
+    expect(page.activeEquipment(view()).map((item) => item.Name)).toContain('Wooden Bow');
+    expect(page.activeEquipment(view()).map((item) => item.Name)).not.toContain('Bronze Sword');
+    expect(page.inventoryNames(seed())).toEqual(['Bronze Sword', 'Wooden Bow']);
+    expect(page.equipmentNames(view())).toEqual(['Wooden Bow']);
+    expect(bow.querySelector('[aria-label="Equipped"]')).not.toBeNull();
+    bowHeading.click();
+    fixture.detectChanges();
+    expect(page.sheetWeapon(view())).toBeNull();
+    expect(page.equipmentSectionId()).toBeNull();
+    bowHeading.click();
+    fixture.detectChanges();
+    expect(page.sheetWeapon(view())?.Name).toBe('Wooden Bow');
+    bow.querySelector<HTMLElement>('.picker-item-disclosure')!.click();
+    fixture.detectChanges();
+    expect(bowDetails.open).toBeTrue();
+    expect(page.sheetWeapon(view())?.Name).toBe('Wooden Bow');
+
+    page.equipmentSectionId.set(seed().id);
+    fixture.detectChanges();
+    const dialog = fixture.debugElement.query(By.directive(EquipmentDialogComponent)).componentInstance as EquipmentDialogComponent;
+    expect(dialog.selection()).toEqual(['Bronze Sword', 'Wooden Bow']);
+    page.onEquipmentConfirmed([...dialog.selection()]);
+    fixture.detectChanges();
+    const serializer = TestBed.inject(SeedSerializerService);
+    const save = migrateSave({ version: 2, seed: serializer.toDto(state.snapshot()) });
+    state.restore(serializer.fromDto(save.seed), null);
+    fixture.detectChanges();
+    expect(page.inventoryNames(seed())).toEqual(['Bronze Sword', 'Wooden Bow']);
+    expect(page.equipmentNames(view())).toEqual(['Wooden Bow']);
+    expect(page.sheetWeapon(view())?.Name).toBe('Wooden Bow');
+  });
+
+  it('automatically equips the first added weapon and accessory of each type', () => {
+    const { fixture, page } = render();
+    state.reset();
+    fixture.detectChanges();
+    page.equipmentSectionId.set(seed().id);
+    page.onEquipmentConfirmed(['Wooden Sword', 'Iron Sword', 'Wooden Shield', 'Bronze Shield', 'Archer Ring']);
+    fixture.detectChanges();
+    expect(state.seedMap().loadout?.inventory)
+      .toEqual(['Wooden Sword', 'Iron Sword', 'Wooden Shield', 'Bronze Shield', 'Archer Ring']);
+    expect(state.seedMap().loadout?.equipment).toEqual(['Wooden Sword', 'Wooden Shield', 'Archer Ring']);
+  });
+
+  it('prevents recruitment selection on existing timelines without changing them', () => {
+    const { fixture, page, host } = render(false);
+    const button = host.querySelectorAll<HTMLButtonElement>('.setup-mode button')[1];
+    const before = state.snapshot();
+    expect(button.disabled).toBeTrue();
+    page.setSetupSource('recruitment');
+    page.selectRecruitmentUnit(unitId('Anatolia'));
+    fixture.detectChanges();
+    expect(page.setupSource()).toBe('manual');
+    expect(state.snapshot()).toEqual(before);
+
+    state.reset();
+    fixture.detectChanges();
+    page.setSetupSource('recruitment');
+    page.selectRecruitmentUnit(unitId('Cai'));
+    fixture.detectChanges();
+    state.toggleStat(seed().id, seed().rows[0].id, 'str');
+    fixture.detectChanges();
+    expect(page.setupSource()).toBe('manual');
+    expect(button.disabled).toBeTrue();
+  });
+
+  it('uses the recruitment signature mount when the chapter class can ride it', () => {
+    const { fixture, page } = render(false);
+    state.reset();
+    fixture.detectChanges();
+    page.setSetupSource('recruitment');
+    page.selectRecruitmentUnit(unitId('Io'));
+    fixture.detectChanges();
+    const view = page.sectionViews()[0];
+    expect(view.mount?.name).toBe('Rocinan');
+    expect(view.mountLevel).toBe(3);
+  });
+
   it('defaults to the original layout and switches layouts without changing the seed or focused branch', () => {
     const { fixture, page, host } = render(false);
     const before = state.seedMap();
@@ -391,6 +551,56 @@ describe('SeedTimelineComponent', () => {
     expect(page.stickyVisible()).toBeFalse();
     expect(page.sheetExpanded()).toBeTrue();
     expect(host.style.getPropertyValue('--mapper-legacy-header-height')).toBe('0px');
+    fixture.destroy();
+    main.remove();
+  });
+
+  it('gradually replaces the stacked identity with the table through the timeline and reverses on return', async () => {
+    const stacked = window.matchMedia('(min-width: 0px)');
+    spyOn(window, 'matchMedia').and.returnValue(stacked);
+    const { fixture, page, host } = render(false);
+    const main = document.createElement('main');
+    document.body.appendChild(main);
+    main.appendChild(host);
+    host.querySelector<HTMLElement>('.seeds')!.style.overflow = 'visible';
+    page.betaView.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const timeline = host.querySelector<HTMLElement>('app-seed-timeline')!.parentElement!;
+    const summary = host.querySelector<HTMLElement>('.page-header .mapper-summary')!;
+    const identity = summary.querySelector<HTMLElement>('.summary-identity-column')!;
+    const gap = parseFloat(getComputedStyle(summary).rowGap) || 0;
+    const distance = 100 + gap;
+    let timelineTop = 500;
+    spyOn(main, 'getBoundingClientRect').and.returnValue(DOMRect.fromRect({ y: 0 }));
+    spyOn(summary, 'getBoundingClientRect').and.returnValue(DOMRect.fromRect({ height: 400 }));
+    spyOn(identity, 'getBoundingClientRect').and.returnValue(DOMRect.fromRect({ height: 100 }));
+    spyOn(timeline, 'getBoundingClientRect').and.callFake(() => DOMRect.fromRect({ y: timelineTop }));
+    const scroll = async (top: number) => {
+      timelineTop = top;
+      main.dispatchEvent(new Event('scroll'));
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      fixture.detectChanges();
+    };
+    await scroll(500);
+    expect(page.identityOffset()).toBe(0);
+    await scroll(400 - distance);
+    expect(page.identityOffset()).toBeCloseTo(distance / 2, 1);
+    expect(identity.hasAttribute('inert')).toBeFalse();
+    await scroll(400 - 2 * distance);
+    expect(page.identityOffset()).toBeCloseTo(distance, 1);
+    expect(identity.hasAttribute('inert')).toBeTrue();
+    await scroll(500);
+    expect(page.identityOffset()).toBe(0);
+    expect(identity.hasAttribute('inert')).toBeFalse();
+    const seeds = host.querySelector<HTMLElement>('.seeds')!;
+    seeds.style.overflow = 'auto';
+    spyOn(seeds, 'getBoundingClientRect').and.returnValue(DOMRect.fromRect({ y: 25 }));
+    timelineTop = 425 - distance;
+    seeds.dispatchEvent(new Event('scroll'));
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    fixture.detectChanges();
+    expect(page.identityOffset()).toBeCloseTo(distance / 2, 1);
     fixture.destroy();
     main.remove();
   });
@@ -1411,6 +1621,27 @@ describe('SeedTimelineComponent', () => {
     expect(collapsed.font).toBe(getComputedStyle(sheetCard.querySelector('.identity-facts')!).fontSize);
   });
 
+  it('keeps the expanded sheet the same height across tabs and disables hidden controls', () => {
+    const { fixture, page, host } = render();
+    host.querySelector<HTMLButtonElement>('.summary-expand')!.click();
+    fixture.detectChanges();
+    const sheet = host.querySelector<HTMLElement>('#mapper-character-sheet')!;
+    const artsPanel = sheet.querySelectorAll<HTMLElement>('.identity-column .sheet-tab-panel')[1];
+    artsPanel.style.minHeight = '1500px';
+    const height = sheet.getBoundingClientRect().height;
+    expect(height).toBeGreaterThan(1500);
+    for (const tab of ['arts', 'unique', 'stats'] as const) {
+      page.sheetPage.set(tab);
+      fixture.detectChanges();
+      expect(sheet.getBoundingClientRect().height).withContext(tab).toBeCloseTo(height, 0);
+      const hidden = Array.from(sheet.querySelectorAll<HTMLElement>('.sheet-tab-panel--hidden'));
+      expect(hidden.length).toBeGreaterThan(0);
+      expect(hidden.every((panel) => panel.inert && panel.getAttribute('aria-hidden') === 'true')).toBeTrue();
+      expect(Array.from(sheet.querySelectorAll<HTMLElement>('.sheet-tab-panel:not(.sheet-tab-panel--hidden)'))
+        .every((panel) => !panel.inert && !panel.hasAttribute('aria-hidden'))).toBeTrue();
+    }
+  });
+
   it('displays expanded growth rates in the battle simulator stat order', () => {
     const { fixture, page, host } = render();
     host.querySelector<HTMLButtonElement>('.summary-expand')!.click();
@@ -1517,7 +1748,18 @@ describe('SeedTimelineComponent', () => {
     page.sheetPicker.set('abilities');
     fixture.detectChanges();
     const selected = page.sheetPickerGroups().flatMap((group) => group.items).find((item) => item.name === 'Swordfaire')!;
-    expect(selected.locked).toBeTruthy();
+    expect(selected.locked).toBe('Requires Sword rank S+.');
+    const masteries = (sectionId: number) => {
+      page.timelineFocusId.set(sectionId);
+      return page.sheetPickerGroups().find((group) => group.label === 'Class masteries')!.items.map((item) => item.name);
+    };
+    const gladiatorMasteries = classes.find((unitClass) => unitClass.name === 'Gladiator')!.masterAbilities
+      .map((id) => (classAbilityData as { id: number; name: string; isCombatArt: boolean }[]).find((ability) => ability.id === id)!)
+      .filter((ability) => !ability.isCombatArt).map((ability) => ability.name);
+    expect(gladiatorMasteries.length).toBeGreaterThan(0);
+    expect(masteries(branchId)).toEqual(jasmine.arrayContaining(gladiatorMasteries));
+    expect(masteries(seed().id).some((name) => gladiatorMasteries.includes(name))).toBeFalse();
+    page.timelineFocusId.set(branchId);
     expect(state.seedMap().loadout?.abilities).toEqual(['Swordfaire']);
     page.sheetPicker.set(null);
     fixture.detectChanges();
@@ -1533,6 +1775,93 @@ describe('SeedTimelineComponent', () => {
     expect(host.querySelector('#mapper-character-sheet')).toBeNull();
     expect(host.querySelectorAll('.mapper-summary').length).toBe(1);
     expect(page.timelineFocusId()).toBe(branchId);
+  });
+
+  it('gives magic and ability rows a separate dropdown arrow, with attack magic names toggling equipment', () => {
+    const { fixture, page, host } = render();
+    state.setSkillRank('blackMagic', 'A+');
+    state.setSkillRank('whiteMagic', 'A+');
+    state.setCharacterLoadout(seed().id, { abilities: ['Swordfaire'] });
+    page.sheetExpanded.set(true);
+    page.sheetPage.set('arts');
+    fixture.detectChanges();
+    const view = () => page.sectionViews()[0];
+    const attack = page.sheetMagic().find((spell) => spell.attack && spell.usable)!;
+    const assist = page.sheetMagic().find((spell) => !spell.attack)!;
+    const row = (name: string) => Array.from(host.querySelectorAll<HTMLElement>('.inventory-column .sheet-item-row'))
+      .find((candidate) => candidate.querySelector('.equipment-base-name')!.textContent!.trim() === name)!;
+    const attackRow = row(attack.name);
+    const attackDetails = attackRow.querySelector<HTMLDetailsElement>('details')!;
+    attackRow.querySelector<HTMLElement>('.equipment-toggle')!.click();
+    fixture.detectChanges();
+    expect(page.sheetWeapon(view())?.Name).toBe(attack.name);
+    expect(attackDetails.open).toBeFalse();
+    attackRow.querySelector<HTMLElement>('.picker-item-disclosure')!.click();
+    fixture.detectChanges();
+    expect(attackDetails.open).toBeTrue();
+    expect(page.sheetWeapon(view())?.Name).toBe(attack.name);
+    attackRow.querySelector<HTMLElement>('.equipment-toggle')!.click();
+    fixture.detectChanges();
+    expect(page.sheetWeapon(view())).toBeNull();
+
+    const assistRow = row(assist.name);
+    expect(assistRow.querySelector('.equipment-toggle')).toBeNull();
+    assistRow.querySelector<HTMLElement>('summary')!.click();
+    fixture.detectChanges();
+    expect(assistRow.querySelector<HTMLDetailsElement>('details')!.open).toBeTrue();
+
+    page.sheetPage.set('stats');
+    fixture.detectChanges();
+    const ability = Array.from(host.querySelectorAll<HTMLDetailsElement>('.ability-column .sheet-detail'))
+      .find((detail) => detail.querySelector('.sheet-detail-name')!.textContent!.trim() === 'Swordfaire')!;
+    expect(ability.querySelector('.sheet-detail-chevron')).not.toBeNull();
+    ability.querySelector<HTMLElement>('summary')!.click();
+    fixture.detectChanges();
+    expect(ability.open).toBeTrue();
+    expect(page.sheetPicker()).toBeNull();
+  });
+
+  it('keeps universal Black Magic picked in the inventory selector as a permanent spell outside the six slots', () => {
+    const { fixture, page } = render();
+    page.equipmentSectionId.set(seed().id);
+    fixture.detectChanges();
+    const dialog = fixture.debugElement.query(By.directive(EquipmentDialogComponent)).componentInstance as EquipmentDialogComponent;
+    const items = ['Wooden Sword', 'Wooden Bow', 'Iron Sword', 'Iron Spear', 'Iron Axe', 'Iron Bow'];
+    expect(dialog.selectionLimit([...items, 'Death Γ'])).toBe(7);
+    expect(page.inventoryItems.some((item) => item.Name === 'Fire')).toBeFalse();
+    page.onEquipmentConfirmed([...items, 'Death Γ']);
+    fixture.detectChanges();
+    const view = () => page.sectionViews()[0];
+    expect(page.inventoryNames(seed())).toEqual(items);
+    expect(page.spellNames()).toEqual(['Death Γ']);
+    expect(page.sheetItems(view()).some((item) => item?.Name === 'Death Γ')).toBeFalse();
+    const death = page.sheetMagic().find((spell) => spell.name === 'Death Γ')!;
+    expect(death.attack && death.usable).toBeTrue();
+    expect(page.itemLock(death.item)).toBeNull();
+    page.toggleSheetMagic(view(), death.item);
+    expect(page.sheetWeapon(view())?.Name).toBe('Death Γ');
+    expect(page.inventoryPickerNames(seed())).toEqual([...items, 'Death Γ']);
+
+    const serializer = TestBed.inject(SeedSerializerService);
+    const dto = serializer.toDto(state.snapshot());
+    const loaded = migrateSave(JSON.parse(JSON.stringify({ version: 2, seed: dto })));
+    state.reset();
+    state.restore(serializer.fromDto(loaded.seed), null);
+    expect(page.spellNames()).toEqual(['Death Γ']);
+    expect(() => migrateSave({ version: 2, seed: { ...dto, loadout: { ...dto.loadout!, spells: ['Fire'] } } })).toThrowError();
+
+    page.equipmentSectionId.set(seed().id);
+    page.onEquipmentConfirmed(items);
+    expect(page.spellNames()).toEqual([]);
+    expect(page.sheetWeapon(page.sectionViews()[0])?.Name).toBe('Wooden Sword');
+
+    page.equipmentSectionId.set(seed().id);
+    page.onEquipmentConfirmed([]);
+    page.equipmentSectionId.set(seed().id);
+    page.onEquipmentConfirmed(['Silver Sword', 'Wooden Bow']);
+    expect(page.itemLock(ITEMS.find((item) => item.Name === 'Silver Sword')!)).toBe('Requires Sword rank B.');
+    expect(page.inventoryNames(seed())).toEqual(['Silver Sword', 'Wooden Bow']);
+    expect(page.sheetWeapon(page.sectionViews()[0])?.Name).toBe('Wooden Bow');
   });
 
   it('round-trips character ranks and loadout while retaining old saves and rejecting malformed ranks', () => {
@@ -1554,6 +1883,9 @@ describe('SeedTimelineComponent', () => {
     }
     for (const loadout of [null, [], { equipment: 'Fire', abilities: [], combatArts: [] }]) {
       expect(() => migrateSave({ version: 2, seed: { ...dto, loadout } })).toThrowError();
+    }
+    for (const inventory of [['Wooden Sword', 'Wooden Sword'], Array(7).fill('Wooden Sword'), 'Wooden Sword']) {
+      expect(() => migrateSave({ version: 2, seed: { ...dto, loadout: { ...dto.loadout!, inventory } } })).toThrowError();
     }
   });
 });

@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import { Battalion, Mount, Unit, UnitClass } from '../models/growth.models';
-import { SeedMapDto, SeedMapSnapshot } from '../models/seed-save';
+import { copyLoadout, SeedMapDto, SeedMapSnapshot } from '../models/seed-save';
 import { GrowthDataService } from './growth-data.service';
 import { ITEMS } from '../models/equipment';
 
@@ -27,11 +27,7 @@ export class SeedSerializerService {
       statsLevel: snapshot.statsLevel,
       startStats: { ...snapshot.startStats },
       ...(snapshot.skillRanks ? { skillRanks: { ...snapshot.skillRanks } } : {}),
-      ...(snapshot.loadout ? { loadout: {
-        equipment: [...snapshot.loadout.equipment],
-        abilities: [...snapshot.loadout.abilities],
-        combatArts: [...snapshot.loadout.combatArts],
-      } } : {}),
+      ...(snapshot.loadout ? { loadout: copyLoadout(snapshot.loadout) } : {}),
       availableClasses: snapshot.availableClassIds.flatMap((id) => {
         const name = this.nameOf(this.classes(), id);
         return name === null ? [] : [name];
@@ -89,11 +85,7 @@ export class SeedSerializerService {
       statsLevel: seed.statsLevel,
       startStats: { ...seed.startStats },
       ...(seed.skillRanks ? { skillRanks: { ...seed.skillRanks } } : {}),
-      ...(seed.loadout ? { loadout: {
-        equipment: [...seed.loadout.equipment],
-        abilities: [...seed.loadout.abilities],
-        combatArts: [...seed.loadout.combatArts],
-      } } : {}),
+      ...(seed.loadout ? { loadout: copyLoadout(seed.loadout) } : {}),
       availableClassIds: seed.availableClasses.flatMap((name) => {
         const id = this.idOf(this.classes(), name);
         return id === null ? [] : [id];
@@ -158,7 +150,7 @@ export class SeedSerializerService {
     };
 
     check(this.units(), seed.unit);
-    for (const name of seed.loadout?.equipment ?? []) {
+    for (const name of [...(seed.loadout?.equipment ?? []), ...(seed.loadout?.inventory ?? []), ...(seed.loadout?.spells ?? [])]) {
       if (!ITEMS.some((item) => item.Name === name)) missing.add(name);
     }
 
