@@ -36,6 +36,98 @@ describe('SeedMapperPageComponent starting stats', () => {
     names.forEach((name) => state.addAvailableClass(classes.find((unitClass) => unitClass.name === name)!.id));
 
   describe('save confirmations', () => {
+    it('offers Saved selection without changing the map and keeps validation visible before saving', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const host: HTMLElement = fixture.nativeElement;
+      state.reset();
+      fixture.detectChanges();
+      const before = state.snapshot();
+      host.querySelectorAll<HTMLButtonElement>('.setup-mode button')[2].click();
+      fixture.detectChanges();
+
+      expect(state.snapshot()).toEqual(before);
+      expect(host.querySelector('.seed-header h2')!.textContent).toContain('Saved Selection');
+      expect(host.querySelector<HTMLInputElement>('.save-selector input')!.disabled).toBeTrue();
+      expect(host.querySelector<HTMLInputElement>('input[type=file]')!.accept).toBe('application/json,.json');
+      expect(host.querySelector('.saves')).toBeNull();
+      const actions = Array.from(host.querySelectorAll<HTMLButtonElement>('.timeline-actions button'));
+      expect(actions.find((button) => button.textContent!.trim() === 'New Growth Map')!.disabled).toBeTrue();
+      actions.find((button) => button.textContent!.trim() === 'Save to Browser')!.click();
+      fixture.detectChanges();
+      expect(host.querySelector('[role=alert]')!.textContent).toContain('a unit');
+      expect(host.querySelector('.saves')).toBeNull();
+    });
+
+    it('shows only the active save below the timeline and hides it when starting a new map', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      const host: HTMLElement = fixture.nativeElement;
+      mapper.betaView.set(true);
+      state.setUnit(unitId('Cai'));
+      fixture.detectChanges();
+      const action = (name: string) => Array.from(host.querySelectorAll<HTMLButtonElement>('.timeline-actions button'))
+        .find((button) => button.textContent!.trim() === name)!;
+      expect(host.querySelector('.saves')).toBeNull();
+      action('Save to Browser').click();
+      fixture.detectChanges();
+
+      const saved = mapper.selectedSave()!;
+      expect(saved.name).toContain('Cai Growth Map');
+      expect(host.querySelector('.saves-header [role=status]')!.textContent).toContain(`Saved “${saved.name}”.`);
+      expect(host.querySelectorAll('.saves-status').length).toBe(1);
+      expect(host.querySelector('.save-feedback .saves-status')).toBeNull();
+      expect(JSON.parse(localStorage.getItem('fe-forge.seed-saves')!)[0].id).toBe(saved.id);
+      expect(Array.from(host.querySelectorAll<HTMLButtonElement>('.saves button')).map((button) => button.textContent!.trim()))
+        .toEqual(['Overwrite', 'Rename', 'Download', 'Delete']);
+      expect(host.querySelector('.saves .save-selector')).toBeNull();
+      expect(host.querySelector('.saves input')).toBeNull();
+
+      action('New Growth Map').click();
+      fixture.detectChanges();
+      expect(host.querySelector('.saves')).toBeNull();
+      expect(mapper.setupSource()).toBe('manual');
+      expect(mapper.saves().length).toBe(1);
+      host.querySelectorAll<HTMLButtonElement>('.setup-mode button')[2].click();
+      fixture.detectChanges();
+      mapper.selectSave(0);
+      fixture.detectChanges();
+      expect(mapper.setupSource()).toBe('saved');
+      expect(host.querySelector('.save-list-name')!.textContent).toContain(saved.name);
+    });
+
+    it('uploads from Saved selection and shows file errors even when the Saves panel is hidden', async () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      const host: HTMLElement = fixture.nativeElement;
+      state.setUnit(unitId('Cai'));
+      mapper.saveToList();
+      const save = mapper.selectedSave()!;
+      mapper.requestReset();
+      mapper.setSetupSource('saved');
+      fixture.detectChanges();
+      const input = host.querySelector<HTMLInputElement>('input[type=file]')!;
+      const upload = (file: File, content: string) => {
+        spyOn(file, 'text').and.resolveTo(content);
+        const files = new DataTransfer();
+        files.items.add(file);
+        input.files = files.files;
+        input.dispatchEvent(new Event('change'));
+      };
+      upload(new File([], 'invalid.json'), 'invalid');
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(host.querySelector('[role=status]')!.textContent).toContain('not a valid JSON file');
+      expect(host.querySelector('.saves')).toBeNull();
+
+      upload(new File([], 'map.json'), JSON.stringify(save));
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(mapper.setupSource()).toBe('saved');
+      expect(mapper.selectedSave()!.id).toBe(save.id);
+      expect(host.querySelector('.save-list-name')!.textContent).toContain(save.name);
+      expect(input.value).toBe('');
+    });
+
     it('loads the chosen save only after confirming the discard of unsaved changes', () => {
       const fixture = TestBed.createComponent(SeedMapperPageComponent);
       const mapper = fixture.componentInstance;
@@ -46,10 +138,11 @@ describe('SeedMapperPageComponent starting stats', () => {
       mapper.saveName.set('Second map');
       mapper.saveToList();
       state.setStartStat('str', 43);
+      mapper.setSetupSource('saved');
       fixture.detectChanges();
 
       const input: HTMLInputElement = fixture.nativeElement.querySelector('.save-selector input');
-      expect(input.closest('.saves-header')).not.toBeNull();
+      expect(input.closest('.seed-header')).not.toBeNull();
       input.focus();
       input.value = 'first';
       input.dispatchEvent(new Event('input'));
@@ -85,6 +178,7 @@ describe('SeedMapperPageComponent starting stats', () => {
       mapper.saveName.set('Second map');
       mapper.saveToList();
       state.setStartStat('str', 42);
+      mapper.setSetupSource('saved');
       fixture.detectChanges();
 
       const input: HTMLInputElement = fixture.nativeElement.querySelector('.save-selector input');
@@ -123,6 +217,7 @@ describe('SeedMapperPageComponent starting stats', () => {
       fixture.nativeElement.querySelector('app-confirm-dialog .button--primary').click();
       fixture.detectChanges();
       expect(mapper.saves().length).toBe(0);
+      expect(fixture.nativeElement.querySelector('.saves')).toBeNull();
       expect(JSON.parse(localStorage.getItem('fe-forge.seed-saves')!)).toEqual([]);
       expect(mapper.loadedSave()).toBeNull();
       expect(state.seedMap().startStats.str).toBe(42);
@@ -294,6 +389,22 @@ describe('SeedMapperPageComponent starting stats', () => {
     expect(actions?.textContent).toContain('Exam / Reclass');
     expect(page.querySelector('.seeds')?.firstElementChild?.classList.contains('page-header-title')).toBeTrue();
     expect(page.querySelector('.page-header-title')?.nextElementSibling?.classList.contains('page-header')).toBeTrue();
+  });
+
+  it('keeps the sticky toolbar backdrop inside the mapper scroll area', () => {
+    const fixture = TestBed.createComponent(SeedMapperPageComponent);
+    fixture.componentInstance.betaView.set(true);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const seeds = host.querySelector<HTMLElement>('.seeds')!;
+
+    for (const width of [1260, 960]) {
+      host.style.width = `${width}px`;
+      seeds.style.overflow = 'auto';
+      expect(seeds.scrollWidth).withContext(`Mapper width ${width}`).toBe(seeds.clientWidth);
+      seeds.scrollLeft = 100;
+      expect(seeds.scrollLeft).withContext(`Mapper width ${width}`).toBe(0);
+    }
   });
 
   it('restores the exact scroll position captured before opening a dropdown', () => {

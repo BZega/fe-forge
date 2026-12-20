@@ -448,6 +448,13 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
+
+  .saves-status {
+    flex: 1 1 16rem;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
 }
 
 .seed-header h2,
@@ -456,14 +463,6 @@
   font-size: 1.1rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-
-.saves-actions {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
 }
 
 .save-selector {
@@ -516,12 +515,6 @@
   margin: 0;
   font-weight: 600;
   color: #ff8d8d;
-}
-
-.saves-empty {
-  margin: 0;
-  font-size: 0.85rem;
-  opacity: 0.6;
 }
 
 .save-list-item {
@@ -683,17 +676,12 @@
     padding: 0.75rem;
   }
 
-  .saves-actions {
-    width: 100%;
-  }
-
   .save-name {
     flex: 1 1 100%;
     min-width: 0;
     width: 100%;
   }
 
-  .saves-actions,
   .save-list-tools {
     .ghost-button {
       flex: 1 1 auto;

@@ -324,6 +324,7 @@ export class SeedMapperPageComponent {
   readonly helpText = [
     'Enter the unit’s stats and change the starting level if it is not 1. Mark which stats rose on each level up.',
     'For a new, unstarted map, Recruitment selection fills the starting class, level, stats, skill ranks, abilities, combat arts, and supported equipment from a character’s route and chapter. Unsupported items are omitted.',
+    'Saved selection loads a browser save or uploads a JSON file. New Growth Map and Save to Browser are in the Timeline utilities. The bottom Saves panel appears for the selected save, with Overwrite, Rename, Download, and Delete actions.',
     'Add levels opens a draft for the selected timeline, with one level ready to mark. Choose a count to enter a batch up to Lv 99, then confirm. Cancel leaves the timeline unchanged.',
     'The main actions and Timeline controls stay visible while scrolling. Add levels and Exam / Reclass apply to the selected timeline; Current follows the latest branch.',
     'Starting stats exclude mount bonuses. Each timeline adds its mount’s bonus at the selected bond level.',
@@ -387,9 +388,10 @@ export class SeedMapperPageComponent {
 
   readonly units = computed(() => this.api.pickableUnits(this.spoilers.filter(this.allUnits())));
   readonly canSelectRecruitment = computed(() => !this.loadedSave() && canSelectRecruitment(this.seedMap()));
-  readonly setupSource = linkedSignal<boolean, 'manual' | 'recruitment'>({
+  readonly setupSource = linkedSignal<boolean, 'manual' | 'recruited' | 'saved'>({
     source: this.canSelectRecruitment,
-    computation: (allowed, previous) => allowed ? previous?.value ?? 'manual' : 'manual',
+    computation: (allowed, previous) =>
+      !allowed && previous?.value === 'recruited' ? 'manual' : previous?.value ?? 'manual',
   });
   readonly recruitmentUnits = computed(() =>
     this.units().filter((unit) => this.recruitmentData.routesWithChapters(unit.name).length > 0),
@@ -604,7 +606,7 @@ export class SeedMapperPageComponent {
         const gap = parseFloat(getComputedStyle(summary).rowGap) || 0;
         const distance = identity.getBoundingClientRect().height + gap;
         const overlap = scroller.getBoundingClientRect().top + summary.getBoundingClientRect().height - timeline.getBoundingClientRect().top;
-        const progress = stacked.matches && distance > 0 ? Math.min(1, Math.max(0, overlap / (distance * 2))) : 0;
+        const progress = stacked.matches && distance > 0 ? Math.min(1, Math.max(0, overlap / distance)) : 0;
         this.timelineTableOnly.set(progress === 1);
         this.identityOffset.set(distance * progress);
       };
@@ -2158,10 +2160,10 @@ export class SeedMapperPageComponent {
     saved.scroller.scrollTo({ top: saved.top, behavior: 'auto' });
   }
 
-  setSetupSource(source: 'manual' | 'recruitment'): void {
-    if (source === 'recruitment' && !this.canSelectRecruitment()) return;
+  setSetupSource(source: 'manual' | 'recruited' | 'saved'): void {
+    if (source === 'recruited' && !this.canSelectRecruitment()) return;
     this.setupSource.set(source);
-    if (source === 'recruitment') {
+    if (source === 'recruited') {
       this.recruitmentUnitId.set(null);
       this.recruitmentRouteKey.set(null);
       this.recruitmentChapterNumber.set(null);
@@ -3226,11 +3228,11 @@ export class SeedMapperPageComponent {
 
   private reset(): void {
     this.state.reset();
+    this.setupSource.set('manual');
     this.timelineResetVersion.update((version) => version + 1);
     this.renamingId.set(null);
     this.saveName.set('');
     this.attemptedSave.set(false);
-    this.status.set('Started a new growth map.');
   }
 
   private guard(action: PendingAction, run: () => void): void {
@@ -3254,6 +3256,7 @@ export class SeedMapperPageComponent {
       id: save.id,
       name: save.name,
     });
+    this.setupSource.set('saved');
     this.timelineResetVersion.update((version) => version + 1);
     this.renamingId.set(null);
 

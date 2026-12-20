@@ -424,13 +424,17 @@ Some numbers are worked out rather than taken from the files:
 
 ## Saves
 
-Growth Mapper state can be kept in three ways, all from the **Saves** section:
+Use **Saved** beside **Manual** and **Recruitment** to open **Saved Selection**.
+Choose a browser save from **Select Save**, or use **Upload JSON** to restore a
+file. **Delete Multiple** selects browser saves for deletion together, with
+confirmation before removal.
 
-- **Save to browser**: named entries in `localStorage`. Use **Select Save** to
-  load one and rename, overwrite, download or delete it. The **Delete Multiple** button
-  selects saves for deletion together, with confirmation before removal.
-- **Download JSON**: a portable save file
-- **Upload JSON**: restore from a file
+**New Growth Map** and **Save to Browser** are in the Timeline utilities beside
+**Projected Stats**. Saving creates a browser-local entry with an automatic name.
+The bottom **Saves** panel appears only after saving, loading, or uploading a save.
+It shows that save with **Overwrite**, **Rename**, **Download**, and **Delete**
+actions. Use **Rename** to customize its name and **Download** for a portable JSON
+copy. Unsaved changes must be overwritten before downloading the updated save.
 
 Save files reference units, classes and mounts **by name** rather than by id,
 so they survive edits to the underlying data. Each save carries a GUID, so a

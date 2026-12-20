@@ -293,7 +293,7 @@ describe('SeedTimelineComponent', () => {
     expect(toggleButton(host, 'Section view')).toBeUndefined();
     expect(toggleButton(host, 'Timeline view')).toBeUndefined();
     expect(host.querySelector('[aria-label="Seed setup"]')).not.toBeNull();
-    expect(host.querySelector('.saves')).not.toBeNull();
+    expect(host.querySelector('.saves')).toBeNull();
   });
 
   it('applies recruitment data for the selected route and chapter to a new map', () => {
@@ -301,10 +301,12 @@ describe('SeedTimelineComponent', () => {
     state.reset();
     fixture.detectChanges();
     const before = state.snapshot();
-    host.querySelectorAll<HTMLButtonElement>('.setup-mode button')[1].click();
+    const recruitedButton = host.querySelectorAll<HTMLButtonElement>('.setup-mode button')[1];
+    expect(recruitedButton.textContent!.trim()).toBe('Recruited');
+    recruitedButton.click();
     fixture.detectChanges();
     expect(state.snapshot()).toEqual(before);
-    expect(host.querySelector('.seed-header h2')!.textContent).toContain('Recruitment Selection');
+    expect(host.querySelector('.seed-header h2')!.textContent).toContain('Recruited Selection');
     expect(host.querySelector('.seed-header')!.textContent).not.toContain('Classes (');
 
     page.selectRecruitmentUnit(unitId('Anatolia'));
@@ -356,7 +358,7 @@ describe('SeedTimelineComponent', () => {
     const { fixture, page, host } = render();
     state.reset();
     fixture.detectChanges();
-    page.setSetupSource('recruitment');
+    page.setSetupSource('recruited');
     page.selectRecruitmentUnit(unitId('Diego'));
     fixture.detectChanges();
     const view = () => page.sectionViews()[0];
@@ -423,7 +425,7 @@ describe('SeedTimelineComponent', () => {
     const button = host.querySelectorAll<HTMLButtonElement>('.setup-mode button')[1];
     const before = state.snapshot();
     expect(button.disabled).toBeTrue();
-    page.setSetupSource('recruitment');
+    page.setSetupSource('recruited');
     page.selectRecruitmentUnit(unitId('Anatolia'));
     fixture.detectChanges();
     expect(page.setupSource()).toBe('manual');
@@ -431,7 +433,7 @@ describe('SeedTimelineComponent', () => {
 
     state.reset();
     fixture.detectChanges();
-    page.setSetupSource('recruitment');
+    page.setSetupSource('recruited');
     page.selectRecruitmentUnit(unitId('Cai'));
     fixture.detectChanges();
     state.toggleStat(seed().id, seed().rows[0].id, 'str');
@@ -444,7 +446,7 @@ describe('SeedTimelineComponent', () => {
     const { fixture, page } = render(false);
     state.reset();
     fixture.detectChanges();
-    page.setSetupSource('recruitment');
+    page.setSetupSource('recruited');
     page.selectRecruitmentUnit(unitId('Io'));
     fixture.detectChanges();
     const view = page.sectionViews()[0];
@@ -555,7 +557,7 @@ describe('SeedTimelineComponent', () => {
     main.remove();
   });
 
-  it('gradually replaces the stacked identity with the table through the timeline and reverses on return', async () => {
+  it('replaces the stacked identity at scroll speed before pinning the timeline and reverses on return', async () => {
     const stacked = window.matchMedia('(min-width: 0px)');
     spyOn(window, 'matchMedia').and.returnValue(stacked);
     const { fixture, page, host } = render(false);
@@ -584,19 +586,24 @@ describe('SeedTimelineComponent', () => {
     };
     await scroll(500);
     expect(page.identityOffset()).toBe(0);
-    await scroll(400 - distance);
+    await scroll(400 - distance / 2);
     expect(page.identityOffset()).toBeCloseTo(distance / 2, 1);
     expect(identity.hasAttribute('inert')).toBeFalse();
-    await scroll(400 - 2 * distance);
+    await scroll(400 - distance);
     expect(page.identityOffset()).toBeCloseTo(distance, 1);
     expect(identity.hasAttribute('inert')).toBeTrue();
+    await scroll(400 - distance - 50);
+    expect(page.identityOffset()).toBeCloseTo(distance, 1);
+    await scroll(400 - distance / 2);
+    expect(page.identityOffset()).toBeCloseTo(distance / 2, 1);
+    expect(identity.hasAttribute('inert')).toBeFalse();
     await scroll(500);
     expect(page.identityOffset()).toBe(0);
     expect(identity.hasAttribute('inert')).toBeFalse();
     const seeds = host.querySelector<HTMLElement>('.seeds')!;
     seeds.style.overflow = 'auto';
     spyOn(seeds, 'getBoundingClientRect').and.returnValue(DOMRect.fromRect({ y: 25 }));
-    timelineTop = 425 - distance;
+    timelineTop = 425 - distance / 2;
     seeds.dispatchEvent(new Event('scroll'));
     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     fixture.detectChanges();
