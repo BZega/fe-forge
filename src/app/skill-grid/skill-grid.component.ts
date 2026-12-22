@@ -1,7 +1,30 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, input, output, signal } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, input, output, signal } from '@angular/core';
 import { skillIconUrl, useFallbackIcon } from '../icon-links';
 import { SKILL_RANKS, SkillKey, SkillPreference, SkillRank } from '../models/growth.models';
+
+const MENU_MARGIN = 4;
+
+/** The visible area an element can paint into: the viewport narrowed by every clipping or scrolling ancestor. */
+function visibleBounds(element: HTMLElement): { left: number; top: number; right: number; bottom: number } {
+  const bounds = { left: 0, top: 0, right: document.documentElement.clientWidth, bottom: window.innerHeight };
+  for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    const clipsX = style.clipPath !== 'none' || style.overflowX !== 'visible';
+    const clipsY = style.clipPath !== 'none' || style.overflowY !== 'visible';
+    if (!clipsX && !clipsY) continue;
+    const rect = node.getBoundingClientRect();
+    if (clipsX) {
+      bounds.left = Math.max(bounds.left, rect.left);
+      bounds.right = Math.min(bounds.right, rect.right);
+    }
+    if (clipsY) {
+      bounds.top = Math.max(bounds.top, rect.top);
+      bounds.bottom = Math.min(bounds.bottom, rect.bottom);
+    }
+  }
+  return bounds;
+}
 
 export interface SkillGridItem {
   key: SkillKey;
@@ -80,6 +103,26 @@ export class SkillGridComponent {
   readonly rankLetter = (rank: string) => rank.replace(/\+$/, '');
   readonly hasPlus = (rank: string) => rank.endsWith('+');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    // The menu is centered on its rank, so near an edge it is pushed back inside, and flipped above when there is no room below.
+    afterRenderEffect(() => {
+      if (!this.openSkill()) return;
+      const menu = this.host.nativeElement.querySelector<HTMLElement>('.skill-rank-menu');
+      if (!menu) return;
+      menu.style.removeProperty('--menu-shift');
+      menu.classList.remove('skill-rank-menu--above');
+      const bounds = visibleBounds(menu);
+      const rect = menu.getBoundingClientRect();
+      const shift = Math.max(bounds.left + MENU_MARGIN - rect.left, Math.min(0, bounds.right - MENU_MARGIN - rect.right));
+      menu.style.setProperty('--menu-shift', `${shift}px`);
+      const anchor = menu.parentElement!.getBoundingClientRect();
+      const gap = rect.top - anchor.bottom;
+      if (rect.bottom > bounds.bottom - MENU_MARGIN && anchor.top - gap - rect.height >= bounds.top + MENU_MARGIN) {
+        menu.classList.add('skill-rank-menu--above');
+      }
+    });
+  }
 
   toggleMenu(skill: SkillKey): void {
     this.openSkill.update((current) => current === skill ? null : skill);

@@ -178,7 +178,12 @@ button.skill-rank {
   border-radius: 6px;
   background: #102629;
   box-shadow: 0 12px 28px rgb(0 0 0 / 55%);
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--menu-shift, 0px)));
+}
+
+.skill-rank-menu--above {
+  top: auto;
+  bottom: calc(100% + 0.35rem);
 }
 
 .skill-rank-option {
