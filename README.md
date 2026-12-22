@@ -233,6 +233,8 @@ At mobile widths (720px and below), the Timeline utilities are grouped under
 **Actions** beside the timeline selector. **Stat Increase** expands within that
 dropdown. Choosing an action, tapping outside, or pressing Escape closes it;
 disabled actions retain their usual restrictions. Desktop buttons are unchanged.
+On mobile, the expanded sheet's unit card sticks to the top once scrolled past, and
+its **Collapse** button closes the sheet; it replaces the sheet footer's Collapse while shown.
 The summary reads like the in-game stat sheet: the unit card shows the current
 class, portrait, HP, level, Mov (4 + class Mov bonus), Bld (Str ÷ 5, minimum 1),
 and either the mount and bond level (mounted classes) or the battalion. Next to it

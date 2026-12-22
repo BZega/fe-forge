@@ -668,13 +668,6 @@ export class SeedMapperPageComponent {
     }
   }
 
-  returnToExpandedSheet(): void {
-    this.expandedSheetElement()?.nativeElement.scrollIntoView({
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      block: 'start',
-    });
-  }
-
   // --- sections ----------------------------------------------------------
 
   readonly sectionViews = computed<SectionView[]>(() => {

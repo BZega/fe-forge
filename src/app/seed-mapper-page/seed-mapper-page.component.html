@@ -369,8 +369,10 @@
           </span>
         </div>
         <button type="button" class="sheet-pager-step" aria-label="Next page" (click)="stepSheetPage(1)">&raquo;</button>
-        <button type="button" class="small-button sheet-collapse" aria-expanded="true" aria-controls="mapper-character-sheet"
-          (click)="sheetExpanded.set(false)">Collapse</button>
+        @if (!stickyVisible()) {
+          <button type="button" class="small-button sheet-collapse" aria-expanded="true" aria-controls="mapper-character-sheet"
+            (click)="sheetExpanded.set(false)">Collapse</button>
+        }
       </footer>
     </section>
   }
@@ -436,7 +438,7 @@
           [stickyReveal]="stickyProgress()"
           [tableOnly]="timelineTableOnly()"
           (companionSelected)="openSheetCompanion(focus)"
-          (returnToSheet)="returnToExpandedSheet()" />
+          [(expanded)]="sheetExpanded" />
       </div>
     }
   }

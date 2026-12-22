@@ -21,7 +21,7 @@
 }
 .mapper-summary--sticky { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
 .mapper-summary--sticky .summary-identity-column { padding: 0; border: 0; }
-.summary-return { justify-self: end; }
+.summary-collapse { justify-self: end; }
 .summary-identity-column { min-width: 0; padding-right: 1rem; border-right: 1px solid var(--panel-border); }
 .summary-identity-column--hidden { visibility: hidden; }
 .summary-identity app-stat-tooltip { top: auto; bottom: 100%; }

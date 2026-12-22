@@ -641,7 +641,7 @@ describe('SeedTimelineComponent', () => {
     expect(page.levelEntry()).not.toBeNull();
   });
 
-  it('reveals the mobile sticky summary while scrolling and restores the expanded sheet on return', async () => {
+  it('reveals the mobile sticky summary while scrolling and collapses the sheet from it', async () => {
     const mobile = window.matchMedia('(min-width: 0px)');
     spyOn(window, 'matchMedia').and.returnValue(mobile);
     const { fixture, page, host } = render();
@@ -679,7 +679,9 @@ describe('SeedTimelineComponent', () => {
     expect(sticky.querySelector('.summary-table-wrap')).toBeNull();
     await scroll(-750);
     expect(page.stickyProgress()).toBe(1);
-    expect(sticky.querySelector('.summary-return')).not.toBeNull();
+    expect(sticky.querySelector('.summary-collapse')!.textContent!.trim()).toBe('Collapse');
+    expect(host.querySelector('.sheet-collapse')).toBeNull();
+    expect(Array.from(host.querySelectorAll('button')).filter((button) => button.textContent!.trim() === 'Expand')).toEqual([]);
     expect(parseFloat(host.style.getPropertyValue('--mapper-legacy-header-height'))).toBeGreaterThan(0);
     sticky.querySelector<HTMLButtonElement>('.companion-button')!.click();
     fixture.detectChanges();
@@ -691,11 +693,14 @@ describe('SeedTimelineComponent', () => {
     expect(host.style.getPropertyValue('--mapper-legacy-header-height')).toBe('0px');
     page.keyboardAdjusting.set(false);
     fixture.detectChanges();
-    const returnToSheet = spyOn(sheet, 'scrollIntoView');
-    sticky.querySelector<HTMLButtonElement>('.summary-expand')!.click();
-    expect(returnToSheet).toHaveBeenCalled();
-    await scroll(200);
-    expect(page.stickyVisible()).toBeFalse();
+    sticky.querySelector<HTMLButtonElement>('.summary-collapse')!.click();
+    fixture.detectChanges();
+    expect(page.sheetExpanded()).toBeFalse();
+    expect(host.querySelector('.mobile-sticky-summary')).toBeNull();
+    const expand = host.querySelector<HTMLButtonElement>('.page-header .summary-expand')!;
+    expect(expand.textContent!.trim()).toBe('Expand');
+    expand.click();
+    fixture.detectChanges();
     expect(page.sheetExpanded()).toBeTrue();
     expect(host.style.getPropertyValue('--mapper-legacy-header-height')).toBe('0px');
     fixture.destroy();

@@ -33,7 +33,6 @@ export class SeedMapperSummaryComponent {
   readonly companionSelected = output<void>();
   readonly stickyReveal = input<number | null>(null);
   readonly tableOnly = input(false);
-  readonly returnToSheet = output<void>();
   readonly statKeys = STAT_KEYS;
   readonly summaryStatKeys = STAT_KEYS.slice(1);
   readonly statLabels = STAT_LABELS;
@@ -41,10 +40,6 @@ export class SeedMapperSummaryComponent {
   readonly growthDescriptions = SHEET_GROWTH_DESCRIPTIONS;
 
   toggleExpanded(): void {
-    if (this.stickyReveal() !== null) {
-      this.returnToSheet.emit();
-    } else {
-      this.expanded.set(!this.expanded());
-    }
+    this.expanded.set(!this.expanded());
   }
 }
