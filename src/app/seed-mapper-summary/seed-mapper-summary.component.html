@@ -60,6 +60,7 @@
       <tbody>
         <tr class="summary-growth"><th scope="row" title="Growth Rates">Growth</th>@for (stat of statKeys; track stat) {
           <td class="stat-with-popover summary-stat" [class.stat-with-popover--right]="$index > 4" [class.negative]="(growth()?.[stat] ?? 0) < 0" tabindex="0"
+            [style.--tooltip-anchor]="($index * 100 / (statKeys.length - 1)) + '%'"
             [attr.aria-describedby]="'summary-growth-' + (stickyReveal() === null ? 'main-' : 'sticky-') + stat" (keydown.escape)="$any($event.currentTarget).blur()">
             {{ growth() ? growth()![stat] + '%' : '—' }}
             <app-stat-tooltip [id]="'summary-growth-' + (stickyReveal() === null ? 'main-' : 'sticky-') + stat" [description]="growthDescriptions[stat]" [breakdown]="growth() ? growthDetails()[stat].breakdown : null" />
@@ -68,13 +69,15 @@
         <tr class="summary-base"><th scope="row" title="Base Stats">Base</th>@for (total of totals; track $index) {<td>{{ total.base ?? '—' }}</td>}</tr>
         <tr class="summary-modifier"><th scope="row" title="Class Bonuses">Class</th>@for (total of totals; track $index) {<td [class.positive]="(total.classBonus ?? 0) > 0" [class.negative]="(total.classBonus ?? 0) < 0">{{ total.classBonus === null ? '—' : (total.classBonus > 0 ? '+' : '') + total.classBonus }}</td>}</tr>
         <tr class="summary-modifier"><th scope="row" title="Non-class Bonuses">Bonus</th>@for (total of totals; track $index) {
-          <td class="stat-with-popover summary-stat" [class.stat-with-popover--right]="$index > 4" [class.positive]="(total.nonClassBonus ?? 0) > 0" [class.negative]="(total.nonClassBonus ?? 0) < 0" tabindex="0" [attr.aria-describedby]="'summary-bonus-' + (stickyReveal() === null ? 'main-' : 'sticky-') + $index" (keydown.escape)="$any($event.currentTarget).blur()">
+          <td class="stat-with-popover summary-stat" [class.stat-with-popover--right]="$index > 4" [class.positive]="(total.nonClassBonus ?? 0) > 0" [class.negative]="(total.nonClassBonus ?? 0) < 0" tabindex="0" [attr.aria-describedby]="'summary-bonus-' + (stickyReveal() === null ? 'main-' : 'sticky-') + $index" (keydown.escape)="$any($event.currentTarget).blur()"
+            [style.--tooltip-anchor]="($index * 100 / (statKeys.length - 1)) + '%'">
             {{ total.nonClassBonus === null ? '—' : (total.nonClassBonus > 0 ? '+' : '') + total.nonClassBonus }}
             <app-stat-tooltip [id]="'summary-bonus-' + (stickyReveal() === null ? 'main-' : 'sticky-') + $index" [description]="basicDescriptions[statKeys[$index]]" [breakdown]="total.breakdown" />
           </td>
         }</tr>
         <tr class="summary-current"><th scope="row" title="Current Stats">Current</th>@for (total of totals; track $index) {
-          <td class="stat-with-popover summary-stat" [class.stat-with-popover--right]="$index > 4" tabindex="0" [attr.aria-describedby]="'summary-current-' + (stickyReveal() === null ? 'main-' : 'sticky-') + $index" (keydown.escape)="$any($event.currentTarget).blur()">
+          <td class="stat-with-popover summary-stat" [class.stat-with-popover--right]="$index > 4" tabindex="0" [attr.aria-describedby]="'summary-current-' + (stickyReveal() === null ? 'main-' : 'sticky-') + $index" (keydown.escape)="$any($event.currentTarget).blur()"
+            [style.--tooltip-anchor]="($index * 100 / (statKeys.length - 1)) + '%'">
             <span [class.stat-bonus]="total.boosted">{{ total.value ?? '—' }}</span>
             <app-stat-tooltip [id]="'summary-current-' + (stickyReveal() === null ? 'main-' : 'sticky-') + $index" [description]="basicDescriptions[statKeys[$index]]" [breakdown]="total.breakdown" />
           </td>

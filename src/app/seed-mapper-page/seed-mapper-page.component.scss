@@ -56,10 +56,6 @@
 .stat-rating {
   color: rgb(236 228 204 / 75%);
   opacity: 1;
-
-  app-stat-tooltip {
-    width: min(18rem, calc(100vw - 3rem));
-  }
 }
 
 .mapper-character-sheet .fact-level-value {

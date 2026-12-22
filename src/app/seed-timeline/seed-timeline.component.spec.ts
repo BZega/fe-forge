@@ -1276,6 +1276,40 @@ describe('SeedTimelineComponent', () => {
     expect(host.querySelector('.summary-table')).not.toBeNull();
   });
 
+  it('keeps timeline and summary tooltips within narrow mobile viewports without table overflow', () => {
+    const { fixture, page, host } = render();
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;height:900px;border:0;visibility:hidden;pointer-events:none';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      for (const [beta, expanded] of [[true, true], [true, false], [false, false]]) {
+        page.betaView.set(beta);
+        page.sheetExpanded.set(expanded);
+        fixture.detectChanges();
+        doc.body.replaceChildren(host.cloneNode(true));
+        for (const width of [320, 390]) {
+          frame.style.width = `${width}px`;
+          const tooltips = Array.from(doc.querySelectorAll<HTMLElement>('.tgrid app-stat-tooltip, .summary-stat app-stat-tooltip'));
+          expect(tooltips.length).toBeGreaterThan(0);
+          for (const tooltip of tooltips) {
+            const rect = tooltip.getBoundingClientRect();
+            expect(rect.width).toBeGreaterThan(0);
+            expect(rect.left).toBeGreaterThanOrEqual(-1);
+            expect(rect.right).toBeLessThanOrEqual(width + 1);
+          }
+          const summary = doc.querySelector<HTMLElement>('.summary-table-wrap');
+          if (summary) {
+            expect(summary.scrollWidth).toBeLessThanOrEqual(summary.clientWidth + 1);
+          }
+        }
+      }
+    } finally {
+      frame.remove();
+    }
+  });
+
   it('keeps exam floor increases in Base rather than counting them as level gains', () => {
     const { fixture, page, host } = render();
     state.setStartStat('str', 0);
@@ -1918,6 +1952,33 @@ describe('SeedTimelineComponent', () => {
       .find((element) => element.textContent === '+10%')!;
     expect(classBonus.classList.contains('stat-popover-bonus')).toBeFalse();
     expect(getComputedStyle(classBonus).color).toBe('rgb(255, 255, 255)');
+    host.remove();
+  });
+
+  it('formats every stat tooltip with wrapped descriptions and a single-line stat row that sets the width', () => {
+    const { fixture, page, host } = render();
+    document.body.appendChild(host);
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 20));
+    page.sheetExpanded.set(true);
+    fixture.detectChanges();
+    const tooltips = Array.from(host.querySelectorAll<HTMLElement>('app-stat-tooltip'));
+    expect(tooltips.length).toBeGreaterThan(20);
+    for (const tooltip of tooltips) {
+      tooltip.style.visibility = 'visible';
+      const description = tooltip.querySelector<HTMLElement>('.sheet-description:not(.sheet-description--stats)')!;
+      const stats = tooltip.querySelector<HTMLElement>('.sheet-description--stats')!;
+      const lineHeight = parseFloat(getComputedStyle(description).lineHeight);
+      const pairs = Array.from(stats.querySelectorAll<HTMLElement>('.stat-tooltip-pair'));
+      const id = tooltip.id;
+      expect(description.getBoundingClientRect().width).withContext(id).toBeLessThanOrEqual(13 * 16 + 1);
+      expect(new Set(pairs.map((pair) => Math.round(pair.getBoundingClientRect().top))).size).withContext(id).toBe(1);
+      expect(stats.getBoundingClientRect().height).withContext(id).toBeLessThan(lineHeight * 1.6);
+      expect(tooltip.scrollWidth).withContext(id).toBeLessThanOrEqual(tooltip.clientWidth + 1);
+      tooltip.style.visibility = '';
+    }
+    const attack = host.querySelector<HTMLElement>('#combat-tooltip-attack')!;
+    attack.style.visibility = 'visible';
+    expect(attack.querySelector<HTMLElement>('.sheet-description')!.getBoundingClientRect().height).toBeGreaterThan(30);
     host.remove();
   });
 

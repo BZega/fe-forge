@@ -22,20 +22,18 @@
   left: auto;
 }
 
-.identity-block app-stat-tooltip {
-  width: min(10rem, calc(100vw - 3rem));
+/* Bld sits in the right half of a narrow card, so its tooltip starts at the Mov/Bld row instead. */
+.identity-block .fact-pair:has(> .stat-with-popover--right) {
+  position: relative;
+}
+
+.identity-block .fact-pair > .stat-with-popover--right {
+  position: static;
 }
 
 .identity-block .stat-with-popover--right app-stat-tooltip {
   right: auto;
   left: 0;
-}
-
-@media (max-width: 400px) {
-  .identity-block .stat-with-popover--right app-stat-tooltip {
-    right: 0;
-    left: auto;
-  }
 }
 
 @media (hover: none) {

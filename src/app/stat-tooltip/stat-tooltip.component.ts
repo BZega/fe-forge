@@ -6,9 +6,10 @@ import { CompactBreakdown } from '../models/stat-display';
   template: `
     <span class="sheet-description">{{ description() }}</span>
     @let detail = breakdown();
-    <span class="sheet-description sheet-description--stats">Base Value {{ detail?.base ?? '0' }}@for (bonus of detail?.bonuses ?? []; track bonus.label) {<span>{{ ' ' + bonus.label + ' ' }}<span [class.stat-popover-bonus]="bonus.highlighted">{{ bonus.value }}</span></span>}@if (detail?.minimum) {<span> Minimum 0</span>}</span>
+    <span class="sheet-description sheet-description--stats"><span class="stat-tooltip-pair">Base Value <span class="stat-tooltip-value">{{ detail?.base ?? '0' }}</span></span>@for (bonus of detail?.bonuses ?? []; track bonus.label) {{{ ' ' }}<span class="stat-tooltip-pair">{{ bonus.label + ' ' }}<span class="stat-tooltip-value" [class.stat-popover-bonus]="bonus.highlighted">{{ bonus.value }}</span></span>}@if (detail?.minimum) {{{ ' ' }}<span class="stat-tooltip-pair">Minimum <span class="stat-tooltip-value">0</span></span>}</span>
   `,
   styles: [`
+    /* Descriptions wrap at a fixed text width; the stat line stays on one row and sets the tooltip width. */
     :host {
       position: absolute;
       top: 100%;
@@ -16,7 +17,8 @@ import { CompactBreakdown } from '../models/stat-display';
       z-index: 30;
       display: block;
       box-sizing: border-box;
-      width: var(--stat-tooltip-width, calc(200% + 0.8rem));
+      width: max-content;
+      max-width: var(--stat-tooltip-max-width, min(26rem, calc(100vw - 2rem)));
       margin: 0;
       padding: 0.6rem 0.75rem;
       border: 1px solid var(--gold-line);
@@ -29,13 +31,28 @@ import { CompactBreakdown } from '../models/stat-display';
     }
     .sheet-description {
       display: block;
+      max-width: var(--stat-tooltip-text-width, 13rem);
       margin: 0 0 0.5rem;
       color: #fff;
       font-size: 0.76rem;
+      font-weight: 400;
+      letter-spacing: normal;
       line-height: 1.45;
+      text-align: left;
+      text-transform: none;
     }
     .sheet-description:last-child { margin-bottom: 0; }
-    .sheet-description--stats { font-variant-numeric: tabular-nums; }
+    .sheet-description--stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 0.75rem;
+      row-gap: 0.1rem;
+      max-width: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-tooltip-pair { white-space: nowrap; }
+    .stat-tooltip-value { margin-left: 0.3rem; font-size: 0.92rem; font-weight: 600; }
     .stat-popover-bonus { color: var(--accent); }
   `],
   host: { role: 'tooltip', '[attr.id]': 'id()' },

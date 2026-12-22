@@ -52,7 +52,8 @@
   .summary-table-reveal { grid-column: 1 / -1; }
 }
 @media (max-width: 720px) {
-  .summary-table { border-spacing: 0.12rem; font-size: 0.7rem; }
+  .summary-table { table-layout: fixed; border-spacing: 0.12rem; font-size: 0.7rem; }
+  .summary-corner { width: 3.2rem; }
   .summary-table th, .summary-table td { padding: 0.25rem 0.1rem; }
   .summary-table tbody th { font-size: 0.6rem; letter-spacing: 0; }
   .summary-head { font-size: 0.6rem; letter-spacing: 0; }
@@ -63,7 +64,13 @@
   .summary-identity-column { padding: 0 0 0.75rem; border-right: 0; border-bottom: 1px solid var(--panel-border); }
 }
 .summary-stat {
-  --stat-tooltip-width: min(16rem, calc(100vw - 3rem));
+  --stat-tooltip-max-width: min(26rem, calc(100vw - 8rem));
+
+  app-stat-tooltip {
+    left: var(--tooltip-anchor);
+    right: auto;
+    transform: translateX(calc(0% - var(--tooltip-anchor)));
+  }
 }
 .summary-modifier .summary-stat app-stat-tooltip,
 .summary-current .summary-stat app-stat-tooltip {

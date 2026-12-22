@@ -377,7 +377,6 @@
 }
 
 .tgrid-stat {
-  --stat-tooltip-width: min(16rem, calc(100vw - 3rem));
   display: grid;
   place-items: center;
   padding: 0.3rem 0;
@@ -537,6 +536,14 @@
     font-size: 0.6rem;
   }
 }
-.tgrid-growth, .tgrid-total {
-  --stat-tooltip-width: min(16rem, calc(100vw - 3rem));
+@media (max-width: 720px) {
+  .tgrid-growth, .tgrid-total, .tgrid-stat {
+    --stat-tooltip-max-width: calc(100vw - 6rem);
+
+    app-stat-tooltip {
+      left: var(--tooltip-anchor);
+      right: auto;
+      transform: translateX(calc(0% - var(--tooltip-anchor)));
+    }
+  }
 }
