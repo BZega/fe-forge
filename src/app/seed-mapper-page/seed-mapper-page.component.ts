@@ -1,5 +1,5 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { afterNextRender, afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { afterNextRender, afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, NgZone, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BranchMode, ExamDialogComponent } from '../exam-dialog/exam-dialog.component';
 import { PickerDialogComponent, PickerGroup, PickerItem } from '../picker-dialog/picker-dialog.component';
@@ -18,9 +18,9 @@ import { SearchableSelectComponent, SelectItemGroup } from '../searchable-select
 import { HelpDialogComponent } from '../help-dialog/help-dialog.component';
 import { SeedRngDialogComponent, RngSection } from '../seed-rng-dialog/seed-rng-dialog.component';
 import { SeedTimelineComponent } from '../seed-timeline/seed-timeline.component';
-import { SeedMapperSummaryComponent } from '../seed-mapper-summary/seed-mapper-summary.component';
-import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
-import type { SummaryBloodmark, SummaryTotal } from '../seed-mapper-summary/seed-mapper-summary.component';
+import { CharacterInfoComponent } from '../character-info/character-info.component';
+import { CharacterDetailComponent } from '../character-detail/character-detail.component';
+import type { SummaryBloodmark, SummaryTotal } from '../character-info/character-info.component';
 import { GrowthDataService } from '../services/growth-data.service';
 import { SeedSaveStorageService } from '../services/seed-save-storage.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
@@ -35,10 +35,8 @@ import { abilityIconUrl, battalionIconUrl, blazeIconUrl, bloodmarkIconUrl, class
 import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classAbilitiesFor, combatArtLimit, itemRankRequirement, itemSkill, LearnedMagic, learnedMagic, learnedOptions, skillEntryAvailable, upgradeSkillAbilities } from '../models/battle-loadout';
 import { abilityFamily } from '../models/ability-family';
 import { RecruitmentDataService } from '../services/recruitment-data.service';
-import { AbilityCardComponent, AbilityCardEntry } from '../ability-card/ability-card.component';
-import { ItemCardComponent } from '../item-card/item-card.component';
+import type { AbilityCardEntry } from '../ability-card/ability-card.component';
 import { MountDialogComponent } from '../mount-dialog/mount-dialog.component';
-import { SkillGridComponent } from '../skill-grid/skill-grid.component';
 import combatArtData from '../data/combat-arts.json';
 import { CompactBreakdown, SHEET_ATTACK_DESCRIPTIONS, SHEET_BASIC_DESCRIPTIONS, SHEET_COMBAT_DESCRIPTIONS, SHEET_GROWTH_DESCRIPTIONS, SHEET_IDENTITY_DESCRIPTIONS, buildBreakdown, compactBreakdown, growthBreakdown, hasStatBonus, statBreakdown } from '../models/stat-display';
 import { LevelEntryDialogComponent, LevelEntryRow } from '../level-entry-dialog/level-entry-dialog.component';
@@ -240,20 +238,21 @@ const SHORT_SLOT_LABELS: Readonly<Record<EquipmentSlot, string>> = {
 };
 
 const NO_ROLLS: RollEstimate[] = STAT_KEYS.map(() => estimateRoll([]));
+/** Save, load and delete confirmations clear themselves so they don't keep taking up space. */
+export const STATUS_DISMISS_MS = 6000;
 
 @Component({
   selector: 'app-seed-mapper-page',
   imports: [
     DatePipe,
     BattalionDialogComponent,
+    CharacterDetailComponent,
+    CharacterInfoComponent,
     ConfirmDialogComponent,
     DeleteSavesDialogComponent,
     ExamDialogComponent,
     EquipmentDialogComponent,
-    AbilityCardComponent,
-    ItemCardComponent,
     MountDialogComponent,
-    SkillGridComponent,
     HelpDialogComponent,
     LevelEntryDialogComponent,
     NgTemplateOutlet,
@@ -261,8 +260,6 @@ const NO_ROLLS: RollEstimate[] = STAT_KEYS.map(() => estimateRoll([]));
     ProjectionDialogComponent,
     SearchableSelectComponent,
     SeedRngDialogComponent,
-    SeedMapperSummaryComponent,
-    StatTooltipComponent,
     SeedTimelineComponent,
     StatBoosterDialogComponent,
   ],
@@ -270,8 +267,8 @@ const NO_ROLLS: RollEstimate[] = STAT_KEYS.map(() => estimateRoll([]));
   styleUrls: ['../styles/character-sheet.scss', '../styles/game-sheet.scss', '../styles/stat-popover.scss', './seed-mapper-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[style.--mapper-header-height]': '(summaryScrolls() ? 0 : betaView() && !sheetExpanded() ? headerHeight() - identityOffset() : keyboardAdjusting() || !stickyHeaderHeight() ? 0 : stickyHeaderHeight() - identityOffset()) + "px"',
-    '[style.--mapper-legacy-header-height]': '(summaryScrolls() ? 0 : betaView() && sheetExpanded() ? keyboardAdjusting() || !stickyHeaderHeight() ? 0 : stickyHeaderHeight() - identityOffset() : headerHeight() - identityOffset()) + "px"',
+    '[style.--mapper-header-height]': '(summaryScrolls() || !betaView() || sheetExpanded() ? 0 : headerHeight() - identityOffset()) + "px"',
+    '[style.--mapper-legacy-header-height]': '(summaryScrolls() || (betaView() && sheetExpanded()) ? 0 : headerHeight() - identityOffset()) + "px"',
     '[style.--mapper-identity-offset]': 'identityOffset() + "px"',
     '[class.beta-view]': 'betaView()',
     '[class.summary-scrolls]': 'summaryScrolls()',
@@ -288,6 +285,7 @@ export class SeedMapperPageComponent {
   private readonly spoilers = inject(SpoilerService);
   private readonly recruitmentData = inject(RecruitmentDataService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly zone = inject(NgZone);
   readonly seedMap = this.state.seedMap;
   readonly saves = this.storage.saves;
   readonly changeCount = this.state.changeCount;
@@ -330,12 +328,6 @@ export class SeedMapperPageComponent {
   readonly maxLevel = MAX_LEVEL;
   readonly header = viewChild<ElementRef<HTMLElement>>('pageHeader');
   readonly headerHeight = signal(0);
-  readonly expandedSheetElement = viewChild<ElementRef<HTMLElement>>('expandedSheetElement');
-  readonly expandedIdentity = viewChild<ElementRef<HTMLElement>>('expandedIdentity');
-  readonly stickySummary = viewChild<ElementRef<HTMLElement>>('stickySummary');
-  readonly stickyVisible = signal(false);
-  readonly stickyProgress = signal(0);
-  readonly stickyHeaderHeight = signal(0);
   readonly timelineElement = viewChild<ElementRef<HTMLElement>>('timelineElement');
   readonly timelineTableOnly = signal(false);
   readonly identityOffset = signal(0);
@@ -604,58 +596,8 @@ export class SeedMapperPageComponent {
       onCleanup(() => observer.disconnect());
     });
     afterRenderEffect((onCleanup) => {
-      const sheet = this.expandedSheetElement()?.nativeElement;
-      const identity = this.expandedIdentity()?.nativeElement;
-      const sticky = this.stickySummary()?.nativeElement;
-      const scroller = sheet?.closest<HTMLElement>('main');
-      const summary = sticky?.querySelector<HTMLElement>('.mapper-summary');
-      const stickyIdentity = sticky?.querySelector<HTMLElement>('.summary-identity');
-      if (!sheet || !identity || !sticky || !scroller || !summary || !stickyIdentity) {
-        this.stickyVisible.set(false);
-        this.stickyProgress.set(0);
-        this.stickyHeaderHeight.set(0);
-        return;
-      }
-
-      const mobile = matchMedia('(max-width: 720px)');
-      let frame = 0;
-      const update = () => {
-        frame = 0;
-        if (!mobile.matches) {
-          this.stickyVisible.set(false);
-          this.stickyProgress.set(0);
-          this.stickyHeaderHeight.set(0);
-          return;
-        }
-        const original = identity.getBoundingClientRect();
-        const target = stickyIdentity.getBoundingClientRect();
-        const visible = original.top <= target.top;
-        const travel = Math.max(1, sheet.getBoundingClientRect().bottom - original.top - target.height);
-        this.stickyVisible.set(visible);
-        this.stickyProgress.set(visible ? Math.min(1, Math.max(0, (target.top - original.top) / travel)) : 0);
-        this.stickyHeaderHeight.set(visible ? summary.getBoundingClientRect().height : 0);
-      };
-      const schedule = () => {
-        if (!frame) frame = requestAnimationFrame(update);
-      };
-      const observer = new ResizeObserver(schedule);
-      [sheet, identity, summary, scroller].forEach((element) => observer.observe(element));
-      scroller.addEventListener('scroll', schedule, { passive: true });
-      mobile.addEventListener('change', schedule);
-      window.addEventListener('resize', schedule);
-      schedule();
-      onCleanup(() => {
-        observer.disconnect();
-        scroller.removeEventListener('scroll', schedule);
-        mobile.removeEventListener('change', schedule);
-        window.removeEventListener('resize', schedule);
-        if (frame) cancelAnimationFrame(frame);
-      });
-    });
-    afterRenderEffect((onCleanup) => {
       const timeline = this.timelineElement()?.nativeElement;
-      const summary = (this.sheetExpanded() ? this.stickySummary()?.nativeElement : this.header()?.nativeElement)
-        ?.querySelector<HTMLElement>('.mapper-summary');
+      const summary = this.header()?.nativeElement.querySelector<HTMLElement>('.mapper-summary');
       const identity = summary?.querySelector<HTMLElement>('.summary-identity-column');
       const seeds = timeline?.closest<HTMLElement>('.seeds');
       const main = timeline?.closest<HTMLElement>('main');
@@ -708,6 +650,13 @@ export class SeedMapperPageComponent {
           this.loadMounts(comparator.classId);
         }
       }
+    });
+
+    effect((onCleanup) => {
+      if (this.status() === null) return;
+      // Outside the zone so a pending dismissal never delays app stability or prerendering.
+      const timer = this.zone.runOutsideAngular(() => setTimeout(() => this.status.set(null), STATUS_DISMISS_MS));
+      onCleanup(() => clearTimeout(timer));
     });
 
     const dropped = this.storage.droppedOnLoad;

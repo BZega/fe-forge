@@ -8,7 +8,7 @@ import { migrateSave } from '../models/seed-save';
 import { ITEMS } from '../models/equipment';
 import { boosterUsage, SeedMapperStateService } from '../services/seed-mapper-state.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
-import { SeedMapperPageComponent } from './seed-mapper-page.component';
+import { SeedMapperPageComponent, STATUS_DISMISS_MS } from './seed-mapper-page.component';
 import { SearchableSelectComponent } from '../searchable-select/searchable-select.component';
 
 const classes = unitClassData as UnitClass[];
@@ -110,6 +110,32 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(host.querySelector('.saves')).toBeNull();
     });
 
+    it('shows status in Seed setup instead of above the timeline and clears it after a few seconds', () => {
+      jasmine.clock().install();
+      try {
+        const fixture = TestBed.createComponent(SeedMapperPageComponent);
+        const mapper = fixture.componentInstance;
+        const host: HTMLElement = fixture.nativeElement;
+        mapper.betaView.set(true);
+        state.setUnit(unitId('Cai'));
+        fixture.detectChanges();
+        mapper.status.set('Loaded “Benditz Growth Map”.');
+        fixture.detectChanges();
+        const message = () => host.querySelector('[aria-label="Seed setup"] .setup-status');
+        expect(message()!.textContent).toContain('Loaded “Benditz Growth Map”.');
+        expect(host.querySelector('.save-feedback')).toBeNull();
+        jasmine.clock().tick(STATUS_DISMISS_MS - 1);
+        fixture.detectChanges();
+        expect(message()).not.toBeNull();
+        jasmine.clock().tick(1);
+        fixture.detectChanges();
+        expect(mapper.status()).toBeNull();
+        expect(message()).toBeNull();
+      } finally {
+        jasmine.clock().uninstall();
+      }
+    });
+
     it('shows only the active save below the timeline and hides it when starting a new map', () => {
       const fixture = TestBed.createComponent(SeedMapperPageComponent);
       const mapper = fixture.componentInstance;
@@ -128,6 +154,7 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(host.querySelector('.saves-header [role=status]')!.textContent).toContain(`Saved “${saved.name}”.`);
       expect(host.querySelectorAll('.saves-status').length).toBe(1);
       expect(host.querySelector('.save-feedback .saves-status')).toBeNull();
+      expect(host.querySelector('.setup-status')).toBeNull();
       expect(JSON.parse(localStorage.getItem('fe-forge.seed-saves')!)[0].id).toBe(saved.id);
       expect(Array.from(host.querySelectorAll<HTMLButtonElement>('.saves button')).map((button) => button.textContent!.trim()))
         .toEqual(['Overwrite', 'Rename', 'Download', 'Delete']);

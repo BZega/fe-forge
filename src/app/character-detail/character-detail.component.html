@@ -1,0 +1,352 @@
+@let m = mapper();
+@let focus = this.focus();
+@let profile = m.summaryProfile(focus);
+@let currentClass = m.currentClass(focus);
+@let sheet = m.sheetStats(focus);
+@let totals = m.summaryTotals(focus);
+@let recruitment = m.sheetUnit();
+@let page = m.activeSheetPage();
+@let previousTimeline = m.sheetTimelineStep(-1);
+@let nextTimeline = m.sheetTimelineStep(1);
+<section id="mapper-character-sheet" class="game-frame mapper-character-sheet" aria-label="Character sheet">
+  <header class="frame-title">
+    <button type="button" class="frame-step" aria-label="Previous timeline"
+      [title]="previousTimeline ? 'Previous timeline: ' + previousTimeline.title : 'No previous timeline'"
+      [disabled]="!previousTimeline" (click)="m.stepSheetTimeline(-1)">&laquo;</button>
+    <h2 class="frame-name">
+      {{ profile.unitName ?? 'Character' }}
+      <span class="frame-subtitle">{{ focus.title }}</span>
+    </h2>
+    <button type="button" class="frame-step" aria-label="Next timeline"
+      [title]="nextTimeline ? 'Next timeline: ' + nextTimeline.title : 'No next timeline'"
+      [disabled]="!nextTimeline" (click)="m.stepSheetTimeline(1)">&raquo;</button>
+  </header>
+
+  <div class="sheet-grid" [attr.data-page]="page">
+    <section class="sheet-column identity-column" aria-label="Character summary">
+      <div class="identity-block mapper-identity">
+        <div class="identity-facts">
+          <div class="identity-class">
+            @if (profile.classIcon) {<img [src]="profile.classIcon" alt="" (error)="$any($event.target).hidden = true" />}
+            <strong class="profile-class">{{ profile.className }}</strong>
+          </div>
+          <div class="fact-pair hp-row">
+            <div class="fact-hp stat-with-popover" tabindex="0" aria-describedby="identity-tooltip-hp"
+              (keydown.escape)="$any($event.currentTarget).blur()">
+              <span>HP</span><b [class.stat-bonus]="totals[0].boosted">{{ totals[0].value ?? '—' }}/ {{ totals[0].value ?? '—' }}</b>
+              <app-stat-tooltip id="identity-tooltip-hp" [description]="profile.identityDetails.hp.description"
+                [breakdown]="profile.identityDetails.hp.breakdown" />
+            </div>
+            @if (currentClass) {
+              <button type="button" class="companion companion-button"
+                [attr.aria-label]="profile.companion.label + ': ' + profile.companion.value"
+                [title]="profile.companion.label + ': ' + profile.companion.value + (profile.companion.title ? ' — ' + profile.companion.title : '')"
+                (click)="m.openSheetCompanion(focus)">
+                @if (profile.companion.icon; as icon) {<img [src]="icon" alt="" />} @else {<span class="companion-empty"></span>}
+              </button>
+            }
+          </div>
+          <div class="fact-pair">
+            <span class="fact fact-level-value"><span>Lv</span><b>{{ m.endLevelOf(focus) }}</b></span>
+          </div>
+          <div class="fact-pair">
+            <span class="fact stat-with-popover" tabindex="0" aria-describedby="identity-tooltip-mov"
+              (keydown.escape)="$any($event.currentTarget).blur()"><span>Mov</span><b [class.stat-bonus]="profile.movBoosted">{{ profile.mov ?? '—' }}</b>
+              <app-stat-tooltip id="identity-tooltip-mov" [description]="profile.identityDetails.mov.description"
+                [breakdown]="profile.identityDetails.mov.breakdown" /></span>
+            <span class="fact stat-with-popover stat-with-popover--right" tabindex="0" aria-describedby="identity-tooltip-bld"
+              (keydown.escape)="$any($event.currentTarget).blur()"><span>Bld</span><b [class.stat-bonus]="profile.bldBoosted">{{ profile.bld ?? '—' }}</b>
+              <app-stat-tooltip id="identity-tooltip-bld" [description]="profile.identityDetails.bld.description"
+                [breakdown]="profile.identityDetails.bld.breakdown" /></span>
+          </div>
+        </div>
+        @if (profile.portrait) {
+          <img class="sheet-portrait" [src]="profile.portrait" [alt]="profile.unitName + ' portrait'" referrerpolicy="no-referrer"
+            (error)="$any($event.target).hidden = true" />
+        }
+      </div>
+
+      <div class="sheet-tab-panels">
+        <div class="sheet-tab-panel" [class.sheet-tab-panel--hidden]="page !== 'stats'"
+          [attr.inert]="page === 'stats' ? null : ''" [attr.aria-hidden]="page === 'stats' ? null : 'true'">
+          <div class="sheet-heading">
+            <h4>{{ m.sheetGrowth() ? 'Growth Rates' : 'Combat Stats' }}</h4>
+            <button type="button" class="small-button growth-toggle" (click)="m.sheetGrowth.set(!m.sheetGrowth())">Toggle Info</button>
+          </div>
+          @if (m.sheetGrowth()) {
+            @let growth = m.endGrowth(focus);
+            @let growthDetails = m.rowGrowthDetails(focus, focus.section.rows.length - 1, true);
+            <dl class="sheet-stats growth-stats">
+              @for (stat of m.sheetGrowthStatKeys; track stat; let i = $index) {
+                <div class="stat-with-popover" [class.growth-hp]="stat === 'hp'"
+                  [class.stat-with-popover--right]="i > 0 && i % 2 === 0" tabindex="0"
+                  [attr.aria-describedby]="'growth-tooltip-' + stat" (keydown.escape)="$any($event.currentTarget).blur()">
+                  <dt>{{ m.statLabels[stat] }}</dt>
+                  <dd [class.stat-bonus]="growthDetails[stat].boosted">{{ growth ? growth[stat] + '%' : '—' }}</dd>
+                  <app-stat-tooltip [id]="'growth-tooltip-' + stat" [description]="m.sheetGrowthDescriptions[stat]"
+                    [breakdown]="growth ? growthDetails[stat].breakdown : null" />
+                </div>
+              }
+            </dl>
+          } @else if (sheet) {
+            <dl class="sheet-stats combat-stats">
+              @for (stat of sheet.combat; track stat.key; let i = $index) {
+                <div class="stat-with-popover" [class.stat-with-popover--right]="i % 2 === 1" tabindex="0"
+                  [attr.aria-describedby]="'combat-tooltip-' + stat.key" (keydown.escape)="$any($event.currentTarget).blur()">
+                  <dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd>
+                  <app-stat-tooltip [id]="'combat-tooltip-' + stat.key" [description]="stat.description"
+                    [breakdown]="stat.breakdown" />
+                </div>
+              }
+            </dl>
+          } @else {
+            <p class="sheet-empty">Enter starting stats to calculate combat stats.</p>
+          }
+          <div class="sheet-heading">
+            <h4>Basic Stats</h4>
+            @if (sheet) {
+              <span class="column-label stat-with-popover stat-with-popover--right stat-rating" tabindex="0"
+                aria-describedby="basic-tooltip-rating" (keydown.escape)="$any($event.currentTarget).blur()">
+                Rating <b [class.stat-bonus]="sheet.rating.boosted">{{ sheet.rating.value }}</b>
+                <app-stat-tooltip id="basic-tooltip-rating" [description]="sheet.rating.description"
+                  [breakdown]="sheet.rating.breakdown" />
+              </span>
+            }
+          </div>
+          @if (sheet) {
+            <dl class="sheet-stats basic-stats">
+              @for (stat of sheet.basic; track stat.key; let i = $index) {
+                <div class="stat-with-popover" [class.stat-with-popover--right]="i % 2 === 1" tabindex="0"
+                  [attr.aria-describedby]="'basic-tooltip-' + stat.key" (keydown.escape)="$any($event.currentTarget).blur()">
+                  <dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd>
+                  <app-stat-tooltip [id]="'basic-tooltip-' + stat.key" [description]="stat.description"
+                    [breakdown]="stat.breakdown" />
+                </div>
+              }
+            </dl>
+          } @else {
+            <p class="sheet-empty">Enter starting stats to calculate basic stats.</p>
+          }
+        </div>
+        @for (option of m.sheetPages(); track option.key) {
+          @if (option.key !== 'stats') {
+            <div class="sheet-tab-panel" [class.sheet-tab-panel--hidden]="page !== option.key"
+              [attr.inert]="page === option.key ? null : ''" [attr.aria-hidden]="page === option.key ? null : 'true'">
+              @switch (option.key) {
+                @case ('arts') {
+                  <div class="sheet-heading">
+                    <h4>Combat Arts</h4>
+                    <button type="button" class="small-button heading-action" (click)="m.sheetPicker.set('arts')">Change</button>
+                    <span class="column-label">Cost</span>
+                  </div>
+                  <div class="sheet-cards combat-arts-list">
+                    @for (art of m.sheetCombatArtSlots(focus); track $index) {
+                      @if (art) {
+                        <app-ability-card [ability]="art" />
+                      } @else {
+                        <button type="button" class="sheet-row item-action" aria-label="Choose combat arts" (click)="m.sheetPicker.set('arts')">
+                          <span class="empty-box empty-box--round"></span>
+                        </button>
+                      }
+                    }
+                  </div>
+                }
+                @case ('unique') {
+                  @if (recruitment?.blaze; as blaze) {
+                    @let blazeIcon = m.blazeIconUrl(blaze.type?.name);
+                    @if (blaze.type; as type) {
+                      <div class="sheet-heading"><h4>Blaze Type</h4></div>
+                      <ng-container [ngTemplateOutlet]="sheetFeature" [ngTemplateOutletContext]="{ $implicit: type, icon: blazeIcon }" />
+                    }
+                    @if (blaze.ability; as ability) {
+                      <div class="sheet-heading"><h4>Blaze Ability</h4></div>
+                      <ng-container [ngTemplateOutlet]="sheetFeature" [ngTemplateOutletContext]="{ $implicit: ability, icon: blazeIcon }" />
+                    }
+                    @if (blaze.manage; as manage) {
+                      <div class="sheet-heading"><h4>Manage Blaze</h4></div>
+                      <ng-container [ngTemplateOutlet]="sheetFeature" [ngTemplateOutletContext]="{ $implicit: manage, icon: blazeIcon }" />
+                    }
+                  }
+                }
+              }
+            </div>
+          }
+        }
+      </div>
+    </section>
+
+    <section class="sheet-column inventory-column" aria-label="Inventory and arts">
+      <div class="sheet-tab-panels">
+        <div class="sheet-tab-panel" [class.sheet-tab-panel--hidden]="page !== 'stats'"
+          [attr.inert]="page === 'stats' ? null : ''" [attr.aria-hidden]="page === 'stats' ? null : 'true'">
+          @let weapon = m.sheetWeapon(focus);
+          <div class="sheet-heading"><h4>Equipped</h4><span class="column-label">Durability</span></div>
+          @if (weapon) {
+            <ng-container [ngTemplateOutlet]="sheetItemRow" [ngTemplateOutletContext]="{ $implicit: weapon, equipped: true }" />
+          } @else {
+            <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
+          }
+          <div class="sheet-heading"><h4>Items</h4>
+            <button type="button" class="small-button heading-action" (click)="m.equipmentSectionId.set(focus.section.id)">Change</button>
+            <span class="column-label">Durability</span></div>
+          @for (item of m.sheetItems(focus); track $index) {
+            @if (item) {
+              <ng-container [ngTemplateOutlet]="sheetItemRow"
+                [ngTemplateOutletContext]="{ $implicit: item, index: $index, equipped: m.sheetItemEquipped(focus, item, $index) }" />
+            } @else {
+              <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
+            }
+          }
+          <app-skill-grid [items]="m.sheetSkillRanks(focus)" [editable]="true" (rankChanged)="m.onSkillRankChange($event)" />
+          @if (recruitment?.bloodmarks?.length) {
+            <div class="sheet-heading"><h4>Bloodmark</h4></div>
+            @for (mark of recruitment!.bloodmarks; track mark.name) {
+              <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: mark, icon: m.bloodmarkIconUrl(mark.name) }" />
+            }
+          }
+        </div>
+        @for (option of m.sheetPages(); track option.key) {
+          @if (option.key !== 'stats') {
+            <div class="sheet-tab-panel" [class.sheet-tab-panel--hidden]="page !== option.key"
+              [attr.inert]="page === option.key ? null : ''" [attr.aria-hidden]="page === option.key ? null : 'true'">
+              @switch (option.key) {
+                @case ('arts') {
+                  <div class="sheet-heading"><h4>Attack Magic</h4><span class="column-label">Left:</span></div>
+                  @for (spell of m.sheetMagic(); track spell.name) {
+                    @if (spell.attack) {
+                      <ng-container [ngTemplateOutlet]="sheetMagicRow" [ngTemplateOutletContext]="{ $implicit: spell }" />
+                    }
+                  }
+                  @if (!m.sheetHasMagic(true)) {
+                    <div class="sheet-row"><span class="empty-box"></span><span>None</span></div>
+                  }
+                  <div class="sheet-heading"><h4>Assist Magic</h4><span class="column-label">Left:</span></div>
+                  @for (spell of m.sheetMagic(); track spell.name) {
+                    @if (!spell.attack) {
+                      <ng-container [ngTemplateOutlet]="sheetMagicRow" [ngTemplateOutletContext]="{ $implicit: spell }" />
+                    }
+                  }
+                  @if (!m.sheetHasMagic(false)) {
+                    <div class="sheet-row"><span class="empty-box"></span><span>None</span></div>
+                  }
+                }
+                @case ('unique') {
+                  <div class="sheet-heading"><h4>Blaze Arts</h4><span class="column-label">HP Cost</span></div>
+                  <div class="sheet-cards blaze-arts-list">
+                    @for (art of m.sheetArtCards(); track art.id) {
+                      <app-ability-card [ability]="art" />
+                    } @empty {
+                      <p class="sheet-empty">No Blaze Arts listed.</p>
+                    }
+                  </div>
+                }
+              }
+            </div>
+          }
+        }
+      </div>
+    </section>
+
+    <section class="sheet-column ability-column" aria-label="Abilities">
+      <div class="sheet-tab-panels">
+        <div class="sheet-tab-panel" [class.sheet-tab-panel--hidden]="page !== 'stats'"
+          [attr.inert]="page === 'stats' ? null : ''" [attr.aria-hidden]="page === 'stats' ? null : 'true'">
+          <div class="sheet-heading"><h4>Personal Ability</h4></div>
+          <ng-container [ngTemplateOutlet]="sheetDetail"
+            [ngTemplateOutletContext]="{ $implicit: recruitment?.personalAbility ?? null, icon: recruitment?.personalAbility ? m.abilityIconUrl(recruitment!.personalAbility!.name) : null }" />
+          <div class="sheet-heading"><h4>Class Abilities</h4></div>
+          @for (ability of m.sheetClassAbilities(focus); track $index) {
+            <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: ability, icon: ability ? m.abilityIconUrl(ability.name) : null }" />
+          }
+          <div class="sheet-heading">
+            <h4>Equipped Abilities</h4>
+            <button type="button" class="small-button heading-action" (click)="m.sheetPicker.set('abilities')">Change</button>
+          </div>
+          @for (name of m.sheetEquippedAbilities(focus); track $index) {
+            @if (name) {
+              <ng-container [ngTemplateOutlet]="sheetDetail"
+                [ngTemplateOutletContext]="{ $implicit: { name: name, description: m.sheetAbilityDescription(name) }, icon: m.abilityIconUrl(name) }" />
+            } @else {
+              <button type="button" class="sheet-row item-action" aria-label="Choose abilities" title="Choose abilities"
+                (click)="m.sheetPicker.set('abilities')">
+                <span class="empty-box"></span>
+              </button>
+            }
+          }
+        </div>
+        @if (recruitment?.blaze) {
+          <div class="sheet-tab-panel" [class.sheet-tab-panel--hidden]="page !== 'unique'"
+            [attr.inert]="page === 'unique' ? null : ''" [attr.aria-hidden]="page === 'unique' ? null : 'true'">
+            @if (recruitment?.blaze?.source; as source) {
+              <div class="sheet-heading"><h4>Source</h4></div>
+              <ng-container [ngTemplateOutlet]="sheetFeature" [ngTemplateOutletContext]="{ $implicit: source, icon: m.blazeIconUrl(source.name) }" />
+              @if (m.blazeIconUrl(source.name); as art) {
+                <div class="source-art"><img [src]="art" [alt]="source.name" /></div>
+              }
+            }
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+
+  <footer class="sheet-pager">
+    <button type="button" class="sheet-pager-step" aria-label="Previous page" (click)="m.stepSheetPage(-1)">&laquo;</button>
+    <div class="sheet-pager-current">
+      <span class="sheet-pager-label">{{ m.sheetPageLabel() }}</span>
+      <span class="sheet-pager-dots" role="tablist" aria-label="Sheet pages">
+        @for (option of m.sheetPages(); track option.key) {
+          <button type="button" role="tab" class="sheet-pager-dot" [class.sheet-pager-dot--active]="page === option.key"
+            [attr.aria-selected]="page === option.key" [attr.aria-label]="option.label" [title]="option.label"
+            (click)="m.sheetPage.set(option.key)"></button>
+        }
+      </span>
+    </div>
+    <button type="button" class="sheet-pager-step" aria-label="Next page" (click)="m.stepSheetPage(1)">&raquo;</button>
+    <button type="button" class="small-button sheet-collapse" aria-expanded="true" aria-controls="mapper-character-sheet"
+      (click)="m.sheetExpanded.set(false)">Collapse</button>
+  </footer>
+</section>
+
+<ng-template #sheetItemRow let-item let-equipped="equipped" let-index="index">
+  @let lock = m.itemLock(item);
+  <div class="sheet-row sheet-item sheet-item-row" [class.unusable]="!!lock"
+    [title]="lock ?? (equipped ? 'Unequip ' + item.Name : 'Equip ' + item.Name)">
+    @if (equipped) {<span class="equipped-mark sheet-item-mark" aria-label="Equipped">E</span>}
+    <app-item-card [item]="item" [selected]="equipped" [toggleOnHeading]="true" [disabled]="!equipped && !!lock"
+      disclosureGroup="mapper-sheet-items" (selectionChange)="m.selectSheetItem(focus, item, index)" />
+  </div>
+</ng-template>
+
+<ng-template #sheetMagicRow let-spell>
+  @let equipped = spell.attack && m.sheetWeapon(focus)?.Name === spell.name;
+  <div class="sheet-row sheet-item sheet-item-row" [class.unusable]="!spell.usable">
+    @if (equipped) {<span class="equipped-mark sheet-item-mark" aria-label="Equipped">E</span>}
+    <app-item-card [item]="spell.item" [selected]="equipped" [toggleOnHeading]="spell.attack"
+      [disabled]="!spell.usable && !equipped" disclosureGroup="mapper-sheet-items"
+      (selectionChange)="m.toggleSheetMagic(focus, spell.item)" />
+  </div>
+</ng-template>
+
+<ng-template #sheetDetail let-ability let-icon="icon">
+  @if (ability) {
+    <details class="sheet-row sheet-detail" name="mapper-sheet-details">
+      <summary class="sheet-detail-summary">
+        <span class="icon-slot">@if (icon) {<img [src]="icon" alt="" (error)="$any($event.target).hidden = true" />}</span>
+        <span class="sheet-detail-name">{{ ability.name }}</span>
+        <span class="sheet-detail-chevron" aria-hidden="true"></span>
+      </summary>
+      <div class="sheet-popover"><p class="sheet-description">{{ ability.description }}</p></div>
+    </details>
+  } @else {
+    <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
+  }
+</ng-template>
+
+<ng-template #sheetFeature let-feature let-icon="icon">
+  <div class="sheet-row feature-row">
+    <span class="icon-slot">@if (icon) {<img [src]="icon" alt="" (error)="$any($event.target).hidden = true" />}</span>
+    <span class="feature-name">{{ feature.name }}</span>
+  </div>
+  <p class="sheet-description feature-description">{{ feature.description }}</p>
+</ng-template>

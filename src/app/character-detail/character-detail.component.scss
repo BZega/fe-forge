@@ -1,0 +1,78 @@
+:host {
+  display: block;
+  flex: 1 0 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.mapper-character-sheet .sheet-grid {
+  min-height: 30rem;
+}
+
+/* Every page shares one grid cell, so the sheet keeps the tallest page's height. */
+.sheet-tab-panels {
+  display: grid;
+}
+
+.sheet-tab-panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.sheet-tab-panel--hidden {
+  visibility: hidden;
+}
+
+.inventory-column .sheet-tab-panel > .sheet-heading:first-child,
+.ability-column .sheet-tab-panel > .sheet-heading:first-child,
+.sheet-grid > .sheet-column > .sheet-heading:first-child {
+  margin-top: 0;
+}
+
+.sheet-heading .heading-action,
+.sheet-heading .growth-toggle {
+  margin: 0 0 0 auto;
+}
+
+.sheet-heading .heading-action + .column-label {
+  margin-left: 0.5rem;
+}
+
+.stat-rating {
+  color: rgb(236 228 204 / 75%);
+  opacity: 1;
+}
+
+.fact-level-value {
+  grid-column: 1;
+}
+
+.companion-empty {
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 1px dashed var(--panel-border);
+  border-radius: 50%;
+}
+
+.item-action {
+  height: 2.25rem;
+  padding: 0;
+}
+
+.item-action:hover:not(:disabled) .sheet-detail-name {
+  color: var(--accent);
+}
+
+.empty-box--round {
+  border-radius: 50%;
+}
+
+.sheet-pager {
+  position: relative;
+}
+
+.sheet-collapse {
+  position: absolute;
+  right: 1rem;
+  margin: 0;
+}

@@ -234,11 +234,16 @@ At mobile widths (720px and below), the Timeline utilities are grouped under
 dropdown. Choosing an action, tapping outside, or pressing Escape closes it;
 disabled actions retain their usual restrictions. Desktop buttons are unchanged.
 The collapsed summary is modeled on the in-game status screen. The unit card shows
-the unit name with its Bloodmark icons (tap or hover for details), the current class,
-portrait, HP, level, Mov (4 + class Mov bonus), Bld (Str ÷ 5, minimum 1), the mount and
-bond level (mounted classes) or the battalion, and Phys/Mys/Atk, Hit, Prt and Rsl.
-Beside it, a tab cycler at the bottom switches one panel at a time: Stats (growth,
-base, class, bonus and current stats with AS, Avo, Crit, Ddg, Rng and Rating),
+the unit name with its Bloodmark icons (tap or hover for details), the current class
+with the battalion or mount button at the end of its row, a large HP value with the
+battalion (or mount and bond level for mounted classes) beneath it, Lv, Mov
+(4 + class Mov bonus) and Bld (Str ÷ 5, minimum 1) beside them, and the portrait on the
+right with the Blaze emblem for Blaze units. Phys/Mys/Atk, Hit, Prt and Rsl run under
+the card. On desktop the tabs sit beside the card; on mobile and narrower windows they
+stack below it in the same card arrangement. Each tab is titled at the top of its panel,
+with its **Change** button on the right, and the cycler below shows only the arrows and dots.
+A tab cycler at the bottom switches one panel at a time: Stats (growth,
+base, class, bonus and current stats with AS, Avo, Crit, Ddg, Rng and Rating in one row),
 Inventory, Magic, Abilities (personal, class and equipped), Combat Arts,
 Skill Lv, and Blaze for Blaze units. Two-column lists fill down the left column
 first, then down the right. Combat-art slots fill three down the left column before
@@ -491,6 +496,8 @@ The bottom **Saves** panel appears only after saving, loading, or uploading a sa
 It shows that save with **Overwrite**, **Rename**, **Download**, and **Delete**
 actions. Use **Rename** to customize its name and **Download** for a portable JSON
 copy. Unsaved changes must be overwritten before downloading the updated save.
+Save, load, upload and delete messages appear in the Seed setup panel (or the
+**Saves** panel when it is shown) and clear themselves after a few seconds.
 
 Save files reference units, classes and mounts **by name** rather than by id,
 so they survive edits to the underlying data. Each save carries a GUID, so a

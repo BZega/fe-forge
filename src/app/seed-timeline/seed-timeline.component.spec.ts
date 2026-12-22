@@ -630,7 +630,7 @@ describe('SeedTimelineComponent', () => {
     expect(host.querySelector('#mapper-character-sheet')).not.toBeNull();
     expect(host.querySelector('.sheet-collapse')!.getAttribute('aria-expanded')).toBe('true');
     expect(host.querySelector('.page-header .mapper-summary')).toBeNull();
-    expect(host.querySelector('.mobile-sticky-summary')?.getAttribute('aria-hidden')).toBe('true');
+    expect(host.querySelector('.mobile-sticky-summary')).toBeNull();
     // The expanded sheet itself must not offset the timeline before the compact header appears.
     expect(host.style.getPropertyValue('--mapper-header-height')).toBe('0px');
     expect(host.style.getPropertyValue('--mapper-legacy-header-height')).toBe('0px');
@@ -1409,13 +1409,15 @@ describe('SeedTimelineComponent', () => {
     expect(identity.querySelector('.summary-class-name')!.textContent!.trim()).toBe(page.summaryProfile(view).className);
     expect(identity.querySelector('.summary-class-icon')).not.toBeNull();
     expect(identity.querySelector('.summary-portrait')).not.toBeNull();
-    const rows = Array.from(identity.querySelectorAll('.fact-pair')).map((row) =>
-      Array.from(row.querySelectorAll('.fact-hp > span, .fact > span, b')).map((part) => part.textContent!.trim()).join(' '));
+    const fact = (selector: string) => Array.from(identity.querySelector(selector)!.querySelectorAll(':scope > .summary-fact-label, :scope > b'))
+      .map((part) => part.textContent!.replace(/\s+/g, ' ').trim()).join(' ');
     const strength = totals[STAT_KEYS.indexOf('str')].value!;
     expect(totals[0].value).not.toBeNull();
-    expect(rows[0]).toBe(`HP ${totals[0].value}/ ${totals[0].value}`);
-    expect(rows[1]).toBe(`Lv ${page.endLevelOf(view)}`);
-    expect(rows[2]).toBe(`Mov ${5 + noble.bonusStats.mov} Bld ${Math.max(1, Math.floor(strength / 5))}`);
+    expect(fact('.summary-hp')).toBe(`HP ${totals[0].value} / ${totals[0].value}`);
+    expect(fact('.summary-level')).toBe(`Lv ${page.endLevelOf(view)}`);
+    expect(fact('.summary-mov')).toBe(`Mov ${5 + noble.bonusStats.mov}`);
+    expect(fact('.summary-bld')).toBe(`Bld ${Math.max(1, Math.floor(strength / 5))}`);
+    expect(identity.querySelector('.summary-companion-name')!.textContent!.trim()).toBe('No Battalion');
     const tableRows = Array.from(host.querySelectorAll<HTMLTableRowElement>('.summary-table tbody tr'));
     expect(tableRows.map((row) => row.querySelector('th')!.textContent!.trim()))
       .toEqual(['Growth', 'Base', 'Class', 'Bonus', 'Current']);
@@ -1765,33 +1767,106 @@ describe('SeedTimelineComponent', () => {
     expect(companion().querySelector('img')?.getAttribute('src')).toBe('icons/mounts/ornius_active.png');
   });
 
-  it('aligns the HP value and companion with the other facts without wrapping or overlapping', () => {
+  it('aligns the expanded card HP value and companion with the other facts without wrapping or overlapping', () => {
     const { fixture, page, host } = render();
     state.setStartStat('hp', 60);
     state.addAvailableClass(classId('Ornius Rider'));
     page.onClassChange(page.sectionViews()[0], classId('Ornius Rider'));
-    fixture.detectChanges();
-    const check = (card: HTMLElement) => {
-      for (const width of [229, 320]) {
-        card.style.width = `${width}px`;
-        const hp = card.querySelector<HTMLElement>('.fact-hp')!;
-        const value = hp.querySelector('b')!.getBoundingClientRect();
-        const level = card.querySelector('.fact-level-value b')!.getBoundingClientRect();
-        const companion = card.querySelector('.companion-button')!.getBoundingClientRect();
-        const build = card.querySelectorAll('.fact-pair')[2].querySelector('.fact:last-child')!.getBoundingClientRect();
-        const portrait = card.querySelector('.sheet-portrait')!.getBoundingClientRect();
-        expect(Math.abs(value.right - level.right)).toBeLessThan(1);
-        expect(Math.abs(companion.left - build.left)).toBeLessThan(1);
-        expect(value.right).toBeLessThan(companion.left);
-        expect(companion.right).toBeLessThanOrEqual(portrait.left + 1);
-        expect(portrait.right).toBeLessThanOrEqual(card.getBoundingClientRect().right + 1);
-        expect(getComputedStyle(hp).whiteSpace).toBe('nowrap');
-      }
-    };
-    check(host.querySelector<HTMLElement>('.summary-identity')!);
     page.sheetExpanded.set(true);
     fixture.detectChanges();
-    check(host.querySelector<HTMLElement>('.mapper-character-sheet .identity-block')!);
+    const card = host.querySelector<HTMLElement>('.mapper-character-sheet .identity-block')!;
+    for (const width of [229, 320]) {
+      card.style.width = `${width}px`;
+      const hp = card.querySelector<HTMLElement>('.fact-hp')!;
+      const value = hp.querySelector('b')!.getBoundingClientRect();
+      const level = card.querySelector('.fact-level-value b')!.getBoundingClientRect();
+      const companion = card.querySelector('.companion-button')!.getBoundingClientRect();
+      const build = card.querySelectorAll('.fact-pair')[2].querySelector('.fact:last-child')!.getBoundingClientRect();
+      const portrait = card.querySelector('.sheet-portrait')!.getBoundingClientRect();
+      expect(Math.abs(value.right - level.right)).toBeLessThan(1);
+      expect(Math.abs(companion.left - build.left)).toBeLessThan(1);
+      expect(value.right).toBeLessThan(companion.left);
+      expect(companion.right).toBeLessThanOrEqual(portrait.left + 1);
+      expect(portrait.right).toBeLessThanOrEqual(card.getBoundingClientRect().right + 1);
+      expect(getComputedStyle(hp).whiteSpace).toBe('nowrap');
+    }
+  });
+
+  it('lays out the collapsed card like the in-game status screen on PC and mobile', () => {
+    const { fixture, page, host } = render();
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 30));
+    state.setBattalion(seed().id, page.battalions()[0].id);
+    fixture.detectChanges();
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;height:900px;border:0;visibility:hidden;pointer-events:none';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      doc.body.replaceChildren(host.cloneNode(true));
+      for (const width of [1280, 390, 320]) {
+        frame.style.width = `${width}px`;
+        const card = doc.querySelector<HTMLElement>('.summary-identity')!;
+        const rect = (selector: string) => card.querySelector(selector)!.getBoundingClientRect();
+        const [name, classRow, hp, band, level, mov, bld, portrait, companion] = ['.summary-name-row', '.summary-class-row',
+          '.summary-hp', '.summary-companion-name', '.summary-level', '.summary-mov', '.summary-bld', '.summary-portrait-frame',
+          '.companion-button'].map(rect);
+        const context = `${width}px`;
+        // Name and Bloodmarks, then class and companion, above the stat block.
+        expect(card.querySelector('.summary-name-row .summary-bloodmark')).not.toBeNull();
+        expect(classRow.top).withContext(context).toBeGreaterThanOrEqual(name.bottom - 1);
+        expect(hp.top).withContext(context).toBeGreaterThanOrEqual(classRow.bottom - 1);
+        expect(Math.abs(companion.right - level.right)).withContext(context).toBeLessThan(1);
+        // Large HP spans the Lv and Mov rows; the battalion sits beneath it beside Bld.
+        expect(hp.right).withContext(context).toBeLessThanOrEqual(level.left);
+        expect(Math.abs(hp.top - level.top)).withContext(context).toBeLessThan(1);
+        expect(Math.abs(hp.bottom - mov.bottom)).withContext(context).toBeLessThan(1);
+        expect(level.bottom).withContext(context).toBeLessThanOrEqual(mov.top + 1);
+        expect(mov.bottom).withContext(context).toBeLessThanOrEqual(bld.top + 1);
+        expect(Math.abs(band.left - hp.left)).withContext(context).toBeLessThan(1);
+        expect(Math.abs(band.bottom - bld.bottom)).withContext(context).toBeLessThan(1);
+        expect(card.querySelector('.summary-companion-name')!.textContent!.trim()).toBe(page.battalions()[0].name);
+        // The portrait fills the right of the card, and Phys/Hit/Prt/Rsl run beneath the whole card.
+        expect(portrait.left).withContext(context).toBeGreaterThanOrEqual(level.right);
+        expect(Math.abs(portrait.top - name.top)).withContext(context).toBeLessThan(1);
+        expect(Math.abs(portrait.bottom - bld.bottom)).withContext(context).toBeLessThan(1);
+        expect(portrait.right).withContext(context).toBeLessThanOrEqual(card.getBoundingClientRect().right + 1);
+        const combat = doc.querySelector('.summary-identity-combat')!.getBoundingClientRect();
+        expect(combat.top).withContext(context).toBeGreaterThanOrEqual(card.getBoundingClientRect().bottom - 1);
+        const cardRight = card.getBoundingClientRect().right;
+        for (const part of ['.summary-unit-name', '.summary-bloodmarks', '.companion-button', '.summary-hp-value', '.summary-bld b']) {
+          expect(card.querySelector(part)!.getBoundingClientRect().right).withContext(`${context} ${part}`).toBeLessThanOrEqual(cardRight + 1);
+        }
+        expect(card.querySelector('.summary-hp-value')!.getBoundingClientRect().right).withContext(context).toBeLessThanOrEqual(level.left);
+        // PC puts the tabs beside the card; mobile stacks them below it.
+        const statCells = Array.from(doc.querySelectorAll<HTMLElement>('.summary-table-combat > div'));
+        const panelRight = doc.querySelector('.summary-table-panel')!.getBoundingClientRect().right;
+        expect(statCells.length).toBe(6);
+        for (const cell of statCells) {
+          const box = cell.getBoundingClientRect();
+          expect(Math.abs(box.top - statCells[0].getBoundingClientRect().top)).withContext(`${context} one stat row`).toBeLessThan(1);
+          expect(cell.querySelector('dd')!.getBoundingClientRect().right).withContext(context).toBeLessThanOrEqual(box.right + 1);
+          expect(box.right).withContext(context).toBeLessThanOrEqual(panelRight + 1);
+        }
+        const tabs = doc.querySelector('.summary-table-reveal')!.getBoundingClientRect();
+        const column = doc.querySelector('.summary-identity-column')!.getBoundingClientRect();
+        if (width > 900) {
+          expect(tabs.left).withContext(context).toBeGreaterThanOrEqual(column.right);
+          expect(Math.abs(tabs.top - column.top)).withContext(context).toBeLessThan(1);
+        } else {
+          expect(tabs.top).withContext(context).toBeGreaterThanOrEqual(column.bottom);
+        }
+      }
+    } finally {
+      frame.remove();
+    }
+    // Each tab is titled in its panel, so the pager shows only the cycler and dots, and Change is the action pill.
+    const label = host.querySelector<HTMLElement>('.summary-pager .sheet-pager-label')!;
+    expect(label.classList.contains('visually-hidden')).toBeTrue();
+    const arts = host.querySelector<HTMLElement>('[data-panel="combatArts"] .summary-tab-head')!;
+    expect(arts.querySelector('h4')!.textContent!.trim()).toBe('Combat Arts');
+    expect(arts.querySelector('.heading-action')!.textContent!.trim()).toBe('Change');
+    expect(arts.querySelector('.column-label')).toBeNull();
   });
 
   it('uses per-level mounts in ending stat bonuses and projected history, and excludes them for foot classes', () => {
@@ -1907,26 +1982,6 @@ describe('SeedTimelineComponent', () => {
     expect(seed().rows[3].exam?.passed).toBeFalse();
     expect(page.rowMount(page.sectionViews()[0], 2)).toEqual({ mount: wild, level: 4 });
     expect(page.rowMount(page.sectionViews()[0], 3)).toEqual({ mount: wild, level: 5 });
-  });
-
-  it('keeps the collapsed character card the same size as the expanded sheet card', () => {
-    const { fixture, host } = render();
-    const size = (element: Element) => {
-      const rect = element.getBoundingClientRect();
-      return { width: rect.width, height: rect.height };
-    };
-    const card = host.querySelector('.summary-identity')!;
-    const portrait = host.querySelector('.summary-portrait')!;
-    const collapsed = { card: size(card), portrait: size(portrait), font: getComputedStyle(card.querySelector('.identity-facts')!).fontSize };
-    host.querySelector<HTMLButtonElement>('.summary-expand')!.click();
-    fixture.detectChanges();
-    const sheetCard = host.querySelector('#mapper-character-sheet .identity-block')!;
-    const sheetPortrait = size(sheetCard.querySelector('.sheet-portrait')!);
-    // Sub-pixel layout differences between the two grids are tolerated; real size changes are not.
-    expect(Math.abs(collapsed.card.width - size(sheetCard).width)).toBeLessThanOrEqual(1);
-    expect(Math.abs(collapsed.portrait.width - sheetPortrait.width)).toBeLessThanOrEqual(1);
-    expect(Math.abs(collapsed.portrait.height - sheetPortrait.height)).toBeLessThanOrEqual(1);
-    expect(collapsed.font).toBe(getComputedStyle(sheetCard.querySelector('.identity-facts')!).fontSize);
   });
 
   it('keeps the expanded sheet the same height across tabs and disables hidden controls', () => {

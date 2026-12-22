@@ -1,0 +1,290 @@
+:host { display: block; flex: 1 0 100%; min-width: 0; }
+
+.mapper-summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(22rem, 2fr) minmax(0, 3fr);
+  gap: 1rem 1.6rem;
+  padding: 1rem 1.2rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--panel);
+  font-variant-numeric: tabular-nums;
+  clip-path: inset(var(--mapper-identity-offset, 0px) 0 0 0 round 8px);
+}
+.mapper-summary::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--mapper-identity-offset, 0px) - 1px) -1px -1px;
+  border: 1px solid var(--gold-line);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+// --- Unit card -------------------------------------------------------------------------------
+// In-game layout: name and Bloodmarks, class and companion, then a large HP with the battalion or
+// mount below it, Lv/Mov/Bld beside them, and the portrait on the right. Phys/Hit/Prt/Rsl run underneath.
+
+.summary-identity-column { display: grid; align-content: start; gap: 0.35rem; min-width: 0; }
+.summary-identity-column--hidden { visibility: hidden; }
+.summary-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(4.75rem, 1fr) minmax(6.5rem, 1.6fr);
+  grid-template-areas:
+    'name  name  portrait'
+    'class class portrait'
+    'hp    level portrait'
+    'hp    mov   portrait'
+    'band  bld   portrait';
+  column-gap: 0.9rem;
+  align-items: end;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+.summary-identity app-stat-tooltip { top: auto; bottom: 100%; }
+.summary-identity .summary-hp app-stat-tooltip,
+.summary-identity .summary-bloodmark app-stat-tooltip { top: 100%; bottom: auto; }
+.summary-name-row {
+  grid-area: name;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  min-height: 2rem;
+  border-bottom: 1px solid var(--gold-line);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+}
+.summary-unit-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.summary-bloodmarks { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; margin-left: auto; }
+.summary-bloodmark { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.summary-bloodmark img { width: 100%; height: 100%; object-fit: contain; }
+.summary-bloodmark:focus app-stat-tooltip { visibility: visible; }
+.summary-bloodmark app-stat-tooltip { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; letter-spacing: normal; }
+.summary-class-row {
+  grid-area: class;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  min-height: 2.2rem;
+  border-bottom: 1px solid var(--panel-border);
+}
+.summary-class-icon { width: 1.6rem; height: 1.6rem; object-fit: contain; }
+.summary-class-name { overflow: hidden; color: var(--text); text-overflow: ellipsis; white-space: nowrap; }
+.summary-class-row .companion-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.summary-class-row .companion-button:hover:not(:disabled) { filter: brightness(1.2); }
+.summary-class-row .companion-button:disabled { cursor: default; }
+.summary-class-row .companion-button img { width: 100%; height: 100%; object-fit: contain; }
+.companion-empty { width: 1.2rem; height: 1.2rem; border: 1px dashed var(--panel-border); border-radius: 50%; }
+.summary-fact-label { opacity: 0.75; }
+.summary-hp {
+  grid-area: hp;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-self: stretch;
+  padding-top: 0.3rem;
+}
+.summary-hp-value { align-self: center; justify-self: center; white-space: nowrap; }
+.summary-hp-current { font-family: var(--font-display); font-size: 2.3rem; font-style: italic; line-height: 1; }
+.summary-hp-max { font-family: var(--font-display); font-size: 1.15rem; font-style: italic; }
+.summary-companion-name {
+  grid-area: band;
+  overflow: hidden;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--panel-border);
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.summary-companion-name--inactive { opacity: 0.55; }
+.summary-fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--panel-border);
+}
+.summary-fact b { font-size: 1.05rem; }
+.summary-level { grid-area: level; }
+.summary-mov { grid-area: mov; }
+.summary-bld { grid-area: bld; }
+.summary-portrait-frame { position: relative; grid-area: portrait; align-self: stretch; min-height: 9.5rem; }
+.summary-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  mask-image: radial-gradient(ellipse 75% 90% at 50% 40%, #000 60%, transparent 100%);
+}
+.summary-emblem { position: absolute; right: 0.2rem; bottom: 0.2rem; width: 2.2rem; height: 2.2rem; object-fit: contain; }
+.summary-identity-combat { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 0.9rem; }
+.summary-identity-combat div, .summary-table-combat div { gap: 0.25rem; font-size: 0.82rem; }
+.summary-identity-combat app-stat-tooltip, .summary-table-combat app-stat-tooltip { top: auto; bottom: 100%; }
+
+// --- Tabs ------------------------------------------------------------------------------------
+
+.summary-table-reveal { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+/* Every tab shares one grid cell, so the card keeps the tallest tab's height and the cycler never moves. */
+.summary-tab-stack { display: grid; min-width: 0; }
+.summary-table-panel, .summary-tab { grid-area: 1 / 1; min-width: 0; }
+.summary-tab--hidden { visibility: hidden; }
+.summary-tab-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.1rem;
+  border-bottom: 1px solid var(--gold-line);
+
+  h4 {
+    margin: 0;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+  }
+
+  .heading-action, .column-label { margin: 0 0 0 auto; }
+  .heading-action + .column-label { margin-left: 0.5rem; }
+
+  // The in-game "Optimize" pill: a circled plus and the action name.
+  .heading-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.75rem 0.15rem 0.2rem;
+    border-color: var(--gold-line);
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+
+    &::before {
+      content: '+' / '';
+      display: grid;
+      place-items: center;
+      width: 1.1rem;
+      height: 1.1rem;
+      border-radius: 50%;
+      background: var(--text);
+      color: var(--panel);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    &:hover { border-color: var(--accent); color: var(--accent); }
+  }
+}
+.summary-tab-head ~ .summary-tab-head { margin-top: 0.5rem; }
+/* Two-column lists fill down the left column first, like the in-game screens. */
+.summary-tab-list, .summary-tab-list.sheet-cards {
+  display: block;
+  column-count: 2;
+  column-gap: 1rem;
+
+  > * { break-inside: avoid-column; }
+}
+.summary-tab-list.combat-arts-list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1rem;
+  column-count: auto;
+}
+.empty-box--round { border-radius: 50%; }
+.summary-pager { position: relative; display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: auto; padding-top: 0.2rem; }
+.summary-pager .sheet-pager-current { min-width: 0; }
+.summary-expand {
+  position: absolute;
+  right: 0;
+  margin: 0;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--gold-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+// --- Stats table -------------------------------------------------------------------------------
+
+.summary-table-wrap { min-width: 0; overflow-x: auto; text-align: right; }
+.summary-table { width: 100%; border-collapse: separate; border-spacing: 0.2rem; text-align: center; font-size: 0.75rem; }
+.summary-table th, .summary-table td { padding: 0.3rem 0.35rem; border-radius: 4px; white-space: nowrap; }
+.summary-table tbody th { padding-left: 0; background: transparent; color: var(--text); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em; text-align: left; text-transform: uppercase; }
+.summary-corner { background: transparent; }
+.summary-head { background: #1b3639; color: var(--accent); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.summary-growth td { background: #1f5fa9; color: #ffffff; font-weight: 700; }
+.summary-growth td.negative { background: #9c2b2b; }
+.summary-base td, .summary-modifier td { border: 1px solid var(--panel-border); background: #142c30; font-weight: 600; }
+.summary-modifier td { color: rgb(236 228 204 / 60%); }
+.summary-modifier td.positive { color: var(--accent); }
+.summary-modifier td.negative { color: #ff8d8d; }
+.summary-current td { background: #1b3639; font-size: 0.85rem; font-weight: 700; }
+/* AS, Avo, Crit, Ddg, Rng and Rating share one compact row under the table. */
+.summary-table-combat { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 0.7rem; }
+.summary-table-combat div { padding: 0.2rem 0; }
+.summary-stat {
+  --stat-tooltip-max-width: min(26rem, calc(100vw - 8rem));
+
+  app-stat-tooltip {
+    left: var(--tooltip-anchor);
+    right: auto;
+    transform: translateX(calc(0% - var(--tooltip-anchor)));
+  }
+}
+.summary-modifier .summary-stat app-stat-tooltip,
+.summary-current .summary-stat app-stat-tooltip {
+  top: auto;
+  bottom: 100%;
+}
+
+// --- Stacked (tablet) and mobile layouts ---------------------------------------------------------
+
+@media (max-width: 900px) {
+  .mapper-summary { grid-template-columns: minmax(0, 1fr); }
+  .summary-identity-column { width: 100%; max-width: 36rem; }
+}
+@media (max-width: 720px) {
+  .summary-table { table-layout: fixed; border-spacing: 0.12rem; font-size: 0.7rem; }
+  .summary-corner { width: 3.2rem; }
+  .summary-table th, .summary-table td { padding: 0.25rem 0.1rem; }
+  .summary-table tbody th { font-size: 0.6rem; letter-spacing: 0; }
+  .summary-head { font-size: 0.6rem; letter-spacing: 0; }
+  .summary-current td { font-size: 0.78rem; }
+  .summary-table-combat { gap: 0 0.35rem; }
+  .summary-table-combat div { flex-direction: column; align-items: center; gap: 0; font-size: 0.72rem; }
+  .summary-table-combat dt { font-size: 0.64rem; }
+}
+/* Mobile keeps the stacked card and tabs, with the same card arrangement at a smaller scale. */
+@media (max-width: 720px) {
+  .mapper-summary { gap: 0.6rem; padding: 0.75rem 0.75rem 0.5rem; }
+  .summary-identity-column { max-width: none; }
+  .summary-identity { grid-template-columns: minmax(0, 1.5fr) minmax(4.25rem, 1fr) minmax(5.5rem, 1.3fr); column-gap: 0.6rem; font-size: 0.82rem; }
+  .summary-name-row { font-size: 1.05rem; }
+  .summary-hp-current { font-size: 2rem; }
+  .summary-hp-max { font-size: 1rem; }
+  .summary-portrait-frame { min-height: 8.5rem; }
+  .summary-emblem { width: 1.8rem; height: 1.8rem; }
+  .summary-identity-combat { gap: 0 0.6rem; }
+}
