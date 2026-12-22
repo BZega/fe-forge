@@ -9,7 +9,7 @@ import { BONUS_STAT_KEYS, BONUS_STAT_LABELS, CLASS_LEVEL_CONFIGS, CLASS_RANK_ORD
 import { GrowthDataService } from '../services/growth-data.service';
 import { SpoilerService } from '../services/spoiler.service';
 import { StatRowItem, StatRowsComponent } from '../stat-rows/stat-rows.component';
-import { statBreakdown } from '../models/stat-display';
+import { SHEET_BASIC_DESCRIPTIONS, SHEET_IDENTITY_DESCRIPTIONS, compactBreakdown, statBreakdown } from '../models/stat-display';
 import { SkillGridComponent } from '../skill-grid/skill-grid.component';
 import { routeSlug } from '../models/route-slug';
 import { SeoService } from '../services/seo.service';
@@ -121,6 +121,8 @@ export class ClassPageComponent {
       value: this.signed(stats?.[stat] ?? 0),
       tone: this.tone(stats?.[stat] ?? 0),
       detail: statBreakdown(0, stats?.[stat] ?? 0),
+      description: stat === 'mov' ? SHEET_IDENTITY_DESCRIPTIONS.mov : SHEET_BASIC_DESCRIPTIONS[stat],
+      breakdown: compactBreakdown(0, stats?.[stat] ?? 0),
     }));
   });
 
@@ -131,6 +133,8 @@ export class ClassPageComponent {
       value: (stats?.[stat] ?? 0) > 0 ? String(stats![stat]) : '—',
       tone: (stats?.[stat] ?? 0) > 0 ? 'base' : 'zero',
       detail: statBreakdown(stats?.[stat] ?? 0),
+      description: SHEET_BASIC_DESCRIPTIONS[stat],
+      breakdown: compactBreakdown(stats?.[stat] ?? 0),
     }));
   });
 

@@ -143,28 +143,50 @@ describe('ProjectionDialogComponent', () => {
     plan.setClass(entry.id, String(byName(className).id));
     return plan.plan().at(-1)!;
   };
+
+  it('floors projected and actual in-game stats after a class penalty', () => {
+    const joining = { ...chapter, className: 'Dreadnought', stats: { ...chapter.stats, spd: 1 } };
+    const { fixture, dialog } = open('Cai', joining);
+    fixture.componentRef.setInput('actuals', [{ level: 4, stats: joining.stats, inGame: false }]);
+    dialog.endLevel.set(4);
+    fixture.detectChanges();
+    const speed = () => dialog.projection().find((row) => row.stat === 'spd')!;
+    expect(speed().total).toBe(0);
+    expect(speed().actual).toBe(0);
+    expect(speed().detail).toContain('Class -5');
+    expect(speed().detail).toContain('Minimum 0');
+    expect(speed().boosted).toBeFalse();
+    dialog.view.set('base');
+    expect(speed().total).toBe(1);
+    expect(speed().actual).toBe(1);
+  });
   const names = (groups: { classes: UnitClass[] }[]) => groups.flatMap((group) => group.classes.map((unitClass) => unitClass.name));
   const gatedRanks = (groups: { rank: string; classes: UnitClass[] }[]) =>
     groups
       .filter((group) => group.rank !== 'Divine' && group.classes.some((unitClass) => unitClass.name !== 'Dancer'))
       .map((group) => group.rank);
 
-  it('caps base and in-game stats at 99', () => {
+  it('caps base stats at 99 before adding in-game bonuses to projections and actuals', () => {
     const sword = ITEMS.find((item) => item.Name === 'Wooden Sword')!;
     const original = sword.BonusStats;
     try {
-      sword.BonusStats = [{ Str: 20 }];
+      sword.BonusStats = [{ HP: 20, Str: 20 }];
       const stats = { hp: 120, str: 99, mag: 99, spd: 99, dex: 99, def: 99, res: 99, lck: 99, cha: 99 };
       const { fixture, dialog } = open('Lysander', { ...chapter, stats });
       dialog.submit();
       dialog.setEndLevel('30');
       dialog.chosenEquipment.set([sword.Name]);
+      fixture.componentRef.setInput('actuals', [{ level: 30, stats, inGame: false }]);
       fixture.detectChanges();
       const strength = () => dialog.projection().find((row) => row.stat === 'str')!;
       expect(strength().base).toBe(99);
-      expect(strength().total).toBe(99);
+      expect(strength().total).toBe(109 + strength().bonus);
+      const hp = dialog.projection().find((row) => row.stat === 'hp')!;
+      expect(hp.total).toBe(109 + hp.bonus);
+      expect(strength().actual).toBe(strength().total);
       dialog.view.set('base');
       expect(strength().total).toBe(99);
+      expect(strength().actual).toBe(99);
       expect(dialog.projection().find((row) => row.stat === 'hp')!.base).toBe(99);
     } finally {
       sword.BonusStats = original;
@@ -209,7 +231,7 @@ describe('ProjectionDialogComponent', () => {
     dialog.view.set('base');
     const base = spd();
     expect(speed().boosted).toBeFalse();
-    expect(speed().detail).toContain('Class +0; Modifier +0');
+    expect(speed().detail).toContain('Class +0; Assigned +0; Modifier +0');
     dialog.onAbilitiesConfirmed([]);
     expect(spd()).toBeCloseTo(base, 10);
   });
@@ -432,7 +454,7 @@ describe('ProjectionDialogComponent', () => {
     const mag = dialog.projection().find((row) => row.stat === 'mag')!;
 
     expect(mag.total).toBeCloseTo(expectedMag, 10);
-    expect(Array.from(host.querySelectorAll('.results-value')).every((value) => /^-?\d+\.\d{2}$/.test(value.textContent!.trim()))).toBeTrue();
+    expect(Array.from(host.querySelectorAll('.results-value')).every((value) => /^-?\d+\.\d{2}$/.test(value.firstChild!.textContent!.trim()))).toBeTrue();
   });
 
   it('recalculates when the end level changes, and Back returns to the plan', () => {
@@ -631,7 +653,7 @@ describe('ProjectionDialogComponent', () => {
           : levelUpGrowth(unit, charioteer, level, mount, bond);
       expected += growth.mag / 100;
     }
-    expected += charioteer.bonusStats.mag + Math.min(MAX_EXTRA_BONUS, mountBonusAt(mount, bond).mag + blazeBonusOf('Cai').mag);
+    expected += charioteer.bonusStats.mag + Math.min(MAX_EXTRA_BONUS, 2 * mountBonusAt(mount, bond).mag + blazeBonusOf('Cai').mag);
 
     expect(dialog.projection().find((row) => row.stat === 'mag')!.total).toBeCloseTo(expected, 10);
     expect(dialog.endMount()!.name).toBe(mount.name);

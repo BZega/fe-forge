@@ -119,16 +119,16 @@ describe('BattleStorefrontComponent', () => {
     const defense = () => Array.from(host.querySelectorAll('.basic-stats > div'))
       .find((row) => row.querySelector('dt')?.textContent?.trim() === 'Def')!;
     const classBonus = component.unitClass()?.bonusStats.def ?? 0;
-    expect(defense().getAttribute('title')).toBe(`Base Value ${unit.stats.def}; Class +${classBonus}; Modifier +0`);
+    expect(defense().querySelector('app-stat-tooltip')!.textContent).toContain(`Base Value ${unit.stats.def} Class +${classBonus}`);
     expect(defense().querySelector('dd')?.classList.contains('stat-bonus')).toBeFalse();
-    expect(host.querySelector('.fact-hp')?.getAttribute('title')).toContain(`Base Value ${unit.stats.hp}`);
+    expect(host.querySelector('.fact-hp app-stat-tooltip')?.textContent).toContain(`Base Value ${unit.stats.hp}`);
 
     for (const [index, name] of ['Silver Shield', 'Strong-Plume Amulet+3', 'Bronze Sword+5'].entries()) {
       component.addItem([name]);
       component.toggleItem(index);
     }
     fixture.detectChanges();
-    expect(defense().getAttribute('title')).toBe(`Base Value ${unit.stats.def}; Class +${classBonus}; Modifier +10`);
+    expect(defense().querySelector('app-stat-tooltip')!.textContent).toContain(`Base Value ${unit.stats.def} Class +${classBonus} Modifier +10`);
     expect(defense().querySelector('dd')?.classList.contains('stat-bonus')).toBeTrue();
     expect(component.totals()?.def).toBe(unit.stats.def + classBonus + 10);
   });
@@ -149,10 +149,10 @@ describe('BattleStorefrontComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     const row = (label: string) => Array.from(host.querySelectorAll('.combat-stats > div'))
       .find((entry) => entry.querySelector('dt')?.textContent?.trim() === label)!;
-    expect(row('Phys').getAttribute('title')).toContain('Modifier +1');
+    expect(row('Phys').querySelector('app-stat-tooltip')!.textContent).toContain('Modifier +1');
     expect(row('Phys').querySelector('dd')?.classList.contains('stat-bonus')).toBeTrue();
-    expect(row('Hit').getAttribute('title')).toContain('Modifier +4');
-    expect(row('Avo').getAttribute('title')).toContain('Modifier +3');
+    expect(row('Hit').querySelector('app-stat-tooltip')!.textContent).toContain('Modifier +4');
+    expect(row('Avo').querySelector('app-stat-tooltip')!.textContent).toContain('Modifier +3');
     expect(row('Hit').querySelector('dd')?.classList.contains('stat-bonus')).toBeTrue();
   });
 

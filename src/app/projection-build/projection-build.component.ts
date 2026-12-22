@@ -2,16 +2,17 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, li
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MAX_PROJECTION_LEVEL } from '../class-plan/class-plan.component';
 import { abilitiesFor, abilityAvailableInClasses, abilityFamily, Battalion, BATTALION_TYPE_ORDER, ClassAbility, classLabel, GrowthRates, MAX_BASE_STATS, MAX_EQUIPPED_ABILITIES, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, toGrowth } from '../models/growth.models';
-import { abilitiesAt, InGameGear, inGameBonus, isMountedClass, statAbilityPickerGroups, usesWeapon } from '../models/bonuses';
+import { abilitiesAt, InGameGear, inGameBonus, inGameBonusParts, isMountedClass, statAbilityPickerGroups, usesWeapon } from '../models/bonuses';
 import { levelUpGrowth, routeLabel, stepAtLevel } from '../models/recruitment.models';
-import { applyCeiling, DistributionSummary, projectDistributions, quantile, rankOf, Ranking, shift, StatDistribution, summarize } from '../models/stat-distribution';
+import { applyFloor, DistributionSummary, projectDistributions, quantile, rankOf, Ranking, shift, StatDistribution, summarize } from '../models/stat-distribution';
 import { PickerDialogComponent } from '../picker-dialog/picker-dialog.component';
 import { DEFAULT_PROJECTION_OPTIONS, ProjectionStart, projectionActuals } from '../projection-start-dialog/projection-start-dialog.component';
 import { GrowthDataService } from '../services/growth-data.service';
 import { StatHistogramComponent } from '../stat-histogram/stat-histogram.component';
 import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.component';
 import { equipmentWeapon } from '../models/equipment';
-import { hasStatBonus, statBreakdown } from '../models/stat-display';
+import { CompactBreakdown, SHEET_BASIC_DESCRIPTIONS, compactBreakdown, hasStatBonus, statBreakdown } from '../models/stat-display';
+import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
 import { BoosterCounts, BoosterEntry, boosterStats } from '../models/stat-boosters';
 import { StatBoosterDialogComponent } from '../stat-booster-dialog/stat-booster-dialog.component';
 import { BattalionDialogComponent } from '../battalion-dialog/battalion-dialog.component';
@@ -32,6 +33,7 @@ export interface StatRow {
   summary: DistributionSummary;
   boosted: boolean;
   detail: string;
+  breakdown: CompactBreakdown;
   growthRate: number | null;
   actual: number | null;
   rank: Ranking | null;
@@ -47,13 +49,14 @@ const NO_EQUIPMENT: readonly string[] = [];
 
 @Component({
   selector: 'app-projection-build',
-  imports: [BattalionDialogComponent, EquipmentDialogComponent, PickerDialogComponent, StatHistogramComponent, StatBoosterDialogComponent, StatIncreaseMenuComponent],
+  imports: [BattalionDialogComponent, EquipmentDialogComponent, PickerDialogComponent, StatHistogramComponent, StatBoosterDialogComponent, StatIncreaseMenuComponent, StatTooltipComponent],
   templateUrl: './projection-build.component.html',
-  styleUrl: './projection-build.component.scss',
+  styleUrls: ['../styles/stat-popover.scss', './projection-build.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectionBuildComponent {
   readonly heading = input.required<string>();
+  readonly tooltipPrefix = input('projection-build');
   readonly start = input<ProjectionStart | null>(null);
   readonly saved = input(false);
 
@@ -87,6 +90,7 @@ export class ProjectionBuildComponent {
 
   readonly statKeys = STAT_KEYS;
   readonly statLabels = STAT_LABELS;
+  readonly basicDescriptions = SHEET_BASIC_DESCRIPTIONS;
   readonly placeholderBars = Array.from({ length: 17 }, (_, index) => Math.round(100 * Math.exp(-(((index - 8) / 3.2) ** 2) / 2)));
 
   readonly histogramStat = signal<StatKey>('str');
@@ -220,7 +224,7 @@ export class ProjectionBuildComponent {
     if (start.inGameStats) {
       const bonuses = this.bonusesAt(start.level, this.enteredGear());
 
-      return Object.fromEntries(this.statKeys.map((stat) => [stat, start.stats[stat] - bonuses[stat]])) as GrowthRates;
+      return Object.fromEntries(this.statKeys.map((stat) => [stat, Math.max(0, start.stats[stat] - bonuses[stat])])) as GrowthRates;
     }
 
     const startingClass = stepAtLevel(this.steps(), start.level)?.unitClass;
@@ -284,7 +288,7 @@ export class ProjectionBuildComponent {
     const bonuses = this.bonusesAt(this.level(), this.cardGear());
 
     return Object.fromEntries(
-      this.statKeys.map((stat) => [stat, applyCeiling(shift(base[stat], bonuses[stat]), MAX_BASE_STATS[stat])]),
+      this.statKeys.map((stat) => [stat, applyFloor(shift(base[stat], bonuses[stat]), 0)]),
     ) as Record<StatKey, StatDistribution>;
   });
 
@@ -301,7 +305,7 @@ export class ProjectionBuildComponent {
     const bonuses = actual.inGame ? this.bonusesAt(actual.level, this.enteredGear()) : toGrowth(null);
 
     return Object.fromEntries(
-      this.statKeys.map((stat) => [stat, actual.stats[stat] === null ? null : actual.stats[stat]! - bonuses[stat]]),
+      this.statKeys.map((stat) => [stat, actual.stats[stat] === null ? null : Math.max(0, actual.stats[stat]! - bonuses[stat])]),
     ) as StatInputs;
   });
 
@@ -314,7 +318,7 @@ export class ProjectionBuildComponent {
     const actuals = projectionActuals(this.start()).some((entry) => entry.level === this.level()) ? this.actualStats() : emptyStats();
 
     return Object.fromEntries(
-      this.statKeys.map((stat) => [stat, actuals[stat] === null ? null : Math.min(MAX_BASE_STATS[stat], actuals[stat]! + bonus[stat])]),
+      this.statKeys.map((stat) => [stat, actuals[stat] === null ? null : Math.max(0, Math.min(MAX_BASE_STATS[stat], actuals[stat]!) + bonus[stat])]),
     ) as StatInputs;
   });
 
@@ -330,6 +334,9 @@ export class ProjectionBuildComponent {
     const growth = start && step
       ? levelUpGrowth(start.unit, step.unitClass, this.level(), step.mount, step.bondLevel)
       : null;
+    const parts = this.view() === 'inGame' && start
+      ? inGameBonusParts(start.name, this.level(), step?.unitClass ?? null, step?.mount ?? null, step?.bondLevel ?? null, this.cardGear())
+      : null;
 
     return this.statKeys.map((stat) => {
       const distribution = totals[stat];
@@ -340,15 +347,20 @@ export class ProjectionBuildComponent {
       const high = Math.max(quantile(distribution, 0.995), actual ?? -Infinity);
       const at = (value: number) => (high === low ? 50 : ((value - low) / (high - low)) * 100);
       const classBonus = this.view() === 'inGame' ? step?.unitClass.bonusStats[stat] ?? 0 : 0;
-      const modifier = this.viewBonus()[stat] - classBonus;
+      const assigned = parts?.assigned[stat] ?? 0;
+      const modifier = parts?.modifier[stat] ?? 0;
+      const base = this.baseTotals()![stat];
 
       return {
         stat,
         label: this.statLabels[stat],
         distribution,
         summary,
-        boosted: hasStatBonus(modifier),
-        detail: statBreakdown(this.fixed(summary.mean - classBonus - modifier), classBonus, modifier),
+        boosted: hasStatBonus(assigned + modifier),
+        detail: statBreakdown(this.fixed(summarize(base).mean), classBonus, assigned, modifier,
+          base.min + classBonus + assigned + modifier < 0),
+        breakdown: compactBreakdown(this.fixed(summarize(base).mean), classBonus, assigned, modifier, '',
+          base.min + classBonus + assigned + modifier < 0),
         growthRate: growth?.[stat] ?? null,
         actual,
         rank,

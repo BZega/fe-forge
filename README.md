@@ -176,7 +176,7 @@ Growth Mapper and Projected Stats share a Stat boosters modal. Its help button
 explains permanent gains, stat caps, and input interpretation without crowding
 the editor. Confirm saves all draft counts; Cancel discards them.
 
-Boosters increase the unit's own stats, capped at 120 HP and 99 for other stats,
+Boosters increase the unit's own stats, capped at 99 for every stat, including HP,
 before class bonuses and the separate +10 non-class bonus pool. Shoes of the Wind
 uses are tracked but do not change the displayed stats.
 
@@ -200,19 +200,32 @@ allows additional boosters within the remaining allowance.
 
 Stat values with a positive non-class modifier are gold with a
 small up arrow in Growth Mapper, projection results, and Character/Class details.
-Class-only bonuses, unmodified values and penalties alone use the base text color. Hover breakdowns
-separate `Base Value`, `Class`, and `Modifier`; modifiers include the applied
-(capped) equipment, mount, ability and other non-class bonuses. Base projection
+Class-only bonuses, unmodified values and penalties alone use the base text color.
+In BETA character cards, Mov and Bld follow the same rule; Bld is highlighted
+only when bonuses increase its displayed value after Strength thresholds.
+Hover breakdowns separate `Base Value`, `Class`, `Assigned`, and `Modifier`. Assigned is the
+mount or battalion bonus; Modifier covers equipment, abilities and other sources.
+Assigned and Modifier share a +10 limit per stat, with excess removed from
+Modifier first. Base projection
 views exclude these bonuses. Class floor increases remain part of the base value.
-Growth Mapper and Projected Stats cap the unit's own stats (starting base plus
-level gains and class floor increases) at **120 HP** and **99 for other stats**.
+Growth Mapper and Projected Stats keep the unit's own stats (starting base plus
+level gains and class floor increases) between **0 and 99 for every stat**.
 Class stat bonuses and the shared **+10 non-class bonus** are added afterward,
-so displayed in-game totals can exceed those base caps. Projected probability
+with final stats floored at 0, so displayed in-game totals can exceed those base caps. Projected probability
 distributions also stop at the base caps before bonuses are added.
 Growth Mapper defaults to the original layout, with **Add levels**, **Seed RNG**,
 and **Exam / Reclass** in the top header. Use **BETA view** at the top to try the
 new stat-sheet layout, or **Exit BETA** to return. Switching layouts preserves the
 growth map and selected timeline; the view choice resets when the page is reopened.
+In BETA, the selection controls come first; the unit summary appears below them
+after a unit is selected. Hover, focus, or tap a stat in the character sheets,
+timeline, or projection results to see its description and breakdown. Tooltips
+do not capture pointer input, and empty values show Base Value 0. Zero bonuses are omitted.
+Attack uses separate Phys, Mys, and unarmed Atk descriptions for the active weapon.
+Attack Speed and Avoid have a minimum of 0; Avoid uses the floored Attack Speed.
+Switching Manual, Recruited, or Saves starts a new map and asks for confirmation
+before discarding unsaved changes. Changing a recruited character, route, or chapter
+also confirms before replacing a map edited after its recruitment data was applied.
 In BETA, Growth Mapper keeps the selected timeline's summary sticky while scrolling. The
 Timeline controls also stick below it, including the timeline selector, **Add levels**,
 **Seed RNG**, **Exam / Reclass**, Projected Stats, and the Stat Increase menu.
@@ -231,9 +244,10 @@ summary uses four panels (Unit, Stats / Growth, Equipment, Abilities), shows cur
 stats by default with a Growth toggle, and folds away while a dropdown that opens
 the on-screen keyboard is open, including focus changes onto its options. It
 returns after selection or explicit dismissal, not when the search input blurs.
-Growth rows remain in the timeline to
-show changes along the route, and the final stats line remains at the bottom;
-starting stats remain editable in Seed setup.
+Growth rows remain in the timeline to show changes along the route. With the
+BETA sheet expanded, Base, Class, Bonus, Level and Current appear at the bottom
+of the timeline; Level includes applied level gains and stat boosters, while
+class-floor increases remain in Base. Starting stats remain editable in Seed setup.
 **Add levels** opens a draft for the selected timeline with one level ready to mark.
 Choose a count from 1 to `99 - current level` to enter multiple level-ups together.
 Tap the stats that rose, then confirm the batch; Cancel, closing, or Escape discards
@@ -268,17 +282,20 @@ Bonus arrows sit outside the value's layout box so stat alignment is unchanged.
 Character recruitment growth rates also use the gold indicator for personal
 growth bonuses, such as Mu's +20%, retaining their base/bonus hover breakdown.
 Growth Mapper growth rows likewise highlight positive mount and personal growth
-modifiers, with Base Value / Class / Modifier percentage tooltips for each row's
+modifiers, with Base Value / Class / Assigned / Modifier percentage tooltips for each row's
 current class and mount. Class growth alone does not trigger a gold indicator.
 Class growth gates apply after gaining stats at Lv 35/45 for Charioteer and
 Lv 45 for Elephant Rider: the new growth starts at Lv 36/46 and Lv 46, respectively.
-Charioteer doubles its selected mount's growth bonuses.
+Charioteer doubles its selected mount's growth and stat bonuses before the +10
+stat bonus limit is applied.
 A Riding-icon button beside each mounted timeline level opens Mount and Bond Level
 controls, including on exam/reclass branches. Changes apply to that level's growth
 and all subsequent levels until changed again, without altering earlier levels.
 Use **Use previous mount** to remove a level's override. Mount changes persist with
-the map and are included in projected history; Seed setup retains its starting-mount
-controls. Shared ancestor levels must be edited on their own timeline.
+the map and are included in projected history; starting Mount and Bond controls
+are compactly grouped with the other selection controls. On desktop, the selection
+title and mode buttons sit above the controls, which wrap when space is limited.
+Shared ancestor levels must be edited on their own timeline.
 The header's **Exam / Reclass** action adds a level to the selected timeline;
 **Current** follows the latest branch.
 Riding icons are silver without mount bonuses, gold with mount bonuses, and black
@@ -368,6 +385,7 @@ so the app works with no server and no fetches:
 | `mounts.json` | Mount growth bonuses and type |
 | `class-mount-types.json` | Class name → mount type, the port of `ClassMountLookup` |
 | `mount-bond-levels.json` | Special mounts' stat and growth bonuses per bond level |
+| `mount-abilities.json` | Mounted ability seed: descriptions, source mount names, and bond unlock levels (3 or 5); not yet wired into the UI |
 | `base-stats.json` | Each unit's Lv 1 base stats |
 | `class-abilities.json` | Class abilities and combat arts, with descriptions |
 | `stat-boost-abilities.json` | Abilities that raise the unit's own stats while equipped |
@@ -377,6 +395,14 @@ so the app works with no server and no fetches:
 
 `class-mount-types.json` is keyed by **class name**, not id, so reordering or
 renumbering the source data does not silently remap mounts.
+
+`mount-abilities.json` keeps the 44 supplied entries, including separate Flying
+and Cavalry Arts-Focus variants. `bondLevel` is the unlock level, and `mounts`
+stores source mount names. Rocinan's Brother and Bucephalus's Foal are supplied
+sources not yet present in `mounts.json` or `mount-bond-levels.json`.
+Copied navigation, "Useful", and repeated unlock
+labels are omitted. The source labels Fierce-Arts as Cavalry even for Wild Bau;
+that description is preserved pending confirmation.
 
 ### Refreshing it
 

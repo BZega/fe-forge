@@ -1,0 +1,354 @@
+[
+  {
+    "id": 1,
+    "name": "Paired Run",
+    "description": "[Cavalry] Grants Mov+1.",
+    "isCombatArt": false,
+    "mounts": ["Wild Horse", "Rocinan", "Black Horse", "Wild Ornius", "Meganius", "Red Meganius", "Magonius", "Rocinan's Brother"],
+    "bondLevel": 3
+  },
+  {
+    "id": 2,
+    "name": "Paired Run+",
+    "description": "[Cavalry] Grants Mov+2.",
+    "isCombatArt": false,
+    "mounts": ["Wild Horse", "Rocinan", "Black Horse", "Wild Ornius", "Meganius", "Red Meganius", "Magonius", "Rocinan's Brother"],
+    "bondLevel": 5
+  },
+  {
+    "id": 3,
+    "name": "Paired Streak",
+    "description": "[Flying] Grants Mov+1.",
+    "isCombatArt": false,
+    "mounts": ["Falicorn", "Bucephalus", "Wild Pegasus", "Dark Pegasus", "Red Falicorn", "Wild Bau", "Red Bau", "Bucephalus's Foal"],
+    "bondLevel": 3
+  },
+  {
+    "id": 4,
+    "name": "Paired Streak+",
+    "description": "[Flying] Grants Mov+2.",
+    "isCombatArt": false,
+    "mounts": ["Falicorn", "Bucephalus", "Wild Pegasus", "Dark Pegasus", "Red Falicorn", "Wild Bau", "Red Bau", "Bucephalus's Foal"],
+    "bondLevel": 5
+  },
+  {
+    "id": 5,
+    "name": "Paired Alertness",
+    "description": "[Cavalry] Grants Ddg+5.",
+    "isCombatArt": false,
+    "mounts": ["Wild Horse"],
+    "bondLevel": 3
+  },
+  {
+    "id": 6,
+    "name": "Paired Alertness+",
+    "description": "[Cavalry] Grants Ddg+10.",
+    "isCombatArt": false,
+    "mounts": ["Wild Horse"],
+    "bondLevel": 5
+  },
+  {
+    "id": 7,
+    "name": "Paired Stealth",
+    "description": "[Cavalry] Avoid +10 during combat on favorable terrain.",
+    "isCombatArt": false,
+    "mounts": ["Wild Ornius"],
+    "bondLevel": 3
+  },
+  {
+    "id": 8,
+    "name": "Paired Stealth+",
+    "description": "[Cavalry] If unit is on favorable terrain, grants Avo+10, Shld+3 during combat.",
+    "isCombatArt": false,
+    "mounts": ["Wild Ornius"],
+    "bondLevel": 5
+  },
+  {
+    "id": 9,
+    "name": "Paired Healing",
+    "description": "[Cavalry] After combat, slightly restores the unit's HP.",
+    "isCombatArt": false,
+    "mounts": ["Monoceros", "White Ornius"],
+    "bondLevel": 3
+  },
+  {
+    "id": 10,
+    "name": "Paired Healing+",
+    "description": "[Cavalry] After combat, moderately restores the unit's HP.",
+    "isCombatArt": false,
+    "mounts": ["Monoceros", "White Ornius"],
+    "bondLevel": 5
+  },
+  {
+    "id": 11,
+    "name": "Flying Canto",
+    "description": "[Flying] After combat, unit can move up to 1 space.",
+    "isCombatArt": false,
+    "mounts": ["Falicorn", "Black Bau"],
+    "bondLevel": 3
+  },
+  {
+    "id": 12,
+    "name": "Flying Canto+",
+    "description": "[Flying] After combat, unit can move up to 2 spaces.",
+    "isCombatArt": false,
+    "mounts": ["Falicorn", "Black Bau"],
+    "bondLevel": 5
+  },
+  {
+    "id": 13,
+    "name": "Paired Protection",
+    "description": "[Cavalry] Reduces damage to 70% when attacked with a critical.",
+    "isCombatArt": false,
+    "mounts": ["Red Meganius"],
+    "bondLevel": 3
+  },
+  {
+    "id": 14,
+    "name": "Paired Protection+",
+    "description": "[Cavalry] Reduces damage to 50% when attacked with a critical.",
+    "isCombatArt": false,
+    "mounts": ["Red Meganius"],
+    "bondLevel": 5
+  },
+  {
+    "id": 15,
+    "name": "Paired Bulk",
+    "description": "[Cavalry] Grants Bld+2.",
+    "isCombatArt": false,
+    "mounts": ["Meganius"],
+    "bondLevel": 3
+  },
+  {
+    "id": 16,
+    "name": "Paired Bulk+",
+    "description": "[Cavalry] Grants Bld+4.",
+    "isCombatArt": false,
+    "mounts": ["Meganius"],
+    "bondLevel": 5
+  },
+  {
+    "id": 17,
+    "name": "Canto",
+    "description": "[Cavalry] After combat, unit can move up to 1 space.",
+    "isCombatArt": false,
+    "mounts": ["Ferghanan Horse", "Black Horse", "Black Magonius"],
+    "bondLevel": 3
+  },
+  {
+    "id": 18,
+    "name": "Canto+",
+    "description": "[Cavalry] After combat, unit can move up to 2 spaces.",
+    "isCombatArt": false,
+    "mounts": ["Ferghanan Horse", "Black Horse", "Black Magonius"],
+    "bondLevel": 5
+  },
+  {
+    "id": 19,
+    "name": "Paired Purify",
+    "description": "[Cavalry] 50% chance at the start of the player phase to cure the unit's poison.",
+    "isCombatArt": false,
+    "mounts": ["White Ornius"],
+    "bondLevel": 3
+  },
+  {
+    "id": 20,
+    "name": "Paired Purify+",
+    "description": "[Cavalry] Cures this unit's poison at the start of the player phase.",
+    "isCombatArt": false,
+    "mounts": ["White Ornius"],
+    "bondLevel": 5
+  },
+  {
+    "id": 21,
+    "name": "Paired Magic-Sight",
+    "description": "[Cavalry] When equipped with magic, grants Crit+5.",
+    "isCombatArt": false,
+    "mounts": ["Black Magonius"],
+    "bondLevel": 3
+  },
+  {
+    "id": 22,
+    "name": "Paired Magic-Sight+",
+    "description": "[Cavalry] When equipped with magic, grants Crit+10.",
+    "isCombatArt": false,
+    "mounts": ["Black Magonius"],
+    "bondLevel": 5
+  },
+  {
+    "id": 23,
+    "name": "Paired Magic-Focus",
+    "description": "[Cavalry] When equipped with magic, grants Hit+10.",
+    "isCombatArt": false,
+    "mounts": ["Magonius"],
+    "bondLevel": 3
+  },
+  {
+    "id": 24,
+    "name": "Paired Magic-Focus+",
+    "description": "[Cavalry] When equipped with magic, grants Hit+15.",
+    "isCombatArt": false,
+    "mounts": ["Magonius"],
+    "bondLevel": 5
+  },
+  {
+    "id": 25,
+    "name": "Paired Resilience",
+    "description": "[Flying] If foe is effective against unit, reduces damage to 70% when attacked.",
+    "isCombatArt": false,
+    "mounts": ["Black Bau"],
+    "bondLevel": 3
+  },
+  {
+    "id": 26,
+    "name": "Paired Resilience+",
+    "description": "[Flying] If foe is effective against unit, unit takes half damage when attacked.",
+    "isCombatArt": false,
+    "mounts": ["Black Bau"],
+    "bondLevel": 5
+  },
+  {
+    "id": 27,
+    "name": "Paired Arts-Focus",
+    "description": "[Flying] Grants Hit+10 when attacking with a combat art.",
+    "isCombatArt": false,
+    "mounts": ["Red Bau"],
+    "bondLevel": 3
+  },
+  {
+    "id": 28,
+    "name": "Paired Arts-Focus",
+    "description": "[Cavalry] Grants Hit+10 when attacking with a combat art.",
+    "isCombatArt": false,
+    "mounts": ["Ferghanan Horse"],
+    "bondLevel": 3
+  },
+  {
+    "id": 29,
+    "name": "Paired Arts-Focus+",
+    "description": "[Flying] Grants Hit+15 when attacking with a combat art.",
+    "isCombatArt": false,
+    "mounts": ["Red Bau"],
+    "bondLevel": 5
+  },
+  {
+    "id": 30,
+    "name": "Paired Arts-Focus+",
+    "description": "[Cavalry] Grants Hit+15 when attacking with a combat art.",
+    "isCombatArt": false,
+    "mounts": ["Ferghanan Horse"],
+    "bondLevel": 5
+  },
+  {
+    "id": 31,
+    "name": "Paired Miracle",
+    "description": "[Cavalry] Lck+3.",
+    "isCombatArt": false,
+    "mounts": ["Monoceros"],
+    "bondLevel": 3
+  },
+  {
+    "id": 32,
+    "name": "Paired Miracle+",
+    "description": "[Cavalry] Lck+5.",
+    "isCombatArt": false,
+    "mounts": ["Monoceros"],
+    "bondLevel": 5
+  },
+  {
+    "id": 33,
+    "name": "Paired Fierce-Arts",
+    "description": "[Cavalry] Attack +2 when attacking with a combat art.",
+    "isCombatArt": false,
+    "mounts": ["Ferghanan Horse", "Wild Bau"],
+    "bondLevel": 3
+  },
+  {
+    "id": 34,
+    "name": "Paired Fierce-Arts+",
+    "description": "[Cavalry] Attack +4 when attacking with a combat art.",
+    "isCombatArt": false,
+    "mounts": ["Ferghanan Horse", "Wild Bau"],
+    "bondLevel": 5
+  },
+  {
+    "id": 35,
+    "name": "Paired Mage-Kill",
+    "description": "[Flying] If foe uses magic, grants Atk+3 during combat.",
+    "isCombatArt": false,
+    "mounts": ["Wild Pegasus"],
+    "bondLevel": 3
+  },
+  {
+    "id": 36,
+    "name": "Paired Mage-Kill+",
+    "description": "[Flying] If foe uses magic, grants Atk+5 during combat.",
+    "isCombatArt": false,
+    "mounts": ["Wild Pegasus"],
+    "bondLevel": 5
+  },
+  {
+    "id": 37,
+    "name": "Paired Dash",
+    "description": "[Cavalry] Grants Mov+1.",
+    "isCombatArt": false,
+    "mounts": ["Saramis War Elephant"],
+    "bondLevel": 3
+  },
+  {
+    "id": 38,
+    "name": "Paired Dash+",
+    "description": "[Cavalry] Grants Mov+2.",
+    "isCombatArt": false,
+    "mounts": ["Saramis War Elephant"],
+    "bondLevel": 5
+  },
+  {
+    "id": 39,
+    "name": "Paired Stormwind",
+    "description": "[Flying] Grants Atk+2 when making a follow-up.",
+    "isCombatArt": false,
+    "mounts": ["Red Falicorn"],
+    "bondLevel": 3
+  },
+  {
+    "id": 40,
+    "name": "Paired Stormwind+",
+    "description": "[Flying] Grants Atk+4 when making a follow-up.",
+    "isCombatArt": false,
+    "mounts": ["Red Falicorn"],
+    "bondLevel": 5
+  },
+  {
+    "id": 41,
+    "name": "Paired Tempest",
+    "description": "[Flying] If foe uses a bow, grants Avo+10 during combat.",
+    "isCombatArt": false,
+    "mounts": ["Falicorn"],
+    "bondLevel": 3
+  },
+  {
+    "id": 42,
+    "name": "Paired Tempest+",
+    "description": "[Flying] If foe uses a bow, grants Avo+15 during combat.",
+    "isCombatArt": false,
+    "mounts": ["Falicorn"],
+    "bondLevel": 5
+  },
+  {
+    "id": 43,
+    "name": "Paired Magic Speed",
+    "description": "[Flying] Grants Avo+10 during combat. Trigger % = Mag.",
+    "isCombatArt": false,
+    "mounts": ["Dark Pegasus"],
+    "bondLevel": 3
+  },
+  {
+    "id": 44,
+    "name": "Paired Magic Speed+",
+    "description": "[Flying] Grants Avo+20 during combat. Trigger % = Mag.",
+    "isCombatArt": false,
+    "mounts": ["Dark Pegasus"],
+    "bondLevel": 5
+  }
+]

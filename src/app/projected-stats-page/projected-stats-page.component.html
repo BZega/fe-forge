@@ -23,6 +23,7 @@
       <div class="panel" [class.panel--picked]="isPicked(build.id)">
         <app-projection-build
           [heading]="build.name"
+          [tooltipPrefix]="'projection-build-' + build.id"
           [start]="build.start"
           [saved]="build.savedId !== null"
           (editRequested)="editStart(build.id)"

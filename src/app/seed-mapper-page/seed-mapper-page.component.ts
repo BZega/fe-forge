@@ -1,5 +1,5 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, linkedSignal, signal, viewChild } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BranchMode, ExamDialogComponent } from '../exam-dialog/exam-dialog.component';
 import { PickerDialogComponent, PickerGroup } from '../picker-dialog/picker-dialog.component';
@@ -11,7 +11,7 @@ import { BASE_MOVE, buildFromStrength, classLevelGate, levelUpGrowth, Recruitmen
 import { Battalion, BATTALION_TYPE_ORDER, CLASS_LEVEL_CONFIGS, MAX_BASE_STATS, meetsSkillRank } from '../models/growth.models';
 import { isMountedClass } from '../models/bonuses';
 import { AbilityBonusStatKey, abilitiesFor, abilityBoosts, baseStatsOf, bondLevelOf, characterKey, ClassAbility, classLabel, CLASS_RANK_ORDER, ClassRank, DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, isEquippedMount, MAX_EQUIPPED_ABILITIES, Mount, MountBondLevel, mountBonusAt, mountGrowthAt, SKILL_KEYS, SKILL_LABELS, SKILL_RANKS, SkillKey, SkillRank, SkillRanks, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, sumGrowth, toGrowth, Unit, UnitClass, WeaponKey, ZERO_GROWTH } from '../models/growth.models';
-import { abilitiesAt, abilityAt, abilityLock, blazeBonusOf, MAX_EXTRA_BONUS, personalBonusesAt, statAbilityPickerGroups, usesWeapon } from '../models/bonuses';
+import { abilitiesAt, abilityAt, abilityLock, blazeBonusOf, capAssignedModifier, MAX_EXTRA_BONUS, personalBonusesAt, statAbilityPickerGroups, usesWeapon } from '../models/bonuses';
 import { estimateRoll, MAX_UNRELIABLE_GAINS, MIN_READINGS_TO_FILL, RollBounds, rollBounds, RollEstimate, RollObservation, UNKNOWN_ROLL } from '../models/seed-roll';
 import { CURRENT_SAVE_VERSION, migrateSave, newSaveId, SeedSave } from '../models/seed-save';
 import { SearchableSelectComponent, SelectItemGroup } from '../searchable-select/searchable-select.component';
@@ -19,12 +19,13 @@ import { HelpDialogComponent } from '../help-dialog/help-dialog.component';
 import { SeedRngDialogComponent, RngSection } from '../seed-rng-dialog/seed-rng-dialog.component';
 import { SeedTimelineComponent } from '../seed-timeline/seed-timeline.component';
 import { SeedMapperSummaryComponent } from '../seed-mapper-summary/seed-mapper-summary.component';
+import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
 import type { SummaryTotal } from '../seed-mapper-summary/seed-mapper-summary.component';
 import { GrowthDataService } from '../services/growth-data.service';
 import { SeedSaveStorageService } from '../services/seed-save-storage.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
 import { SpoilerService } from '../services/spoiler.service';
-import { ALWAYS_AVAILABLE_CLASS, availableClassIds, canSelectRecruitment, effectiveClassId, ExamDraft, InlineExam, MAX_LEVEL, MIN_LEVEL, rowSwitchesTo, SeedComparator, SeedMapperStateService, SeedMarkUpdate, SeedRow, SeedSection, switchesClass } from '../services/seed-mapper-state.service';
+import { ALWAYS_AVAILABLE_CLASS, availableClassIds, effectiveClassId, ExamDraft, InlineExam, MAX_LEVEL, MIN_LEVEL, rowSwitchesTo, SeedComparator, SeedMapperStateService, SeedMarkUpdate, SeedRow, SeedSection, switchesClass } from '../services/seed-mapper-state.service';
 import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.component';
 import { BattalionDialogComponent } from '../battalion-dialog/battalion-dialog.component';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
@@ -38,18 +39,27 @@ import { ItemCardComponent } from '../item-card/item-card.component';
 import { MountDialogComponent } from '../mount-dialog/mount-dialog.component';
 import { SkillGridComponent } from '../skill-grid/skill-grid.component';
 import combatArtData from '../data/combat-arts.json';
-import { hasStatBonus, statBreakdown } from '../models/stat-display';
+import { CompactBreakdown, SHEET_ATTACK_DESCRIPTIONS, SHEET_BASIC_DESCRIPTIONS, SHEET_COMBAT_DESCRIPTIONS, SHEET_GROWTH_DESCRIPTIONS, SHEET_IDENTITY_DESCRIPTIONS, buildBreakdown, compactBreakdown, growthBreakdown, hasStatBonus, statBreakdown } from '../models/stat-display';
 import { LevelEntryDialogComponent, LevelEntryRow } from '../level-entry-dialog/level-entry-dialog.component';
 import { StatBoosterDialogComponent } from '../stat-booster-dialog/stat-booster-dialog.component';
 import { BoosterCounts, BoosterEntry, boosterStats } from '../models/stat-boosters';
 import { boosterUsage } from '../services/seed-mapper-state.service';
 
 interface PendingAction {
-  kind: 'load' | 'upload' | 'overwrite' | 'delete' | 'reset' | 'delete-multiple' | 'cancel-delete-multiple';
+  kind: 'load' | 'upload' | 'overwrite' | 'delete' | 'reset' | 'delete-multiple' | 'cancel-delete-multiple' | 'setup-source' | 'recruitment';
   save?: SeedSave;
   file?: File;
   ids?: string[];
+  source?: SetupSource;
+  recruitment?: RecruitmentSelection;
   message: string;
+}
+
+type SetupSource = 'manual' | 'recruited' | 'saved';
+interface RecruitmentSelection {
+  unitId: number;
+  routeKey: string;
+  chapter: number;
 }
 
 interface RowPosition {
@@ -101,6 +111,10 @@ export interface StatTotal {
   versus: string | null;
   mountBonus: number;
   mountSource: string | null;
+  battalionSource: string | null;
+  shownClassBonus: number;
+  assignedBonus: number;
+  modifierBonus: number;
   abilityBonus: number;
   abilitySources: string[];
   capped: number;
@@ -168,12 +182,16 @@ export interface SummaryProfile {
   unitName: string | null;
   mov: number | null;
   movTitle: string;
+  movBoosted: boolean;
   bld: number | null;
+  bldBoosted: boolean;
+  identityDetails: Record<'hp' | 'mov' | 'bld', { description: string; breakdown?: CompactBreakdown }>;
   companion: { label: string; value: string; inactive: boolean; title: string; icon: string | null };
 }
 
 const STR_INDEX = STAT_KEYS.indexOf('str');
 const SHEET_STAT_KEYS: readonly StatKey[] = ['str', 'def', 'mag', 'res', 'spd', 'lck', 'dex', 'cha'];
+type SheetCombatKey = 'attack' | 'prt' | 'attackSpeed' | 'rsl' | 'hit' | 'avo' | 'crit' | 'ddg' | 'range' | 'rating';
 const CLASS_ABILITY_SLOTS = 3;
 const SHEET_PAGES = [
   { key: 'stats', label: 'Stats' },
@@ -194,6 +212,8 @@ export interface MapperSheetStat {
   label: string;
   value: string;
   title?: string;
+  description: string;
+  breakdown?: CompactBreakdown;
   boosted?: boolean;
 }
 
@@ -228,11 +248,12 @@ const NO_ROLLS: RollEstimate[] = STAT_KEYS.map(() => estimateRoll([]));
     SearchableSelectComponent,
     SeedRngDialogComponent,
     SeedMapperSummaryComponent,
+    StatTooltipComponent,
     SeedTimelineComponent,
     StatBoosterDialogComponent,
   ],
   templateUrl: './seed-mapper-page.component.html',
-  styleUrls: ['../styles/character-sheet.scss', '../styles/game-sheet.scss', './seed-mapper-page.component.scss'],
+  styleUrls: ['../styles/character-sheet.scss', '../styles/game-sheet.scss', '../styles/stat-popover.scss', './seed-mapper-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[style.--mapper-header-height]': '(betaView() && !sheetExpanded() ? headerHeight() - identityOffset() : keyboardAdjusting() || !stickyHeaderHeight() ? 0 : stickyHeaderHeight() - identityOffset()) + "px"',
@@ -259,6 +280,7 @@ export class SeedMapperPageComponent {
   readonly status = signal<string | null>(null);
   readonly statKeys = STAT_KEYS;
   readonly sheetGrowthStatKeys: readonly StatKey[] = ['hp', ...SHEET_STAT_KEYS];
+  readonly sheetGrowthDescriptions = SHEET_GROWTH_DESCRIPTIONS;
   readonly classLabel = classLabel;
   readonly summaryShowsGrowth = signal(false);
   readonly sheetExpanded = signal(false);
@@ -323,7 +345,7 @@ export class SeedMapperPageComponent {
   }
   readonly helpText = [
     'Enter the unit’s stats and change the starting level if it is not 1. Mark which stats rose on each level up.',
-    'For a new, unstarted map, Recruitment selection fills the starting class, level, stats, skill ranks, abilities, combat arts, and supported equipment from a character’s route and chapter. Unsupported items are omitted.',
+    'Recruited selection fills the starting class, level, stats, skill ranks, abilities, combat arts, and supported equipment from a character’s route and chapter. Unsupported items are omitted. Changing selections starts a new map; unsaved changes require confirmation.',
     'Saved selection loads a browser save or uploads a JSON file. New Growth Map and Save to Browser are in the Timeline utilities. The bottom Saves panel appears for the selected save, with Overwrite, Rename, Download, and Delete actions.',
     'Add levels opens a draft for the selected timeline, with one level ready to mark. Choose a count to enter a batch up to Lv 99, then confirm. Cancel leaves the timeline unchanged.',
     'The main actions and Timeline controls stay visible while scrolling. On mobile, open Actions beside the timeline selector for the Timeline utilities. Add levels and Exam / Reclass apply to the selected timeline; Current follows the latest branch.',
@@ -387,12 +409,7 @@ export class SeedMapperPageComponent {
   }
 
   readonly units = computed(() => this.api.pickableUnits(this.spoilers.filter(this.allUnits())));
-  readonly canSelectRecruitment = computed(() => !this.loadedSave() && canSelectRecruitment(this.seedMap()));
-  readonly setupSource = linkedSignal<boolean, 'manual' | 'recruited' | 'saved'>({
-    source: this.canSelectRecruitment,
-    computation: (allowed, previous) =>
-      !allowed && previous?.value === 'recruited' ? 'manual' : previous?.value ?? 'manual',
-  });
+  readonly setupSource = signal<SetupSource>('manual');
   readonly recruitmentUnits = computed(() =>
     this.units().filter((unit) => this.recruitmentData.routesWithChapters(unit.name).length > 0),
   );
@@ -410,6 +427,7 @@ export class SeedMapperPageComponent {
   );
   readonly recruitmentChapterNumber = signal<number | null>(null);
   readonly recruitmentNotice = signal('');
+  private recruitmentBaseline: string | null = null;
   private readonly allMounts = toSignal(this.api.getMounts(), { initialValue: [] as Mount[] });
 
   readonly classGroups = computed<SelectItemGroup[]>(() =>
@@ -541,8 +559,7 @@ export class SeedMapperPageComponent {
       const scroller = sheet?.closest<HTMLElement>('main');
       const summary = sticky?.querySelector<HTMLElement>('.mapper-summary');
       const stickyIdentity = sticky?.querySelector<HTMLElement>('.summary-identity');
-      const table = sticky?.querySelector<HTMLElement>('.summary-table-wrap');
-      if (!sheet || !identity || !sticky || !scroller || !summary || !stickyIdentity || !table) {
+      if (!sheet || !identity || !sticky || !scroller || !summary || !stickyIdentity) {
         this.stickyVisible.set(false);
         this.stickyProgress.set(0);
         this.stickyHeaderHeight.set(0);
@@ -563,7 +580,6 @@ export class SeedMapperPageComponent {
         const target = stickyIdentity.getBoundingClientRect();
         const visible = original.top <= target.top;
         const travel = Math.max(1, sheet.getBoundingClientRect().bottom - original.top - target.height);
-        sticky.style.setProperty('--sticky-table-height', `${table.scrollHeight}px`);
         this.stickyVisible.set(visible);
         this.stickyProgress.set(visible ? Math.min(1, Math.max(0, (target.top - original.top) / travel)) : 0);
         this.stickyHeaderHeight.set(visible ? summary.getBoundingClientRect().height : 0);
@@ -592,7 +608,7 @@ export class SeedMapperPageComponent {
       const identity = summary?.querySelector<HTMLElement>('.summary-identity-column');
       const seeds = timeline?.closest<HTMLElement>('.seeds');
       const main = timeline?.closest<HTMLElement>('main');
-      if (!this.betaView() || !timeline || !summary || !identity || !seeds || !main) {
+      if (!this.betaView() || this.sheetExpanded() || !timeline || !summary || !identity || !seeds || !main) {
         this.timelineTableOnly.set(false);
         this.identityOffset.set(0);
         return;
@@ -764,7 +780,7 @@ export class SeedMapperPageComponent {
       : (this.rowClasses().get(view.section.id)?.[rowIndex]?.growth ?? view.growth);
   }
 
-  rowGrowthDetails(view: SectionView, rowIndex: number, nextLevel = false): Record<StatKey, { boosted: boolean; title: string }> {
+  rowGrowthDetails(view: SectionView, rowIndex: number, nextLevel = false): Record<StatKey, { boosted: boolean; title: string; breakdown: CompactBreakdown }> {
     const selected = this.allUnits().find((unit) => unit.id === this.seedMap().unitId);
     const base = this.allUnits().find((unit) => unit.name === characterKey(selected?.name ?? '')) ?? selected;
     const unitClass = this.classes().find((unitClass) => unitClass.id === this.rowClassId(view, rowIndex));
@@ -772,15 +788,19 @@ export class SeedMapperPageComponent {
     const level = this.levelOf(view, rowIndex) + (nextLevel ? 1 : 0);
     const levelBonus = toGrowth(config ? config.bonuses[classLevelGate(config, level - 1)] : null);
     const growth = nextLevel ? this.endGrowth(view) : this.rowGrowth(view, rowIndex);
+    const mount = this.rowMount(view, rowIndex);
+    const mountGrowth = mountGrowthAt(mount.mount, mount.level);
     return Object.fromEntries(this.statKeys.map((stat) => {
-      const baseValue = base?.[stat] ?? 0;
       const classValue = (unitClass?.[stat] ?? 0) + levelBonus[stat];
-      const modifier = (growth?.[stat] ?? 0) - baseValue - classValue;
+      const assigned = mountGrowth[stat] * (config?.mountMultiplier ?? 1);
+      const baseValue = base?.[stat] ?? 0;
+      const modifier = (growth?.[stat] ?? 0) - baseValue - classValue - assigned;
       return [stat, {
-        boosted: hasStatBonus(modifier),
-        title: statBreakdown(baseValue, classValue, modifier, '%'),
+        boosted: hasStatBonus(assigned + modifier),
+        title: growthBreakdown(baseValue, classValue, assigned, modifier),
+        breakdown: compactBreakdown(baseValue, classValue, assigned, modifier, '%'),
       }];
-    })) as Record<StatKey, { boosted: boolean; title: string }>;
+    })) as Record<StatKey, { boosted: boolean; title: string; breakdown: CompactBreakdown }>;
   }
 
   rowMount(view: SectionView, rowIndex: number): { mount: Mount | null; level: number | null } {
@@ -889,6 +909,8 @@ export class SeedMapperPageComponent {
       value: total.value,
       title: this.statTotalTitle(total),
       boosted: this.statHasBonus(total),
+      breakdown: total.baseValue === null ? null : compactBreakdown(total.baseValue, total.shownClassBonus, total.assignedBonus, total.modifierBonus, '',
+        total.baseValue + total.shownClassBonus + total.assignedBonus + total.modifierBonus < 0),
       base: total.baseValue,
       classBonus: total.appliedClassBonus,
       nonClassBonus: total.appliedNonClassBonus,
@@ -945,13 +967,22 @@ export class SeedMapperPageComponent {
     return [...equipped, ...personal, ...(blaze ? [{ name: 'Blaze', detail: blaze, inactive: false, passive: true }] : [])];
   }
 
+  private sheetCombatAbilities(view: SectionView, unitClass: UnitClass | null): ReturnType<typeof battleAbilityDescriptions> {
+    return battleAbilityDescriptions([
+      ...this.abilityNames(view).filter((name) => this.skillAbilityAvailable(name, this.endLevelOf(view))),
+      ...classAbilitiesFor(unitClass).map((ability) => ability.name),
+    ]);
+  }
+
   summaryProfile(view: SectionView): SummaryProfile {
     const lastIndex = view.section.rows.length - 1;
     const unit = this.summaryUnit();
     const unitClass = this.classes().find((candidate) => candidate.id === this.rowClassId(view, lastIndex)) ?? null;
     const className = unitClass ? classLabel(unitClass.name, unit) : null;
     const icons = className ? classIcons(className) : [];
-    const strength = this.endStatsOf(view)[STR_INDEX].value;
+    const totals = this.endStatsOf(view);
+    const hp = totals[0];
+    const strength = totals[STR_INDEX].value;
     const { mount, level } = this.rowMount(view, lastIndex);
     const mountEquipped = isEquippedMount(mount);
     const battalion = this.battalionOf(view);
@@ -959,6 +990,10 @@ export class SeedMapperPageComponent {
     const movAbility = this.summaryMovementBonus(view, 'mov');
     const bldAbility = this.summaryMovementBonus(view, 'bld');
     const movBooster = boosterUsage(this.seedMap().sections, view.section).mov ?? 0;
+    const bld = strength === null ? null : battleCombatStats(toGrowth({ str: strength }),
+      this.activeEquipment(view).map((item) => item.Name), this.sheetCombatAbilities(view, unitClass),
+      unitClass, buildFromStrength(strength) + bldAbility).build;
+    const strengthDetail = totals[STR_INDEX];
 
     return {
       className: className ?? 'No class',
@@ -966,8 +1001,22 @@ export class SeedMapperPageComponent {
       portrait: unit ? portraitUrl(unit.name) : null,
       unitName: unit?.name ?? null,
       mov: unitClass ? BASE_MOVE + unitClass.bonusStats.mov + movBooster + movAbility : null,
-      movTitle: `${statBreakdown(unitClass ? BASE_MOVE : '—', unitClass?.bonusStats.mov ?? 0, movBooster + movAbility)}; ${movBooster} from stat boosters; ${movAbility} from abilities`,
-      bld: strength === null ? null : buildFromStrength(strength) + bldAbility,
+      movTitle: `${statBreakdown(unitClass ? BASE_MOVE : '—', unitClass?.bonusStats.mov ?? 0, 0, movBooster + movAbility)}; ${movBooster} from stat boosters; ${movAbility} from abilities`,
+      movBoosted: !!unitClass && hasStatBonus(movBooster + movAbility),
+      bld,
+      bldBoosted: bld !== null && strengthDetail.baseValue !== null
+        && hasStatBonus(bld - buildFromStrength(strengthDetail.baseValue + (strengthDetail.appliedClassBonus ?? 0))),
+      identityDetails: {
+        hp: { description: SHEET_BASIC_DESCRIPTIONS.hp,
+          breakdown: hp.baseValue === null ? undefined : compactBreakdown(hp.baseValue, hp.shownClassBonus, hp.assignedBonus, hp.modifierBonus, '',
+            hp.baseValue + hp.shownClassBonus + hp.assignedBonus + hp.modifierBonus < 0) },
+        mov: { description: SHEET_IDENTITY_DESCRIPTIONS.mov,
+          breakdown: unitClass ? compactBreakdown(BASE_MOVE, unitClass.bonusStats.mov, 0, movBooster + movAbility) : undefined },
+        bld: { description: SHEET_IDENTITY_DESCRIPTIONS.bld,
+          breakdown: strengthDetail.baseValue === null || strength === null || bld === null ? undefined
+            : buildBreakdown(strengthDetail.baseValue, strengthDetail.shownClassBonus,
+              strengthDetail.assignedBonus, strengthDetail.modifierBonus, bld - buildFromStrength(strength)) },
+      },
       companion: unitClass && isMountedClass(unitClass.name)
         ? {
             label: 'Mount',
@@ -1245,24 +1294,25 @@ export class SeedMapperPageComponent {
       [stat, (statOf(index).baseValue ?? 0) + (statOf(index).appliedClassBonus ?? 0)])));
     const unitClass = this.currentClass(view);
     const equipment = this.activeEquipment(view).map((item) => item.Name);
-    const combat = battleCombatStats(stats, equipment,
-      battleAbilityDescriptions([...this.abilityNames(view).filter((name) => this.skillAbilityAvailable(name, this.endLevelOf(view))),
-        ...classAbilitiesFor(unitClass).map((ability) => ability.name)]),
-      unitClass, this.summaryProfile(view).bld ?? 0);
+    const combat = battleCombatStats(stats, equipment, this.sheetCombatAbilities(view, unitClass),
+      unitClass, buildFromStrength(stats.str) + this.summaryMovementBonus(view, 'bld'));
     const baseline = battleCombatStats(classStats, equipment, [], unitClass, buildFromStrength(classStats.str), false);
-    const combatRow = (key: keyof typeof combat & keyof typeof baseline, label: string): MapperSheetStat => {
+    const attackLabel = !combat.armed ? 'Atk' : combat.mystical ? 'Mys' : 'Phys';
+    const combatRow = (key: Exclude<SheetCombatKey, 'range'>, label: string): MapperSheetStat => {
       const current = combat[key] as number | null;
       const base = baseline[key] as number | null;
       const modifier = current !== null && base !== null ? current - base : 0;
       return {
         key, label, value: current === null ? '--' : String(current), boosted: hasStatBonus(modifier),
         title: current === null ? undefined : `Base Value ${base}; Modifier ${modifier >= 0 ? '+' : ''}${modifier}`,
+        description: key === 'attack' ? SHEET_ATTACK_DESCRIPTIONS[attackLabel] : SHEET_COMBAT_DESCRIPTIONS[key],
+        breakdown: current === null || base === null ? undefined : compactBreakdown(base, 0, 0, modifier),
       };
     };
     const summary = this.summaryTotals(view);
     return {
       combat: [
-        combatRow('attack', !combat.armed ? 'Atk' : combat.mystical ? 'Mys' : 'Phys'),
+        combatRow('attack', attackLabel),
         combatRow('prt', 'Prt'),
         combatRow('attackSpeed', 'AS'),
         combatRow('rsl', 'Rsl'),
@@ -1270,12 +1320,17 @@ export class SeedMapperPageComponent {
         combatRow('avo', 'Avo'),
         combatRow('crit', 'Crit'),
         combatRow('ddg', 'Ddg'),
-        { key: 'range', label: 'Rng', value: combat.range },
+        { key: 'range', label: 'Rng', value: combat.range, description: SHEET_COMBAT_DESCRIPTIONS.range,
+          breakdown: compactBreakdown(combat.range) },
       ],
       rating: combatRow('rating', 'Rating'),
       basic: SHEET_STAT_KEYS.map((stat) => {
         const total = summary[this.statKeys.indexOf(stat)];
-        return { key: stat, label: this.statLabels[stat], value: String(total.value), title: total.title, boosted: total.boosted };
+        const detail = totals[this.statKeys.indexOf(stat)];
+        return { key: stat, label: this.statLabels[stat], value: String(total.value), title: total.title, boosted: total.boosted,
+          description: SHEET_BASIC_DESCRIPTIONS[stat],
+          breakdown: compactBreakdown(detail.baseValue ?? 'unknown', detail.shownClassBonus, detail.assignedBonus, detail.modifierBonus, '',
+            detail.baseValue !== null && detail.baseValue + detail.shownClassBonus + detail.assignedBonus + detail.modifierBonus < 0) };
       }),
     };
   }
@@ -1996,24 +2051,25 @@ export class SeedMapperPageComponent {
       { name: 'Blaze', boosts: blazeBonusOf(unitName) },
     ];
     const battalion = this.battalions().find((candidate) => candidate.id === section.battalionId);
-    if (battalion && shownClass && !isMountedClass(shownClass.name)) {
-      bonuses.push({ name: battalion.name, boosts: toGrowth(battalion) });
-    }
+    const assignedBattalion = battalion && shownClass && !isMountedClass(shownClass.name) ? battalion : null;
 
     return this.statKeys.map((stat) => {
       const start = base[stat];
       const classBonus =
         (shownClass?.bonusStats[stat] ?? 0) - (startingClass?.bonusStats[stat] ?? 0);
-      const mountBonus = shownMount.bonus[stat];
+      const mountBonus = shownMount.bonus[stat] * (shownClass ? CLASS_LEVEL_CONFIGS[shownClass.name]?.mountMultiplier ?? 1 : 1);
+      const assigned = mountBonus + (assignedBattalion?.[stat] ?? 0);
       const boostOf = (bonus: (typeof bonuses)[number]) =>
         (bonus.boosts[stat] ?? 0) +
         (weapon ? (bonus.weaponBoosts?.[weapon]?.[stat] ?? 0) : 0);
       const boosting = bonuses.filter((bonus) => boostOf(bonus) !== 0);
       const abilityBonus = boosting.reduce((sum, bonus) => sum + boostOf(bonus), 0);
-      const extra = Math.min(MAX_EXTRA_BONUS, mountBonus + abilityBonus);
-      const baseValue = start === null ? null : Math.min(MAX_BASE_STATS[stat], start - (startingClass?.bonusStats[stat] ?? 0) + gains[stat]);
-      const withClass = baseValue === null ? null : Math.min(MAX_BASE_STATS[stat], baseValue + (shownClass?.bonusStats[stat] ?? 0));
-      const value = baseValue === null ? null : Math.min(MAX_BASE_STATS[stat], baseValue + (shownClass?.bonusStats[stat] ?? 0) + extra);
+      const applied = capAssignedModifier(assigned, abilityBonus);
+      const extra = applied.assigned + applied.modifier;
+      const baseValue = start === null ? null : Math.max(0, Math.min(MAX_BASE_STATS[stat], start - (startingClass?.bonusStats[stat] ?? 0) + gains[stat]));
+      const rawClass = baseValue === null ? null : baseValue + (shownClass?.bonusStats[stat] ?? 0);
+      const withClass = rawClass === null ? null : Math.max(0, rawClass);
+      const value = rawClass === null ? null : Math.max(0, rawClass + extra);
 
       return {
         value,
@@ -2026,18 +2082,21 @@ export class SeedMapperPageComponent {
         versus: classBonus === 0 ? null : (startingClass?.name ?? null),
         mountBonus,
         mountSource: mountBonus === 0 ? null : shownMount.label,
+        battalionSource: assignedBattalion?.[stat] ? assignedBattalion.name : null,
+        shownClassBonus: shownClass?.bonusStats[stat] ?? 0,
+        assignedBonus: applied.assigned,
+        modifierBonus: applied.modifier,
         abilityBonus,
         abilitySources: boosting.map((bonus) => bonus.name),
-        capped: mountBonus + abilityBonus - extra,
+        capped: assigned + abilityBonus - extra,
         floorBoost: floorBoosts[stat],
       };
     });
   }
 
   statTotalTitle(total: StatTotal): string {
-    const modifier = total.mountBonus + total.abilityBonus - total.capped;
-    const base = total.value === null ? 'unknown' : total.value - total.classBonus - modifier;
-    const parts = [statBreakdown(base, total.classBonus, modifier),
+    const parts = [statBreakdown(total.baseValue ?? 'unknown', total.shownClassBonus, total.assignedBonus, total.modifierBonus,
+      total.baseValue !== null && total.baseValue + total.shownClassBonus + total.assignedBonus + total.modifierBonus < 0),
       total.gained === 0 ? 'No gains yet' : `+${total.gained} from ${total.includesBoosters ? 'level ups and stat boosters' : 'level ups'}`];
 
     if (total.floorBoost > 0) {
@@ -2059,6 +2118,10 @@ export class SeedMapperPageComponent {
       );
     }
 
+    if (total.battalionSource) {
+      parts.push(`Assigned from ${total.battalionSource}`);
+    }
+
     if (total.abilityBonus !== 0) {
       parts.push(`+${total.abilityBonus} from ${total.abilitySources.join(', ')}`);
     }
@@ -2071,7 +2134,7 @@ export class SeedMapperPageComponent {
   }
 
   statHasBonus(total: StatTotal): boolean {
-    return hasStatBonus(total.mountBonus + total.abilityBonus - total.capped);
+    return hasStatBonus(total.assignedBonus + total.modifierBonus);
   }
 
   private equippedAbilitiesOf(names: readonly string[], sectionId: number): StatBoostAbility[] {
@@ -2160,42 +2223,72 @@ export class SeedMapperPageComponent {
     saved.scroller.scrollTo({ top: saved.top, behavior: 'auto' });
   }
 
-  setSetupSource(source: 'manual' | 'recruited' | 'saved'): void {
-    if (source === 'recruited' && !this.canSelectRecruitment()) return;
+  setSetupSource(source: SetupSource): void {
+    if (source === this.setupSource()) return;
+    this.guard({ kind: 'setup-source', source, message: 'Are you sure you want to start a new growth map?' },
+      () => this.startSetupSource(source));
+  }
+
+  private startSetupSource(source: SetupSource): void {
+    this.reset();
     this.setupSource.set(source);
     if (source === 'recruited') {
-      this.recruitmentUnitId.set(null);
-      this.recruitmentRouteKey.set(null);
-      this.recruitmentChapterNumber.set(null);
-      this.recruitmentNotice.set('');
+      this.recruitmentBaseline = JSON.stringify(this.state.snapshot());
     }
   }
 
   selectRecruitmentUnit(id: number | null): void {
-    if (!this.canSelectRecruitment()) return;
-    this.recruitmentUnitId.set(id);
-    const route = this.recruitmentRoutes()[0] ?? null;
-    this.recruitmentRouteKey.set(route?.key ?? null);
-    this.recruitmentChapterNumber.set(route?.chapters[0]?.chapter ?? null);
-    this.applyRecruitment();
+    if (id === null || id === this.recruitmentUnitId()) return;
+    const unit = this.recruitmentUnits().find((candidate) => candidate.id === id);
+    const route = unit && this.recruitmentData.routesWithChapters(unit.name)[0];
+    const chapter = route?.chapters[0];
+    if (route && chapter) this.requestRecruitment({ unitId: id, routeKey: route.key, chapter: chapter.chapter });
   }
 
   selectRecruitmentRoute(key: string): void {
-    if (!this.canSelectRecruitment()) return;
-    this.recruitmentRouteKey.set(key);
-    this.recruitmentChapterNumber.set(this.recruitmentRoute()?.chapters[0]?.chapter ?? null);
-    this.applyRecruitment();
+    if (key === this.recruitmentRouteKey()) return;
+    const unitId = this.recruitmentUnitId();
+    const chapter = this.recruitmentRoutes().find((route) => route.key === key)?.chapters[0];
+    if (unitId !== null && chapter) this.requestRecruitment({ unitId, routeKey: key, chapter: chapter.chapter });
   }
 
   selectRecruitmentChapter(chapter: number): void {
-    if (!this.canSelectRecruitment()) return;
-    this.recruitmentChapterNumber.set(chapter);
-    this.applyRecruitment();
+    const unitId = this.recruitmentUnitId();
+    const routeKey = this.recruitmentRouteKey();
+    if (chapter === this.recruitmentChapterNumber() || unitId === null || routeKey === null) return;
+    if (this.recruitmentRoute()?.chapters.some((entry) => entry.chapter === chapter)) {
+      this.requestRecruitment({ unitId, routeKey, chapter });
+    }
   }
 
-  private applyRecruitment(): void {
-    const unit = this.recruitmentUnit();
-    const chapter = this.recruitmentRoute()?.chapters.find((entry) => entry.chapter === this.recruitmentChapterNumber());
+  onRecruitmentRouteChange(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const key = select.value;
+    select.value = this.recruitmentRouteKey() ?? '';
+    this.selectRecruitmentRoute(key);
+  }
+
+  onRecruitmentChapterChange(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const chapter = Number(select.value);
+    select.value = String(this.recruitmentChapterNumber() ?? '');
+    this.selectRecruitmentChapter(chapter);
+  }
+
+  private requestRecruitment(selection: RecruitmentSelection): void {
+    if (this.setupSource() !== 'recruited') return;
+    if (this.changeCount() > 0 && JSON.stringify(this.state.snapshot()) !== this.recruitmentBaseline) {
+      this.guard({ kind: 'recruitment', recruitment: selection, message: 'Are you sure you want to start a new growth map?' },
+        () => this.startRecruitment(selection));
+      return;
+    }
+    this.startRecruitment(selection);
+  }
+
+  private startRecruitment(selection: RecruitmentSelection): void {
+    const unit = this.recruitmentUnits().find((candidate) => candidate.id === selection.unitId);
+    const chapter = unit && this.recruitmentData.routesWithChapters(unit.name)
+      .find((route) => route.key === selection.routeKey)?.chapters.find((entry) => entry.chapter === selection.chapter);
     if (!unit || !chapter) {
       this.recruitmentNotice.set('Select a character, route, and chapter with recruitment data.');
       return;
@@ -2205,7 +2298,15 @@ export class SeedMapperPageComponent {
       this.recruitmentNotice.set(`Cannot apply the recruitment class or level for ${unit.name} in this chapter.`);
       return;
     }
+    this.reset();
+    this.setupSource.set('recruited');
+    this.recruitmentUnitId.set(selection.unitId);
+    this.recruitmentRouteKey.set(selection.routeKey);
+    this.recruitmentChapterNumber.set(selection.chapter);
+    this.applyRecruitment(unit, chapter, unitClass);
+  }
 
+  private applyRecruitment(unit: Unit, chapter: RecruitmentChapter, unitClass: UnitClass): void {
     const skillRanks: SkillRanks = {};
     for (const skill of SKILL_KEYS) {
       const rank = SKILL_RANKS.find((candidate) => candidate === chapter.skillRanks[skill]);
@@ -2260,6 +2361,7 @@ export class SeedMapperPageComponent {
       this.state.setMountLevel(sectionId, signature.bondLevel);
     }
     this.recruitmentNotice.set('');
+    this.recruitmentBaseline = JSON.stringify(this.state.snapshot());
   }
 
   onUnitChange(id: number | null): void {
@@ -2777,7 +2879,7 @@ export class SeedMapperPageComponent {
       const stats = { ...ZERO_GROWTH };
 
       for (const stat of this.statKeys) {
-        stats[stat] = Math.min(MAX_BASE_STATS[stat], (base[stat] ?? 0) - (startingBonus?.[stat] ?? 0) + gained[stat]);
+        stats[stat] = Math.max(0, Math.min(MAX_BASE_STATS[stat], (base[stat] ?? 0) - (startingBonus?.[stat] ?? 0) + gained[stat]));
       }
 
       return stats;
@@ -3100,6 +3202,12 @@ export class SeedMapperPageComponent {
       case 'reset':
         this.reset();
         break;
+      case 'setup-source':
+        if (action.source) this.startSetupSource(action.source);
+        break;
+      case 'recruitment':
+        if (action.recruitment) this.startRecruitment(action.recruitment);
+        break;
       case 'delete':
         if (action.save) {
           this.storage.remove(action.save.id);
@@ -3229,6 +3337,11 @@ export class SeedMapperPageComponent {
   private reset(): void {
     this.state.reset();
     this.setupSource.set('manual');
+    this.recruitmentUnitId.set(null);
+    this.recruitmentRouteKey.set(null);
+    this.recruitmentChapterNumber.set(null);
+    this.recruitmentNotice.set('');
+    this.recruitmentBaseline = null;
     this.timelineResetVersion.update((version) => version + 1);
     this.renamingId.set(null);
     this.saveName.set('');

@@ -1,4 +1,5 @@
-import { baseStatsOf, capBaseStats, ClassRank, GrowthRates, hasBondLevels, MAX_BASE_STATS, Mount, mountBonusAt, MountType, SKILL_KEYS, SkillKey, STAT_KEYS, StatKey, sumGrowth, toGrowth, Unit, UnitClass, WEAPON_KEYS } from './growth.models';
+import { baseStatsOf, capBaseStats, ClassRank, GrowthRates, hasBondLevels, MAX_BASE_STATS, Mount, MountType, SKILL_KEYS, SkillKey, STAT_KEYS, StatKey, sumGrowth, toGrowth, Unit, UnitClass, WEAPON_KEYS } from './growth.models';
+import { assignedStatBonus, MAX_EXTRA_BONUS } from './bonuses';
 import { addLevelUp, applyCeiling, applyFloor, DistributionSummary, levelUpChances, pointDistribution, StatDistribution, summarize } from './stat-distribution';
 import { levelUpGrowth } from './recruitment.models';
 import classMountTypes from '../data/class-mount-types.json';
@@ -337,8 +338,11 @@ export function applyClassTransition(
       projected[stat] = applyCeiling(applyFloor(projected[stat], floors[stat]), MAX_BASE_STATS[stat]);
     }
   }
+  const assigned = assignedStatBonus(unitClass, mount, bondLevel, null);
   return { stats: capBaseStats(result), distributions: projected, floors,
-    modifiers: sumGrowth(toGrowth(unitClass?.bonusStats), mountBonusAt(mount, bondLevel)) };
+    modifiers: sumGrowth(toGrowth(unitClass?.bonusStats), Object.fromEntries(
+      STAT_KEYS.map((stat) => [stat, Math.min(MAX_EXTRA_BONUS, assigned[stat])]),
+    ) as GrowthRates) };
 }
 
 function chooseMount(unitClass: UnitClass | null, context: ProgressionContext, random: () => number): Mount | null {

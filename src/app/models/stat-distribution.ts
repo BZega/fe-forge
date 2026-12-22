@@ -132,7 +132,7 @@ export function projectDistributions(
   const result = {} as Record<StatKey, StatDistribution>;
 
   for (const stat of STAT_KEYS) {
-    result[stat] = pointDistribution(Math.min(MAX_BASE_STATS[stat], start[stat]));
+    result[stat] = pointDistribution(Math.max(0, Math.min(MAX_BASE_STATS[stat], start[stat])));
   }
 
   for (let level = startLevel; level <= endLevel; level++) {

@@ -370,6 +370,29 @@
   padding: 0.3rem 0;
 }
 
+.tgrid-stat-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.tgrid-stat {
+  --stat-tooltip-width: min(16rem, calc(100vw - 3rem));
+  display: grid;
+  place-items: center;
+  padding: 0.3rem 0;
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  background: #142c30;
+  color: rgb(236 228 204 / 60%);
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &.positive { color: var(--accent); }
+  &.negative { color: #ff8d8d; }
+  &--current { background: #1b3639; color: var(--text); font-size: 0.85rem; font-weight: 700; }
+}
+
 .ghost-button {
   background: transparent;
   border: 1px solid var(--panel-border);
@@ -513,4 +536,7 @@
   .tgrid-growth {
     font-size: 0.6rem;
   }
+}
+.tgrid-growth, .tgrid-total {
+  --stat-tooltip-width: min(16rem, calc(100vw - 3rem));
 }

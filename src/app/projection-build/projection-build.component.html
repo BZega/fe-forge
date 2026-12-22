@@ -112,8 +112,9 @@
         @for (row of rows(); track row.stat) {
           <li class="row" [attr.data-tone]="row.tone">
             <span class="row-label">{{ row.label }}</span>
-            <span class="row-mean" [title]="row.detail + '; Standard deviation ' + fixed(row.summary.sd)">
+            <span class="row-mean stat-with-popover" tabindex="0" [attr.aria-describedby]="tooltipPrefix() + '-' + row.stat" (keydown.escape)="$any($event.currentTarget).blur()">
               <span [class.stat-bonus]="row.boosted">{{ fixed(row.summary.mean) }}</span> <small>± {{ fixed(row.summary.sd, 1) }}</small>
+              <app-stat-tooltip [id]="tooltipPrefix() + '-' + row.stat" [description]="basicDescriptions[row.stat] + ' Standard deviation ' + fixed(row.summary.sd)" [breakdown]="row.breakdown" />
             </span>
             <span class="row-details">
               <span class="row-range">

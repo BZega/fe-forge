@@ -9,10 +9,12 @@ import {
   abilityPickerGroups,
   Battalion,
   characterKey,
+  CLASS_LEVEL_CONFIGS,
   GrowthRates,
   isLearned,
   Mount,
   mountBonusAt,
+  scaleGrowth,
   STAT_KEYS,
   StatBoostAbility,
   StatKey,
@@ -23,6 +25,19 @@ import {
 } from './growth.models';
 
 export const MAX_EXTRA_BONUS = 10;
+
+export function capAssignedModifier(assigned: number, modifier: number): { assigned: number; modifier: number } {
+  const appliedAssigned = Math.min(assigned, MAX_EXTRA_BONUS - Math.min(0, modifier));
+  return { assigned: appliedAssigned, modifier: Math.min(modifier, MAX_EXTRA_BONUS - appliedAssigned) };
+}
+
+export function assignedStatBonus(unitClass: UnitClass | null, mount: Mount | null, bondLevel: number | null, battalion: Battalion | null): GrowthRates {
+  const multiplier = unitClass ? CLASS_LEVEL_CONFIGS[unitClass.name]?.mountMultiplier ?? 1 : 1;
+  return sumGrowth(
+    scaleGrowth(mountBonusAt(mount, bondLevel), multiplier),
+    toGrowth(unitClass && !isMountedClass(unitClass.name) ? battalion : null),
+  );
+}
 
 type StatBoosts = Partial<Record<StatKey, number>>;
 
@@ -166,21 +181,30 @@ export function inGameBonus(
   bondLevel: number | null,
   gear: InGameGear,
 ): GrowthRates {
-  const mounted = unitClass !== null && isMountedClass(unitClass.name);
+  const parts = inGameBonusParts(unitName, level, unitClass, mount, bondLevel, gear);
+  return sumGrowth(parts.classBonus, parts.assigned, parts.modifier);
+}
+
+export function inGameBonusParts(
+  unitName: string,
+  level: number,
+  unitClass: UnitClass | null,
+  mount: Mount | null,
+  bondLevel: number | null,
+  gear: InGameGear,
+): { classBonus: GrowthRates; assigned: GrowthRates; modifier: GrowthRates } {
   const weapon = equipmentWeapon(gear.equipment);
-  const extras = sumGrowth(
+  const assigned = assignedStatBonus(unitClass, mount, bondLevel, gear.battalion ?? null);
+  const modifier = sumGrowth(
     ...equippedItems(gear.equipment).map(itemBoosts),
-    toGrowth(mountBonusAt(mount, bondLevel)),
     abilityBoosts(abilitiesAt(gear.abilities, level), weapon),
-    toGrowth(unitClass === null || mounted ? null : gear.battalion),
     blazeBonusOf(unitName),
     abilityBoosts(personalBonusesAt(unitName, level).filter((bonus) => !gear.excludeAttackOnlyPersonal || !bonus.attackOnly), weapon),
   );
-  const result = toGrowth(unitClass?.bonusStats ?? null);
-
   for (const stat of STAT_KEYS) {
-    result[stat] += Math.min(MAX_EXTRA_BONUS, extras[stat]);
+    const applied = capAssignedModifier(assigned[stat], modifier[stat]);
+    assigned[stat] = applied.assigned;
+    modifier[stat] = applied.modifier;
   }
-
-  return result;
+  return { classBonus: toGrowth(unitClass?.bonusStats ?? null), assigned, modifier };
 }

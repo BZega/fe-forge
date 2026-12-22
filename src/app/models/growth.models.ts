@@ -419,7 +419,7 @@ export const MAX_BASE_STATS: Readonly<GrowthRates> = {
 };
 
 export function capBaseStats(stats: GrowthRates): GrowthRates {
-  return Object.fromEntries(STAT_KEYS.map((stat) => [stat, Math.min(MAX_BASE_STATS[stat], stats[stat])])) as GrowthRates;
+  return Object.fromEntries(STAT_KEYS.map((stat) => [stat, Math.max(0, Math.min(MAX_BASE_STATS[stat], stats[stat]))])) as GrowthRates;
 }
 
 export function toGrowth(source: Partial<GrowthRates> | null | undefined): GrowthRates {

@@ -3,7 +3,8 @@ import { By } from '@angular/platform-browser';
 import { ClassPlanComponent } from '../class-plan/class-plan.component';
 import unitClassData from '../data/unit-classes.json';
 import unitData from '../data/units.json';
-import { baseStatsOf, STAT_KEYS, Unit, UnitClass } from '../models/growth.models';
+import { baseStatsOf, MAX_BASE_STATS, STAT_KEYS, Unit, UnitClass } from '../models/growth.models';
+import { ITEMS } from '../models/equipment';
 import { RecruitmentDataService } from '../services/recruitment-data.service';
 import { SpoilerService } from '../services/spoiler.service';
 import { DEFAULT_PROJECTION_OPTIONS, ProjectionActual, ProjectionStart, ProjectionStartDialogComponent } from './projection-start-dialog.component';
@@ -316,6 +317,38 @@ describe('ProjectionStartDialogComponent', () => {
 
     dialog.confirm();
     expect(confirmed()!.actual!.stats.str).toBe(chapter.stats.str + classBonus);
+  });
+
+  it('keeps in-game actuals above 99 when capped base stats have equipment bonuses', () => {
+    const sword = ITEMS.find((item) => item.Name === 'Wooden Sword')!;
+    const original = sword.BonusStats;
+    try {
+      sword.BonusStats = [{ HP: 20, Str: 20 }];
+      const noble = (unitClassData as UnitClass[]).find((unitClass) => unitClass.name === 'Noble/Commoner')!;
+      const first: ProjectionActual = { level: 10, stats: { ...MAX_BASE_STATS, hp: 109, str: 109 }, inGame: true };
+      const { dialog, fixture, confirmed } = open({
+        initial: {
+          source: 'manual', unit: units.find((unit) => unit.name === 'Lysander')!, name: 'Lysander', level: 1,
+          className: noble.name, stats: { ...MAX_BASE_STATS }, chapters: [], routeKey: null, chapterNumber: null,
+          baseStats: true, inGameStats: true, equipment: [sword.Name],
+          plan: [{ id: 1, classId: noble.id, fromLevel: 1, mountId: null, bondLevel: null }],
+          steps: [], options: DEFAULT_PROJECTION_OPTIONS, actuals: [first],
+        },
+        addActualsInitially: true,
+      });
+      fixture.detectChanges();
+      for (const stat of ['hp', 'str'] as const) {
+        dialog.setActualStat(stat, { target: { value: '0' } } as unknown as Event);
+        expect(dialog.actualInputs()[stat]).toBe(109);
+        dialog.setActualStat(stat, { target: { value: '999' } } as unknown as Event);
+        expect(dialog.actualInputs()[stat]).toBe(109 + noble.bonusStats[stat]);
+      }
+      dialog.confirm();
+      expect(confirmed()!.actuals!.at(-1)!.stats.hp).toBe(109 + noble.bonusStats.hp);
+      expect(confirmed()!.actuals!.at(-1)!.stats.str).toBe(109 + noble.bonusStats.str);
+    } finally {
+      sword.BonusStats = original;
+    }
   });
 
   it('fills an existing start back in when editing', () => {

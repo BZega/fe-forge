@@ -173,10 +173,10 @@
           <div role="tabpanel" [id]="'stat-panel-' + statTab()" [attr.aria-labelledby]="'stat-tab-' + statTab()">
             @switch (statTab()) {
               @case ('bonus') {
-                <app-stat-rows [items]="bonusRows()" [split]="true" [splitRows]="5" />
+                <app-stat-rows tooltipId="class-bonus" [items]="bonusRows()" [split]="true" [splitRows]="5" />
               }
               @case ('base') {
-                <app-stat-rows [items]="floorRows()" [split]="true" [splitRows]="5" />
+                <app-stat-rows tooltipId="class-floor" [items]="floorRows()" [split]="true" [splitRows]="5" />
               }
             }
           </div>

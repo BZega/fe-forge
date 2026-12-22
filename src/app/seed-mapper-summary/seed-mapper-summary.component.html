@@ -14,8 +14,11 @@
           <strong class="profile-class summary-class-name">{{ profile.className }}</strong>
         </div>
         <div class="fact-pair hp-row">
-          <div class="fact-hp summary-hp" [title]="totals[0].title">
+          <div class="fact-hp summary-hp stat-with-popover" tabindex="0" aria-describedby="summary-tooltip-hp"
+            (keydown.escape)="$any($event.currentTarget).blur()">
             <span>HP</span><b [class.stat-bonus]="totals[0].boosted">{{ totals[0].value ?? '—' }}/ {{ totals[0].value ?? '—' }}</b>
+            <app-stat-tooltip id="summary-tooltip-hp" [description]="profile.identityDetails.hp.description"
+              [breakdown]="profile.identityDetails.hp.breakdown" />
           </div>
           <button type="button" class="companion companion-button"
             [disabled]="!companionEnabled()"
@@ -33,8 +36,14 @@
           <span class="fact fact-level-value"><span>Lv</span><b>{{ level() }}</b></span>
         </div>
         <div class="fact-pair">
-          <span class="fact" [title]="profile.movTitle"><span>Mov</span><b>{{ profile.mov ?? '—' }}</b></span>
-          <span class="fact"><span>Bld</span><b>{{ profile.bld ?? '—' }}</b></span>
+          <span class="fact stat-with-popover" tabindex="0" aria-describedby="summary-tooltip-mov"
+            (keydown.escape)="$any($event.currentTarget).blur()"><span>Mov</span><b [class.stat-bonus]="profile.movBoosted">{{ profile.mov ?? '—' }}</b>
+            <app-stat-tooltip id="summary-tooltip-mov" [description]="profile.identityDetails.mov.description"
+              [breakdown]="profile.identityDetails.mov.breakdown" /></span>
+          <span class="fact stat-with-popover stat-with-popover--right" tabindex="0" aria-describedby="summary-tooltip-bld"
+            (keydown.escape)="$any($event.currentTarget).blur()"><span>Bld</span><b [class.stat-bonus]="profile.bldBoosted">{{ profile.bld ?? '—' }}</b>
+            <app-stat-tooltip id="summary-tooltip-bld" [description]="profile.identityDetails.bld.description"
+              [breakdown]="profile.identityDetails.bld.breakdown" /></span>
         </div>
       </div>
       @if (profile.portrait; as portrait) {
@@ -43,22 +52,41 @@
       }
     </div>
   </div>
+  @if (stickyReveal() === null) {
   <div class="summary-table-reveal">
   <div class="summary-table-wrap" [attr.inert]="stickyReveal() !== null && stickyReveal()! < 1 ? '' : null">
     <table class="summary-table">
       <thead><tr><th scope="col" class="summary-corner"><span class="visually-hidden">Stats</span></th>@for (stat of statKeys; track stat) {<th scope="col" class="summary-head">{{ statLabels[stat] }}</th>}</tr></thead>
       <tbody>
         <tr class="summary-growth"><th scope="row" title="Growth Rates">Growth</th>@for (stat of statKeys; track stat) {
-          <td [title]="growthDetails()[stat].title" [class.negative]="(growth()?.[stat] ?? 0) < 0">{{ growth() ? growth()![stat] + '%' : '—' }}</td>
+          <td class="stat-with-popover summary-stat" [class.stat-with-popover--right]="$index > 4" [class.negative]="(growth()?.[stat] ?? 0) < 0" tabindex="0"
+            [attr.aria-describedby]="'summary-growth-' + (stickyReveal() === null ? 'main-' : 'sticky-') + stat" (keydown.escape)="$any($event.currentTarget).blur()">
+            {{ growth() ? growth()![stat] + '%' : '—' }}
+            <app-stat-tooltip [id]="'summary-growth-' + (stickyReveal() === null ? 'main-' : 'sticky-') + stat" [description]="growthDescriptions[stat]" [breakdown]="growth() ? growthDetails()[stat].breakdown : null" />
+          </td>
         }</tr>
         <tr class="summary-base"><th scope="row" title="Base Stats">Base</th>@for (total of totals; track $index) {<td>{{ total.base ?? '—' }}</td>}</tr>
         <tr class="summary-modifier"><th scope="row" title="Class Bonuses">Class</th>@for (total of totals; track $index) {<td [class.positive]="(total.classBonus ?? 0) > 0" [class.negative]="(total.classBonus ?? 0) < 0">{{ total.classBonus === null ? '—' : (total.classBonus > 0 ? '+' : '') + total.classBonus }}</td>}</tr>
-        <tr class="summary-modifier"><th scope="row" title="Non-class Bonuses">Bonus</th>@for (total of totals; track $index) {<td [title]="total.title" [class.positive]="(total.nonClassBonus ?? 0) > 0" [class.negative]="(total.nonClassBonus ?? 0) < 0">{{ total.nonClassBonus === null ? '—' : (total.nonClassBonus > 0 ? '+' : '') + total.nonClassBonus }}</td>}</tr>
-        <tr class="summary-current"><th scope="row" title="Current Stats">Current</th>@for (total of totals; track $index) {<td [title]="total.title"><span [class.stat-bonus]="total.boosted">{{ total.value ?? '—' }}</span></td>}</tr>
+        <tr class="summary-modifier"><th scope="row" title="Non-class Bonuses">Bonus</th>@for (total of totals; track $index) {
+          <td class="stat-with-popover summary-stat" [class.stat-with-popover--right]="$index > 4" [class.positive]="(total.nonClassBonus ?? 0) > 0" [class.negative]="(total.nonClassBonus ?? 0) < 0" tabindex="0" [attr.aria-describedby]="'summary-bonus-' + (stickyReveal() === null ? 'main-' : 'sticky-') + $index" (keydown.escape)="$any($event.currentTarget).blur()">
+            {{ total.nonClassBonus === null ? '—' : (total.nonClassBonus > 0 ? '+' : '') + total.nonClassBonus }}
+            <app-stat-tooltip [id]="'summary-bonus-' + (stickyReveal() === null ? 'main-' : 'sticky-') + $index" [description]="basicDescriptions[statKeys[$index]]" [breakdown]="total.breakdown" />
+          </td>
+        }</tr>
+        <tr class="summary-current"><th scope="row" title="Current Stats">Current</th>@for (total of totals; track $index) {
+          <td class="stat-with-popover summary-stat" [class.stat-with-popover--right]="$index > 4" tabindex="0" [attr.aria-describedby]="'summary-current-' + (stickyReveal() === null ? 'main-' : 'sticky-') + $index" (keydown.escape)="$any($event.currentTarget).blur()">
+            <span [class.stat-bonus]="total.boosted">{{ total.value ?? '—' }}</span>
+            <app-stat-tooltip [id]="'summary-current-' + (stickyReveal() === null ? 'main-' : 'sticky-') + $index" [description]="basicDescriptions[statKeys[$index]]" [breakdown]="total.breakdown" />
+          </td>
+        }</tr>
       </tbody>
     </table>
     <button type="button" class="summary-expand" [attr.aria-expanded]="stickyReveal() === null && expanded()" aria-controls="mapper-character-sheet"
       (click)="toggleExpanded()">{{ stickyReveal() !== null ? 'Expand' : expanded() ? 'Collapse' : 'Expand' }}</button>
   </div>
   </div>
+  } @else {
+    <button type="button" class="summary-expand summary-return" aria-controls="mapper-character-sheet"
+      (click)="toggleExpanded()">Expand</button>
+  }
 </section>

@@ -43,6 +43,14 @@ describe('stat distributions', () => {
     expect(projectStats(start, 1, 1, () => growth).spd).toBe(99);
   });
 
+  it('floors starting base stats before calculating projections', () => {
+    const start = growthOf({ str: -3 });
+    const growth = growthOf({ str: 100 });
+    expect(projectDistributions(start, 1, 1, { growthAt: () => growth }).str).toEqual(pointDistribution(0));
+    expect(projectDistributions(start, 1, 2, { growthAt: () => growth }).str).toEqual(pointDistribution(1));
+    expect(projectStats(start, 1, 2, () => growth).str).toBe(1);
+  });
+
   it('is an exact binomial for independent level ups', () => {
     const { str } = projectDistributions(growthOf({ str: 5 }), 1, 11, { growthAt: () => growthOf({ str: 40 }) });
     const summary = summarize(str);

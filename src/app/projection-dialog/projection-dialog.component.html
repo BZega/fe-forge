@@ -106,13 +106,14 @@
         @for (row of projection(); track row.stat) {
           <li
             class="results-stat"
-            [title]="row.detail"
           >
             <span class="results-label">{{ row.label }}</span>
             @if (row.actual !== null) {
-              <span class="results-actual" [class.stat-bonus]="row.boosted" [attr.data-tone]="row.tone" [title]="'Actual; ' + row.actualDetail">{{ row.actual }}</span>
+              <span class="results-actual stat-with-popover" tabindex="0" [attr.aria-describedby]="'projection-actual-' + row.stat" (keydown.escape)="$any($event.currentTarget).blur()" [class.stat-bonus]="row.boosted" [attr.data-tone]="row.tone">{{ row.actual }}
+                <app-stat-tooltip [id]="'projection-actual-' + row.stat" [description]="'Actual. ' + basicDescriptions[row.stat]" [breakdown]="row.actualBreakdown" /></span>
             }
-            <span class="results-value" [class.stat-bonus]="row.boosted">{{ fixed(row.total) }}</span>
+            <span class="results-value stat-with-popover stat-with-popover--right" tabindex="0" [attr.aria-describedby]="'projection-result-' + row.stat" (keydown.escape)="$any($event.currentTarget).blur()" [class.stat-bonus]="row.boosted">{{ fixed(row.total) }}
+              <app-stat-tooltip [id]="'projection-result-' + row.stat" [description]="basicDescriptions[row.stat]" [breakdown]="row.breakdown" /></span>
           </li>
         }
       </ul>

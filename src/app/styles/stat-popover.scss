@@ -1,0 +1,45 @@
+.stat-with-popover {
+  position: relative;
+
+  &:hover,
+  &:focus {
+    z-index: 30;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  &:hover app-stat-tooltip,
+  &:focus-visible app-stat-tooltip {
+    visibility: visible;
+  }
+}
+
+.stat-with-popover--right app-stat-tooltip {
+  right: 0;
+  left: auto;
+}
+
+.identity-block app-stat-tooltip {
+  width: min(10rem, calc(100vw - 3rem));
+}
+
+.identity-block .stat-with-popover--right app-stat-tooltip {
+  right: auto;
+  left: 0;
+}
+
+@media (max-width: 400px) {
+  .identity-block .stat-with-popover--right app-stat-tooltip {
+    right: 0;
+    left: auto;
+  }
+}
+
+@media (hover: none) {
+  .stat-with-popover:focus app-stat-tooltip {
+    visibility: visible;
+  }
+}

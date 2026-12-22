@@ -346,8 +346,10 @@ describe('CharacterPageComponent recruitment', () => {
     expect(fact('Bld')).toBe(String(Math.max(1, Math.floor((15 + ovate.bonusStats.str) / 5))));
     expect(fact('HP')).toBe(`${30 + ovate.bonusStats.hp}/ ${30 + ovate.bonusStats.hp}`);
     for (const key of STAT_KEYS.filter((key) => key !== 'hp')) {
-      expect(statValue('basic-stats', STAT_LABELS[key])).toBe(String(chapter(1, 'Ovate', 15).stats[key] + ovate.bonusStats[key]));
+      expect(statValue('basic-stats', STAT_LABELS[key])).toBe(String(Math.max(0, chapter(1, 'Ovate', 15).stats[key] + ovate.bonusStats[key])));
     }
+    expect(stat('basic-stats', 'Cha')!.querySelector('app-stat-tooltip')!.textContent).toContain('Class -1 Minimum 0');
+    expect(stat('basic-stats', 'Cha')!.querySelector('dd')!.classList.contains('stat-bonus')).toBeFalse();
     expect(skillLabels()).toEqual(
       SKILL_KEYS.filter((skill) => chapter(1, 'Ovate', 15).skillRanks[skill]).map((skill) => SKILL_LABELS[skill]),
     );
@@ -379,7 +381,7 @@ describe('CharacterPageComponent recruitment', () => {
     const mag = stat('basic-stats', 'Mag')!;
     const bonus = classes.find((candidate) => candidate.name === 'Ovate')!.bonusStats.mag;
 
-    expect(mag.getAttribute('title')).toBe(`Base Value 0; Class +${bonus}; Modifier +0`);
+    expect(mag.querySelector('app-stat-tooltip')!.textContent).toContain(`Base Value 0 Class +${bonus}`);
     expect(mag.querySelector('dd')!.classList.contains('stat-bonus')).toBeFalse();
   });
 
@@ -699,7 +701,8 @@ describe("CharacterPageComponent Mu's recruitment", () => {
       const hp = growthRow('HP');
 
       expect(hp.querySelector('dd')!.textContent!.trim()).toBe(`${muStar.hp + noble.hp}%`);
-      expect(hp.getAttribute('title')).toBe(`Base: ${mu.hp + noble.hp}% + Bonus: ${muStar.hp - mu.hp}%`);
+      expect(hp.querySelector('app-stat-tooltip')!.textContent).toContain(`Base Value ${mu.hp}%`);
+      expect(hp.querySelector('app-stat-tooltip')!.textContent).toContain(`Modifier +${muStar.hp - mu.hp}%`);
       for (const stat of STAT_KEYS) {
         const value = growthRow(STAT_LABELS[stat]).querySelector('dd')!;
         expect(value.classList.contains('stat-bonus')).toBeTrue();
@@ -748,7 +751,7 @@ describe('CharacterPageComponent Blaze stat modifiers', () => {
         const bonus = Math.min(view.unitClass?.bonusStats.mag ?? 0, 99 - chapter.stats.mag);
         const modifier = Number(mag.value) - chapter.stats.mag - bonus;
         expect(modifier).toBeGreaterThanOrEqual(3);
-        expect(mag.title).toBe(`Base Value ${chapter.stats.mag}; Class +${bonus}; Modifier +${modifier}`);
+        expect(mag.title).toBe(`Base Value ${chapter.stats.mag}; Class +${bonus}; Assigned +0; Modifier +${modifier}`);
         expect(mag.boosted).toBeTrue();
       }
     }

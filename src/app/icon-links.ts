@@ -2,18 +2,18 @@ import data from './data/icon-links.json';
 import { MountType, SkillKey, SkillPreference } from './models/growth.models';
 import type { Item } from './models/equipment';
 
-const LINKS = data as unknown as {
+const LINKS: {
   characters: Record<string, string>;
-  classSprites: Record<string, string | null>;
+  classSprites?: Record<string, string | null>;
   skills: Record<SkillKey, Record<SkillPreference, string | null>>;
-};
+} = data;
 
 export function portraitUrl(name: string): string | null {
   return LINKS.characters[name] ?? null;
 }
 
 export function classSpriteUrl(name: string): string | null {
-  return LINKS.classSprites[name] ?? null;
+  return LINKS.classSprites?.[name] ?? null;
 }
 
 const CLASS_ICON_SLUGS = new Set(`

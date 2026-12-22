@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { PlanStep } from '../class-plan/class-plan.component';
 import unitClassData from '../data/unit-classes.json';
 import { baseStatsOf, GrowthRates, MAX_BASE_STATS, STAT_KEYS, StatKey, toGrowth, Unit, UnitClass } from '../models/growth.models';
@@ -106,30 +107,70 @@ describe('ProjectionBuildComponent', () => {
     expect(toolbar.querySelector('app-stat-increase-menu')).not.toBeNull();
   });
 
+  it('floors projected distributions at zero without losing probability mass', () => {
+    const start = manualStart('Lysander', 1, toGrowth({ spd: 1 }));
+    start.steps = [{ fromLevel: 1, unitClass: byName('Dreadnought'), mount: null, bondLevel: null }];
+    const { build, fixture } = open(start, { level: 2 });
+    build.view.set('base');
+    fixture.detectChanges();
+    const base = build.totals()!.spd;
+    const expectedZero = base.probs.slice(0, Math.max(0, 6 - base.min)).reduce((sum, probability) => sum + probability, 0);
+    build.view.set('inGame');
+    fixture.detectChanges();
+    const speed = build.rows().find((row) => row.stat === 'spd')!;
+    expect(speed.distribution.min).toBe(0);
+    expect(speed.distribution.probs[0]).toBeCloseTo(expectedZero, 10);
+    expect(speed.distribution.probs.reduce((sum, probability) => sum + probability, 0)).toBeCloseTo(1, 10);
+    expect(speed.detail).toContain('Class -5');
+    expect(speed.detail).toContain('Minimum 0');
+  });
+
   describe('equipment bonuses', () => {
     const sword = ITEMS.find((item) => item.Name === 'Wooden Sword')!;
     const original = sword.BonusStats;
     beforeEach(() => { sword.BonusStats = [{ Spd: 4 }]; });
     afterEach(() => { sword.BonusStats = original; });
 
-    it('caps in-game and base distributions at 99', () => {
-      sword.BonusStats = [{ Str: 20 }];
+    it('caps base distributions at 99 before adding in-game bonuses and preserving actuals', () => {
+      sword.BonusStats = [{ HP: 20, Str: 20 }];
       const start = manualStart('Lysander', 10, { ...MAX_BASE_STATS });
-      start.steps = [{ fromLevel: 10, unitClass: byName('Gladiator'), mount: null, bondLevel: null }];
+      const gladiator = byName('Gladiator');
+      start.steps = [{ fromLevel: 10, unitClass: gladiator, mount: null, bondLevel: null }];
+      start.actual = { level: 30, stats: { ...MAX_BASE_STATS, str: 109 + gladiator.bonusStats.str },
+        inGame: true };
+      start.equipment = [sword.Name];
       const { build, fixture, result } = open(start, { level: 30, minimum: true });
       build.onEquipmentConfirmed([sword.Name]);
       fixture.detectChanges();
       const strength = () => build.rows().find((row) => row.stat === 'str')!;
-      expect(strength().summary.mean).toBe(99);
+      expect(strength().summary.mean).toBe(109 + gladiator.bonusStats.str);
+      expect(strength().actual).toBe(109 + gladiator.bonusStats.str);
+      expect(result()!.totals.str.min).toBe(109 + gladiator.bonusStats.str);
       expect(result()!.totals.str.probs).toEqual([1]);
+      expect(build.totals()!.hp.min).toBe(109 + gladiator.bonusStats.hp);
       build.view.set('base');
       fixture.detectChanges();
       expect(strength().summary.mean).toBe(99);
+      expect(strength().actual).toBe(99);
       expect(build.totals()!.hp.min).toBe(99);
       for (const stat of STAT_KEYS) {
         expect(build.totals()![stat].min).toBe(MAX_BASE_STATS[stat]);
         expect(build.totals()![stat].probs).toEqual([1]);
       }
+    });
+
+    it('shows doubled Charioteer mount bonuses separately from capped equipment bonuses', async () => {
+      sword.BonusStats = [{ Dex: 10 }];
+      const mounts = await firstValueFrom(TestBed.inject(GrowthDataService).getMounts());
+      const mount = mounts.find((candidate) => candidate.name === 'Wild Horse')!;
+      const start = manualStart('Lysander', 20, toGrowth({ dex: 10 }));
+      start.steps = [{ fromLevel: 20, unitClass: byName('Charioteer'), mount, bondLevel: 3 }];
+      const { build, fixture } = open(start, { level: 20 });
+      build.onEquipmentConfirmed([sword.Name]);
+      fixture.detectChanges();
+      const dex = build.rows().find((row) => row.stat === 'dex')!;
+      expect(dex.summary.mean).toBe(10 + byName('Charioteer').bonusStats.dex + 4 + 6);
+      expect(dex.detail).toContain('Assigned +4; Modifier +6');
     });
 
     it('adds boosters to provided base stats, but not again to manually entered stats', () => {
@@ -164,13 +205,13 @@ describe('ProjectionBuildComponent', () => {
       fixture.detectChanges();
       expect(speed().summary.mean).toBe(24);
       expect(speed().boosted).toBeTrue();
-      expect(speed().detail).toBe('Base Value 20.00; Class +0; Modifier +4');
+      expect(speed().detail).toBe('Base Value 20.00; Class +0; Assigned +0; Modifier +4');
       expect(speed().growthRate).toBe(growth);
       expect(result()!.totals.spd.min).toBe(24);
       build.view.set('base');
       expect(speed().summary.mean).toBe(20);
       expect(speed().boosted).toBeFalse();
-      expect(speed().detail).toBe('Base Value 20.00; Class +0; Modifier +0');
+      expect(speed().detail).toBe('Base Value 20.00; Class +0; Assigned +0; Modifier +0');
       build.view.set('inGame');
       build.onEquipmentConfirmed([]);
       expect(speed().summary.mean).toBe(20);

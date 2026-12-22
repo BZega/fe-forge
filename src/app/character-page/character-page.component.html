@@ -54,7 +54,7 @@
             <section class="sheet-column identity-column" aria-label="Character summary">
               <ng-container *ngTemplateOutlet="identityBlock; context: { $implicit: {
                 className: fallback.className, classIcon: fallback.classIcon, hp: { value: '--' }, level: '--',
-                mov: fallback.mov, movBoosted: fallback.movBoosted, build: { value: '--' } }, name: current.name }" />
+                mov: fallback.mov, movBoosted: fallback.movBoosted, movBreakdown: fallback.movBreakdown, build: { value: '--' } }, name: current.name }" />
               <div class="sheet-heading">
                 <h4 id="combat-title">Growth Rates</h4>
                 @if (fallback.growthTotal !== null) {
@@ -63,8 +63,9 @@
               </div>
               <dl class="sheet-stats growth-stats">
                 @for (stat of fallback.growth; track stat.key) {
-                  <div [class.growth-hp]="stat.key === 'hp'" [attr.title]="stat.title ?? null">
+                  <div class="stat-with-popover" [class.stat-with-popover--right]="$index > 0 && $index % 2 === 0" [class.growth-hp]="stat.key === 'hp'" tabindex="0" [attr.aria-describedby]="'character-growth-' + stat.key" (keydown.escape)="$any($event.currentTarget).blur()">
                     <dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd>
+                    <app-stat-tooltip [id]="'character-growth-' + stat.key" [description]="stat.description ?? ''" [breakdown]="stat.breakdown" />
                   </div>
                 }
               </dl>
@@ -122,8 +123,8 @@
             <section class="sheet-column identity-column" aria-label="Character summary">
               <ng-container *ngTemplateOutlet="identityBlock; context: { $implicit: {
                 className: sheet.className, classIcon: sheet.classIcon,
-                hp: { value: sheet.hp + '/ ' + sheet.hp, title: sheet.hpDetail.title, boosted: sheet.hpDetail.boosted },
-                level: sheet.chapter.level, mov: sheet.mov, movBoosted: sheet.movBoosted, build: sheet.build }, name: current.name }" />
+                hp: { value: sheet.hp + '/ ' + sheet.hp, breakdown: sheet.hpDetail.breakdown, boosted: sheet.hpDetail.boosted },
+                level: sheet.chapter.level, mov: sheet.mov, movBoosted: sheet.movBoosted, movBreakdown: sheet.movBreakdown, build: sheet.build }, name: current.name }" />
 
               @switch (page()) {
                 @case ('stats') {
@@ -140,8 +141,9 @@
                     @if (sheet.growth.length) {
                       <dl class="sheet-stats growth-stats">
                         @for (stat of sheet.growth; track stat.key) {
-                          <div [class.growth-hp]="stat.key === 'hp'" [attr.title]="stat.title ?? null">
+                          <div class="stat-with-popover" [class.stat-with-popover--right]="$index > 0 && $index % 2 === 0" [class.growth-hp]="stat.key === 'hp'" tabindex="0" [attr.aria-describedby]="'character-growth-' + stat.key" (keydown.escape)="$any($event.currentTarget).blur()">
                             <dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd>
+                            <app-stat-tooltip [id]="'character-growth-' + stat.key" [description]="stat.description ?? ''" [breakdown]="stat.breakdown" />
                           </div>
                         }
                       </dl>
@@ -151,17 +153,20 @@
                   } @else {
                     <dl class="sheet-stats combat-stats">
                       @for (stat of sheet.combat; track stat.key) {
-                        <div [attr.title]="stat.title ?? null"><dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd></div>
+                        <div class="stat-with-popover" [class.stat-with-popover--right]="$index % 2 === 1" tabindex="0" [attr.aria-describedby]="'character-combat-' + stat.key" (keydown.escape)="$any($event.currentTarget).blur()"><dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd>
+                          <app-stat-tooltip [id]="'character-combat-' + stat.key" [description]="stat.description ?? ''" [breakdown]="stat.breakdown" /></div>
                       }
                     </dl>
                   }
                   <div class="sheet-heading">
                     <h4 id="stats-title">Basic Stats</h4>
-                    <span class="column-label" [title]="sheet.rating.title">Rating <b [class.stat-bonus]="sheet.rating.boosted">{{ sheet.rating.value }}</b></span>
+                    <span class="column-label stat-with-popover stat-with-popover--right" tabindex="0" aria-describedby="character-rating" (keydown.escape)="$any($event.currentTarget).blur()">Rating <b [class.stat-bonus]="sheet.rating.boosted">{{ sheet.rating.value }}</b>
+                      <app-stat-tooltip id="character-rating" [description]="sheet.rating.description ?? ''" [breakdown]="sheet.rating.breakdown" /></span>
                   </div>
                   <dl class="sheet-stats basic-stats">
                     @for (stat of sheet.stats; track stat.key) {
-                      <div [attr.title]="stat.title ?? null"><dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd></div>
+                      <div class="stat-with-popover" [class.stat-with-popover--right]="$index % 2 === 1" tabindex="0" [attr.aria-describedby]="'character-basic-' + stat.key" (keydown.escape)="$any($event.currentTarget).blur()"><dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd>
+                        <app-stat-tooltip [id]="'character-basic-' + stat.key" [description]="stat.description ?? ''" [breakdown]="stat.breakdown" /></div>
                     }
                   </dl>
                 }
@@ -343,15 +348,18 @@
         @if (facts.classIcon) {<img [src]="facts.classIcon" alt="" (error)="onImageError($event)" />}
         <strong class="profile-class">{{ facts.className }}</strong>
       </div>
-      <div class="fact-hp" [attr.title]="facts.hp.title ?? null">
+      <div class="fact-hp stat-with-popover" tabindex="0" aria-describedby="character-hp" (keydown.escape)="$any($event.currentTarget).blur()">
         <span>HP</span><b [class.stat-bonus]="facts.hp.boosted">{{ facts.hp.value }}</b>
+        <app-stat-tooltip id="character-hp" [description]="hpDescription" [breakdown]="facts.hp.breakdown" />
       </div>
       <div class="fact-pair">
         <span class="fact fact-level-value"><span>Lv</span><b>{{ facts.level }}</b></span>
       </div>
       <div class="fact-pair">
-        <span class="fact"><span>Mov</span><b [class.stat-bonus]="facts.movBoosted">{{ facts.mov }}</b></span>
-        <span class="fact" [attr.title]="facts.build.title ?? null"><span>Bld</span><b [class.stat-bonus]="facts.build.boosted">{{ facts.build.value }}</b></span>
+        <span class="fact stat-with-popover" tabindex="0" aria-describedby="character-mov" (keydown.escape)="$any($event.currentTarget).blur()"><span>Mov</span><b [class.stat-bonus]="facts.movBoosted">{{ facts.mov }}</b>
+          <app-stat-tooltip id="character-mov" [description]="identityDescriptions.mov" [breakdown]="facts.movBreakdown" /></span>
+        <span class="fact stat-with-popover stat-with-popover--right" tabindex="0" aria-describedby="character-bld" (keydown.escape)="$any($event.currentTarget).blur()"><span>Bld</span><b [class.stat-bonus]="facts.build.boosted">{{ facts.build.value }}</b>
+          <app-stat-tooltip id="character-bld" [description]="identityDescriptions.bld" [breakdown]="facts.build.breakdown" /></span>
       </div>
     </div>
     @if (portrait(); as src) {

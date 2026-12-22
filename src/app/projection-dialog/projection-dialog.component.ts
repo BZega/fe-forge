@@ -2,14 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, HostListener, inject, inp
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ClassPlanComponent, MAX_PROJECTION_LEVEL, PlanStep } from '../class-plan/class-plan.component';
 import { abilitiesFor, abilityAvailableInClasses, abilityFamily, Battalion, BATTALION_TYPE_ORDER, ClassAbility, classLabel, MAX_EQUIPPED_ABILITIES, StatBoostAbility, STAT_KEYS, STAT_LABELS, Unit, UnitClass, WeaponKey } from '../models/growth.models';
-import { abilitiesAt, InGameGear, inGameBonus, isMountedClass, statAbilityPickerGroups, usesWeapon } from '../models/bonuses';
+import { abilitiesAt, InGameGear, inGameBonus, inGameBonusParts, isMountedClass, statAbilityPickerGroups, usesWeapon } from '../models/bonuses';
 import { levelUpGrowth, projectStats, RecruitmentChapter, stepAtLevel } from '../models/recruitment.models';
 import { PickerDialogComponent } from '../picker-dialog/picker-dialog.component';
 import { DEFAULT_PROJECTION_OPTIONS, ProjectionActual, ProjectionStart } from '../projection-start-dialog/projection-start-dialog.component';
 import { GrowthDataService } from '../services/growth-data.service';
 import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.component';
 import { equipmentWeapon } from '../models/equipment';
-import { hasStatBonus, statBreakdown } from '../models/stat-display';
+import { SHEET_BASIC_DESCRIPTIONS, compactBreakdown, hasStatBonus, statBreakdown } from '../models/stat-display';
+import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
 import { BoosterCounts, BoosterEntry, boosterStats, sumBoosters } from '../models/stat-boosters';
 import { StatBoosterDialogComponent } from '../stat-booster-dialog/stat-booster-dialog.component';
 import { MAX_BASE_STATS } from '../models/growth.models';
@@ -21,14 +22,15 @@ export type ActualTone = 'higher' | 'even' | 'lower';
 
 @Component({
   selector: 'app-projection-dialog',
-  imports: [BattalionDialogComponent, ClassPlanComponent, EquipmentDialogComponent, PickerDialogComponent, StatBoosterDialogComponent, StatIncreaseMenuComponent],
+  imports: [BattalionDialogComponent, ClassPlanComponent, EquipmentDialogComponent, PickerDialogComponent, StatBoosterDialogComponent, StatIncreaseMenuComponent, StatTooltipComponent],
   templateUrl: './projection-dialog.component.html',
-  styleUrls: ['../exam-dialog/exam-dialog.component.scss', './projection-dialog.component.scss'],
+  styleUrls: ['../exam-dialog/exam-dialog.component.scss', '../styles/stat-popover.scss', './projection-dialog.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectionDialogComponent implements OnInit {
   readonly unit = input.required<Unit>();
   readonly classLabel = classLabel;
+  readonly basicDescriptions = SHEET_BASIC_DESCRIPTIONS;
   readonly chapters = input.required<readonly RecruitmentChapter[]>();
   readonly initialChapter = input<number | null>(null);
   readonly chapterPicker = input(true);
@@ -193,6 +195,8 @@ export class ProjectionDialogComponent implements OnInit {
     const bonusWith = (gear: InGameGear) =>
       inGameBonus(unit.name, end, step?.unitClass ?? null, step?.mount ?? null, step?.bondLevel ?? null, gear);
     const shown = bonusWith({ equipment: this.chosenEquipment(), abilities: this.equippedAbilities(), weapon: this.chosenWeapon(), battalion: this.chosenBattalion() });
+    const parts = inGameBonusParts(unit.name, end, step?.unitClass ?? null, step?.mount ?? null, step?.bondLevel ?? null,
+      { equipment: this.chosenEquipment(), abilities: this.equippedAbilities(), weapon: this.chosenWeapon(), battalion: this.chosenBattalion() });
     const enteredWith = bonusWith({ equipment: this.equipment(), abilities: this.abilities(), weapon: this.weapon(), battalion: this.battalion() });
     const inGame = this.view() === 'inGame';
     const actual = this.actuals().find((candidate) => candidate.level === end) ?? null;
@@ -200,12 +204,14 @@ export class ProjectionDialogComponent implements OnInit {
 
     return this.statKeys.map((stat) => {
       const classBonus = step?.unitClass.bonusStats[stat] ?? 0;
-      const total = Math.min(MAX_BASE_STATS[stat], projected[stat] + (inGame ? shown[stat] : 0));
+      const total = Math.max(0, projected[stat] + (inGame ? shown[stat] : 0));
       const entered = showActual ? actual.stats[stat] : null;
-      const shownActual =
-        entered === null ? null : Math.min(MAX_BASE_STATS[stat], entered - (actual!.inGame ? enteredWith[stat] : 0) + (inGame ? shown[stat] : 0));
+      const actualBase = entered === null ? null :
+        Math.max(0, Math.min(MAX_BASE_STATS[stat], entered - (actual!.inGame ? enteredWith[stat] : 0)));
+      const shownActual = actualBase === null ? null : Math.max(0, actualBase + (inGame ? shown[stat] : 0));
       const appliedClass = inGame ? classBonus : 0;
-      const modifier = inGame ? shown[stat] - classBonus : 0;
+      const assigned = inGame ? parts.assigned[stat] : 0;
+      const modifier = inGame ? parts.modifier[stat] : 0;
 
       return {
         stat,
@@ -214,10 +220,15 @@ export class ProjectionDialogComponent implements OnInit {
         bonus: classBonus,
         extraBonus: shown[stat] - classBonus,
         total,
-        boosted: hasStatBonus(modifier),
-        detail: statBreakdown(this.fixed(projected[stat]), appliedClass, modifier),
+        boosted: hasStatBonus(assigned + modifier),
+        detail: statBreakdown(this.fixed(projected[stat]), appliedClass, assigned, modifier,
+          projected[stat] + appliedClass + assigned + modifier < 0),
+        breakdown: compactBreakdown(this.fixed(projected[stat]), appliedClass, assigned, modifier, '',
+          projected[stat] + appliedClass + assigned + modifier < 0),
         actualDetail: shownActual === null ? '' :
-          statBreakdown(shownActual - appliedClass - modifier, appliedClass, modifier),
+          statBreakdown(actualBase!, appliedClass, assigned, modifier, actualBase! + appliedClass + assigned + modifier < 0),
+        actualBreakdown: actualBase === null ? null : compactBreakdown(actualBase, appliedClass, assigned, modifier, '',
+          actualBase + appliedClass + assigned + modifier < 0),
         actual: shownActual,
         tone: shownActual === null ? null : actualTone(shownActual, total),
       };

@@ -6,11 +6,12 @@ import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classAbilit
 import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.component';
 import { BattalionDialogComponent } from '../battalion-dialog/battalion-dialog.component';
 import { StatIncreaseMenuComponent } from '../stat-increase-menu/stat-increase-menu.component';
-import { inGameBonus, personalBonusesAt } from '../models/bonuses';
+import { inGameBonus, inGameBonusParts, personalBonusesAt } from '../models/bonuses';
 import { equipmentSlot, ITEMS, Item, MAX_INVENTORY_ITEMS } from '../models/equipment';
-import { Battalion, GrowthRates, isEquippedMount, Mount, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, toGrowth, Unit, UnitClass } from '../models/growth.models';
-import { buildFromStrength, levelUpGrowth } from '../models/recruitment.models';
-import { hasStatBonus, statBreakdown } from '../models/stat-display';
+import { Battalion, characterKey, CLASS_LEVEL_CONFIGS, GrowthRates, isEquippedMount, Mount, mountGrowthAt, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, toGrowth, Unit, UnitClass } from '../models/growth.models';
+import { buildFromStrength, classLevelGate, levelUpGrowth } from '../models/recruitment.models';
+import { CompactBreakdown, SHEET_ATTACK_DESCRIPTIONS, SHEET_BASIC_DESCRIPTIONS, SHEET_COMBAT_DESCRIPTIONS, SHEET_GROWTH_DESCRIPTIONS, SHEET_IDENTITY_DESCRIPTIONS, buildBreakdown, compactBreakdown, hasStatBonus, statBreakdown } from '../models/stat-display';
+import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
 import { BoosterKey, STAT_BOOSTERS } from '../models/stat-boosters';
 import { PickerDialogComponent, PickerGroup } from '../picker-dialog/picker-dialog.component';
 import { BattleRosterService, RosterUnit } from '../services/battle-roster.service';
@@ -19,9 +20,9 @@ import { RecruitmentDataService } from '../services/recruitment-data.service';
 
 @Component({
   selector: 'app-battle-storefront',
-  imports: [BattalionDialogComponent, EquipmentDialogComponent, PickerDialogComponent, RouterLink, StatIncreaseMenuComponent],
+  imports: [BattalionDialogComponent, EquipmentDialogComponent, PickerDialogComponent, RouterLink, StatIncreaseMenuComponent, StatTooltipComponent],
   templateUrl: './battle-storefront.component.html',
-  styleUrls: ['../styles/character-sheet.scss', './battle-storefront.component.scss'],
+  styleUrls: ['../styles/character-sheet.scss', '../styles/stat-popover.scss', './battle-storefront.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BattleStorefrontComponent {
@@ -47,7 +48,12 @@ export class BattleStorefrontComponent {
   readonly rightView = signal<'abilities' | 'arts'>('abilities');
   readonly showGrowth = signal(false);
   readonly sheetStatKeys: StatKey[] = ['str', 'def', 'mag', 'res', 'spd', 'lck', 'dex', 'cha'];
+  readonly sheetGrowthStatKeys: StatKey[] = ['hp', ...this.sheetStatKeys];
   readonly statLabels = STAT_LABELS;
+  readonly basicDescriptions = SHEET_BASIC_DESCRIPTIONS;
+  readonly growthDescriptions = SHEET_GROWTH_DESCRIPTIONS;
+  readonly identityDescriptions = SHEET_IDENTITY_DESCRIPTIONS;
+  readonly compactBreakdown = compactBreakdown;
   readonly boosters = STAT_BOOSTERS;
   readonly inventorySlots = Array.from({ length: MAX_INVENTORY_ITEMS }, (_, index) => index);
   readonly classSlots = [0, 1, 2];
@@ -113,6 +119,20 @@ export class BattleStorefrontComponent {
     const mount = this.mounts().find((entry) => entry.name === unit?.mountName) ?? null;
     return character && unitClass && unit ? levelUpGrowth(this.api.withGrowthBonus(character), unitClass, unit.level, mount, unit.mountBondLevel) : null;
   });
+  readonly growthDetails = computed(() => {
+    const unit = this.selectedUnit();
+    const unitClass = this.unitClass();
+    const character = unit ? this.units().find((entry) => entry.name === unit.unitName) : null;
+    if (!unit || !unitClass || !character) return null;
+    const adjusted = this.api.withGrowthBonus(character);
+    const base = this.units().find((entry) => entry.name === characterKey(character.name)) ?? character;
+    const config = CLASS_LEVEL_CONFIGS[unitClass.name];
+    const levelBonus = toGrowth(config ? config.bonuses[classLevelGate(config, unit.level)] : null);
+    const mount = this.mounts().find((entry) => entry.name === unit.mountName) ?? null;
+    const assigned = mountGrowthAt(mount, unit.mountBondLevel);
+    return Object.fromEntries(STAT_KEYS.map((stat) => [stat, compactBreakdown(base[stat], unitClass[stat] + levelBonus[stat],
+      assigned[stat] * (config?.mountMultiplier ?? 1), adjusted[stat] - base[stat], '%')])) as Record<StatKey, CompactBreakdown>;
+  });
   readonly battalion = computed(() => {
     const name = this.selectedUnit()?.battalion;
     return name ? this.battalions().find((entry) => entry.name === name) ?? null : null;
@@ -148,11 +168,22 @@ export class BattleStorefrontComponent {
     const totals = this.totals();
     if (!unit || !totals) return null;
     const classStats = this.unitClass()?.bonusStats;
+    const active = new Set([...unit.abilities, ...this.classAbilities().map((entry) => entry.name)]);
+    const abilities = this.statAbilities().filter((entry) => active.has(entry.name));
+    const mount = this.mounts().find((entry) => entry.name === unit.mountName) ?? null;
+    const parts = inGameBonusParts(unit.unitName, unit.level, this.unitClass(), mount, unit.mountBondLevel,
+      { equipment: [...unit.equipment, ...(unit.equippedMagic ? [unit.equippedMagic] : [])], abilities, weapon: null,
+        battalion: this.battalion(), excludeAttackOnlyPersonal: true });
     return Object.fromEntries(STAT_KEYS.map((stat) => {
-      const classBonus = Math.min(classStats?.[stat] ?? 0, 99 - unit.stats[stat]);
-      const modifier = totals[stat] - unit.stats[stat] - classBonus;
-      return [stat, { title: statBreakdown(unit.stats[stat], classBonus, modifier), boosted: hasStatBonus(modifier) }];
-    })) as Record<StatKey, { title: string; boosted: boolean }>;
+      const base = Math.min(99, unit.stats[stat]);
+      const classBonus = classStats?.[stat] ?? 0;
+      return [stat, { title: statBreakdown(base, classBonus, parts.assigned[stat], parts.modifier[stat],
+        base + classBonus + parts.assigned[stat] + parts.modifier[stat] < 0),
+        classBonus, assigned: parts.assigned[stat], modifier: parts.modifier[stat],
+        breakdown: compactBreakdown(base, classBonus, parts.assigned[stat], parts.modifier[stat], '',
+          base + classBonus + parts.assigned[stat] + parts.modifier[stat] < 0),
+        boosted: hasStatBonus(parts.assigned[stat] + parts.modifier[stat]) }];
+    })) as Record<StatKey, { title: string; breakdown: CompactBreakdown; boosted: boolean; classBonus: number; assigned: number; modifier: number }>;
   });
   readonly combat = computed(() => {
     const unit = this.selectedUnit();
@@ -179,8 +210,29 @@ export class BattleStorefrontComponent {
       const base = baseline[key];
       const modifier = current !== null && base !== null ? current - base : 0;
       return [key, { boosted: hasStatBonus(modifier), title: current === null ? '' :
-        `Base Value ${base}; Modifier ${modifier >= 0 ? '+' : ''}${modifier}` }];
-    })) as Record<typeof keys[number], { boosted: boolean; title: string }>;
+        `Base Value ${base}; Modifier ${modifier >= 0 ? '+' : ''}${modifier}`,
+        breakdown: current === null || base === null ? null : compactBreakdown(base, 0, 0, modifier) }];
+    })) as Record<typeof keys[number], { boosted: boolean; title: string; breakdown: CompactBreakdown | null }>;
+  });
+  readonly buildDetail = computed(() => {
+    const unit = this.selectedUnit();
+    const details = this.statDetails()?.str;
+    const totals = this.totals();
+    const combat = this.combat();
+    if (!unit || !details || !totals || !combat) return null;
+    return buildBreakdown(Math.min(99, unit.stats.str), details.classBonus, details.assigned, details.modifier,
+      combat.build - buildFromStrength(totals.str));
+  });
+  readonly combatRows = computed(() => {
+    const stats = this.combat();
+    const details = this.combatDetails();
+    if (!stats || !details) return [];
+    const attackLabel = !stats.armed ? 'Atk' : stats.mystical ? 'Mys' : 'Phys';
+    const keys = ['attack', 'prt', 'attackSpeed', 'rsl', 'hit', 'avo', 'crit', 'ddg'] as const;
+    const labels = [attackLabel, 'Prt', 'AS', 'Rsl', 'Hit', 'Avo', 'Crit', 'Ddg'];
+    return keys.map((key, index) => ({ key, label: labels[index], value: stats[key] ?? '--',
+      description: key === 'attack' ? SHEET_ATTACK_DESCRIPTIONS[attackLabel] : SHEET_COMBAT_DESCRIPTIONS[key],
+      ...details[key] }));
   });
   readonly bld = computed(() => this.combat()?.build ?? 0);
 

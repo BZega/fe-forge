@@ -19,13 +19,17 @@
   border-radius: 8px;
   pointer-events: none;
 }
+.mapper-summary--sticky { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+.mapper-summary--sticky .summary-identity-column { padding: 0; border: 0; }
+.summary-return { justify-self: end; }
 .summary-identity-column { min-width: 0; padding-right: 1rem; border-right: 1px solid var(--panel-border); }
 .summary-identity-column--hidden { visibility: hidden; }
+.summary-identity app-stat-tooltip { top: auto; bottom: 100%; }
+.summary-identity .fact-hp app-stat-tooltip { top: 100%; bottom: auto; }
 .fact-level-value { grid-column: 1; }
 .companion-empty { width: 1.2rem; height: 1.2rem; border: 1px dashed var(--panel-border); border-radius: 50%; }
 .summary-table-reveal { grid-column: 2 / -1; min-width: 0; }
 .summary-table-wrap { min-width: 0; overflow-x: auto; text-align: right; }
-.mapper-summary--sticky .summary-table-reveal { max-height: calc(var(--summary-reveal) * var(--sticky-table-height, 0px)); overflow: hidden; }
 .summary-table { width: 100%; border-collapse: separate; border-spacing: 0.2rem; text-align: center; font-size: 0.75rem; }
 .summary-table th, .summary-table td { padding: 0.3rem 0.35rem; border-radius: 4px; white-space: nowrap; }
 .summary-table tbody th { padding-left: 0; background: transparent; color: var(--text); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em; text-align: left; text-transform: uppercase; }
@@ -43,6 +47,7 @@
 
 @media (max-width: 900px) {
   .mapper-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mapper-summary--sticky { grid-template-columns: minmax(0, 1fr); }
   .summary-identity-column { border-right: 0; }
   .summary-table-reveal { grid-column: 1 / -1; }
 }
@@ -56,4 +61,12 @@
 @media (max-width: 560px) {
   .mapper-summary { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; padding: 0.75rem; }
   .summary-identity-column { padding: 0 0 0.75rem; border-right: 0; border-bottom: 1px solid var(--panel-border); }
+}
+.summary-stat {
+  --stat-tooltip-width: min(16rem, calc(100vw - 3rem));
+}
+.summary-modifier .summary-stat app-stat-tooltip,
+.summary-current .summary-stat app-stat-tooltip {
+  top: auto;
+  bottom: 100%;
 }

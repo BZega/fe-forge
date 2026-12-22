@@ -1,11 +1,28 @@
 import { firstValueFrom } from 'rxjs';
 import { GrowthDataService } from '../services/growth-data.service';
 import { personalBonusesAt } from './bonuses';
-import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classHistory, combatArtLimit, learnedMagic, learnedOptions, skillEntryAvailable } from './battle-loadout';
+import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classHistory, combatArtLimit, learnedMagic, learnedOptions, skillEntryAvailable, statTotals } from './battle-loadout';
 import { ITEMS } from './equipment';
+import { toGrowth } from './growth.models';
 
 describe('battle loadout rules', () => {
   const api = new GrowthDataService();
+
+  it('caps base HP and strength before adding in-game bonuses', () => {
+    const total = statTotals(toGrowth({ hp: 120, str: 99 }), toGrowth({ hp: 6, str: 10 }));
+    expect(total.hp).toBe(105);
+    expect(total.str).toBe(109);
+  });
+
+  it('floors final stats after class penalties and other bonuses are combined', () => {
+    const base = toGrowth({ str: 1, spd: 3, res: 10 });
+    const total = statTotals(base, toGrowth({ str: -5, spd: -2, res: 5 }));
+    expect(total.str).toBe(0);
+    expect(total.spd).toBe(1);
+    expect(total.res).toBe(15);
+    expect(statTotals(base, toGrowth({ str: -5 + 6 })).str).toBe(2);
+    expect(statTotals(toGrowth({ str: -5 }), toGrowth({ str: 2 })).str).toBe(2);
+  });
 
   it('calculates physical stats, equipment weight, and passive bonuses without double-counting shield stats', () => {
     const stats = { hp: 30, str: 20, mag: 15, spd: 12, dex: 11, def: 10, res: 8, lck: 6, cha: 7 };
@@ -16,6 +33,25 @@ describe('battle loadout rules', () => {
     const burdened = battleCombatStats(stats, ['Iron Sword', 'Talisman Shield'], [], null, 4);
     expect(burdened.attackSpeed).toBe(9);
     expect(burdened.avo).toBe(9);
+  });
+
+  it('floors attack speed and avoid at zero while retaining applicable bonuses', () => {
+    const stats = { ...toGrowth(null), spd: 10 };
+    const heavy = battleCombatStats(stats, ['Greatsword'], [], null, 2);
+    expect(heavy.attackSpeed).toBe(0);
+    expect(heavy.avo).toBe(0);
+
+    const withBonuses = battleCombatStats(stats, ['Greatsword'], [
+      { description: 'Grants AS+4.' }, { description: 'Grants Avo+5.' },
+    ], null, 2);
+    expect(withBonuses.attackSpeed).toBe(1);
+    expect(withBonuses.avo).toBe(6);
+
+    const avoidPenalty = battleCombatStats(stats, ["Giant's Ring"], [], null, 2);
+    expect(avoidPenalty.attackSpeed).toBe(10);
+    expect(avoidPenalty.avo).toBe(0);
+    const offsetPenalty = battleCombatStats(stats, ["Giant's Ring"], [{ description: 'Grants Avo+15.' }], null, 2);
+    expect(offsetPenalty.avo).toBe(5);
   });
 
   it('applies Combat Basics to both hit and avoid', () => {

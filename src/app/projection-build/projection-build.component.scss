@@ -545,3 +545,6 @@
     }
   }
 }
+.row-mean {
+  --stat-tooltip-width: min(16rem, calc(100vw - 3rem));
+}

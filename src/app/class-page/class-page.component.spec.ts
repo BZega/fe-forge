@@ -80,7 +80,7 @@ describe('ClassPageComponent class switcher keyboard', () => {
     expect(value('Spd')).toBe('+3');
     const speed = Array.from(page.host.querySelectorAll<HTMLElement>('#stat-panel-bonus .stat-row'))
       .find((row) => row.querySelector('.stat-row-label')!.textContent!.trim() === 'Spd')!;
-    expect(speed.title).toBe('Base Value 0; Class +3; Modifier +0');
+    expect(speed.querySelector('app-stat-tooltip')!.textContent).toContain('Base Value 0 Class +3');
     expect(speed.querySelector('.stat-bonus')).toBeNull();
     page.host.querySelector<HTMLButtonElement>('#stat-tab-base')!.click();
     page.fixture.detectChanges();
@@ -169,12 +169,14 @@ describe('ClassPageComponent class switcher keyboard', () => {
     });
   }
 
-  it('keeps the existing portrait fallback for classes without local artwork', () => {
-    const unitClass = (unitClassData as UnitClass[]).find((candidate) => candidate.name === 'Trickster')!;
-    const page = open(unitClass.id);
-    expect(page.host.querySelector('.class-icon')).toBeNull();
-    expect(page.host.querySelector('.portrait')).not.toBeNull();
-  });
+  for (const [name, initials] of [['Trickster', 'TR'], ['Awakened', 'AW'], ['Seere', 'SE'], ['Badhbh Cath', 'BC']]) {
+    it(`shows the portrait placeholder for ${name} without local artwork`, () => {
+      const unitClass = (unitClassData as UnitClass[]).find((candidate) => candidate.name === name)!;
+      const page = open(unitClass.id);
+      expect(page.host.querySelector('.class-icon')).toBeNull();
+      expect(page.host.querySelector('.portrait-glyph')?.textContent?.trim()).toBe(initials);
+    });
+  }
 
   it('stretches both Forest Knight images to fill identical fixed-size frames', () => {
     const unitClass = (unitClassData as UnitClass[]).find((candidate) => candidate.name === 'Forest Knight')!;

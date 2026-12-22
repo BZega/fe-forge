@@ -4,7 +4,7 @@ import combatArts from '../data/combat-arts.json';
 import skillAbilities from '../data/skill-abilities.json';
 import classAbilities from '../data/class-abilities.json';
 import { Item, equippedItems, equipmentSlot, isAttackMagic, isUniversalSpell, ITEMS } from './equipment';
-import { capBaseStats, characterKey, ClassAbility, GrowthRates, meetsSkillRank, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillRanks, UnitClass } from './growth.models';
+import { capBaseStats, characterKey, ClassAbility, GrowthRates, meetsSkillRank, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillRanks, STAT_KEYS, sumGrowth, UnitClass } from './growth.models';
 
 export interface LearnedEntry { name: string; rank: string | null; unlockLevel: number | null }
 export interface LearnedOption { name: string; description: string; skill?: SkillKey; rank?: string | null; category?: string }
@@ -130,7 +130,9 @@ export function canEquipItem(item: Item, unitClass: UnitClass | null, ranks?: Sk
 }
 
 export function statTotals(base: GrowthRates, bonus: GrowthRates): GrowthRates {
-  return capBaseStats(Object.fromEntries(Object.keys(base).map((key) => [key, base[key as keyof GrowthRates] + bonus[key as keyof GrowthRates]])) as GrowthRates);
+  const total = sumGrowth(capBaseStats(base), bonus);
+  for (const stat of STAT_KEYS) total[stat] = Math.max(0, total[stat]);
+  return total;
 }
 
 export function battleAbilityDescriptions(names: readonly string[]): { description: string; allowAttack: boolean }[] {
@@ -180,14 +182,14 @@ export function battleCombatStats(stats: GrowthRates, equipment: readonly string
   };
   const weight = items.reduce((sum, item) => sum + numberOf(item.Wt), 0);
   const build = baseBuild + bonuses.bld;
-  const attackSpeed = stats.spd - Math.max(0, weight - build) + bonuses.as;
+  const attackSpeed = Math.max(0, stats.spd - Math.max(0, weight - build) + bonuses.as);
   const accuracy = Math.floor((stats.dex + stats.lck) / 2);
   return {
     mystical, armed: !!weapon, build, weight, attack: weapon ? (mystical ? stats.mag : stats.str) + numberOf(weapon.Mt) + bonuses.atk : null,
     prt: stats.def + bonuses.prt + bonuses.shld, rsl: stats.res + bonuses.rsl + bonuses.shld,
     attackSpeed, hit: weapon ? numberOf(weapon.Hit) + (mystical ? accuracy : stats.dex) + bonuses.hit : null,
     crit: weapon ? numberOf(weapon.Crit) + accuracy + bonuses.crit : null,
-    avo: attackSpeed + bonuses.avo + (includeItemAvoid ? items.reduce((sum, item) => sum + numberOf(item.Avo), 0) : 0),
+    avo: Math.max(0, attackSpeed + bonuses.avo + (includeItemAvoid ? items.reduce((sum, item) => sum + numberOf(item.Avo), 0) : 0)),
     ddg: stats.lck + bonuses.ddg, range: weapon?.Range && weapon.Range !== '--' ? weapon.Range : '--',
     rating: stats.str + stats.mag + stats.dex + stats.spd + stats.def + stats.res + stats.lck + stats.cha,
   };

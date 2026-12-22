@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import unitClassData from '../data/unit-classes.json';
 import classAbilityData from '../data/class-abilities.json';
 import unitData from '../data/units.json';
-import { CLASS_LEVEL_CONFIGS, mountGrowthAt, scaleGrowth, STAT_KEYS, StatKey, sumGrowth, toGrowth, Unit, UnitClass, ZERO_GROWTH } from '../models/growth.models';
+import { CLASS_LEVEL_CONFIGS, mountBonusAt, mountGrowthAt, scaleGrowth, STAT_KEYS, StatKey, sumGrowth, toGrowth, Unit, UnitClass, ZERO_GROWTH } from '../models/growth.models';
 import { SeedMapperStateService } from '../services/seed-mapper-state.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
 import { RecruitmentDataService } from '../services/recruitment-data.service';
@@ -387,6 +387,7 @@ describe('SeedTimelineComponent', () => {
 
     page.selectRecruitmentUnit(unitId('Anatolia'));
     fixture.detectChanges();
+    expect(host.querySelector('.seed-header')!.textContent).toContain('Classes (');
     const recruitment = TestBed.inject(RecruitmentDataService).forUnit('Anatolia')!;
     const route = recruitment.routes.find((entry) => entry.key === 'Cai')!;
     const chapter = route.chapters.find((entry) => entry.chapter === 5)!;
@@ -427,6 +428,10 @@ describe('SeedTimelineComponent', () => {
     host.querySelectorAll<HTMLButtonElement>('.setup-mode button')[0].click();
     fixture.detectChanges();
     expect(state.snapshot()).toEqual(selected);
+    expect(host.querySelector('app-confirm-dialog')).not.toBeNull();
+    host.querySelector<HTMLButtonElement>('app-confirm-dialog .button--primary')!.click();
+    fixture.detectChanges();
+    expect(state.seedMap().unitId).toBeNull();
     expect(host.querySelector('.seed-header')!.textContent).toContain('Classes (');
   });
 
@@ -496,26 +501,91 @@ describe('SeedTimelineComponent', () => {
     expect(state.seedMap().loadout?.equipment).toEqual(['Wooden Sword', 'Wooden Shield', 'Archer Ring']);
   });
 
-  it('prevents recruitment selection on existing timelines without changing them', () => {
+  it('confirms before replacing a changed map with recruited selection', () => {
     const { fixture, page, host } = render(false);
     const button = host.querySelectorAll<HTMLButtonElement>('.setup-mode button')[1];
     const before = state.snapshot();
-    expect(button.disabled).toBeTrue();
-    page.setSetupSource('recruited');
-    page.selectRecruitmentUnit(unitId('Anatolia'));
+    expect(button.disabled).toBeFalse();
+    button.click();
+    fixture.detectChanges();
+    expect(host.querySelector('app-confirm-dialog')!.textContent).toContain('start a new growth map');
+    host.querySelector<HTMLButtonElement>('app-confirm-dialog .button:not(.button--primary)')!.click();
     fixture.detectChanges();
     expect(page.setupSource()).toBe('manual');
     expect(state.snapshot()).toEqual(before);
 
-    state.reset();
+    button.click();
     fixture.detectChanges();
-    page.setSetupSource('recruited');
+    host.querySelector<HTMLButtonElement>('app-confirm-dialog .button--primary')!.click();
+    fixture.detectChanges();
+    expect(page.setupSource()).toBe('recruited');
+    expect(state.seedMap().unitId).toBeNull();
+    expect(seed().rows.length).toBe(1);
     page.selectRecruitmentUnit(unitId('Cai'));
     fixture.detectChanges();
     state.toggleStat(seed().id, seed().rows[0].id, 'str');
     fixture.detectChanges();
-    expect(page.setupSource()).toBe('manual');
-    expect(button.disabled).toBeTrue();
+    expect(page.setupSource()).toBe('recruited');
+  });
+
+  it('preserves a modified recruited map when changing chapter is cancelled', () => {
+    const { fixture, page, host } = render(false);
+    state.reset();
+    page.setSetupSource('recruited');
+    page.selectRecruitmentUnit(unitId('Anatolia'));
+    fixture.detectChanges();
+    const chapterSelect = host.querySelector<HTMLSelectElement>('[aria-label="Recruitment chapter"]')!;
+    const firstChapter = chapterSelect.value;
+    state.toggleStat(seed().id, seed().rows[0].id, 'str');
+    const before = state.snapshot();
+    chapterSelect.value = '5';
+    chapterSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(chapterSelect.value).toBe(firstChapter);
+    expect(state.snapshot()).toEqual(before);
+    expect(host.querySelector('app-confirm-dialog')!.textContent).toContain('start a new growth map');
+    host.querySelector<HTMLButtonElement>('app-confirm-dialog .button:not(.button--primary)')!.click();
+    fixture.detectChanges();
+    expect(chapterSelect.value).toBe(firstChapter);
+    expect(state.snapshot()).toEqual(before);
+
+    chapterSelect.value = '5';
+    chapterSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-confirm-dialog .button--primary')!.click();
+    fixture.detectChanges();
+    expect(page.recruitmentChapterNumber()).toBe(5);
+    expect(host.querySelector<HTMLSelectElement>('[aria-label="Recruitment chapter"]')!.value).toBe('5');
+    expect(seed().rows[0].marks.str).toBe(0);
+    expect(state.seedMap().statsLevel).toBe(
+      TestBed.inject(RecruitmentDataService).forUnit('Anatolia')!.routes.find((route) => route.key === 'Cai')!
+        .chapters.find((chapter) => chapter.chapter === 5)!.level,
+    );
+  });
+
+  it('confirms replacing an edited recruited map with another character', () => {
+    const { fixture, page, host } = render(false);
+    state.reset();
+    page.setSetupSource('recruited');
+    page.selectRecruitmentUnit(unitId('Cai'));
+    state.setStartStat('str', 42);
+    fixture.detectChanges();
+    const before = state.snapshot();
+    page.selectRecruitmentUnit(unitId('Anatolia'));
+    fixture.detectChanges();
+    expect(page.recruitmentUnitId()).toBe(unitId('Cai'));
+    expect(state.snapshot()).toEqual(before);
+    host.querySelector<HTMLButtonElement>('app-confirm-dialog .button:not(.button--primary)')!.click();
+    fixture.detectChanges();
+    expect(page.recruitmentUnitId()).toBe(unitId('Cai'));
+    expect(state.snapshot()).toEqual(before);
+    page.selectRecruitmentUnit(unitId('Anatolia'));
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-confirm-dialog .button--primary')!.click();
+    fixture.detectChanges();
+    expect(state.seedMap().unitId).toBe(unitId('Anatolia'));
+    expect(state.seedMap().startStats.str).not.toBe(42);
   });
 
   it('uses the recruitment signature mount when the chapter class can ride it', () => {
@@ -590,8 +660,7 @@ describe('SeedTimelineComponent', () => {
     spyOn(identity, 'getBoundingClientRect').and.callFake(() => DOMRect.fromRect({ y: identityTop, height: 150 }));
     spyOn(target, 'getBoundingClientRect').and.returnValue(DOMRect.fromRect({ y: 100, height: 150 }));
     spyOn(sheet, 'getBoundingClientRect').and.callFake(() => DOMRect.fromRect({ y: identityTop, height: 1000 }));
-    spyOn(summary, 'getBoundingClientRect').and.callFake(() =>
-      DOMRect.fromRect({ height: 200 + page.stickyProgress() * 184 }));
+    spyOn(summary, 'getBoundingClientRect').and.returnValue(DOMRect.fromRect({ height: 200 }));
     const scroll = async (top: number) => {
       identityTop = top;
       main.dispatchEvent(new Event('scroll'));
@@ -607,10 +676,10 @@ describe('SeedTimelineComponent', () => {
     await scroll(-325);
     expect(page.stickyProgress()).toBeCloseTo(0.5, 2);
     expect(page.sheetExpanded()).toBeTrue();
-    expect(sticky.querySelector('.summary-table-wrap')?.hasAttribute('inert')).toBeTrue();
+    expect(sticky.querySelector('.summary-table-wrap')).toBeNull();
     await scroll(-750);
     expect(page.stickyProgress()).toBe(1);
-    expect(sticky.querySelector('.summary-table-wrap')?.hasAttribute('inert')).toBeFalse();
+    expect(sticky.querySelector('.summary-return')).not.toBeNull();
     expect(parseFloat(host.style.getPropertyValue('--mapper-legacy-header-height'))).toBeGreaterThan(0);
     sticky.querySelector<HTMLButtonElement>('.companion-button')!.click();
     fixture.detectChanges();
@@ -1086,7 +1155,7 @@ describe('SeedTimelineComponent', () => {
     expect(cells.length).toBe(STAT_KEYS.length);
     for (const cell of Array.from(cells)) {
       expect(cell.querySelector('.stat-bonus')).not.toBeNull();
-      expect(cell.title).toContain('Modifier +20%');
+      expect(cell.querySelector('app-stat-tooltip')!.textContent).toContain('Modifier +20%');
     }
     state.setUnit(unitId('Cai'));
     state.setClass(seed().id, classId('Gladiator'));
@@ -1109,7 +1178,9 @@ describe('SeedTimelineComponent', () => {
     const cells = host.querySelectorAll<HTMLElement>('.tgrid-growth');
     STAT_KEYS.forEach((stat, index) => {
       expect(cells[index].querySelector('.stat-bonus') !== null).toBe(mountGrowth[stat] > 0);
-      expect(cells[index].title).toContain(`Modifier ${mountGrowth[stat] >= 0 ? '+' : ''}${mountGrowth[stat]}%`);
+      if (mountGrowth[stat] !== 0) {
+        expect(cells[index].querySelector('app-stat-tooltip')!.textContent).toContain(`Assigned ${mountGrowth[stat] > 0 ? '+' : ''}${mountGrowth[stat]}%`);
+      }
     });
 
     state.setClass(seed().id, classId('Gladiator'));
@@ -1165,8 +1236,57 @@ describe('SeedTimelineComponent', () => {
     const expected = page.endGrowth(view)!;
     expect(expected).not.toEqual(page.rowGrowth(view, view.section.rows.length - 1)!);
     const values = host.querySelectorAll<HTMLElement>('.summary-table tbody tr:first-child td');
-    STAT_KEYS.forEach((stat, index) => expect(values[index].textContent!.trim()).toBe(`${expected[stat]}%`));
+    STAT_KEYS.forEach((stat, index) => expect(values[index].firstChild!.textContent!.trim()).toBe(`${expected[stat]}%`));
     expect(host.querySelector('.tgrid-band--growth')).not.toBeNull();
+  });
+
+  it('integrates the expanded stat breakdown below the timeline with level gains shown separately', () => {
+    const { fixture, page, host } = render();
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 20));
+    state.toggleStat(seed().id, seed().rows[0].id, 'str');
+    expect(state.setBoosters(seed().id, [{ rowId: null, counts: { str: 1 } }])).toBeNull();
+    fixture.detectChanges();
+    expect(host.querySelector('.tgrid-stat')).toBeNull();
+    expect(host.querySelector('.summary-table')).not.toBeNull();
+
+    page.sheetExpanded.set(true);
+    fixture.detectChanges();
+    const cell = (row: string, stat: string) =>
+      host.querySelector<HTMLElement>(`[aria-describedby="timeline-${row}-${stat}"] > span`)!.textContent!.trim();
+    expect(Array.from(host.querySelectorAll('.tgrid > .tgrid-stat-label')).map((label) => label.textContent!.trim()))
+      .toEqual(['Base', 'Class', 'Bonus', 'Level', 'Current']);
+    expect(host.querySelectorAll('.tgrid > .tgrid-stat').length).toBe(5 * STAT_KEYS.length);
+    expect(toggleButton(host, 'Add levels')).toBeDefined();
+    expect(toggleButton(host, 'Seed RNG')).toBeDefined();
+    expect(toggleButton(host, 'Exam / Reclass')).toBeDefined();
+    expect(host.querySelector('.tgrid-caption')!.textContent!.trim()).toBe('Stats');
+    expect(host.textContent).not.toContain('Total Level-Up Stats');
+    expect([cell('base', 'str'), cell('class', 'str'), cell('bonus', 'str'), cell('level', 'str'), cell('current', 'str')])
+      .toEqual(['20', '0', '0', '+3', '23']);
+    expect(cell('bonus', 'mag')).toBe('+3');
+    expect(host.querySelector('.mobile-sticky-summary .summary-table')).toBeNull();
+    expect(host.querySelector('.tgrid-band--growth')).not.toBeNull();
+
+    state.setStartStat('str', 98);
+    fixture.detectChanges();
+    expect([cell('base', 'str'), cell('level', 'str'), cell('current', 'str')]).toEqual(['98', '+1', '99']);
+    page.sheetExpanded.set(false);
+    fixture.detectChanges();
+    expect(host.querySelector('.tgrid-stat')).toBeNull();
+    expect(host.querySelector('.summary-table')).not.toBeNull();
+  });
+
+  it('keeps exam floor increases in Base rather than counting them as level gains', () => {
+    const { fixture, page, host } = render();
+    state.setStartStat('str', 0);
+    state.toggleStat(seed().id, seed().rows[0].id, 'str');
+    state.addBranch(seed().id, seed().rows[0].id, { classId: classId('Gladiator'), chance: 100, passed: true });
+    page.sheetExpanded.set(true);
+    fixture.detectChanges();
+    const cell = (row: string) =>
+      host.querySelector<HTMLElement>(`[aria-describedby="timeline-${row}-str"] > span`)!.textContent!.trim();
+    expect([cell('base'), cell('class'), cell('bonus'), cell('level'), cell('current')])
+      .toEqual(['7', '+1', '0', '+1', '9']);
   });
 
   it('shows a stat-sheet summary with seed selectors back in Seed setup and aligned stat columns', () => {
@@ -1201,8 +1321,8 @@ describe('SeedTimelineComponent', () => {
     const summary = page.summaryTotals(view);
     for (let index = 0; index < STAT_KEYS.length; index++) {
       expect(Number(tableRows[1].cells[index + 1].textContent) + Number(tableRows[2].cells[index + 1].textContent)
-        + Number(tableRows[3].cells[index + 1].textContent)).toBe(summary[index].value!);
-      expect(tableRows[4].cells[index + 1].textContent!.trim()).toBe(String(summary[index].value));
+        + Number(tableRows[3].cells[index + 1].firstChild!.textContent)).toBe(summary[index].value!);
+      expect(tableRows[4].cells[index + 1].querySelector('span')!.textContent!.trim()).toBe(String(summary[index].value));
     }
     expect(host.querySelector('.summary-equipment')).toBeNull();
     expect(host.querySelector('.summary-abilities')).toBeNull();
@@ -1268,7 +1388,9 @@ describe('SeedTimelineComponent', () => {
     fixture.detectChanges();
     expect(page.endLevelOf(page.sectionViews()[0])).toBe(99);
     expect(page.endGrowth(page.sectionViews()[0])).toBeNull();
-    expect(host.querySelector('.summary-table tbody tr:first-child td')!.textContent!.trim()).toBe('—');
+    const empty = host.querySelector('.summary-table tbody tr:first-child td')!;
+    expect(empty.firstChild!.textContent!.trim()).toBe('—');
+    expect(empty.querySelector('app-stat-tooltip')!.textContent).toContain('Base Value 0');
   });
 
   it('updates the sticky summary when changing timelines and shows conditional ability use', () => {
@@ -1345,9 +1467,7 @@ describe('SeedTimelineComponent', () => {
     page.onClassChange(page.sectionViews()[0], id);
     fixture.detectChanges();
     const view = () => page.sectionViews()[0];
-    const mount = page.mountsForClass(id).find((candidate) =>
-      STAT_KEYS.some((stat) => mountGrowthAt(candidate, candidate.bondLevels.at(-1)?.level)[stat] > 0),
-    )!;
+    const mount = page.mountsForClass(id).find((candidate) => candidate.name === 'Wild Horse')!;
     expect(mount).toBeDefined();
     const base = page.rowGrowth(view(), 0)!;
     const previous = page.rowMount(view(), 0);
@@ -1374,8 +1494,11 @@ describe('SeedTimelineComponent', () => {
     expect(page.rowGrowth(view(), 2)).toEqual(expected);
     for (const stat of STAT_KEYS) {
       const modifier = mountGrowthAt(mount, level)[stat] * 2;
-      expect(page.rowGrowthDetails(view(), 1)[stat].title).toContain(`Modifier +${modifier}%`);
+      expect(page.rowGrowthDetails(view(), 1)[stat].title).toContain(`Assigned +${modifier}%`);
     }
+    const dex = page.endStatsOf(view())[STAT_KEYS.indexOf('dex')];
+    expect(dex.assignedBonus).toBe(2 * mountBonusAt(mount, level).dex);
+    expect(page.statTotalTitle(dex)).toContain(`Assigned +${dex.assignedBonus}; Modifier +${dex.modifierBonus}`);
   });
 
   it('lets the focused branch change mounts and bond levels without changing the seed', () => {
@@ -1742,6 +1865,228 @@ describe('SeedTimelineComponent', () => {
     expect(rows[0].classList.contains('growth-hp')).toBeTrue();
   });
 
+  it('shows individual stat popovers with live, nonzero bonus breakdowns', () => {
+    const { fixture, page, host } = render();
+    document.body.appendChild(host);
+    state.setUnit(unitId('Mu'));
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 20));
+    page.sheetExpanded.set(true);
+    page.sheetGrowth.set(true);
+    fixture.detectChanges();
+
+    const hp = host.querySelector<HTMLElement>('.growth-stats .growth-hp')!;
+    const tooltip = host.querySelector<HTMLElement>('#growth-tooltip-hp')!;
+    expect(hp.getAttribute('aria-describedby')).toBe(tooltip.id);
+    expect(tooltip.querySelector('.sheet-description')!.textContent!.trim()).not.toBe('');
+    expect(tooltip.querySelector('.sheet-description--stats')!.textContent)
+      .toMatch(/^Base Value \d+% Modifier \+20%$/);
+    const modifier = tooltip.querySelector<HTMLElement>('.stat-popover-bonus')!;
+    expect(getComputedStyle(tooltip.querySelector<HTMLElement>('.sheet-description')!).color).toBe('rgb(255, 255, 255)');
+    expect(getComputedStyle(modifier.parentElement!).color).toBe('rgb(255, 255, 255)');
+    expect(getComputedStyle(modifier).color).toBe('rgb(240, 192, 74)');
+    expect(getComputedStyle(tooltip).visibility).toBe('hidden');
+    expect(getComputedStyle(tooltip).pointerEvents).toBe('none');
+    hp.focus();
+    expect(getComputedStyle(tooltip).visibility).toBe('visible');
+    hp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(getComputedStyle(tooltip).visibility).toBe('hidden');
+
+    state.setUnit(unitId('Cai'));
+    fixture.detectChanges();
+    expect(tooltip.querySelector('.sheet-description--stats')!.textContent).toMatch(/^Base Value \d+%$/);
+
+    const basic = host.querySelector<HTMLElement>('#basic-tooltip-str')!;
+    expect(basic.querySelector('.sheet-description')!.textContent!.trim()).not.toBe('');
+    expect(basic.querySelector('.sheet-description--stats')!.textContent).toMatch(/^Base Value \d+$/);
+    page.sheetGrowth.set(false);
+    fixture.detectChanges();
+    const combat = host.querySelector<HTMLElement>('#combat-tooltip-prt')!;
+    expect(combat.querySelector('.sheet-description')!.textContent!.trim()).not.toBe('');
+    expect(combat.querySelector('.sheet-description--stats')!.textContent).toMatch(/^Base Value \d+$/);
+    expect(host.querySelector('#basic-tooltip-rating .sheet-description')!.textContent!.trim()).not.toBe('');
+
+    state.addAvailableClass(classId('Ornius Rider'));
+    page.onClassChange(page.sectionViews()[0], classId('Ornius Rider'));
+    const mount = page.mountsForClass(classId('Ornius Rider')).find((candidate) => candidate.name === 'Wild Ornius')!;
+    page.onMountChange(page.sectionViews()[0], mount.id);
+    page.sheetGrowth.set(true);
+    fixture.detectChanges();
+    expect(host.querySelector('#growth-tooltip-dex .sheet-description--stats')!.textContent).toContain('Assigned +5%');
+    expect(host.querySelector('#basic-tooltip-dex .sheet-description--stats')!.textContent).toContain('Assigned +1');
+    expect(host.querySelector('#growth-tooltip-dex .stat-popover-bonus')!.textContent).toBe('+5%');
+    const classBonus = Array.from(host.querySelectorAll<HTMLElement>('#growth-tooltip-spd .sheet-description--stats span'))
+      .find((element) => element.textContent === '+10%')!;
+    expect(classBonus.classList.contains('stat-popover-bonus')).toBeFalse();
+    expect(getComputedStyle(classBonus).color).toBe('rgb(255, 255, 255)');
+    host.remove();
+  });
+
+  it('switches the attack label and tooltip with the equipped weapon type', () => {
+    const { fixture, page, host } = render();
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 20));
+    page.sheetExpanded.set(true);
+    page.sheetGrowth.set(false);
+    const descriptions = new Map<string, string>();
+
+    const check = (equipment: string[], label: string) => {
+      state.setEquipment(seed().id, equipment);
+      fixture.detectChanges();
+      const row = host.querySelector<HTMLElement>('[aria-describedby="combat-tooltip-attack"]')!;
+      expect(row.querySelector('dt')!.textContent!.trim()).toBe(label);
+      const description = row.querySelector('.sheet-description')!.textContent!.trim();
+      expect(description).not.toBe('');
+      if (descriptions.has(label)) expect(description).toBe(descriptions.get(label)!);
+      else descriptions.set(label, description);
+      const value = row.querySelector('dd')!.textContent!.trim();
+      expect(value === '--').toBe(label === 'Atk');
+      if (label === 'Atk') expect(row.querySelector('.sheet-description--stats')!.textContent).toBe('Base Value 0');
+    };
+
+    check([], 'Atk');
+    check(['Talisman Shield'], 'Atk');
+    check(['Wooden Sword'], 'Phys');
+    check(['Fire'], 'Mys');
+    check(['Levin Sword'], 'Mys');
+    check(['Wooden Sword'], 'Phys');
+    state.setSkillRank('sword', 'E');
+    check(['Levin Sword'], 'Atk');
+    expect(new Set(descriptions.values()).size).toBe(3);
+  });
+
+  it('shows matching HP, movement and Build popovers in both character cards', () => {
+    const { fixture, page, host } = render();
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 20));
+    fixture.detectChanges();
+
+    for (const key of ['hp', 'mov', 'bld']) {
+      const summary = host.querySelector<HTMLElement>(`#summary-tooltip-${key}`)!;
+      expect(summary.getAttribute('role')).toBe('tooltip');
+      expect(summary.parentElement!.getAttribute('aria-describedby')).toBe(summary.id);
+      expect(summary.querySelector('.sheet-description')!.textContent!.trim()).not.toBe('');
+      expect(summary.querySelector('.sheet-description--stats')!.textContent).toContain('Base Value');
+    }
+
+    const summaryText = host.querySelector('#summary-tooltip-bld .sheet-description--stats')!.textContent;
+    page.sheetExpanded.set(true);
+    fixture.detectChanges();
+    for (const key of ['hp', 'mov', 'bld']) {
+      const tooltip = host.querySelector<HTMLElement>(`#identity-tooltip-${key}`)!;
+      expect(tooltip.getAttribute('role')).toBe('tooltip');
+      expect(tooltip.parentElement!.getAttribute('aria-describedby')).toBe(tooltip.id);
+      expect(tooltip.querySelector('.sheet-description--stats')!.textContent).toContain('Base Value');
+    }
+    expect(host.querySelector('#identity-tooltip-bld .sheet-description--stats')!.textContent).toBe(summaryText);
+  });
+
+  it('highlights Build only when assigned Strength crosses a threshold', () => {
+    const { fixture, page, host } = render();
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, stat === 'str' ? 14 : 20));
+    state.addAvailableClass(classId('Gladiator'));
+    page.onClassChange(page.sectionViews()[0], classId('Gladiator'));
+    fixture.detectChanges();
+
+    const value = (id: string) => host.querySelector<HTMLElement>(`[aria-describedby="${id}"] b`)!;
+    expect(value('summary-tooltip-bld').textContent!.trim()).toBe('3');
+    expect(value('summary-tooltip-bld').classList.contains('stat-bonus')).toBeFalse();
+    state.addAvailableClass(classId('Ornius Rider'));
+    page.onClassChange(page.sectionViews()[0], classId('Ornius Rider'));
+    const mount = page.mountsForClass(classId('Ornius Rider')).find((candidate) => candidate.name === 'Red Meganius')!;
+    page.onMountChange(page.sectionViews()[0], mount.id);
+    fixture.detectChanges();
+
+    expect(value('summary-tooltip-bld').classList.contains('stat-bonus')).toBeFalse();
+    page.onMountLevelChange(page.sectionViews()[0], '2');
+    fixture.detectChanges();
+    expect(host.querySelector('#summary-tooltip-bld .sheet-description--stats')!.textContent).toBe('Base Value 2 Assigned +1');
+    expect(value('summary-tooltip-bld').classList.contains('stat-bonus')).toBeTrue();
+    expect(getComputedStyle(value('summary-tooltip-bld')).color).toBe('rgb(240, 192, 74)');
+    expect(getComputedStyle(value('summary-tooltip-bld'), '::after').content).toContain('↑');
+
+    page.sheetExpanded.set(true);
+    fixture.detectChanges();
+    expect(value('identity-tooltip-bld').classList.contains('stat-bonus')).toBeTrue();
+    page.onMountLevelChange(page.sectionViews()[0], '1');
+    fixture.detectChanges();
+    expect(value('identity-tooltip-bld').classList.contains('stat-bonus')).toBeFalse();
+  });
+
+  it('highlights Movement modifiers but not class bonuses in both cards', () => {
+    const { fixture, page, host } = render();
+    state.setUnit(unitId('Talimun'));
+    state.addAvailableClass(classId('Ornius Rider'));
+    page.onClassChange(page.sectionViews()[0], classId('Ornius Rider'));
+    fixture.detectChanges();
+
+    const value = (id: string) => host.querySelector<HTMLElement>(`[aria-describedby="${id}"] b`)!;
+    expect(value('summary-tooltip-mov').textContent!.trim()).toBe('5');
+    expect(value('summary-tooltip-mov').classList.contains('stat-bonus')).toBeFalse();
+    expect(state.setBoosters(seed().id, [{ rowId: null, counts: { mov: 1 } }])).toBeNull();
+    fixture.detectChanges();
+    expect(value('summary-tooltip-mov').textContent!.trim()).toBe('6');
+    expect(host.querySelector('#summary-tooltip-mov .sheet-description--stats')!.textContent).toBe('Base Value 4 Class +1 Modifier +1');
+    expect(value('summary-tooltip-mov').classList.contains('stat-bonus')).toBeTrue();
+    expect(getComputedStyle(value('summary-tooltip-mov')).color).toBe('rgb(240, 192, 74)');
+    expect(getComputedStyle(value('summary-tooltip-mov'), '::after').content).toContain('↑');
+
+    page.sheetExpanded.set(true);
+    fixture.detectChanges();
+    expect(value('identity-tooltip-mov').classList.contains('stat-bonus')).toBeTrue();
+    expect(state.setBoosters(seed().id, [])).toBeNull();
+    fixture.detectChanges();
+    expect(value('identity-tooltip-mov').classList.contains('stat-bonus')).toBeFalse();
+  });
+
+  it('includes Build and Build+ once in the Build card and combat attack speed', () => {
+    const { fixture, page, host } = render();
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, stat === 'str' ? 14 : 20));
+    state.setSkillRank('axe', 'D');
+    state.setSkillRank('heavyArmor', 'A');
+    state.setCharacterLoadout(seed().id, { inventory: ['Iron Axe'], equipment: ['Iron Axe'], abilities: ['Build'] });
+    page.sheetExpanded.set(true);
+    fixture.detectChanges();
+    const current = () => page.sectionViews()[0];
+    expect(page.activeEquipment(current()).map((item) => item.Name)).toContain('Iron Axe');
+    expect(page.summaryProfile(current()).bld).toBe(7);
+    expect(host.querySelector('#identity-tooltip-bld .sheet-description--stats')!.textContent).toBe('Base Value 2 Modifier +5');
+    expect(host.querySelector('[aria-describedby="identity-tooltip-bld"] b')!.classList.contains('stat-bonus')).toBeTrue();
+    expect(page.sheetStats(current())!.combat.find((stat) => stat.key === 'attackSpeed')!.value).toBe('17');
+
+    state.setSkillRank('heavyArmor', 'S+');
+    state.setCharacterLoadout(seed().id, { abilities: ['Build+'] });
+    fixture.detectChanges();
+    expect(page.summaryProfile(current()).bld).toBe(12);
+    expect(host.querySelector('#identity-tooltip-bld .sheet-description--stats')!.textContent).toBe('Base Value 2 Modifier +10');
+    expect(page.sheetStats(current())!.combat.find((stat) => stat.key === 'attackSpeed')!.value).toBe('20');
+  });
+
+  it('shows zero attack speed and avoid when equipment weight exceeds speed', () => {
+    const { fixture, page, host } = render();
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, stat === 'str' || stat === 'spd' ? 1 : 10));
+    state.setSkillRank('axe', 'D');
+    state.setCharacterLoadout(seed().id, { inventory: ['Iron Axe', 'Iron Shield'], equipment: ['Iron Axe', 'Iron Shield'] });
+    page.sheetExpanded.set(true);
+    fixture.detectChanges();
+
+    expect(page.activeEquipment(page.sectionViews()[0]).map((item) => item.Name)).toEqual(['Iron Axe', 'Iron Shield']);
+    const stats = page.sheetStats(page.sectionViews()[0])!.combat;
+    expect(stats.find((stat) => stat.key === 'attackSpeed')!.value).toBe('0');
+    expect(stats.find((stat) => stat.key === 'avo')!.value).toBe('0');
+    expect(host.querySelector('#combat-tooltip-attackSpeed .sheet-description--stats')!.textContent).not.toContain('-');
+  });
+
+  it('shows the zero minimum in a class-penalized stat tooltip', () => {
+    const { fixture, page, host } = render();
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, stat === 'spd' ? 1 : 10));
+    state.addAvailableClass(classId('Dreadnought'));
+    state.setReclass(seed().id, seed().rows[0].id, classId('Dreadnought'));
+    page.sheetExpanded.set(true);
+    fixture.detectChanges();
+
+    expect(page.sheetStats(page.sectionViews()[0])!.basic.find((stat) => stat.key === 'spd')!.value).toBe('0');
+    expect(host.querySelector('#basic-tooltip-spd .sheet-description--stats')!.textContent)
+      .toBe('Base Value 1 Class -5 Minimum 0');
+  });
+
   it('marks modified totals gold with an up arrow and a capped breakdown', () => {
     const { fixture, page, host } = render();
     STAT_KEYS.forEach((stat) => state.setStartStat(stat, 20));
@@ -1754,7 +2099,10 @@ describe('SeedTimelineComponent', () => {
     const speedCell = cells[index];
     const speed = speedCell.querySelector<HTMLElement>('span')!;
     expect(speed.classList.contains('stat-bonus')).toBeTrue();
-    expect(speedCell.title).toContain('Class +0; Modifier +10');
+    expect(speedCell.querySelector('app-stat-tooltip')!.textContent).toContain('Modifier +10');
+    const timelineTip = host.querySelectorAll<HTMLElement>('.tgrid-total')[index].querySelector('app-stat-tooltip')!;
+    expect(timelineTip.textContent).toContain('Base Value 20 Modifier +10');
+    expect(timelineTip.textContent).not.toContain('level ups');
     expect(getComputedStyle(speed).color).toBe('rgb(240, 192, 74)');
     expect(getComputedStyle(speed, '::after').content).toContain('↑');
     expect(getComputedStyle(speed, '::after').position).toBe('absolute');
@@ -1772,7 +2120,7 @@ describe('SeedTimelineComponent', () => {
     const bottom = host.querySelectorAll<HTMLElement>('.tgrid-total');
     expect(bottom.length).toBe(STAT_KEYS.length);
     totals.forEach((total, statIndex) =>
-      expect(bottom[statIndex].textContent!.trim()).toBe(String(total.value ?? '—')),
+      expect(bottom[statIndex].querySelector('span')!.textContent!.trim()).toBe(String(total.value ?? '—')),
     );
   });
 

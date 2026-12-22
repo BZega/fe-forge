@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import unitClassData from '../data/unit-classes.json';
 import unitData from '../data/units.json';
@@ -8,6 +9,7 @@ import { ITEMS } from '../models/equipment';
 import { boosterUsage, SeedMapperStateService } from '../services/seed-mapper-state.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
 import { SeedMapperPageComponent } from './seed-mapper-page.component';
+import { SearchableSelectComponent } from '../searchable-select/searchable-select.component';
 
 const classes = unitClassData as UnitClass[];
 const unitId = (name: string) => (unitData as Pick<Unit, 'id' | 'name'>[]).find((unit) => unit.name === name)!.id;
@@ -36,6 +38,56 @@ describe('SeedMapperPageComponent starting stats', () => {
     names.forEach((name) => state.addAvailableClass(classes.find((unitClass) => unitClass.name === name)!.id));
 
   describe('save confirmations', () => {
+    it('confirms mode changes for modified maps and starts clean after acceptance', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      const host: HTMLElement = fixture.nativeElement;
+      state.reset();
+      fixture.detectChanges();
+      mapper.setSetupSource('recruited');
+      expect(mapper.setupSource()).toBe('recruited');
+      expect(mapper.pending()).toBeNull();
+      mapper.setSetupSource('manual');
+      state.setUnit(unitId('Cai'));
+      state.setStartStat('str', 42);
+      fixture.detectChanges();
+      const before = state.snapshot();
+      mapper.setSetupSource('manual');
+      expect(mapper.pending()).toBeNull();
+      mapper.setSetupSource('saved');
+      fixture.detectChanges();
+      expect(mapper.setupSource()).toBe('manual');
+      expect(state.snapshot()).toEqual(before);
+      expect(host.querySelector('app-confirm-dialog')!.textContent).toContain('unsaved change');
+      host.querySelector<HTMLButtonElement>('app-confirm-dialog .button:not(.button--primary)')!.click();
+      fixture.detectChanges();
+      expect(mapper.setupSource()).toBe('manual');
+      expect(state.snapshot()).toEqual(before);
+
+      mapper.setSetupSource('saved');
+      fixture.detectChanges();
+      host.querySelector<HTMLButtonElement>('app-confirm-dialog .button--primary')!.click();
+      fixture.detectChanges();
+      expect(mapper.setupSource()).toBe('saved');
+      expect(state.seedMap().unitId).toBeNull();
+      expect(state.seedMap().startStats.str).toBeNull();
+      expect(mapper.changeCount()).toBe(0);
+    });
+
+    it('switches modes without a prompt for an unchanged saved map', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      state.setUnit(unitId('Cai'));
+      mapper.saveToList();
+      const save = mapper.selectedSave()!;
+      mapper.setSetupSource('recruited');
+      fixture.detectChanges();
+      expect(mapper.pending()).toBeNull();
+      expect(mapper.setupSource()).toBe('recruited');
+      expect(state.seedMap().unitId).toBeNull();
+      expect(mapper.saves().some((entry) => entry.id === save.id)).toBeTrue();
+    });
+
     it('offers Saved selection without changing the map and keeps validation visible before saving', () => {
       const fixture = TestBed.createComponent(SeedMapperPageComponent);
       const host: HTMLElement = fixture.nativeElement;
@@ -93,6 +145,7 @@ describe('SeedMapperPageComponent starting stats', () => {
       fixture.detectChanges();
       expect(mapper.setupSource()).toBe('saved');
       expect(host.querySelector('.save-list-name')!.textContent).toContain(saved.name);
+      expect(host.querySelector('.seed-header')!.textContent).toContain('Classes (');
     });
 
     it('uploads from Saved selection and shows file errors even when the Saves panel is hidden', async () => {
@@ -137,8 +190,9 @@ describe('SeedMapperPageComponent starting stats', () => {
       state.setStartStat('str', 42);
       mapper.saveName.set('Second map');
       mapper.saveToList();
-      state.setStartStat('str', 43);
       mapper.setSetupSource('saved');
+      mapper.requestLoad(mapper.saves().find((save) => save.name === 'Second map')!);
+      state.setStartStat('str', 43);
       fixture.detectChanges();
 
       const input: HTMLInputElement = fixture.nativeElement.querySelector('.save-selector input');
@@ -177,8 +231,9 @@ describe('SeedMapperPageComponent starting stats', () => {
       mapper.saveToList();
       mapper.saveName.set('Second map');
       mapper.saveToList();
-      state.setStartStat('str', 42);
       mapper.setSetupSource('saved');
+      mapper.requestLoad(mapper.saves().find((save) => save.name === 'Second map')!);
+      state.setStartStat('str', 42);
       fixture.detectChanges();
 
       const input: HTMLInputElement = fixture.nativeElement.querySelector('.save-selector input');
@@ -388,7 +443,13 @@ describe('SeedMapperPageComponent starting stats', () => {
     expect(actions?.textContent).toContain('Seed RNG');
     expect(actions?.textContent).toContain('Exam / Reclass');
     expect(page.querySelector('.seeds')?.firstElementChild?.classList.contains('page-header-title')).toBeTrue();
-    expect(page.querySelector('.page-header-title')?.nextElementSibling?.classList.contains('page-header')).toBeTrue();
+    expect(page.querySelector('.page-header-title')?.nextElementSibling?.classList.contains('seed--setup')).toBeTrue();
+    expect(page.querySelector('.seeds > .page-header')).toBeNull();
+    state.setUnit(unitId('Cai'));
+    fixture.detectChanges();
+    const setup = page.querySelector('.seed--setup')!;
+    const header = page.querySelector('.seeds > .page-header')!;
+    expect(setup.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('keeps the sticky toolbar backdrop inside the mapper scroll area', () => {
@@ -405,6 +466,75 @@ describe('SeedMapperPageComponent starting stats', () => {
       seeds.scrollLeft = 100;
       expect(seeds.scrollLeft).withContext(`Mapper width ${width}`).toBe(0);
     }
+  });
+
+  it('groups the selection heading and mode buttons separately from each mode’s controls', () => {
+    const fixture = TestBed.createComponent(SeedMapperPageComponent);
+    const mapper = fixture.componentInstance;
+    const host: HTMLElement = fixture.nativeElement;
+    host.style.width = '1260px';
+    state.reset();
+
+    for (const [source, heading, control] of [
+      ['manual', 'Manual Selection', '[aria-label="Unit"]'],
+      ['recruited', 'Recruited Selection', '[aria-label="Recruitment character"]'],
+      ['saved', 'Saved Selection', '[aria-label="Select Save"]'],
+    ] as const) {
+      mapper.setSetupSource(source);
+      fixture.detectChanges();
+
+      const titleRow = host.querySelector<HTMLElement>('.setup-heading')!;
+      const controls = host.querySelector<HTMLElement>('.setup-controls')!;
+      const title = titleRow.querySelector<HTMLElement>('h2')!;
+      const modes = titleRow.querySelector<HTMLElement>('.setup-mode')!;
+      expect(title.textContent).toContain(heading);
+      expect(modes.querySelectorAll('button').length).toBe(3);
+      expect(controls.querySelector(control)).not.toBeNull();
+      expect(controls.querySelector('[aria-label="Starting Class"]')).not.toBeNull();
+
+      if (window.matchMedia('(min-width: 721px)').matches) {
+        const titleRect = title.getBoundingClientRect();
+        const modesRect = modes.getBoundingClientRect();
+        expect(Math.abs(titleRect.top + titleRect.height / 2 - modesRect.top - modesRect.height / 2))
+          .toBeLessThan(1);
+        expect(modesRect.right).toBeCloseTo(titleRow.getBoundingClientRect().right, 0);
+        expect(controls.getBoundingClientRect().top).toBeGreaterThanOrEqual(modesRect.bottom);
+        expect(controls.scrollWidth).toBe(controls.clientWidth);
+      } else {
+        expect(getComputedStyle(titleRow).display).toBe('contents');
+        expect(getComputedStyle(controls).display).toBe('contents');
+      }
+    }
+  });
+
+  it('keeps compact mount and bond controls in the setup header and preserves their selections', () => {
+    const fixture = TestBed.createComponent(SeedMapperPageComponent);
+    const mapper = fixture.componentInstance;
+    const host: HTMLElement = fixture.nativeElement;
+    const rider = classes.find((unitClass) => unitClass.name === 'Ornius Rider')!;
+    state.setUnit(unitId('Anatolia'));
+    state.addAvailableClass(rider.id);
+    state.setClass(state.seedMap().sections[0].id, rider.id);
+    fixture.detectChanges();
+
+    const controls = host.querySelector<HTMLElement>('.seed-header .setup-mount-controls')!;
+    expect(controls).not.toBeNull();
+    const mount = mapper.mountsForClass(rider.id).find((candidate) => candidate.name === 'Wild Ornius')!;
+    const picker = fixture.debugElement.queryAll(By.directive(SearchableSelectComponent))
+      .map((element) => element.componentInstance as SearchableSelectComponent)
+      .find((select) => select.label() === 'Mount')!;
+    picker.valueChange.emit(mount.id);
+    fixture.detectChanges();
+    const bond = controls.querySelector<HTMLSelectElement>('select[aria-label="Bond Level"]')!;
+    bond.value = '3';
+    bond.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(mapper.sectionViews()[0].mount?.name).toBe('Wild Ornius');
+    expect(mapper.sectionViews()[0].mountLevel).toBe(3);
+
+    state.setClass(state.seedMap().sections[0].id, noble.id);
+    fixture.detectChanges();
+    expect(host.querySelector('.setup-mount-controls')).toBeNull();
   });
 
   it('restores the exact scroll position captured before opening a dropdown', () => {
@@ -641,6 +771,9 @@ describe('SeedMapperPageComponent starting stats', () => {
     total = component.endStatsOf(section())[spd];
     expect(total.value).toBe(23);
     expect(total.capped).toBe(battalion.spd);
+    expect(total.assignedBonus).toBe(battalion.spd);
+    expect(total.modifierBonus).toBe(10 - battalion.spd);
+    expect(component.statTotalTitle(total)).toContain(`Assigned +${battalion.spd}; Modifier +${10 - battalion.spd}`);
     expect(component.statHasBonus(total)).toBeTrue();
     component.onBattalionChange(section(), '');
     expect(component.battalionOf(section())).toBeNull();
@@ -687,9 +820,12 @@ describe('SeedMapperPageComponent starting stats', () => {
     }
     const totals = component.endStatsOf(section());
     for (const [index, stat] of STAT_KEYS.entries()) {
-      expect(totals[index].value).toBe(MAX_BASE_STATS[stat]);
+      expect(totals[index].baseValue).toBe(MAX_BASE_STATS[stat]);
+      expect(totals[index].value).toBe(MAX_BASE_STATS[stat] + gladiator.bonusStats[stat] +
+        totals[index].assignedBonus + totals[index].modifierBonus);
       expect(totals[index].gained).toBe(1);
     }
+    expect(totals[STAT_KEYS.indexOf('str')].value).toBeGreaterThan(99);
     component.openProjection(section());
     expect(component.projection()!.start.stats).toEqual(MAX_BASE_STATS);
     expect(component.projection()!.actuals.at(-1)!.stats).toEqual(MAX_BASE_STATS);
@@ -700,6 +836,27 @@ describe('SeedMapperPageComponent starting stats', () => {
     const original = sword.BonusStats;
     beforeEach(() => { sword.BonusStats = [{ Spd: 4, Str: 2 }]; });
     afterEach(() => { sword.BonusStats = original; });
+
+    it('floors class-penalized stats after applying equipment and preserves the breakdown', () => {
+      state.setStartStat('spd', 1);
+      allow('Dreadnought');
+      const section = state.seedMap().sections[0];
+      state.setReclass(section.id, section.rows[0].id, classes.find((entry) => entry.name === 'Dreadnought')!.id);
+      const speed = () => component.endStatsOf(component.sectionViews()[0])[STAT_KEYS.indexOf('spd')];
+      expect(speed().value).toBe(0);
+      expect(component.statTotalTitle(speed())).toContain('Base Value 1; Class -5; Assigned +0; Modifier +0; Minimum 0');
+      expect(component.statHasBonus(speed())).toBeFalse();
+
+      sword.BonusStats = [{ Spd: 4 }];
+      state.setEquipment(section.id, [sword.Name]);
+      expect(speed().value).toBe(0);
+      expect(component.statHasBonus(speed())).toBeTrue();
+      sword.BonusStats = [{ Spd: 6 }];
+      state.setEquipment(section.id, []);
+      state.setEquipment(section.id, [sword.Name]);
+      expect(speed().value).toBe(2);
+      expect(component.statHasBonus(speed())).toBeTrue();
+    });
 
     it('shares the stat cap with abilities and names equipment in the bonus tooltip', () => {
       const id = state.seedMap().sections[0].id;
@@ -715,7 +872,7 @@ describe('SeedMapperPageComponent starting stats', () => {
       totals = component.endStatsOf(component.sectionViews()[0]);
       expect(totals[spd].value).toBe(10 + spd + 10);
       expect(totals[spd].capped).toBe(4);
-      expect(component.statTotalTitle(totals[spd])).toContain('Class +0; Modifier +10');
+      expect(component.statTotalTitle(totals[spd])).toContain('Class +0; Assigned +0; Modifier +10');
       expect(component.statHasBonus(totals[spd])).toBeTrue();
       state.setEquipment(id, []);
       expect(component.endStatsOf(component.sectionViews()[0])[str].value).toBe(10 + str);

@@ -39,7 +39,7 @@ export class ProjectionPickerComponent {
         level: start.level,
         className: 'Noble/Commoner',
         skillRanks: {},
-        stats: Object.fromEntries(STAT_KEYS.map((stat) => [stat, start.stats[stat] - bonuses[stat]])) as RecruitmentChapter['stats'],
+        stats: Object.fromEntries(STAT_KEYS.map((stat) => [stat, Math.max(0, start.stats[stat] - bonuses[stat])])) as RecruitmentChapter['stats'],
         inventory: [],
         equippedAbilities: [],
       },

@@ -5,6 +5,8 @@ import { MountDialogComponent } from '../mount-dialog/mount-dialog.component';
 import { mountIconUrl } from '../icon-links';
 import { boosterDescription } from '../models/stat-boosters';
 import { StatIncreaseMenuComponent } from '../stat-increase-menu/stat-increase-menu.component';
+import { CompactBreakdown, SHEET_BASIC_DESCRIPTIONS, SHEET_GROWTH_DESCRIPTIONS, compactBreakdown } from '../models/stat-display';
+import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
 
 interface TimelineLevel {
   kind: 'level';
@@ -48,7 +50,7 @@ interface TimelineGrowth {
   key: string;
   className: string;
   growth: GrowthRates;
-  details: Record<StatKey, { boosted: boolean; title: string }>;
+  details: Record<StatKey, { boosted: boolean; title: string; breakdown: CompactBreakdown }>;
 }
 
 type TimelineItem = TimelineLevel | TimelineFork | TimelineBranch | TimelineGrowth;
@@ -60,9 +62,9 @@ interface TimelineOption {
 
 @Component({
   selector: 'app-seed-timeline',
-  imports: [MountDialogComponent, StatIncreaseMenuComponent],
+  imports: [MountDialogComponent, StatIncreaseMenuComponent, StatTooltipComponent],
   templateUrl: './seed-timeline.component.html',
-  styleUrl: './seed-timeline.component.scss',
+  styleUrls: ['../styles/stat-popover.scss', './seed-timeline.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[style.--timeline-bar-height]': 'barHeight() + "px"' },
 })
@@ -79,6 +81,9 @@ export class SeedTimelineComponent {
 
   readonly statKeys = STAT_KEYS;
   readonly statLabels = STAT_LABELS;
+  readonly basicDescriptions = SHEET_BASIC_DESCRIPTIONS;
+  readonly growthDescriptions = SHEET_GROWTH_DESCRIPTIONS;
+  readonly compactBreakdown = compactBreakdown;
 
   readonly focusId = model<number | null>(null);
 
@@ -87,6 +92,19 @@ export class SeedTimelineComponent {
   readonly focused = computed<SectionView | null>(
     () => this.views().find((view) => view.section.id === this.focusId()) ?? this.views().at(-1) ?? null,
   );
+
+  readonly expandedStatRows = computed(() => {
+    const focus = this.focused();
+    if (!focus) return [];
+    const totals = this.mapper().endStatsOf(focus);
+    return [
+      { key: 'base', label: 'Base', values: totals.map((total) => total.baseValue === null ? null : total.baseValue - total.gained) },
+      { key: 'class', label: 'Class', values: totals.map((total) => total.appliedClassBonus) },
+      { key: 'bonus', label: 'Bonus', values: totals.map((total) => total.appliedNonClassBonus) },
+      { key: 'level', label: 'Level', values: totals.map((total) => total.gained) },
+      { key: 'current', label: 'Current', values: totals.map((total) => total.value) },
+    ];
+  });
 
   readonly mountEditor = computed<TimelineLevel | null>(() => {
     const key = this.mountEditorKey();

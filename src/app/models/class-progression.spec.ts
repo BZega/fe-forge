@@ -220,6 +220,15 @@ describe('weighted class progression', () => {
     expect(initial.stats.str).toBe(5);
   });
 
+  it('doubles Charioteer mount stat bonuses in progression state', async () => {
+    const chariot = (await firstValueFrom(api.getClasses())).find((entry) => entry.name === 'Charioteer')!;
+    const mount = (await firstValueFrom(api.getMounts())).find((entry) => entry.name === 'Wild Horse')!;
+    const context = contextFor([chariot]);
+    const state = createProgression(unit, 20, context, DEFAULT_PROGRESSION_CONFIG,
+      { unitClass: chariot, mount, bondLevel: 3 });
+    expect(state.modifiers.dex).toBe(chariot.bonusStats.dex + 4);
+  });
+
   const seedForRoll = (predicate: (roll: number) => boolean): number => {
     for (let seed = 0; seed < 1000; seed++) if (predicate(seededRandom(seed).next())) return seed;
     throw new Error('No test seed matched the requested roll.');

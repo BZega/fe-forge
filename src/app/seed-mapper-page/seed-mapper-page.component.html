@@ -86,8 +86,11 @@
                 <strong class="profile-class">{{ profile.className }}</strong>
               </div>
               <div class="fact-pair hp-row">
-                <div class="fact-hp" [title]="summaryTotals(focus)[0].title">
+                <div class="fact-hp stat-with-popover" tabindex="0" aria-describedby="identity-tooltip-hp"
+                  (keydown.escape)="$any($event.currentTarget).blur()">
                   <span>HP</span><b [class.stat-bonus]="summaryTotals(focus)[0].boosted">{{ summaryTotals(focus)[0].value ?? '—' }}/ {{ summaryTotals(focus)[0].value ?? '—' }}</b>
+                  <app-stat-tooltip id="identity-tooltip-hp" [description]="profile.identityDetails.hp.description"
+                    [breakdown]="profile.identityDetails.hp.breakdown" />
                 </div>
                 @if (currentClass) {
                   <button type="button" class="companion companion-button"
@@ -102,8 +105,14 @@
                 <span class="fact fact-level-value"><span>Lv</span><b>{{ endLevelOf(focus) }}</b></span>
               </div>
               <div class="fact-pair">
-                <span class="fact" [title]="profile.movTitle"><span>Mov</span><b>{{ profile.mov ?? '—' }}</b></span>
-                <span class="fact"><span>Bld</span><b>{{ profile.bld ?? '—' }}</b></span>
+                <span class="fact stat-with-popover" tabindex="0" aria-describedby="identity-tooltip-mov"
+                  (keydown.escape)="$any($event.currentTarget).blur()"><span>Mov</span><b [class.stat-bonus]="profile.movBoosted">{{ profile.mov ?? '—' }}</b>
+                  <app-stat-tooltip id="identity-tooltip-mov" [description]="profile.identityDetails.mov.description"
+                    [breakdown]="profile.identityDetails.mov.breakdown" /></span>
+                <span class="fact stat-with-popover stat-with-popover--right" tabindex="0" aria-describedby="identity-tooltip-bld"
+                  (keydown.escape)="$any($event.currentTarget).blur()"><span>Bld</span><b [class.stat-bonus]="profile.bldBoosted">{{ profile.bld ?? '—' }}</b>
+                  <app-stat-tooltip id="identity-tooltip-bld" [description]="profile.identityDetails.bld.description"
+                    [breakdown]="profile.identityDetails.bld.breakdown" /></span>
               </div>
             </div>
             @if (profile.portrait) {
@@ -123,17 +132,26 @@
                 @let growth = endGrowth(focus);
                 @let growthDetails = rowGrowthDetails(focus, focus.section.rows.length - 1, true);
                 <dl class="sheet-stats growth-stats">
-                  @for (stat of sheetGrowthStatKeys; track stat) {
-                    <div [class.growth-hp]="stat === 'hp'" [title]="growthDetails[stat].title">
+                  @for (stat of sheetGrowthStatKeys; track stat; let i = $index) {
+                    <div class="stat-with-popover" [class.growth-hp]="stat === 'hp'"
+                      [class.stat-with-popover--right]="i > 0 && i % 2 === 0" tabindex="0"
+                      [attr.aria-describedby]="'growth-tooltip-' + stat" (keydown.escape)="$any($event.currentTarget).blur()">
                       <dt>{{ statLabels[stat] }}</dt>
                       <dd [class.stat-bonus]="growthDetails[stat].boosted">{{ growth ? growth[stat] + '%' : '—' }}</dd>
+                      <app-stat-tooltip [id]="'growth-tooltip-' + stat" [description]="sheetGrowthDescriptions[stat]"
+                        [breakdown]="growth ? growthDetails[stat].breakdown : null" />
                     </div>
                   }
                 </dl>
               } @else if (sheet) {
                 <dl class="sheet-stats combat-stats">
-                  @for (stat of sheet.combat; track stat.key) {
-                    <div [attr.title]="stat.title ?? null"><dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd></div>
+                  @for (stat of sheet.combat; track stat.key; let i = $index) {
+                    <div class="stat-with-popover" [class.stat-with-popover--right]="i % 2 === 1" tabindex="0"
+                      [attr.aria-describedby]="'combat-tooltip-' + stat.key" (keydown.escape)="$any($event.currentTarget).blur()">
+                      <dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd>
+                      <app-stat-tooltip [id]="'combat-tooltip-' + stat.key" [description]="stat.description"
+                        [breakdown]="stat.breakdown" />
+                    </div>
                   }
                 </dl>
               } @else {
@@ -142,13 +160,23 @@
               <div class="sheet-heading">
                 <h4>Basic Stats</h4>
                 @if (sheet) {
-                  <span class="column-label" [title]="sheet.rating.title ?? ''">Rating <b [class.stat-bonus]="sheet.rating.boosted">{{ sheet.rating.value }}</b></span>
+                  <span class="column-label stat-with-popover stat-with-popover--right stat-rating" tabindex="0"
+                    aria-describedby="basic-tooltip-rating" (keydown.escape)="$any($event.currentTarget).blur()">
+                    Rating <b [class.stat-bonus]="sheet.rating.boosted">{{ sheet.rating.value }}</b>
+                    <app-stat-tooltip id="basic-tooltip-rating" [description]="sheet.rating.description"
+                      [breakdown]="sheet.rating.breakdown" />
+                  </span>
                 }
               </div>
               @if (sheet) {
                 <dl class="sheet-stats basic-stats">
-                  @for (stat of sheet.basic; track stat.key) {
-                    <div [attr.title]="stat.title ?? null"><dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd></div>
+                  @for (stat of sheet.basic; track stat.key; let i = $index) {
+                    <div class="stat-with-popover" [class.stat-with-popover--right]="i % 2 === 1" tabindex="0"
+                      [attr.aria-describedby]="'basic-tooltip-' + stat.key" (keydown.escape)="$any($event.currentTarget).blur()">
+                      <dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd>
+                      <app-stat-tooltip [id]="'basic-tooltip-' + stat.key" [description]="stat.description"
+                        [breakdown]="stat.breakdown" />
+                    </div>
                   }
                 </dl>
               } @else {
@@ -393,7 +421,7 @@
 <div class="seeds">
   @if (betaView()) {
     <ng-container [ngTemplateOutlet]="pageTitle" />
-    @if (sheetExpanded() && focusedTimeline(); as focus) {
+    @if (seedMap().unitId !== null && sheetExpanded() && focusedTimeline(); as focus) {
       <div #stickySummary class="mobile-sticky-summary" [class.mobile-sticky-summary--visible]="stickyVisible()"
         [attr.aria-hidden]="stickyVisible() && !keyboardAdjusting() ? null : 'true'"
         [attr.inert]="stickyVisible() && !keyboardAdjusting() ? null : ''">
@@ -411,83 +439,106 @@
           (returnToSheet)="returnToExpandedSheet()" />
       </div>
     }
-    <ng-container [ngTemplateOutlet]="mapperHeader" />
   }
   @if (sectionViews()[0]; as seedView) {
     <section class="seed seed--setup" aria-label="Seed setup">
       <header class="seed-header">
-        <h2>{{ setupSource() === 'saved' ? 'Saved Selection' : setupSource() === 'manual' ? 'Manual Selection' : 'Recruited Selection' }}</h2>
-        <div class="setup-mode" role="group" aria-label="Starting selection">
-          <button type="button" class="ghost-button" [class.active]="setupSource() === 'manual'"
-            [attr.aria-pressed]="setupSource() === 'manual'" (click)="setSetupSource('manual')">Manual</button>
-          <button type="button" class="ghost-button" [class.active]="setupSource() === 'recruited'"
-            [attr.aria-pressed]="setupSource() === 'recruited'" [disabled]="!canSelectRecruitment()"
-            [title]="canSelectRecruitment() ? 'Choose recruitment data' : 'Start a new growth map to use recruited selection'"
-            (click)="setSetupSource('recruited')">Recruited</button>
-          <button type="button" class="ghost-button" [class.active]="setupSource() === 'saved'"
-            [attr.aria-pressed]="setupSource() === 'saved'" (click)="setSetupSource('saved')">Saves</button>
-        </div>
-        @if (setupSource() === 'saved') {
-          <app-searchable-select class="save-selector compact" label="Select Save" placeholder="Select Save"
-            [items]="saveOptions()" [value]="selectedSaveIndex()" [clearable]="false"
-            [disabled]="saves().length === 0" (valueChange)="selectSave($event)" />
-          <button type="button" class="ghost-button delete-multiple"
-            [disabled]="saves().length === 0" (click)="deletingMultiple.set(true)">Delete Multiple</button>
-          <button type="button" class="ghost-button" (click)="uploadInput.click()">Upload JSON</button>
-          <input #uploadInput type="file" accept="application/json,.json" hidden (change)="onUpload($event)" />
-        } @else if (setupSource() === 'recruited') {
-          <div class="picker picker--inline">
-            <app-searchable-select class="compact" label="Recruitment character" placeholder="— Select a character —"
-              [items]="recruitmentUnits()" [value]="recruitmentUnitId()" [clearable]="false"
-              (valueChange)="selectRecruitmentUnit($event)" />
+        <div class="setup-heading">
+          <h2>{{ setupSource() === 'saved' ? 'Saved Selection' : setupSource() === 'manual' ? 'Manual Selection' : 'Recruited Selection' }}</h2>
+          <div class="setup-mode" role="group" aria-label="Starting selection">
+            <button type="button" class="ghost-button" [class.active]="setupSource() === 'manual'"
+              [attr.aria-pressed]="setupSource() === 'manual'" (click)="setSetupSource('manual')">Manual</button>
+            <button type="button" class="ghost-button" [class.active]="setupSource() === 'recruited'"
+              [attr.aria-pressed]="setupSource() === 'recruited'" title="Choose recruitment data"
+              (click)="setSetupSource('recruited')">Recruited</button>
+            <button type="button" class="ghost-button" [class.active]="setupSource() === 'saved'"
+              [attr.aria-pressed]="setupSource() === 'saved'" (click)="setSetupSource('saved')">Saves</button>
           </div>
-          @if (recruitmentUnit(); as unit) {
-            <label class="setup-select">
-              <span>Route</span>
-              <select aria-label="Recruitment route" [value]="recruitmentRouteKey()"
-                (change)="selectRecruitmentRoute($any($event.target).value)">
-                @for (route of recruitmentRoutes(); track route.key) {
-                  <option [value]="route.key">{{ route.label }}</option>
-                }
-              </select>
-            </label>
-            <label class="setup-select">
-              <span>Chapter</span>
-              <select aria-label="Recruitment chapter" [value]="recruitmentChapterNumber()"
-                (change)="selectRecruitmentChapter(+$any($event.target).value)">
-                @for (chapter of recruitmentRoute()?.chapters ?? []; track chapter.chapter) {
-                  <option [value]="chapter.chapter">Chapter {{ chapter.chapter }} · Lv {{ chapter.level }} {{ classLabel(chapter.className, unit) }}</option>
-                }
-              </select>
-            </label>
+        </div>
+        <div class="setup-controls">
+          @if (setupSource() === 'saved') {
+            <app-searchable-select class="save-selector compact" label="Select Save" placeholder="Select Save"
+              [items]="saveOptions()" [value]="selectedSaveIndex()" [clearable]="false"
+              [disabled]="saves().length === 0" (valueChange)="selectSave($event)" />
+            <button type="button" class="ghost-button delete-multiple"
+              [disabled]="saves().length === 0" (click)="deletingMultiple.set(true)">Delete Multiple</button>
+            <button type="button" class="ghost-button" (click)="uploadInput.click()">Upload JSON</button>
+            <input #uploadInput type="file" accept="application/json,.json" hidden (change)="onUpload($event)" />
+          } @else if (setupSource() === 'recruited') {
+            <div class="picker picker--inline">
+              <app-searchable-select class="compact" label="Recruitment character" placeholder="— Select a character —"
+                [items]="recruitmentUnits()" [value]="recruitmentUnitId()" [clearable]="false"
+                (valueChange)="selectRecruitmentUnit($event)" />
+            </div>
+            @if (recruitmentUnit(); as unit) {
+              <label class="setup-select">
+                <span>Route</span>
+                <select aria-label="Recruitment route" [value]="recruitmentRouteKey()"
+                  (change)="onRecruitmentRouteChange($event)">
+                  @for (route of recruitmentRoutes(); track route.key) {
+                    <option [value]="route.key">{{ route.label }}</option>
+                  }
+                </select>
+              </label>
+              <label class="setup-select">
+                <span>Chapter</span>
+                <select aria-label="Recruitment chapter" [value]="recruitmentChapterNumber()"
+                  (change)="onRecruitmentChapterChange($event)">
+                  @for (chapter of recruitmentRoute()?.chapters ?? []; track chapter.chapter) {
+                    <option [value]="chapter.chapter">Chapter {{ chapter.chapter }} · Lv {{ chapter.level }} {{ classLabel(chapter.className, unit) }}</option>
+                  }
+                </select>
+              </label>
+            }
+          } @else {
+            <div class="picker picker--inline">
+              <app-searchable-select class="compact" label="Unit" placeholder="— Select a unit —"
+                [items]="units()" [value]="seedMap().unitId" (valueChange)="onUnitChange($event)" />
+            </div>
           }
-        } @else {
-        <div class="picker picker--inline">
-          <app-searchable-select class="compact" label="Unit" placeholder="— Select a unit —"
-            [items]="units()" [value]="seedMap().unitId" (valueChange)="onUnitChange($event)" />
+          <div class="picker picker--inline">
+            <app-searchable-select class="compact" label="Starting Class" placeholder="— Starting class —"
+              [groups]="availableClassGroups(seedView)" [clearable]="false" [value]="seedView.classId"
+              (valueChange)="onClassChange(seedView, $event)" />
+          </div>
+          @if (setupSource() !== 'recruited' || recruitmentUnitId() !== null || changeCount() > 0) {
+            <ng-container [ngTemplateOutlet]="classesButton" [ngTemplateOutletContext]="{ view: seedView }" />
+          }
+          @if (mountsForClass(seedView.classId).length > 0) {
+            <div class="setup-mount-controls">
+              <div class="setup-select setup-mount">
+                <span>Mount</span>
+                <app-searchable-select class="compact" label="Mount"
+                  [items]="mountItems(seedView.classId, seedView.mount?.id)" [clearable]="false"
+                  [value]="seedView.mount?.id ?? null" (valueChange)="onMountChange(seedView, $event)" />
+              </div>
+              @if (bondLevelsOf(seedView.mount).length > 0) {
+                <label class="setup-select">
+                  <span>Bond</span>
+                  <select aria-label="Bond Level" [value]="seedView.mountLevel"
+                    (change)="onMountLevelChange(seedView, $any($event.target).value)">
+                    @for (bond of bondLevelsOf(seedView.mount); track bond.level) {
+                      <option [value]="bond.level" [selected]="bond.level === seedView.mountLevel">
+                        Level {{ bond.level }}
+                      </option>
+                    }
+                  </select>
+                </label>
+              }
+            </div>
+          }
         </div>
-        }
-        <div class="picker picker--inline">
-          <app-searchable-select class="compact" label="Starting Class" placeholder="— Starting class —"
-            [groups]="availableClassGroups(seedView)" [clearable]="false" [value]="seedView.classId"
-            (valueChange)="onClassChange(seedView, $event)" />
-        </div>
-        @if (setupSource() === 'manual') {
-          <ng-container [ngTemplateOutlet]="classesButton" [ngTemplateOutletContext]="{ view: seedView }" />
-        }
       </header>
 
       @if (setupSource() === 'recruited' && recruitmentNotice()) {
         <p class="setup-notice" role="status">{{ recruitmentNotice() }}</p>
       }
-      @if (mountsForClass(seedView.classId).length > 0) {
-        <div class="pickers">
-          <ng-container [ngTemplateOutlet]="mountPickers" [ngTemplateOutletContext]="{ view: seedView }" />
-        </div>
-      }
-
       <ng-container [ngTemplateOutlet]="startStats" [ngTemplateOutletContext]="{ view: seedView }" />
     </section>
+  }
+
+  @if (betaView() && seedMap().unitId !== null) {
+    <ng-container [ngTemplateOutlet]="mapperHeader" />
   }
 
   @if (visibleProblems().length > 0 || (!selectedSave() && status())) {
@@ -635,39 +686,6 @@
       }
     </div>
   </div>
-</ng-template>
-
-<ng-template #mountPickers let-view="view">
-  @if (mountsForClass(view.classId).length > 0) {
-    <div class="picker">
-      <span class="picker-label">Mount</span>
-      <app-searchable-select
-        label="Mount"
-        [items]="mountItems(view.classId, view.mount?.id)"
-        [clearable]="false"
-        [value]="view.mount?.id ?? null"
-        (valueChange)="onMountChange(view, $event)"
-      />
-    </div>
-
-    @if (bondLevelsOf(view.mount).length > 0) {
-      <label class="picker">
-        <span class="picker-label">Bond Level</span>
-        <select
-          class="picker-select"
-          aria-label="Bond Level"
-          [value]="view.mountLevel"
-          (change)="onMountLevelChange(view, $any($event.target).value)"
-        >
-          @for (bond of bondLevelsOf(view.mount); track bond.level) {
-            <option [value]="bond.level" [selected]="bond.level === view.mountLevel">
-              Level {{ bond.level }}
-            </option>
-          }
-        </select>
-      </label>
-    }
-  }
 </ng-template>
 
 @if (rngSectionId(); as activeId) {

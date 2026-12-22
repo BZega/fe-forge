@@ -12,10 +12,11 @@ import { ProjectionDialogComponent } from '../projection-dialog/projection-dialo
 import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classAbilitiesFor, combatArtLimit, itemSkill, statTotals } from '../models/battle-loadout';
 import { inGameBonus, personalBonusesAt } from '../models/bonuses';
 import { EQUIPMENT_SLOTS, equipmentSlot, Item } from '../models/equipment';
-import { BOOSTED_GROWTH_VARIANTS, characterKey, classLabel, diffGrowth, growthTotal, Mount, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillPreference, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, toGrowth, Unit, UnitClass } from '../models/growth.models';
+import { BOOSTED_GROWTH_VARIANTS, characterKey, classLabel, CLASS_LEVEL_CONFIGS, diffGrowth, growthTotal, Mount, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillPreference, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, toGrowth, Unit, UnitClass } from '../models/growth.models';
 import { Ability, BASE_MOVE, buildFromStrength, chapterGrowth, InventoryEntry, RouteRequirement } from '../models/recruitment.models';
 import { routeSlug } from '../models/route-slug';
-import { hasStatBonus, statBreakdown } from '../models/stat-display';
+import { CompactBreakdown, SHEET_ATTACK_DESCRIPTIONS, SHEET_BASIC_DESCRIPTIONS, SHEET_COMBAT_DESCRIPTIONS, SHEET_GROWTH_DESCRIPTIONS, SHEET_IDENTITY_DESCRIPTIONS, buildBreakdown, compactBreakdown, hasStatBonus, statBreakdown } from '../models/stat-display';
+import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
 import { GrowthDataService } from '../services/growth-data.service';
 import { RecruitmentDataService } from '../services/recruitment-data.service';
 import { SeoService } from '../services/seo.service';
@@ -31,6 +32,8 @@ export interface SheetStat {
   label: string;
   value: string;
   title?: string;
+  description?: string;
+  breakdown?: CompactBreakdown;
   boosted?: boolean;
 }
 
@@ -59,9 +62,9 @@ const COMBAT_ARTS = new Map((combatArtData as AbilityCardEntry[]).map((art) => [
 
 @Component({
   selector: 'app-character-page',
-  imports: [AbilityCardComponent, ItemCardComponent, NgTemplateOutlet, ProjectionDialogComponent, RouterLink, SkillGridComponent, SkillMatrixComponent],
+  imports: [AbilityCardComponent, ItemCardComponent, NgTemplateOutlet, ProjectionDialogComponent, RouterLink, SkillGridComponent, SkillMatrixComponent, StatTooltipComponent],
   templateUrl: './character-page.component.html',
-  styleUrls: ['../styles/detail-cards.scss', '../styles/character-sheet.scss', '../styles/game-sheet.scss', './character-page.component.scss'],
+  styleUrls: ['../styles/detail-cards.scss', '../styles/character-sheet.scss', '../styles/game-sheet.scss', '../styles/stat-popover.scss', './character-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CharacterPageComponent {
@@ -85,6 +88,8 @@ export class CharacterPageComponent {
   readonly blazeIconUrl = blazeIconUrl;
   readonly classLabel = classLabel;
   readonly useFallbackIcon = useFallbackIcon;
+  readonly identityDescriptions = SHEET_IDENTITY_DESCRIPTIONS;
+  readonly hpDescription = SHEET_BASIC_DESCRIPTIONS.hp;
 
   private readonly units = toSignal(this.api.getUnits(), { initialValue: [] as Unit[] });
   private readonly classes = toSignal(this.api.getClasses(), { initialValue: [] as UnitClass[] });
@@ -266,20 +271,30 @@ export class CharacterPageComponent {
     const baseline = battleCombatStats(classTotals, equipment, [], unitClass, buildFromStrength(classTotals.str), false);
 
     const statRow = (stat: StatKey): SheetStat => {
-      const classBonus = Math.min(unitClass?.bonusStats[stat] ?? 0, 99 - chapter.stats[stat]);
-      const modifier = totals[stat] - chapter.stats[stat] - classBonus;
+      const base = Math.min(99, chapter.stats[stat]);
+      const classBonus = unitClass?.bonusStats[stat] ?? 0;
+      const modifier = bonus[stat] - classBonus;
       return {
         key: stat, label: STAT_LABELS[stat], value: String(totals[stat]),
-        title: statBreakdown(chapter.stats[stat], classBonus, modifier), boosted: hasStatBonus(modifier),
+        title: statBreakdown(base, classBonus, 0, modifier, base + classBonus + modifier < 0),
+        description: SHEET_BASIC_DESCRIPTIONS[stat],
+        breakdown: compactBreakdown(base, classBonus, 0, modifier, '', base + classBonus + modifier < 0),
+        boosted: hasStatBonus(modifier),
       };
     };
-    const combatRow = (key: keyof typeof combat & keyof typeof baseline, label: string): SheetStat => {
+    const combatRow = (key: 'attack' | 'prt' | 'attackSpeed' | 'rsl' | 'hit' | 'avo' | 'crit' | 'ddg' | 'build' | 'rating', label: string): SheetStat => {
       const current = combat[key] as number | null;
       const base = baseline[key] as number | null;
       const modifier = current !== null && base !== null ? current - base : 0;
       return {
         key, label, value: current === null ? '--' : String(current), boosted: hasStatBonus(modifier),
         title: current === null ? undefined : `Base Value ${base}; Modifier ${modifier >= 0 ? '+' : ''}${modifier}`,
+        description: key === 'build' ? SHEET_IDENTITY_DESCRIPTIONS.bld : key === 'attack'
+          ? SHEET_ATTACK_DESCRIPTIONS[!combat.armed ? 'Atk' : combat.mystical ? 'Mys' : 'Phys'] : SHEET_COMBAT_DESCRIPTIONS[key],
+        breakdown: current === null || base === null ? undefined : key === 'build'
+          ? buildBreakdown(chapter.stats.str, unitClass?.bonusStats.str ?? 0, 0, bonus.str - (unitClass?.bonusStats.str ?? 0),
+            combat.build - buildFromStrength(totals.str))
+          : compactBreakdown(base, 0, 0, modifier),
       };
     };
 
@@ -314,6 +329,7 @@ export class CharacterPageComponent {
       hpDetail: statRow('hp'),
       mov: BASE_MOVE + (unitClass?.bonusStats.mov ?? 0) + personalBoost('mov'),
       movBoosted: personalBoost('mov') > 0,
+      movBreakdown: compactBreakdown(BASE_MOVE, unitClass?.bonusStats.mov ?? 0, 0, personalBoost('mov')),
       build: combatRow('build', 'Bld'),
       rating: combatRow('rating', 'Rating'),
       combat: [
@@ -325,7 +341,7 @@ export class CharacterPageComponent {
         combatRow('avo', 'Avo'),
         combatRow('crit', 'Crit'),
         combatRow('ddg', 'Ddg'),
-        { key: 'range', label: 'Rng', value: combat.range },
+        { key: 'range', label: 'Rng', value: combat.range, description: SHEET_COMBAT_DESCRIPTIONS.range, breakdown: compactBreakdown(combat.range) },
       ],
       stats: SHEET_STAT_KEYS.map(statRow),
       growth: growthRows,
@@ -364,6 +380,7 @@ export class CharacterPageComponent {
       classIcon: classIcons(className).find((icon) => icon.label === unit.gender)?.src ?? null,
       mov: BASE_MOVE + (unitClass?.bonusStats.mov ?? 0) + personalMov,
       movBoosted: personalMov > 0,
+      movBreakdown: compactBreakdown(BASE_MOVE, unitClass?.bonusStats.mov ?? 0, 0, personalMov),
       growth: rows,
       growthTotal: total,
       classAbilities: padded(classAbilities, Math.max(CLASS_ABILITY_SLOTS, classAbilities.length)),
@@ -471,12 +488,18 @@ export class CharacterPageComponent {
     const { growthUnit, baseUnit } = this.growthUnitsFor(unit);
     const growth = unitClass ? chapterGrowth(growthUnit, unitClass, mountType, this.mounts()) : null;
     const bonus = baseUnit ? diffGrowth(toGrowth(growthUnit), toGrowth(baseUnit)) : null;
+    const config = unitClass ? CLASS_LEVEL_CONFIGS[unitClass.name] : null;
     const row = (stat: StatKey): SheetStat => {
       const value = growth?.growth[stat] ?? 0;
       const extra = bonus?.[stat] ?? 0;
+      const base = (baseUnit ?? growthUnit)[stat];
+      const classBonus = (unitClass?.[stat] ?? 0) + (config?.bonuses[config.defaultLevel]?.[stat] ?? 0);
+      const assigned = value - base - classBonus - extra;
       return {
         key: stat, label: STAT_LABELS[stat], value: `${value}%`, boosted: hasStatBonus(extra),
         title: extra !== 0 ? `Base: ${value - extra}% + Bonus: ${extra}%` : undefined,
+        description: SHEET_GROWTH_DESCRIPTIONS[stat],
+        breakdown: compactBreakdown(base, classBonus, assigned, extra, '%'),
       };
     };
 

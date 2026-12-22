@@ -29,7 +29,8 @@
               <strong>{{ unit.displayClassName }}</strong>
             </div>
             <div class="fact-pair">
-              <div class="fact-hp" [title]="statDetails()?.hp?.title"><span>HP</span><b [class.stat-bonus]="statDetails()?.hp?.boosted">{{ totals()?.hp ?? unit.maxHp }}/ {{ totals()?.hp ?? unit.maxHp }}</b></div>
+              <div class="fact-hp stat-with-popover" tabindex="0" aria-describedby="battle-hp" (keydown.escape)="$any($event.currentTarget).blur()"><span>HP</span><b [class.stat-bonus]="statDetails()?.hp?.boosted">{{ totals()?.hp ?? unit.maxHp }}/ {{ totals()?.hp ?? unit.maxHp }}</b>
+                <app-stat-tooltip id="battle-hp" [description]="basicDescriptions.hp" [breakdown]="statDetails()?.hp?.breakdown" /></div>
               <div class="companions">
                 @if (mountIcon(); as icon) {
                   <span class="companion" tabindex="0" [title]="mountEquipped() ? unit.mountName + (unit.mountBondLevel !== null ? ' · Bond ' + unit.mountBondLevel : '') : 'No mount equipped'"
@@ -49,8 +50,10 @@
               <span class="fact fact-next"><span>Next:</span><b>{{ 100 - unit.experience }}</b></span>
             </div>
             <div class="fact-pair">
-              <span class="fact"><span>Mov</span><b>{{ 4 + (unitClass()?.bonusStats?.mov ?? 0) + (unit.boosters.mov ?? 0) }}</b></span>
-              <span class="fact" [title]="combatDetails()?.build?.title"><span>Bld</span><b [class.stat-bonus]="combatDetails()?.build?.boosted">{{ bld() }}</b></span>
+              <span class="fact stat-with-popover" tabindex="0" aria-describedby="battle-mov" (keydown.escape)="$any($event.currentTarget).blur()"><span>Mov</span><b>{{ 4 + (unitClass()?.bonusStats?.mov ?? 0) + (unit.boosters.mov ?? 0) }}</b>
+                <app-stat-tooltip id="battle-mov" [description]="identityDescriptions.mov" [breakdown]="compactBreakdown(4, unitClass()?.bonusStats?.mov ?? 0, 0, unit.boosters.mov ?? 0)" /></span>
+              <span class="fact stat-with-popover stat-with-popover--right" tabindex="0" aria-describedby="battle-bld" (keydown.escape)="$any($event.currentTarget).blur()"><span>Bld</span><b [class.stat-bonus]="combatDetails()?.build?.boosted">{{ bld() }}</b>
+                <app-stat-tooltip id="battle-bld" [description]="identityDescriptions.bld" [breakdown]="buildDetail()" /></span>
             </div>
           </div>
           @if (unit.portrait) {<img class="sheet-portrait" [src]="unit.portrait" [alt]="unit.unitName + ' portrait'" referrerpolicy="no-referrer" (error)="onImageError($event)" />}
@@ -58,30 +61,29 @@
         <div class="sheet-heading"><h4>{{ showGrowth() ? 'Growth Rates' : 'Combat Stats' }}</h4>
           <button type="button" class="small-button growth-toggle" (click)="showGrowth.set(!showGrowth())">{{ showGrowth() ? 'Combat Stats' : 'Growth Rates' }}</button></div>
         @if (showGrowth()) {
-          <dl class="sheet-stats growth-stats"><div class="growth-hp"><dt>{{ statLabels.hp }}</dt><dd>{{ growth()?.hp ?? 0 }}%</dd></div>
-          @for (stat of sheetStatKeys; track stat) {
-            <div><dt>{{ statLabels[stat] }}</dt><dd>{{ growth()?.[stat] ?? 0 }}%</dd></div>
+          <dl class="sheet-stats growth-stats">
+          @for (stat of sheetGrowthStatKeys; track stat) {
+            <div class="stat-with-popover" [class.growth-hp]="stat === 'hp'" [class.stat-with-popover--right]="$index > 0 && $index % 2 === 0" tabindex="0"
+              [attr.aria-describedby]="'battle-growth-' + stat" (keydown.escape)="$any($event.currentTarget).blur()"><dt>{{ statLabels[stat] }}</dt><dd>{{ growth()?.[stat] ?? 0 }}%</dd>
+              <app-stat-tooltip [id]="'battle-growth-' + stat" [description]="growthDescriptions[stat]" [breakdown]="growthDetails()?.[stat]" /></div>
           }</dl>
         } @else {
           @if (combat(); as stats) {
             <dl class="sheet-stats combat-stats">
-              <div [title]="combatDetails()?.attack?.title"><dt>{{ !stats.armed ? 'Atk' : stats.mystical ? 'Mys' : 'Phys' }}</dt><dd [class.stat-bonus]="combatDetails()?.attack?.boosted">{{ stats.attack ?? '--' }}</dd></div>
-              <div [title]="combatDetails()?.prt?.title"><dt>Prt</dt><dd [class.stat-bonus]="combatDetails()?.prt?.boosted">{{ stats.prt }}</dd></div>
-              <div [title]="combatDetails()?.attackSpeed?.title"><dt>AS</dt><dd [class.stat-bonus]="combatDetails()?.attackSpeed?.boosted">{{ stats.attackSpeed }}</dd></div>
-              <div [title]="combatDetails()?.rsl?.title"><dt>Rsl</dt><dd [class.stat-bonus]="combatDetails()?.rsl?.boosted">{{ stats.rsl }}</dd></div>
-              <div [title]="combatDetails()?.hit?.title"><dt>Hit</dt><dd [class.stat-bonus]="combatDetails()?.hit?.boosted">{{ stats.hit ?? '--' }}</dd></div>
-              <div [title]="combatDetails()?.avo?.title"><dt>Avo</dt><dd [class.stat-bonus]="combatDetails()?.avo?.boosted">{{ stats.avo }}</dd></div>
-              <div [title]="combatDetails()?.crit?.title"><dt>Crit</dt><dd [class.stat-bonus]="combatDetails()?.crit?.boosted">{{ stats.crit ?? '--' }}</dd></div>
-              <div [title]="combatDetails()?.ddg?.title"><dt>Ddg</dt><dd [class.stat-bonus]="combatDetails()?.ddg?.boosted">{{ stats.ddg }}</dd></div>
+              @for (row of combatRows(); track row.key) {
+                <div class="stat-with-popover" [class.stat-with-popover--right]="$index % 2 === 1" tabindex="0" [attr.aria-describedby]="'battle-combat-' + row.key" (keydown.escape)="$any($event.currentTarget).blur()"><dt>{{ row.label }}</dt><dd [class.stat-bonus]="row.boosted">{{ row.value }}</dd>
+                  <app-stat-tooltip [id]="'battle-combat-' + row.key" [description]="row.description" [breakdown]="row.breakdown" /></div>
+              }
               <div><dt>Rng</dt><dd>{{ stats.range }}</dd></div>
               <div><dt>Wt</dt><dd>{{ stats.weight }}</dd></div>
             </dl>
           }
         }
-        <div class="sheet-heading"><h4>Basic Stats</h4><span class="column-label" [title]="combatDetails()?.rating?.title">Rating <b [class.stat-bonus]="combatDetails()?.rating?.boosted">{{ combat()?.rating ?? 0 }}</b></span></div>
+        <div class="sheet-heading"><h4>Basic Stats</h4><span class="column-label stat-with-popover stat-with-popover--right" tabindex="0" aria-describedby="battle-rating" (keydown.escape)="$any($event.currentTarget).blur()">Rating <b [class.stat-bonus]="combatDetails()?.rating?.boosted">{{ combat()?.rating ?? 0 }}</b>
+          <app-stat-tooltip id="battle-rating" [description]="'The sum of the unit’s key stats.'" [breakdown]="combatDetails()?.rating?.breakdown" /></span></div>
         <dl class="sheet-stats basic-stats">@for (stat of sheetStatKeys; track stat) {
-          <div [title]="statDetails()?.[stat]?.title"><dt>{{ statLabels[stat] }}</dt><dd [class.stat-bonus]="statDetails()?.[stat]?.boosted">
-            {{ totals()?.[stat] ?? unit.stats[stat] }}</dd></div>
+          <div class="stat-with-popover" [class.stat-with-popover--right]="$index % 2 === 1" tabindex="0" [attr.aria-describedby]="'battle-basic-' + stat" (keydown.escape)="$any($event.currentTarget).blur()"><dt>{{ statLabels[stat] }}</dt><dd [class.stat-bonus]="statDetails()?.[stat]?.boosted">
+            {{ totals()?.[stat] ?? unit.stats[stat] }}</dd><app-stat-tooltip [id]="'battle-basic-' + stat" [description]="basicDescriptions[stat]" [breakdown]="statDetails()?.[stat]?.breakdown" /></div>
         }</dl>
       </section>
 
