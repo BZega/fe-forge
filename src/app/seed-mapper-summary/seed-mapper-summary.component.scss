@@ -45,6 +45,28 @@
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .summary-expand { margin-top: 0.35rem; padding: 0.25rem 0.65rem; border: 1px solid var(--gold-line); border-radius: 4px; background: transparent; color: var(--text); cursor: pointer; }
 
+/* In-game status screen: name and Bloodmarks on top, Phys/Hit/Prt/Rsl under the card, one tab at a time beside it. */
+.summary-name-row { display: flex; align-items: center; gap: 1rem; min-width: 0; font-family: var(--font-display); font-size: 1.05rem; letter-spacing: 0.04em; }
+.summary-unit-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.summary-bloodmarks { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; }
+.summary-bloodmark { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.summary-bloodmark img { width: 100%; height: 100%; object-fit: contain; }
+.summary-bloodmark:focus app-stat-tooltip { visibility: visible; }
+.summary-identity .summary-bloodmark app-stat-tooltip { top: 100%; bottom: auto; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; letter-spacing: normal; }
+.summary-identity-column:has(.summary-identity-combat) { display: grid; align-content: start; gap: 0.5rem; }
+.summary-identity-combat { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 0.6rem; }
+.summary-identity-combat div, .summary-table-combat div { gap: 0.25rem; font-size: 0.78rem; }
+.summary-identity-combat app-stat-tooltip, .summary-table-combat app-stat-tooltip { top: auto; bottom: 100%; }
+.summary-table-combat { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 0.8rem; }
+.mapper-summary:not(.mapper-summary--sticky) .summary-table-reveal { display: flex; flex-direction: column; gap: 0.4rem; }
+.summary-pager { position: relative; display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: auto; padding-top: 0.3rem; border-top: 1px solid var(--panel-border); }
+.summary-pager .sheet-pager-current { min-width: 8rem; }
+.summary-pager .summary-expand { position: absolute; right: 0; margin: 0; }
+/* Every tab shares one grid cell, so the card keeps the tallest tab's height and the cycler never moves. */
+.summary-tab-stack { display: grid; min-width: 0; }
+.summary-table-panel { grid-area: 1 / 1; min-width: 0; }
+.summary-tab--hidden { visibility: hidden; }
+
 @media (max-width: 900px) {
   .mapper-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mapper-summary--sticky { grid-template-columns: minmax(0, 1fr); }

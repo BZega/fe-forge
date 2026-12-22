@@ -376,6 +376,61 @@
   text-transform: uppercase;
 }
 
+/*
+ * The caption and breakdown rows share a gapless sub-grid; each row collapses to nothing and slides open
+ * (with its own spacing) around the level-up row.
+ */
+.tgrid-stats-block {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 0;
+}
+
+.tgrid-stats {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: 0fr;
+  margin-top: 0;
+  opacity: 0;
+  transition: grid-template-rows 280ms ease, margin-top 280ms ease, opacity 280ms ease;
+
+  &--open {
+    grid-template-rows: 1fr;
+    margin-top: 0.2rem;
+    opacity: 1;
+  }
+}
+
+.tgrid-stats-inner {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  min-height: 0;
+  overflow: hidden;
+}
+
+// Clip while sliding, then let the stat tooltips overflow once the row is fully open.
+.tgrid-stats--open > .tgrid-stats-inner {
+  animation: tgrid-stats-reveal 280ms forwards;
+}
+
+@keyframes tgrid-stats-reveal {
+  from, 99% { overflow: hidden; }
+  to { overflow: visible; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tgrid-stats {
+    transition: none;
+  }
+
+  .tgrid-stats--open > .tgrid-stats-inner {
+    animation-duration: 1ms;
+  }
+}
+
 .tgrid-stat {
   display: grid;
   place-items: center;

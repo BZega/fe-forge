@@ -106,18 +106,22 @@ export interface SeedMapSnapshot {
 export interface CharacterLoadout {
   equipment: string[];
   inventory?: string[];
+  equippedWeaponIndex?: number | null;
   spells?: string[];
   abilities: string[];
   combatArts: string[];
+  combatArtUpgrades?: string[];
 }
 
 export function copyLoadout(loadout: CharacterLoadout): CharacterLoadout {
   return {
     equipment: [...loadout.equipment],
     ...(loadout.inventory ? { inventory: [...loadout.inventory] } : {}),
+    ...(loadout.equippedWeaponIndex === undefined ? {} : { equippedWeaponIndex: loadout.equippedWeaponIndex }),
     ...(loadout.spells?.length ? { spells: [...loadout.spells] } : {}),
     abilities: [...loadout.abilities],
     combatArts: [...loadout.combatArts],
+    ...(loadout.combatArtUpgrades?.length ? { combatArtUpgrades: [...loadout.combatArtUpgrades] } : {}),
   };
 }
 
@@ -346,8 +350,14 @@ function readLoadout(raw: unknown): CharacterLoadout {
     return [...value] as string[];
   };
   const inventory = raw['inventory'] === undefined ? undefined : names(raw['inventory']);
-  if (inventory && (inventory.length > MAX_INVENTORY_ITEMS || new Set(inventory).size !== inventory.length)) {
+  if (inventory && inventory.length > MAX_INVENTORY_ITEMS) {
     return fail('invalid character inventory');
+  }
+  const equippedWeaponIndex = raw['equippedWeaponIndex'];
+  if (equippedWeaponIndex !== undefined && equippedWeaponIndex !== null &&
+    (typeof equippedWeaponIndex !== 'number' || !Number.isInteger(equippedWeaponIndex) ||
+      equippedWeaponIndex < 0 || !inventory || equippedWeaponIndex >= inventory.length)) {
+    return fail('invalid equipped inventory weapon');
   }
   const spells = raw['spells'] === undefined ? undefined : names(raw['spells']);
   if (spells && (new Set(spells).size !== spells.length || spells.some((name) => !isUniversalSpell(name)))) {
@@ -356,9 +366,11 @@ function readLoadout(raw: unknown): CharacterLoadout {
   return {
     equipment: names(raw['equipment']),
     ...(inventory ? { inventory } : {}),
+    ...(typeof equippedWeaponIndex === 'number' || equippedWeaponIndex === null ? { equippedWeaponIndex } : {}),
     ...(spells?.length ? { spells } : {}),
     abilities: names(raw['abilities']),
     combatArts: names(raw['combatArts']),
+    ...(raw['combatArtUpgrades'] === undefined ? {} : { combatArtUpgrades: names(raw['combatArtUpgrades']) }),
   };
 }
 

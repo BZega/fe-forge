@@ -1,12 +1,20 @@
 import { firstValueFrom } from 'rxjs';
 import { GrowthDataService } from '../services/growth-data.service';
 import { personalBonusesAt } from './bonuses';
-import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classHistory, combatArtLimit, learnedMagic, learnedOptions, skillEntryAvailable, statTotals } from './battle-loadout';
+import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classHistory, combatArtLimit, learnedMagic, learnedOptions, skillEntryAvailable, statTotals, upgradeSkillAbilities } from './battle-loadout';
 import { ITEMS } from './equipment';
 import { toGrowth } from './growth.models';
 
 describe('battle loadout rules', () => {
   const api = new GrowthDataService();
+
+  it('advances equipped skill ability families without adding new ones or downgrading retained selections', () => {
+    expect(upgradeSkillAbilities('Alexandra', ['Swords Lv. 1', 'Swords Lv. 2', 'Build'], { sword: 'B+' }))
+      .toEqual(['Swords Lv. 3', 'Build']);
+    expect(upgradeSkillAbilities('Alexandra', ['Swords Lv. 1'], { sword: 'S+' })).toEqual(['Swordfaire']);
+    expect(upgradeSkillAbilities('Aswan', ['Attack Formation'], { authority: 'A' })).toEqual(['Attack Formation+']);
+    expect(upgradeSkillAbilities('Alexandra', ['Swordfaire'], { sword: 'E' })).toEqual(['Swordfaire']);
+  });
 
   it('caps base HP and strength before adding in-game bonuses', () => {
     const total = statTotals(toGrowth({ hp: 120, str: 99 }), toGrowth({ hp: 6, str: 10 }));

@@ -74,6 +74,7 @@
         @if (itemTemplate(); as template) {
           <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: item, picker: this }" />
         } @else {
+          <div class="picker-entry">
           <label class="picker-item" [class.picker-item--disabled]="isDisabled(item)" [class.picker-item--on]="isPicked(item)">
             <input
               type="checkbox"
@@ -94,6 +95,12 @@
               }
             </span>
           </label>
+          @if (item.upgrade) {
+            <button type="button" class="button picker-upgrade" [disabled]="!!item.locked"
+              [attr.aria-label]="'Upgrade ' + item.name + ' to ' + item.upgrade"
+              (click)="upgradeRequested.emit({ item: item, picker: this })">Upgrade to {{ item.upgrade }}</button>
+          }
+          </div>
         }
       }
     } @empty {

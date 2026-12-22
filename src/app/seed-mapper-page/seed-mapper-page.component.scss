@@ -19,6 +19,54 @@
   min-height: 30rem;
 }
 
+/* Collapsed summary tabs (projected into the summary), laid out in two columns like the in-game status screen. */
+.summary-tab {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.summary-tab--hidden {
+  visibility: hidden;
+}
+
+.summary-tab-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.7rem;
+  border-bottom: 1px solid var(--gold-line);
+
+  h4 {
+    margin: 0;
+    color: var(--accent);
+    font-size: 0.82rem;
+  }
+
+  .heading-action,
+  .column-label {
+    margin: 0 0 0 auto;
+  }
+
+  .heading-action + .column-label {
+    margin-left: 0.5rem;
+  }
+}
+
+.summary-tab-head ~ .summary-tab-head {
+  margin-top: 0.5rem;
+}
+
+.summary-tab-list,
+.summary-tab-list.sheet-cards {
+  display: block;
+  column-count: 2;
+  column-gap: 1rem;
+
+  > * {
+    break-inside: avoid-column;
+  }
+}
+
 .sheet-tab-panels {
   display: grid;
 }
@@ -687,6 +735,13 @@
 
   :host(.keyboard-adjusting) .page-header:not(.page-header--expanded) {
     top: calc(-1 * var(--mapper-legacy-header-height, 0px) - 8px);
+  }
+
+  /* The tabbed summary is too tall to pin on phones; it scrolls away and the timeline's sticky rows take over. */
+  :host(.beta-view.summary-scrolls) .page-header:not(.page-header--expanded) {
+    position: relative;
+    top: auto;
+    z-index: auto;
   }
 
   .page-header-title h1 {

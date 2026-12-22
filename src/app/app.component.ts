@@ -7,6 +7,7 @@ import { RESOURCE_LINKS, TOOL_LINKS } from './nav-links';
 import { SuggestionDialogComponent } from './suggestion-dialog/suggestion-dialog.component';
 import { SpoilerNoticeComponent } from './spoiler-notice/spoiler-notice.component';
 import { SpoilerCatalogService } from './services/spoiler-catalog.service';
+import { installTooltipDismissal } from './tooltip-dismissal';
 
 const TEXT_FIELD = 'input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select';
 const KEYBOARD_KEY = 'fe-forge:keyboard-inset';
@@ -113,6 +114,10 @@ export class AppComponent {
         }
         this.setScrollExtra(0);
       }, { injector: this.injector });
+    });
+
+    afterNextRender(() => {
+      destroyRef.onDestroy(installTooltipDismissal(document));
     });
 
     afterNextRender(() => {

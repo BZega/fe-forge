@@ -106,6 +106,9 @@ export class SeedTimelineComponent {
     ];
   });
 
+  /** The full stat breakdown shows while the sheet is expanded, or once the mobile summary's table scrolls away. */
+  readonly statRowsOpen = computed(() => this.mapper().sheetExpanded() || this.mapper().summaryTableHidden());
+
   readonly mountEditor = computed<TimelineLevel | null>(() => {
     const key = this.mountEditorKey();
     const item = key ? this.items().find((candidate) => candidate.key === key) : null;

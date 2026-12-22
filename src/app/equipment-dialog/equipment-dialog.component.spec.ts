@@ -44,6 +44,84 @@ describe('EquipmentDialogComponent', () => {
     expect(picker.isDisabled(item('Item 5'))).toBeTrue();
   });
 
+  it('groups inventory upgrades and manages independently upgradeable duplicate weapons', () => {
+    const fixture = TestBed.createComponent(EquipmentDialogComponent);
+    fixture.componentRef.setInput('items', ITEMS.filter((item) => item.Name.startsWith('Iron Sword')));
+    fixture.componentRef.setInput('manageInventory', true);
+    fixture.componentRef.setInput('selected', ['Iron Sword', 'Iron Sword']);
+    fixture.detectChanges();
+    const picker = fixture.debugElement.query(By.directive(PickerDialogComponent)).componentInstance as PickerDialogComponent;
+    const dialog = fixture.componentInstance;
+    const entries = () => picker.groups().flatMap((group) => group.items);
+    expect(entries().length).toBe(3);
+    expect(entries().filter((entry) => picker.isPicked(entry)).length).toBe(2);
+    const second = entries()[1];
+    dialog.changeVariant(dialog.itemForEntry(second.id)!, 'Iron Sword+1', picker, second.id);
+    fixture.detectChanges();
+    expect(entries().find((entry) => !picker.isPicked(entry))!.name).toBe('Iron Sword');
+    const confirmed = jasmine.createSpy('confirmed');
+    dialog.confirmed.subscribe(confirmed);
+    picker.confirm();
+    expect(confirmed).toHaveBeenCalledWith(['Iron Sword', 'Iron Sword+1']);
+    const upgraded = entries().find((entry) => entry.name === 'Iron Sword+1' && picker.isPicked(entry))!;
+    dialog.changeVariant(dialog.itemForEntry(upgraded.id)!, 'Iron Sword', picker, upgraded.id);
+    fixture.detectChanges();
+    expect(new Set(picker.picked()).size).toBe(2);
+    picker.confirm();
+    expect(confirmed).toHaveBeenCalledWith(['Iron Sword', 'Iron Sword']);
+    picker.toggle(entries().find((entry) => picker.isPicked(entry))!);
+    fixture.detectChanges();
+    expect(entries().length).toBe(2);
+    expect(entries().filter((entry) => !picker.isPicked(entry)).length).toBe(1);
+    picker.toggle(entries().find((entry) => !picker.isPicked(entry))!);
+    fixture.detectChanges();
+    expect(entries().length).toBe(3);
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('.equipment-upgrade').length).toBe(3);
+  });
+
+  it('resets the next copy to base after selecting an upgraded draft weapon', () => {
+    const fixture = TestBed.createComponent(EquipmentDialogComponent);
+    fixture.componentRef.setInput('items', ITEMS.filter((item) => item.Name.startsWith('Iron Sword')));
+    fixture.componentRef.setInput('manageInventory', true);
+    fixture.detectChanges();
+    const picker = fixture.debugElement.query(By.directive(PickerDialogComponent)).componentInstance as PickerDialogComponent;
+    const dialog = fixture.componentInstance;
+    const select = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>('.equipment-upgrade')!;
+    select.value = 'Iron Sword+1';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    const checkbox = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[type=checkbox]')!;
+    checkbox.click();
+    fixture.detectChanges();
+    const entries = picker.groups().flatMap((group) => group.items);
+    expect(entries.map((entry) => [entry.name, picker.isPicked(entry)]))
+      .toEqual([['Iron Sword+1', true], ['Iron Sword', false]]);
+    expect(dialog.selectionLimit(picker.picked())).toBe(6);
+  });
+
+  it('greys out ineligible inventory weapons without disabling their selection or version dropdown', () => {
+    const fixture = TestBed.createComponent(EquipmentDialogComponent);
+    fixture.componentRef.setInput('items', ITEMS.filter((item) => item.Name.startsWith('Iron Sword')));
+    fixture.componentRef.setInput('manageInventory', true);
+    fixture.componentRef.setInput('itemLock', () => 'Requires Sword rank D.');
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const card = host.querySelector<HTMLElement>('app-item-card')!;
+    expect(card.classList.contains('equipment-unavailable')).toBeTrue();
+    expect(card.title).toBe('Requires Sword rank D.');
+    expect(getComputedStyle(card).opacity).toBe('0.5');
+    expect(card.querySelector<HTMLSelectElement>('select')!.disabled).toBeFalse();
+    const checkbox = card.querySelector<HTMLInputElement>('input')!;
+    expect(checkbox.disabled).toBeFalse();
+    checkbox.click();
+    fixture.detectChanges();
+    const picker = fixture.debugElement.query(By.directive(PickerDialogComponent)).componentInstance as PickerDialogComponent;
+    expect(picker.picked()).toEqual(['Iron Sword']);
+    fixture.componentRef.setInput('itemLock', () => null);
+    fixture.detectChanges();
+    expect(card.classList.contains('equipment-unavailable')).toBeFalse();
+  });
+
   it('allows six carried items plus attack magic, but blocks a weapon until a slot is freed', () => {
     const { fixture, picker, item } = open(
       ['Item 2', 'Item 4', 'Item 5', 'Item 6', 'Item 10', 'Item 11'],

@@ -33,6 +33,8 @@
       @if (sheetExpanded()) {
         <ng-container [ngTemplateOutlet]="expandedSheet" />
       } @else {
+        @let stats = sheetStats(focus);
+        @let tab = activeSummaryTab();
         <app-seed-mapper-summary
         [profile]="summaryProfile(focus)"
         [growth]="endGrowth(focus)"
@@ -42,9 +44,22 @@
         [maxLevel]="maxLevel"
         [companionEnabled]="!!currentClass(focus)"
         [tableOnly]="timelineTableOnly()"
+        [tabs]="summaryTabs()"
+        [activeTab]="tab"
+        (tabChange)="selectSummaryTab($event)"
+        [expandable]="!mobileLayout()"
+        [bloodmarks]="summaryBloodmarks()"
+        [identityCombat]="stats ? identityCombat(stats.combat) : null"
+        [tableCombat]="stats ? tableCombat(stats.combat, stats.rating) : null"
         (companionSelected)="openSheetCompanion(focus)"
         [(expanded)]="sheetExpanded"
-        />
+        >
+          @for (option of summaryTabs(); track option.key) {
+            @if (option.key !== 'table') {
+              <ng-container [ngTemplateOutlet]="summaryTabPanel" [ngTemplateOutletContext]="{ $implicit: focus, tab: option.key, hidden: tab !== option.key }" />
+            }
+          }
+        </app-seed-mapper-summary>
       }
     }
   </header>
@@ -244,10 +259,10 @@
               <div class="sheet-heading"><h4>Items</h4>
                 <button type="button" class="small-button heading-action" (click)="equipmentSectionId.set(focus.section.id)">Change</button>
                 <span class="column-label">Durability</span></div>
-              @for (item of sheetItems(focus); track item?.Name ?? $index) {
+              @for (item of sheetItems(focus); track $index) {
                 @if (item) {
                   <ng-container [ngTemplateOutlet]="sheetItemRow"
-                    [ngTemplateOutletContext]="{ $implicit: item, focus: focus, equipped: equipmentNames(focus).includes(item.Name) }" />
+                    [ngTemplateOutletContext]="{ $implicit: item, focus: focus, index: $index, equipped: sheetItemEquipped(focus, item, $index) }" />
                 } @else {
                   <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
                 }
@@ -328,17 +343,6 @@
                   </button>
                 }
               }
-              <div class="sheet-heading"><h4>Mounted Ability</h4></div>
-              @let mount = rowMount(focus, focus.section.rows.length - 1);
-              @if (currentClass && isMountedClass(currentClass.name) && mount.mount) {
-                <button type="button" class="sheet-row item-action" [title]="'Change mount or bond level'" (click)="sheetMountOpen.set(true)">
-                  <span class="icon-slot">@if (profile.companion.icon; as icon) {<img [src]="icon" alt="" />}</span>
-                  <span class="sheet-detail-name">{{ mount.mount.name }}</span>
-                  @if (mount.level !== null) {<b class="sheet-detail-value">Bond {{ mount.level }}</b>}
-                </button>
-              } @else {
-                <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
-              }
             </div>
             @if (recruitment?.blaze) {
               <div class="sheet-tab-panel" [class.sheet-tab-panel--hidden]="page !== 'unique'"
@@ -378,12 +382,129 @@
   }
 </ng-template>
 
-<ng-template #sheetItemRow let-item let-focus="focus" let-equipped="equipped">
+<ng-template #summaryTabPanel let-focus let-tab="tab" let-hidden="hidden">
+  @let recruitment = sheetUnit();
+  <div class="summary-tab" [class.summary-tab--hidden]="hidden" [attr.data-panel]="tab"
+    [attr.inert]="hidden ? '' : null" [attr.aria-hidden]="hidden ? 'true' : null">
+    @switch (tab) {
+      @case ('inventory') {
+        @let weapon = sheetWeapon(focus);
+        <div class="summary-tab-head"><h4>Equipped</h4><span class="column-label">Durability</span></div>
+        @if (weapon) {
+          <ng-container [ngTemplateOutlet]="sheetItemRow" [ngTemplateOutletContext]="{ $implicit: weapon, focus: focus, equipped: true }" />
+        } @else {
+          <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
+        }
+        <div class="summary-tab-head"><h4>Items</h4>
+          <button type="button" class="small-button heading-action" (click)="equipmentSectionId.set(focus.section.id)">Change</button></div>
+        <div class="summary-tab-list summary-tab-list--wide">
+          @for (item of sheetItems(focus); track $index) {
+            @if (item) {
+              <ng-container [ngTemplateOutlet]="sheetItemRow"
+                [ngTemplateOutletContext]="{ $implicit: item, focus: focus, index: $index, equipped: sheetItemEquipped(focus, item, $index) }" />
+            } @else {
+              <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
+            }
+          }
+        </div>
+      }
+      @case ('magic') {
+        <div class="summary-tab-head"><h4>Magic</h4><span class="column-label">Uses</span></div>
+        @if (sheetHasMagic(true) || sheetHasMagic(false)) {
+          <div class="summary-tab-list summary-tab-list--wide">
+            @for (spell of sheetMagic(); track spell.name) {
+              @if (spell.attack) {
+                <ng-container [ngTemplateOutlet]="sheetMagicRow" [ngTemplateOutletContext]="{ $implicit: spell, focus: focus }" />
+              }
+            }
+            @for (spell of sheetMagic(); track spell.name) {
+              @if (!spell.attack) {
+                <ng-container [ngTemplateOutlet]="sheetMagicRow" [ngTemplateOutletContext]="{ $implicit: spell, focus: focus }" />
+              }
+            }
+          </div>
+        } @else {
+          <p class="sheet-empty">No magic available.</p>
+        }
+      }
+      @case ('abilities') {
+        <div class="summary-tab-head"><h4>Abilities</h4>
+          <button type="button" class="small-button heading-action" (click)="sheetPicker.set('abilities')">Change</button></div>
+        <div class="summary-tab-list">
+          <ng-container [ngTemplateOutlet]="sheetDetail"
+            [ngTemplateOutletContext]="{ $implicit: recruitment?.personalAbility ?? null, icon: recruitment?.personalAbility ? abilityIconUrl(recruitment!.personalAbility!.name) : null }" />
+          @for (ability of sheetClassAbilities(focus); track $index) {
+            <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: ability, icon: ability ? abilityIconUrl(ability.name) : null }" />
+          }
+          @for (name of sheetEquippedAbilities(focus); track $index) {
+            @if (name) {
+              <ng-container [ngTemplateOutlet]="sheetDetail"
+                [ngTemplateOutletContext]="{ $implicit: { name: name, description: sheetAbilityDescription(name) }, icon: abilityIconUrl(name) }" />
+            } @else {
+              <button type="button" class="sheet-row item-action" aria-label="Choose abilities" title="Choose abilities"
+                (click)="sheetPicker.set('abilities')">
+                <span class="empty-box"></span>
+              </button>
+            }
+          }
+        </div>
+      }
+      @case ('combatArts') {
+        <div class="summary-tab-head"><h4>Combat Arts</h4>
+          <button type="button" class="small-button heading-action" (click)="sheetPicker.set('arts')">Change</button>
+          <span class="column-label">Cost</span></div>
+        <div class="summary-tab-list sheet-cards">
+          @for (art of sheetCombatArtSlots(focus); track $index) {
+            @if (art) {
+              <app-ability-card [ability]="art" />
+            } @else {
+              <button type="button" class="sheet-row item-action" aria-label="Choose combat arts" (click)="sheetPicker.set('arts')">
+                <span class="empty-box empty-box--round"></span>
+              </button>
+            }
+          }
+        </div>
+      }
+      @case ('skills') {
+        <app-skill-grid [items]="sheetSkillRanks(focus)" [editable]="true" (rankChanged)="onSkillRankChange($event)" />
+      }
+      @case ('blaze') {
+        @if (recruitment?.blaze; as blaze) {
+          @let blazeIcon = blazeIconUrl(blaze.type?.name);
+          <div class="summary-tab-list">
+            @if (blaze.type; as type) {
+              <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: type, icon: blazeIcon }" />
+            }
+            @if (blaze.ability; as ability) {
+              <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: ability, icon: blazeIcon }" />
+            }
+            @if (blaze.manage; as manage) {
+              <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: manage, icon: blazeIcon }" />
+            }
+            @if (blaze.source; as source) {
+              <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: source, icon: blazeIconUrl(source.name) }" />
+            }
+          </div>
+          <div class="summary-tab-head"><h4>Blaze Arts</h4><span class="column-label">HP Cost</span></div>
+          <div class="summary-tab-list sheet-cards">
+            @for (art of sheetArtCards(); track art.id) {
+              <app-ability-card [ability]="art" />
+            } @empty {
+              <p class="sheet-empty">No Blaze Arts listed.</p>
+            }
+          </div>
+        }
+      }
+    }
+  </div>
+</ng-template>
+
+<ng-template #sheetItemRow let-item let-focus="focus" let-equipped="equipped" let-index="index">
   <div class="sheet-row sheet-item sheet-item-row" [class.unusable]="!!itemLock(item)"
     [title]="itemLock(item) ?? (equipped ? 'Unequip ' + item.Name : 'Equip ' + item.Name)">
     @if (equipped) {<span class="equipped-mark sheet-item-mark" aria-label="Equipped">E</span>}
     <app-item-card [item]="item" [selected]="equipped" [toggleOnHeading]="true" [disabled]="!equipped && !!itemLock(item)"
-      disclosureGroup="mapper-sheet-items" (selectionChange)="selectSheetItem(focus, item)" />
+      disclosureGroup="mapper-sheet-items" (selectionChange)="selectSheetItem(focus, item, index)" />
   </div>
 </ng-template>
 
@@ -757,7 +878,7 @@
     [selected]="manageInventory() ? inventoryPickerNames(section) : (seedMap().loadout?.equipment ?? section.equipment ?? [])"
     [items]="manageInventory() ? inventoryItems : allEquipment"
     [manageInventory]="manageInventory()"
-    [itemLock]="manageInventory() ? null : (betaView() ? itemLock : null)"
+    [itemLock]="manageInventory() || betaView() ? itemLock : null"
     (confirmed)="onEquipmentConfirmed($event)"
     (closed)="equipmentSectionId.set(null)"
   />
@@ -766,7 +887,9 @@
 @if (sheetPicker(); as kind) {
   <app-picker-dialog [title]="kind === 'arts' ? 'Combat Arts' : 'Abilities'" [groups]="sheetPickerGroups()"
     [selected]="sheetPickerSelected()" [max]="kind === 'arts' ? combatArtLimit(focusedTimeline() ? currentClass(focusedTimeline()!) : null) : 5"
-    context="Selections apply to the entire mapped character." (confirmed)="confirmSheetPicker($event)" (closed)="sheetPicker.set(null)" />
+    context="Selections apply to the entire mapped character. Skill abilities use their highest unlocked version. Combat-art upgrades are permanent after confirming and do not require a higher skill rank."
+    (upgradeRequested)="upgradeSheetArt($event.item, $event.picker)"
+    (confirmed)="confirmSheetPicker($event)" (closed)="closeSheetPicker()" />
 }
 
 @if (sheetMountOpen() && focusedTimeline(); as focus) {

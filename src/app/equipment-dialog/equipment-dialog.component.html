@@ -1,7 +1,7 @@
 <app-picker-dialog
   title="Equipment"
   [eyebrow]="eyebrow()"
-  [context]="inventoryMode() ? 'Choose items to add to the six-slot inventory.' : manageInventory() ? 'Choose up to six weapons and items. The first weapon and first item of each equipment type are equipped automatically. Black Magic that any unit can use is learned permanently and does not occupy a slot.' : 'Equip one weapon or attack magic and one each of Shield, Mask, Staff, Outfit, Headpiece, and Accessory. Six inventory items are allowed; attack magic does not occupy an inventory slot. Picking another item in the same slot replaces it. Stat bonuses share the +10 non-class bonus limit.'"
+  [context]="inventoryMode() ? 'Choose items to add to the six-slot inventory.' : manageInventory() ? 'Choose up to six weapons and items. Select a weapon to reveal another copy; each copy has its own version dropdown. The first weapon and first item of each equipment type are equipped automatically. Black Magic that any unit can use is learned permanently and does not occupy a slot.' : 'Equip one weapon or attack magic and one each of Shield, Mask, Staff, Outfit, Headpiece, and Accessory. Six inventory items are allowed; attack magic does not occupy an inventory slot. Picking another item in the same slot replaces it. Stat bonuses share the +10 non-class bonus limit.'"
   [groups]="groups()"
   [tabs]="tabs()"
   allTab="ALL"
@@ -9,7 +9,7 @@
   [selected]="selection()"
   [maxForSelection]="selectionLimit"
   [itemTemplate]="card"
-  (confirmed)="confirmed.emit($event)"
+  (confirmed)="confirm($event)"
   (closed)="closed.emit()"
 />
 
@@ -28,17 +28,18 @@
 </ng-template>
 
 <ng-template #card let-entry let-picker="picker">
-  @if (byName().get(entry.id); as item) {
+  @if (itemForEntry(entry.id); as item) {
     <app-item-card
       [item]="item"
-      [attr.title]="entry.locked ?? null"
+      [class.equipment-unavailable]="!!unavailable(item)"
+      [attr.title]="entry.locked ?? unavailable(item)"
       [selectable]="true"
       [selected]="picker.isPicked(entry)"
       [disabled]="picker.isDisabled(entry)"
       [disclosureGroup]="picker.disclosureGroup"
-      [variants]="manageInventory() ? [item] : itemVariants(item, items())"
-      (variantChange)="changeVariant(item, $event, picker)"
-      (selectionChange)="picker.toggle(entry)"
+      [variants]="itemVariants(item, items())"
+      (variantChange)="changeVariant(item, $event, picker, entry.id)"
+      (selectionChange)="toggleItem(entry, picker)"
     />
   }
 </ng-template>

@@ -3,6 +3,7 @@ import unitSkillData from '../data/unit-skill-abilities.json';
 import combatArts from '../data/combat-arts.json';
 import skillAbilities from '../data/skill-abilities.json';
 import classAbilities from '../data/class-abilities.json';
+import { abilityFamily } from './ability-family';
 import { Item, equippedItems, equipmentSlot, isAttackMagic, isUniversalSpell, ITEMS } from './equipment';
 import { capBaseStats, characterKey, ClassAbility, GrowthRates, meetsSkillRank, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillRanks, STAT_KEYS, sumGrowth, UnitClass } from './growth.models';
 
@@ -89,6 +90,16 @@ export function learnedOptions(unitName: string, level: number, classes: readonl
     }
   }
   return [...result.values()].sort((first, second) => first.name.localeCompare(second.name));
+}
+
+export function upgradeSkillAbilities(unitName: string, names: readonly string[], ranks: SkillRanks): string[] {
+  const available = learnedOptions(unitName, Infinity, [], 'abilities', ranks);
+  return [...new Set(names.map((name) => {
+    const family = abilityFamily(name);
+    return available.filter((option) => abilityFamily(option.name).key === family.key)
+      .reduce((current, option) => abilityFamily(option.name).order > abilityFamily(current).order
+        ? option.name : current, name);
+  }))];
 }
 
 export function learnedMagic(unitName: string, level: number, unitClass: UnitClass | null, ranks?: SkillRanks): LearnedMagic[] {

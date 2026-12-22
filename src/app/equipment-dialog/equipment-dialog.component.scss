@@ -4,3 +4,9 @@
   max-width: 100%;
   object-fit: contain;
 }
+
+.equipment-unavailable {
+  display: block;
+  opacity: 0.5;
+  filter: grayscale(1);
+}

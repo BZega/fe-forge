@@ -4,9 +4,12 @@ import { CompactBreakdown } from '../models/stat-display';
 @Component({
   selector: 'app-stat-tooltip',
   template: `
+    @if (heading(); as title) {<span class="sheet-description stat-tooltip-heading">{{ title }}</span>}
     <span class="sheet-description">{{ description() }}</span>
     @let detail = breakdown();
+    @if (showStats()) {
     <span class="sheet-description sheet-description--stats"><span class="stat-tooltip-pair">Base Value <span class="stat-tooltip-value">{{ detail?.base ?? '0' }}</span></span>@for (bonus of detail?.bonuses ?? []; track bonus.label) {{{ ' ' }}<span class="stat-tooltip-pair">{{ bonus.label + ' ' }}<span class="stat-tooltip-value" [class.stat-popover-bonus]="bonus.highlighted">{{ bonus.value }}</span></span>}@if (detail?.minimum) {{{ ' ' }}<span class="stat-tooltip-pair">Minimum <span class="stat-tooltip-value">0</span></span>}</span>
+    }
   `,
   styles: [`
     /* Descriptions wrap at a fixed text width; the stat line stays on one row and sets the tooltip width. */
@@ -52,6 +55,7 @@ import { CompactBreakdown } from '../models/stat-display';
       font-variant-numeric: tabular-nums;
     }
     .stat-tooltip-pair { white-space: nowrap; }
+    .stat-tooltip-heading { margin-bottom: 0.25rem; color: var(--accent); font-size: 0.82rem; font-weight: 700; }
     .stat-tooltip-value { margin-left: 0.3rem; font-size: 0.92rem; font-weight: 600; }
     .stat-popover-bonus { color: var(--accent); }
   `],
@@ -62,4 +66,8 @@ export class StatTooltipComponent {
   readonly id = input.required<string>();
   readonly description = input.required<string>();
   readonly breakdown = input<CompactBreakdown | null>();
+  /** Optional title line, e.g. a Bloodmark name. */
+  readonly heading = input<string | null>(null);
+  /** Non-stat tooltips (such as Bloodmarks) omit the Base Value line. */
+  readonly showStats = input(true);
 }

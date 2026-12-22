@@ -5,6 +5,7 @@ import { CharacterLoadout, copyLoadout, EMPTY_STATS, SeedMapSnapshot, StatValues
 import { GrowthDataService } from './growth-data.service';
 import { equippedItems, equipmentWeapon } from '../models/equipment';
 import { BoosterCounts, boosterError, sumBoosters } from '../models/stat-boosters';
+import { upgradeSkillAbilities } from '../models/battle-loadout';
 
 export interface SeedBoosterUse {
   rowId: number | null;
@@ -577,14 +578,21 @@ export class SeedMapperStateService {
     this.mutate((map) => {
       const inventory = change.inventory ?? map.loadout?.inventory;
       const spells = change.spells ?? map.loadout?.spells;
+      const combatArtUpgrades = change.combatArtUpgrades ?? map.loadout?.combatArtUpgrades;
+      const weaponIndex = change.equippedWeaponIndex !== undefined
+        ? change.equippedWeaponIndex : map.loadout?.equippedWeaponIndex;
       return {
         ...map,
         loadout: {
           equipment: [...(change.equipment ?? map.loadout?.equipment ?? section.equipment ?? [])],
           ...(inventory ? { inventory: [...inventory] } : {}),
+          ...(weaponIndex === undefined ? {} : { equippedWeaponIndex:
+            weaponIndex !== null && inventory?.[weaponIndex] ? weaponIndex : null }),
           ...(spells?.length ? { spells: [...spells] } : {}),
-          abilities: [...(change.abilities ?? map.loadout?.abilities ?? section.abilities)],
+          abilities: upgradeSkillAbilities(this.api.unitById(map.unitId)?.name ?? '',
+            change.abilities ?? map.loadout?.abilities ?? section.abilities, map.skillRanks ?? {}),
           combatArts: [...(change.combatArts ?? map.loadout?.combatArts ?? [])],
+          ...(combatArtUpgrades?.length ? { combatArtUpgrades: [...combatArtUpgrades] } : {}),
         },
       };
     });
@@ -592,7 +600,18 @@ export class SeedMapperStateService {
 
   setSkillRank(skill: SkillKey, rank: SkillRank): void {
     if (!SKILL_KEYS.includes(skill) || !SKILL_RANKS.includes(rank)) throw new Error('Invalid skill rank.');
-    this.mutate((map) => ({ ...map, skillRanks: { ...map.skillRanks, [skill]: rank } }));
+    this.mutate((map) => {
+      const skillRanks = { ...map.skillRanks, [skill]: rank };
+      const unitName = this.api.unitById(map.unitId)?.name ?? '';
+      return {
+        ...map,
+        skillRanks,
+        ...(map.loadout ? { loadout: { ...map.loadout,
+          abilities: upgradeSkillAbilities(unitName, map.loadout.abilities, skillRanks) } } : {}),
+        sections: map.sections.map((section) => ({ ...section,
+          abilities: upgradeSkillAbilities(unitName, section.abilities, skillRanks) })),
+      };
+    });
   }
 
   setMountLevel(sectionId: number, mountLevel: number): void {

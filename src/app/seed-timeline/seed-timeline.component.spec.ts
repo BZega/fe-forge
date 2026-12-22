@@ -12,6 +12,7 @@ import { RecruitmentDataService } from '../services/recruitment-data.service';
 import { SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
 import { SeedTimelineComponent } from './seed-timeline.component';
 import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.component';
+import { PickerDialogComponent } from '../picker-dialog/picker-dialog.component';
 import { SearchableSelectComponent } from '../searchable-select/searchable-select.component';
 import { migrateSave } from '../models/seed-save';
 import { ITEMS } from '../models/equipment';
@@ -641,75 +642,106 @@ describe('SeedTimelineComponent', () => {
     expect(page.levelEntry()).not.toBeNull();
   });
 
-  it('reveals the mobile sticky summary while scrolling and collapses the sheet from it', async () => {
+  it('keeps mobile on the tabbed summary, without Expand/Collapse, and lets it scroll away above the timeline', () => {
     const mobile = window.matchMedia('(min-width: 0px)');
     spyOn(window, 'matchMedia').and.returnValue(mobile);
     const { fixture, page, host } = render();
-    const main = document.createElement('main');
-    document.body.appendChild(main);
-    main.appendChild(host);
+    fixture.detectChanges();
+    expect(page.mobileLayout()).toBeTrue();
     page.sheetExpanded.set(true);
-    fixture.detectChanges();
-    await fixture.whenStable();
-    const identity = host.querySelector<HTMLElement>('#mapper-character-sheet .mapper-identity')!;
-    const sheet = host.querySelector<HTMLElement>('#mapper-character-sheet')!;
-    const sticky = host.querySelector<HTMLElement>('.mobile-sticky-summary')!;
-    const target = sticky.querySelector<HTMLElement>('.summary-identity')!;
-    const summary = sticky.querySelector<HTMLElement>('.mapper-summary')!;
-    let identityTop = 200;
-    spyOn(identity, 'getBoundingClientRect').and.callFake(() => DOMRect.fromRect({ y: identityTop, height: 150 }));
-    spyOn(target, 'getBoundingClientRect').and.returnValue(DOMRect.fromRect({ y: 100, height: 150 }));
-    spyOn(sheet, 'getBoundingClientRect').and.callFake(() => DOMRect.fromRect({ y: identityTop, height: 1000 }));
-    spyOn(summary, 'getBoundingClientRect').and.returnValue(DOMRect.fromRect({ height: 200 }));
-    const scroll = async (top: number) => {
-      identityTop = top;
-      main.dispatchEvent(new Event('scroll'));
-      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-      fixture.detectChanges();
-    };
-    await scroll(200);
-    expect(page.stickyVisible()).toBeFalse();
-    expect(sticky.getAttribute('aria-hidden')).toBe('true');
-    await scroll(100);
-    expect(page.stickyVisible()).toBeTrue();
-    expect(page.stickyProgress()).toBe(0);
-    await scroll(-325);
-    expect(page.stickyProgress()).toBeCloseTo(0.5, 2);
-    expect(page.sheetExpanded()).toBeTrue();
-    expect(sticky.querySelector('.summary-table-wrap')).toBeNull();
-    await scroll(-750);
-    expect(page.stickyProgress()).toBe(1);
-    expect(sticky.querySelector('.summary-collapse')!.textContent!.trim()).toBe('Collapse');
-    expect(host.querySelector('.sheet-collapse')).toBeNull();
-    expect(Array.from(host.querySelectorAll('button')).filter((button) => button.textContent!.trim() === 'Expand')).toEqual([]);
-    expect(parseFloat(host.style.getPropertyValue('--mapper-legacy-header-height'))).toBeGreaterThan(0);
-    sticky.querySelector<HTMLButtonElement>('.companion-button')!.click();
-    fixture.detectChanges();
-    expect(host.querySelector('app-battalion-dialog')).not.toBeNull();
-    page.battalionSectionId.set(null);
-    page.keyboardAdjusting.set(true);
-    fixture.detectChanges();
-    expect(sticky.hasAttribute('inert')).toBeTrue();
-    expect(host.style.getPropertyValue('--mapper-legacy-header-height')).toBe('0px');
-    page.keyboardAdjusting.set(false);
-    fixture.detectChanges();
-    sticky.querySelector<HTMLButtonElement>('.summary-collapse')!.click();
+    mobile.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     expect(page.sheetExpanded()).toBeFalse();
-    expect(host.querySelector('.mobile-sticky-summary')).toBeNull();
-    const expand = host.querySelector<HTMLButtonElement>('.page-header .summary-expand')!;
-    expect(expand.textContent!.trim()).toBe('Expand');
-    expand.click();
+    expect(host.querySelector('#mapper-character-sheet')).toBeNull();
+    expect(Array.from(host.querySelectorAll('button')).filter((button) => ['Expand', 'Collapse'].includes(button.textContent!.trim()))).toEqual([]);
+    expect(host.querySelectorAll('.summary-pager .sheet-pager-dot').length).toBe(page.summaryTabs().length);
+    expect(host.classList.contains('summary-scrolls')).toBeTrue();
+    expect(host.style.getPropertyValue('--mapper-header-height')).toBe('0px');
+    expect(host.style.getPropertyValue('--mapper-legacy-header-height')).toBe('0px');
+
+    const open = () => Array.from(host.querySelectorAll<HTMLElement>('.tgrid-stats--open')).map((row) => row.dataset['row']);
+    expect(open()).toEqual(['level']);
+    expect(host.querySelector('.tgrid-caption')!.textContent!.trim()).toBe('Total Level-Up Stats');
+    page.summaryTableHidden.set(true);
+    fixture.detectChanges();
+    expect(open()).toEqual(['base', 'class', 'bonus', 'level', 'current']);
+    expect(host.querySelector('.tgrid-caption')!.textContent!.trim()).toBe('Stats');
+    expect(Array.from(host.querySelectorAll('.tgrid-stats .tgrid-stat-label')).map((label) => label.textContent!.trim()))
+      .toEqual(['Base', 'Class', 'Bonus', 'Level', 'Current']);
+    expect(Array.from(host.querySelectorAll<HTMLElement>('.tgrid-stats')).some((row) => row.inert)).toBeFalse();
+    page.summaryTableHidden.set(false);
+    fixture.detectChanges();
+    expect(open()).toEqual(['level']);
+    expect(Array.from(host.querySelectorAll<HTMLElement>('.tgrid-stats:not(.tgrid-stats--open)')).every((row) => row.inert)).toBeTrue();
+  });
+
+  it('cycles the collapsed summary through in-game style tabs at a constant height, with Bloodmarks by the name', () => {
+    const { fixture, page, host } = render();
+    document.body.appendChild(host);
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 20));
+    fixture.detectChanges();
+    const summary = host.querySelector<HTMLElement>('.page-header .mapper-summary')!;
+    const labels = (selector: string) => Array.from(summary.querySelectorAll(selector)).map((label) => label.textContent!.trim());
+    expect(summary.querySelector('.summary-unit-name')!.textContent!.trim()).toBe('Cai');
+    const mark = summary.querySelector<HTMLElement>('.summary-name-row .summary-bloodmark')!;
+    expect(mark.querySelector('.stat-tooltip-heading')!.textContent!.trim()).toBe(page.sheetUnit()!.bloodmarks[0].name);
+    expect(mark.querySelector('.sheet-description--stats')).toBeNull();
+    expect(labels('.summary-identity-combat dt')).toEqual(['Atk', 'Hit', 'Prt', 'Rsl']);
+    expect(labels('.summary-table-combat dt')).toEqual(['AS', 'Avo', 'Crit', 'Ddg', 'Rng', 'Rating']);
+    expect(page.summaryTabs().map((tab) => tab.label))
+      .toEqual(['Stats', 'Inventory', 'Magic', 'Abilities', 'Combat Arts', 'Skill Lv', 'Blaze']);
+    const pager = summary.querySelector<HTMLElement>('.summary-pager')!;
+    expect(summary.querySelector('.summary-tab-stack')!.compareDocumentPosition(pager) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    const height = summary.getBoundingClientRect().height;
+    for (const tab of page.summaryTabs()) {
+      pager.querySelector<HTMLButtonElement>(`[aria-label="${tab.label}"]`)!.click();
+      fixture.detectChanges();
+      expect(pager.querySelector('.sheet-pager-label')!.textContent!.trim()).toBe(tab.label);
+      expect(summary.getBoundingClientRect().height).withContext(tab.key).toBeCloseTo(height, 0);
+      const panels = Array.from(summary.querySelectorAll<HTMLElement>('.summary-table-panel, .summary-tab'));
+      const shown = panels.filter((panel) => !panel.classList.contains('summary-tab--hidden'));
+      expect(shown.map((panel) => panel.dataset['panel'] ?? 'table')).withContext(tab.key).toEqual([tab.key]);
+      expect(panels.filter((panel) => panel !== shown[0]).every((panel) => panel.inert)).withContext(tab.key).toBeTrue();
+    }
+
+    summary.querySelector<HTMLButtonElement>('.summary-pager .summary-expand')!.click();
     fixture.detectChanges();
     expect(page.sheetExpanded()).toBeTrue();
-    expect(host.style.getPropertyValue('--mapper-legacy-header-height')).toBe('0px');
-    fixture.destroy();
-    main.remove();
+    expect(host.querySelector('#mapper-character-sheet')).not.toBeNull();
+    host.remove();
+  });
+  it('fills every two-column summary list down the left column before starting the right', () => {
+    const { fixture, host } = render();
+    document.body.appendChild(host);
+    state.setSkillRank('blackMagic', 'S+');
+    state.setSkillRank('whiteMagic', 'S+');
+    fixture.detectChanges();
+    const lists = host.querySelectorAll<HTMLElement>('.summary-tab-list');
+    expect(lists.length).toBeGreaterThanOrEqual(6);
+    for (const list of Array.from(lists)) {
+      const entries = Array.from(list.children).map((child) => child.getBoundingClientRect());
+      if (entries.length < 2) continue;
+      const split = Math.ceil(entries.length / 2);
+      for (let index = 0; index < split; index++) {
+        expect(entries[index].left).withContext(list.parentElement!.dataset['panel']!).toBeCloseTo(entries[0].left, 0);
+        if (index > 0) expect(entries[index].top).toBeGreaterThan(entries[index - 1].top);
+      }
+      expect(entries[split].left).toBeGreaterThan(entries[0].left);
+      expect(entries[split].top).toBeCloseTo(entries[0].top, 0);
+      for (let index = split + 1; index < entries.length; index++) {
+        expect(entries[index].left).toBeCloseTo(entries[split].left, 0);
+        expect(entries[index].top).toBeGreaterThan(entries[index - 1].top);
+      }
+    }
+    host.remove();
   });
 
   it('replaces the stacked identity at scroll speed before pinning the timeline and reverses on return', async () => {
-    const stacked = window.matchMedia('(min-width: 0px)');
-    spyOn(window, 'matchMedia').and.returnValue(stacked);
+    const realMatchMedia = window.matchMedia.bind(window);
+    // Stacked (900px) but wider than the 720px phone layout, where the summary would scroll away instead.
+    spyOn(window, 'matchMedia').and.callFake((query: string) =>
+      realMatchMedia(query.includes('720px') ? '(max-width: 0px)' : '(min-width: 0px)'));
     const { fixture, page, host } = render(false);
     const main = document.createElement('main');
     document.body.appendChild(main);
@@ -1251,16 +1283,16 @@ describe('SeedTimelineComponent', () => {
     state.toggleStat(seed().id, seed().rows[0].id, 'str');
     expect(state.setBoosters(seed().id, [{ rowId: null, counts: { str: 1 } }])).toBeNull();
     fixture.detectChanges();
-    expect(host.querySelector('.tgrid-stat')).toBeNull();
+    expect(host.querySelector('.tgrid-stats--open .tgrid-stat')).toBeNull();
     expect(host.querySelector('.summary-table')).not.toBeNull();
 
     page.sheetExpanded.set(true);
     fixture.detectChanges();
     const cell = (row: string, stat: string) =>
       host.querySelector<HTMLElement>(`[aria-describedby="timeline-${row}-${stat}"] > span`)!.textContent!.trim();
-    expect(Array.from(host.querySelectorAll('.tgrid > .tgrid-stat-label')).map((label) => label.textContent!.trim()))
+    expect(Array.from(host.querySelectorAll('.tgrid-stats--open .tgrid-stat-label')).map((label) => label.textContent!.trim()))
       .toEqual(['Base', 'Class', 'Bonus', 'Level', 'Current']);
-    expect(host.querySelectorAll('.tgrid > .tgrid-stat').length).toBe(5 * STAT_KEYS.length);
+    expect(host.querySelectorAll('.tgrid-stats--open .tgrid-stat').length).toBe(5 * STAT_KEYS.length);
     expect(toggleButton(host, 'Add levels')).toBeDefined();
     expect(toggleButton(host, 'Seed RNG')).toBeDefined();
     expect(toggleButton(host, 'Exam / Reclass')).toBeDefined();
@@ -1277,7 +1309,7 @@ describe('SeedTimelineComponent', () => {
     expect([cell('base', 'str'), cell('level', 'str'), cell('current', 'str')]).toEqual(['98', '+1', '99']);
     page.sheetExpanded.set(false);
     fixture.detectChanges();
-    expect(host.querySelector('.tgrid-stat')).toBeNull();
+    expect(host.querySelector('.tgrid-stats--open .tgrid-stat')).toBeNull();
     expect(host.querySelector('.summary-table')).not.toBeNull();
   });
 
@@ -1453,7 +1485,8 @@ describe('SeedTimelineComponent', () => {
     expect(sheetHost.textContent).toContain('Wooden Sword');
     const headings = Array.from(sheetHost.querySelectorAll('.sheet-heading h4')).map((heading) => heading.textContent!.trim());
     expect(headings).toEqual(jasmine.arrayContaining(['Combat Stats', 'Basic Stats', 'Equipped', 'Items',
-      'Personal Ability', 'Class Abilities', 'Equipped Abilities', 'Mounted Ability']));
+      'Personal Ability', 'Class Abilities', 'Equipped Abilities']));
+    expect(headings).not.toContain('Mounted Ability');
     expect(sheetHost.querySelector('app-skill-grid')).not.toBeNull();
     expect(Array.from(sheetHost.querySelectorAll('.basic-stats dt')).map((label) => label.textContent!.trim()))
       .toEqual(['Str', 'Def', 'Mag', 'Res', 'Spd', 'Lck', 'Dex', 'Cha']);
@@ -2381,8 +2414,108 @@ describe('SeedTimelineComponent', () => {
     for (const loadout of [null, [], { equipment: 'Fire', abilities: [], combatArts: [] }]) {
       expect(() => migrateSave({ version: 2, seed: { ...dto, loadout } })).toThrowError();
     }
-    for (const inventory of [['Wooden Sword', 'Wooden Sword'], Array(7).fill('Wooden Sword'), 'Wooden Sword']) {
+    for (const inventory of [Array(7).fill('Wooden Sword'), 'Wooden Sword']) {
       expect(() => migrateSave({ version: 2, seed: { ...dto, loadout: { ...dto.loadout!, inventory } } })).toThrowError();
     }
+  });
+
+  it('saves duplicate inventory weapons without stacking their equipped bonuses', () => {
+    const { fixture, page, host } = render();
+    state.setSkillRank('sword', 'D');
+    page.equipmentSectionId.set(seed().id);
+    page.onEquipmentConfirmed(['Iron Sword', 'Iron Sword', 'Iron Sword+1']);
+    fixture.detectChanges();
+    expect(page.inventoryNames(seed())).toEqual(['Iron Sword', 'Iron Sword', 'Iron Sword+1']);
+    expect(page.equipmentNames(page.sectionViews()[0])).toEqual(['Iron Sword']);
+    page.summaryTab.set('inventory');
+    fixture.detectChanges();
+    expect(Array.from(host.querySelectorAll('.summary-tab .summary-tab-list .sheet-item-row'))
+      .filter((row) => row.textContent?.includes('Iron Sword')).length).toBe(3);
+    const rows = () => host.querySelectorAll<HTMLElement>('[data-panel="inventory"] .summary-tab-list .sheet-item-row');
+    expect(Array.from(rows()).filter((row) => row.querySelector('.equipped-mark')).length).toBe(1);
+    expect(rows()[0].querySelector('.equipped-mark')).not.toBeNull();
+    expect(rows()[1].querySelector('.equipped-mark')).toBeNull();
+    rows()[1].querySelector<HTMLElement>('.equipment-toggle')!.click();
+    fixture.detectChanges();
+    expect(rows()[0].querySelector('.equipped-mark')).toBeNull();
+    expect(rows()[1].querySelector('.equipped-mark')).not.toBeNull();
+    expect(page.equipmentNames(page.sectionViews()[0])).toEqual(['Iron Sword']);
+    const serializer = TestBed.inject(SeedSerializerService);
+    const loaded = migrateSave(JSON.parse(JSON.stringify({ version: 2, seed: serializer.toDto(state.snapshot()) })));
+    for (const equippedWeaponIndex of [-1, 1.5, '1', 3]) {
+      expect(() => migrateSave({ version: 2, seed: { ...loaded.seed,
+        loadout: { ...loaded.seed.loadout!, equippedWeaponIndex } } })).toThrowError();
+    }
+    state.reset();
+    state.restore(serializer.fromDto(loaded.seed), null);
+    fixture.detectChanges();
+    expect(page.inventoryNames(seed())).toEqual(['Iron Sword', 'Iron Sword', 'Iron Sword+1']);
+    expect(rows()[0].querySelector('.equipped-mark')).toBeNull();
+    expect(rows()[1].querySelector('.equipped-mark')).not.toBeNull();
+    page.sheetExpanded.set(true);
+    fixture.detectChanges();
+    expect(host.querySelectorAll('.inventory-column .sheet-item-row .equipped-mark').length).toBe(2);
+    page.equipmentSectionId.set(seed().id);
+    page.onEquipmentConfirmed(['Iron Sword']);
+    fixture.detectChanges();
+    expect(page.equipmentNames(page.sectionViews()[0])).toEqual(['Iron Sword']);
+    expect(page.sheetEquippedWeaponIndex(page.sectionViews()[0])).toBe(0);
+  });
+
+  it('upgrades equipped ability families when ranks rise and removes lower selectable tiers', () => {
+    const { fixture, page } = render();
+    state.setSkillRank('sword', 'D+');
+    state.setCharacterLoadout(seed().id, { abilities: ['Swords Lv. 1'] });
+    page.onSkillRankChange({ skill: 'sword', rank: 'C+' });
+    fixture.detectChanges();
+    expect(state.seedMap().loadout?.abilities).toEqual(['Swords Lv. 2']);
+    page.sheetPicker.set('abilities');
+    const options = page.sheetPickerGroups().flatMap((group) => group.items);
+    expect(options.some((entry) => entry.name === 'Swords Lv. 1')).toBeFalse();
+    expect(options.find((entry) => entry.name === 'Swords Lv. 2')?.locked).toBeUndefined();
+    page.onSkillRankChange({ skill: 'sword', rank: 'S+' });
+    expect(state.seedMap().loadout?.abilities).toEqual(['Swordfaire']);
+    expect(page.sheetPickerGroups().flatMap((group) => group.items).filter((entry) =>
+      entry.name.startsWith('Swords Lv.'))).toEqual([]);
+  });
+
+  it('confirms permanent combat art upgrades without extra ranks and discards cancelled upgrades', () => {
+    const { fixture, page, host } = render();
+    state.setSkillRank('sword', 'D');
+    state.setCharacterLoadout(seed().id, { combatArts: ['Wrath Strike'] });
+    const open = () => {
+      page.sheetPicker.set('arts');
+      fixture.detectChanges();
+      return fixture.debugElement.query(By.directive(PickerDialogComponent)).componentInstance as PickerDialogComponent;
+    };
+    let picker = open();
+    const upgrade = () => host.querySelector<HTMLButtonElement>('[aria-label="Upgrade Wrath Strike to Wrath Strike+"]')!;
+    expect(upgrade()).not.toBeNull();
+    upgrade().click();
+    fixture.detectChanges();
+    expect(picker.picked()).toEqual(['Wrath Strike+']);
+    expect(page.sheetPickerGroups().flatMap((group) => group.items).some((entry) => entry.name === 'Wrath Strike')).toBeFalse();
+    picker.close();
+    fixture.detectChanges();
+    expect(state.seedMap().loadout?.combatArtUpgrades).toBeUndefined();
+    picker = open();
+    upgrade().click();
+    fixture.detectChanges();
+    picker.confirm();
+    fixture.detectChanges();
+    expect(state.seedMap().loadout?.combatArts).toEqual(['Wrath Strike+']);
+    expect(state.seedMap().loadout?.combatArtUpgrades).toEqual(['Wrath Strike+']);
+    const serializer = TestBed.inject(SeedSerializerService);
+    const loaded = migrateSave(JSON.parse(JSON.stringify({ version: 2, seed: serializer.toDto(state.snapshot()) })));
+    state.restore(serializer.fromDto(loaded.seed), null);
+    picker = open();
+    const art = picker.groups().flatMap((group) => group.items).find((entry) => entry.name === 'Wrath Strike+')!;
+    picker.toggle(art);
+    picker.confirm();
+    fixture.detectChanges();
+    expect(state.seedMap().loadout?.combatArts).toEqual([]);
+    picker = open();
+    expect(picker.groups().flatMap((group) => group.items).some((entry) => entry.name === 'Wrath Strike+')).toBeTrue();
+    expect(upgrade()).toBeNull();
   });
 });

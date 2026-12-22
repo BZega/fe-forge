@@ -111,6 +111,12 @@
   color: var(--accent);
 }
 
+.picker-upgrade {
+  margin: 0 0.5rem 0.5rem;
+  max-width: calc(100% - 1rem);
+  white-space: normal;
+}
+
 .picker-item {
   display: flex;
   align-items: flex-start;

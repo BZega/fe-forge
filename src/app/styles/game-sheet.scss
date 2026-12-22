@@ -115,6 +115,7 @@
 $row-height: 2.25rem;
 
 .sheet-grid .sheet-row,
+.summary-tab .sheet-row,
 .sheet-cards app-ability-card {
   position: relative;
   box-sizing: border-box;
@@ -123,6 +124,7 @@ $row-height: 2.25rem;
 }
 
 .sheet-grid .sheet-row:has(details[open]),
+.summary-tab .sheet-row:has(details[open]),
 .sheet-cards app-ability-card:has(details[open]) {
   z-index: 30;
 }

@@ -179,41 +179,51 @@
         }
       }
 
-      @if (mapperRef.betaView() && mapperRef.sheetExpanded()) {
+      @if (mapperRef.betaView()) {
+        @let open = statRowsOpen();
         @let currentTotals = mapperRef.endStatsOf(focus);
-        <div class="tgrid-caption">Stats</div>
+        @let levelTotals = mapperRef.levelUpTotals(focus);
+        <div class="tgrid-stats-block">
+        <div class="tgrid-caption">{{ open ? 'Stats' : 'Total Level-Up Stats' }}</div>
+        <!-- The level-up totals row stays put; Base/Class/Bonus and Current slide in around it as the Level row. -->
         @for (row of expandedStatRows(); track row.key) {
-          <div class="tgrid-label tgrid-stat-label">{{ row.label }}</div>
-          @for (value of row.values; track $index) {
-            @let current = currentTotals[$index];
-            <div class="tgrid-stat stat-with-popover" [class.tgrid-stat--current]="row.key === 'current'"
-              [class.positive]="row.key !== 'base' && row.key !== 'current' && value !== null && value > 0"
-              [class.negative]="row.key !== 'base' && row.key !== 'current' && value !== null && value < 0"
-              [class.stat-with-popover--right]="$index > 4" tabindex="0"
-              [style.--tooltip-anchor]="($index * 100 / (statKeys.length - 1)) + '%'"
-              [attr.aria-describedby]="'timeline-' + row.key + '-' + statKeys[$index]" (keydown.escape)="$any($event.currentTarget).blur()">
-              <span [class.stat-bonus]="row.key === 'current' && mapperRef.statHasBonus(current)">{{ value === null ? '—' : (row.key !== 'base' && row.key !== 'current' && value > 0 ? '+' : '') + value }}</span>
-              <app-stat-tooltip [id]="'timeline-' + row.key + '-' + statKeys[$index]" [description]="basicDescriptions[statKeys[$index]]"
-                [breakdown]="current.baseValue === null ? null : compactBreakdown(current.baseValue, current.shownClassBonus, current.assignedBonus, current.modifierBonus, '', current.baseValue + current.shownClassBonus + current.assignedBonus + current.modifierBonus < 0)" />
+          @let shown = open || row.key === 'level';
+          <div class="tgrid-stats" [class.tgrid-stats--open]="shown" [attr.data-row]="row.key"
+            [attr.inert]="shown ? null : ''" [attr.aria-hidden]="shown ? null : 'true'">
+            <div class="tgrid-stats-inner">
+              @if (open || row.key !== 'level') {
+                <div class="tgrid-label tgrid-stat-label">{{ row.label }}</div>
+                @for (value of row.values; track $index) {
+                  @let current = currentTotals[$index];
+                  <div class="tgrid-stat stat-with-popover" [class.tgrid-stat--current]="row.key === 'current'"
+                    [class.positive]="row.key !== 'base' && row.key !== 'current' && value !== null && value > 0"
+                    [class.negative]="row.key !== 'base' && row.key !== 'current' && value !== null && value < 0"
+                    [class.stat-with-popover--right]="$index > 4" tabindex="0"
+                    [style.--tooltip-anchor]="($index * 100 / (statKeys.length - 1)) + '%'"
+                    [attr.aria-describedby]="'timeline-' + row.key + '-' + statKeys[$index]" (keydown.escape)="$any($event.currentTarget).blur()">
+                    <span [class.stat-bonus]="row.key === 'current' && mapperRef.statHasBonus(current)">{{ value === null ? '?' : (row.key !== 'base' && row.key !== 'current' && value > 0 ? '+' : '') + value }}</span>
+                    <app-stat-tooltip [id]="'timeline-' + row.key + '-' + statKeys[$index]" [description]="basicDescriptions[statKeys[$index]]"
+                      [breakdown]="current.baseValue === null ? null : compactBreakdown(current.baseValue, current.shownClassBonus, current.assignedBonus, current.modifierBonus, '', current.baseValue + current.shownClassBonus + current.assignedBonus + current.modifierBonus < 0)" />
+                  </div>
+                }
+              } @else {
+                <div class="tgrid-label">Stats</div>
+                @for (total of levelTotals; track total.key) {
+                  @let current = currentTotals[$index];
+                  <div class="tgrid-total stat-with-popover" [class.stat-with-popover--right]="$index > 4" tabindex="0"
+                    [style.--tooltip-anchor]="($index * 100 / (statKeys.length - 1)) + '%'"
+                    [attr.aria-describedby]="'timeline-current-' + total.key" (keydown.escape)="$any($event.currentTarget).blur()">
+                    <span [class.stat-bonus]="total.boosted">{{ total.value }}</span>
+                    <app-stat-tooltip [id]="'timeline-current-' + total.key" [description]="'Current stat. ' + basicDescriptions[total.key]"
+                      [breakdown]="current.baseValue === null ? null : compactBreakdown(current.baseValue, current.shownClassBonus, current.assignedBonus, current.modifierBonus, '', current.baseValue + current.shownClassBonus + current.assignedBonus + current.modifierBonus < 0)" />
+                  </div>
+                }
+              }
+              <div class="tgrid-corner"></div>
             </div>
-          }
-          <div class="tgrid-corner"></div>
-        }
-      } @else if (mapperRef.betaView()) {
-        @let currentTotals = mapperRef.endStatsOf(focus);
-        <div class="tgrid-caption">Total Level-Up Stats</div>
-        <div class="tgrid-label">Stats</div>
-        @for (total of mapperRef.levelUpTotals(focus); track total.key) {
-          @let current = currentTotals[$index];
-          <div class="tgrid-total stat-with-popover" [class.stat-with-popover--right]="$index > 4" tabindex="0"
-            [style.--tooltip-anchor]="($index * 100 / (statKeys.length - 1)) + '%'"
-            [attr.aria-describedby]="'timeline-current-' + total.key" (keydown.escape)="$any($event.currentTarget).blur()">
-            <span [class.stat-bonus]="total.boosted">{{ total.value }}</span>
-            <app-stat-tooltip [id]="'timeline-current-' + total.key" [description]="'Current stat. ' + basicDescriptions[total.key]"
-              [breakdown]="current.baseValue === null ? null : compactBreakdown(current.baseValue, current.shownClassBonus, current.assignedBonus, current.modifierBonus, '', current.baseValue + current.shownClassBonus + current.assignedBonus + current.modifierBonus < 0)" />
           </div>
         }
-        <div class="tgrid-corner"></div>
+        </div>
       } @else {
         <div class="tgrid-caption">Lv {{ mapperRef.endLevelOf(focus) }} stats</div>
         <div class="tgrid-label">Stats</div>

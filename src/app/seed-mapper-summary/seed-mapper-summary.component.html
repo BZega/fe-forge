@@ -7,6 +7,26 @@
     [attr.inert]="tableOnly() ? '' : null" [attr.aria-hidden]="tableOnly() ? 'true' : null">
     <div class="identity-block mapper-identity summary-identity" role="group" [attr.aria-label]="profile.unitName ?? 'Unit'">
       <div class="identity-facts">
+        @if (stickyReveal() === null) {
+          <div class="summary-name-row">
+            <span class="summary-unit-name">{{ profile.unitName ?? 'Unit' }}</span>
+            @if (bloodmarks().length) {
+              <span class="summary-bloodmarks">
+                @for (mark of bloodmarks(); track mark.name; let i = $index) {
+                  <button type="button" class="summary-bloodmark stat-with-popover" [attr.aria-label]="'Bloodmark: ' + mark.name"
+                    [attr.aria-describedby]="'summary-bloodmark-' + i" (keydown.escape)="$any($event.currentTarget).blur()">
+                    @if (mark.icon) {
+                      <img [src]="mark.icon" alt="" (error)="$any($event.target).hidden = true" />
+                    } @else {
+                      <span class="empty-box"></span>
+                    }
+                    <app-stat-tooltip [id]="'summary-bloodmark-' + i" [heading]="mark.name" [description]="mark.description" [showStats]="false" />
+                  </button>
+                }
+              </span>
+            }
+          </div>
+        }
         <div class="identity-class">
           @if (profile.classIcon; as icon) {
             <img class="summary-class-icon" [src]="icon" alt="" (error)="$any($event.target).hidden = true" />
@@ -51,9 +71,23 @@
           (error)="$any($event.target).hidden = true" />
       }
     </div>
+    @if (identityCombat(); as combat) {
+      <dl class="sheet-stats summary-identity-combat">
+        @for (stat of combat; track stat.key; let i = $index) {
+          <div class="stat-with-popover" [class.stat-with-popover--right]="i >= 2" tabindex="0"
+            [attr.aria-describedby]="'summary-combat-' + stat.key" (keydown.escape)="$any($event.currentTarget).blur()">
+            <dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd>
+            <app-stat-tooltip [id]="'summary-combat-' + stat.key" [description]="stat.description" [breakdown]="stat.breakdown" />
+          </div>
+        }
+      </dl>
+    }
   </div>
   @if (stickyReveal() === null) {
   <div class="summary-table-reveal">
+  <div class="summary-tab-stack">
+  <div class="summary-table-panel" [class.summary-tab--hidden]="activeTab() !== 'table'"
+    [attr.inert]="activeTab() !== 'table' ? '' : null" [attr.aria-hidden]="activeTab() !== 'table' ? 'true' : null">
   <div class="summary-table-wrap" [attr.inert]="stickyReveal() !== null && stickyReveal()! < 1 ? '' : null">
     <table class="summary-table">
       <thead><tr><th scope="col" class="summary-corner"><span class="visually-hidden">Stats</span></th>@for (stat of statKeys; track stat) {<th scope="col" class="summary-head">{{ statLabels[stat] }}</th>}</tr></thead>
@@ -84,9 +118,45 @@
         }</tr>
       </tbody>
     </table>
-    <button type="button" class="summary-expand" [attr.aria-expanded]="expanded()" aria-controls="mapper-character-sheet"
-      (click)="toggleExpanded()">{{ expanded() ? 'Collapse' : 'Expand' }}</button>
+    @if (tabs().length <= 1 && expandable()) {
+      <button type="button" class="summary-expand" [attr.aria-expanded]="expanded()" aria-controls="mapper-character-sheet"
+        (click)="toggleExpanded()">{{ expanded() ? 'Collapse' : 'Expand' }}</button>
+    }
   </div>
+  @if (tableCombat(); as combat) {
+    <dl class="sheet-stats summary-table-combat">
+      @for (stat of combat; track stat.key; let i = $index) {
+        <div class="stat-with-popover" [class.stat-with-popover--right]="i % 3 === 2" tabindex="0"
+          [attr.aria-describedby]="'summary-combat-' + stat.key" (keydown.escape)="$any($event.currentTarget).blur()">
+          <dt>{{ stat.label }}</dt><dd [class.stat-bonus]="stat.boosted">{{ stat.value }}</dd>
+          <app-stat-tooltip [id]="'summary-combat-' + stat.key" [description]="stat.description" [breakdown]="stat.breakdown" />
+        </div>
+      }
+    </dl>
+  }
+  </div>
+  <ng-content />
+  </div>
+  @if (tabs().length > 1) {
+    <div class="summary-pager">
+      <button type="button" class="sheet-pager-step" aria-label="Previous tab" (click)="stepTab(-1)">&laquo;</button>
+      <div class="sheet-pager-current">
+        <span class="sheet-pager-label">{{ activeTabLabel() }}</span>
+        <span class="sheet-pager-dots" role="tablist" aria-label="Summary tabs">
+          @for (tab of tabs(); track tab.key) {
+            <button type="button" role="tab" class="sheet-pager-dot" [class.sheet-pager-dot--active]="activeTab() === tab.key"
+              [attr.aria-selected]="activeTab() === tab.key" [attr.aria-label]="tab.label" [title]="tab.label"
+              (click)="tabChange.emit(tab.key)"></button>
+          }
+        </span>
+      </div>
+      <button type="button" class="sheet-pager-step" aria-label="Next tab" (click)="stepTab(1)">&raquo;</button>
+      @if (expandable()) {
+        <button type="button" class="summary-expand" [attr.aria-expanded]="expanded()" aria-controls="mapper-character-sheet"
+          (click)="toggleExpanded()">{{ expanded() ? 'Collapse' : 'Expand' }}</button>
+      }
+    </div>
+  }
   </div>
   } @else {
     <button type="button" class="summary-expand summary-collapse" aria-expanded="true" aria-controls="mapper-character-sheet"

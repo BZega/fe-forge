@@ -226,24 +226,33 @@ Attack Speed and Avoid have a minimum of 0; Avoid uses the floored Attack Speed.
 Switching Manual, Recruited, or Saves starts a new map and asks for confirmation
 before discarding unsaved changes. Changing a recruited character, route, or chapter
 also confirms before replacing a map edited after its recruitment data was applied.
-In BETA, Growth Mapper keeps the selected timeline's summary sticky while scrolling. The
+In BETA on desktop, Growth Mapper keeps the selected timeline's summary sticky while scrolling. The
 Timeline controls also stick below it, including the timeline selector, **Add levels**,
 **Seed RNG**, **Exam / Reclass**, Projected Stats, and the Stat Increase menu.
 At mobile widths (720px and below), the Timeline utilities are grouped under
 **Actions** beside the timeline selector. **Stat Increase** expands within that
 dropdown. Choosing an action, tapping outside, or pressing Escape closes it;
 disabled actions retain their usual restrictions. Desktop buttons are unchanged.
-On mobile, the expanded sheet's unit card sticks to the top once scrolled past, and
-its **Collapse** button closes the sheet; it replaces the sheet footer's Collapse while shown.
-The summary reads like the in-game stat sheet: the unit card shows the current
-class, portrait, HP, level, Mov (4 + class Mov bonus), Bld (Str ÷ 5, minimum 1),
-and either the mount and bond level (mounted classes) or the battalion. Next to it
-are next-level growth rates, current stats, equipment, and equipped stat-boosting
-abilities. The summary also lists modeled personal and Blaze stat bonuses; listed
+The collapsed summary is modeled on the in-game status screen. The unit card shows
+the unit name with its Bloodmark icons (tap or hover for details), the current class,
+portrait, HP, level, Mov (4 + class Mov bonus), Bld (Str ÷ 5, minimum 1), the mount and
+bond level (mounted classes) or the battalion, and Phys/Mys/Atk, Hit, Prt and Rsl.
+Beside it, a tab cycler at the bottom switches one panel at a time: Stats (growth,
+base, class, bonus and current stats with AS, Avo, Crit, Ddg, Rng and Rating),
+Inventory, Magic, Abilities (personal, class and equipped), Combat Arts,
+Skill Lv, and Blaze for Blaze units. Two-column lists fill down the left column
+first, then down the right. Every tab keeps the same height so the cycler
+never moves. On desktop, **Expand** next to the cycler opens the full character sheet
+and **Collapse** returns to the summary. Mobile offers only the tabbed summary, without
+Expand or Collapse; it scrolls away as you move down so the timeline's own sticky
+header, stat columns and growth row take over the top of the screen. Once its tabs
+have scrolled off, the timeline's Total Level-Up Stats row slides open into Base,
+Class, Bonus, Level and Current so no stats are lost, and folds back on the way up.
+On touch screens, a tapped tooltip closes when you scroll, tap elsewhere, or tap the
+same value again. The summary also lists modeled personal and Blaze stat bonuses; listed
 individual bonuses are before the shared +10 cap, which is reflected in the current
 stats. The unit and starting-class selectors are in Seed setup. On mobile, the
-summary uses four panels (Unit, Stats / Growth, Equipment, Abilities), shows current
-stats by default with a Growth toggle, and folds away while a dropdown that opens
+summary folds away while a dropdown that opens
 the on-screen keyboard is open, including focus changes onto its options. It
 returns after selection or explicit dismissal, not when the search input blurs.
 Growth rows remain in the timeline to show changes along the route. With the
@@ -256,6 +265,20 @@ Tap the stats that rose, then confirm the batch; Cancel, closing, or Escape disc
 the draft. Shared-roll observations update together only after confirmation.
 The original **+ Lv** button remains below the timeline for immediate single-level
 additions without opening the modal.
+Inventory groups weapon versions in a dropdown. Selecting a weapon reveals another
+base-version copy so the six inventory slots can contain duplicates, with a separate
+version for each copy. Weapons the unit cannot currently equip are greyed out but
+can still be carried. Only one carried weapon copy is marked equipped; selecting
+another copy moves that marker, and the selected slot is saved with the map.
+Removing a copy removes its extra selector row. Mounts are managed
+through the unit card's mount control, not an ability slot.
+Equipped skill abilities automatically advance to their highest unlocked version
+(including Lv. tiers, Faire/Mastery and `+` upgrades); lower unlocked versions are
+not separate choices. Combat arts instead have an **Upgrade** button once their
+base art is learned, with no additional rank requirement. Confirming permanently
+replaces that art with its upgraded version, even if it is later unequipped.
+Cancel discards draft upgrades. These upgrades and duplicate weapons are saved
+with the map.
 The modal carries forward the timeline's current class and mount, including
 level-gated growth changes. Use Exam / Reclass between batches to change class.
 

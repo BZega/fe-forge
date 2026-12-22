@@ -11,8 +11,14 @@
     outline-offset: 1px;
   }
 
-  &:hover app-stat-tooltip,
   &:focus-visible app-stat-tooltip {
+    visibility: visible;
+  }
+}
+
+/* Touch screens keep :hover after a tap, so only real hover pointers open tooltips on hover. */
+@media (hover: hover) {
+  .stat-with-popover:hover app-stat-tooltip {
     visibility: visible;
   }
 }
