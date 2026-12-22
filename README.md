@@ -241,7 +241,8 @@ Beside it, a tab cycler at the bottom switches one panel at a time: Stats (growt
 base, class, bonus and current stats with AS, Avo, Crit, Ddg, Rng and Rating),
 Inventory, Magic, Abilities (personal, class and equipped), Combat Arts,
 Skill Lv, and Blaze for Blaze units. Two-column lists fill down the left column
-first, then down the right. Every tab keeps the same height so the cycler
+first, then down the right. Combat-art slots fill three down the left column before
+starting the right, including empty slots. Every tab keeps the same height so the cycler
 never moves. On desktop, **Expand** next to the cycler opens the full character sheet
 and **Collapse** returns to the summary. Mobile offers only the tabbed summary, without
 Expand or Collapse; it scrolls away as you move down so the timeline's own sticky

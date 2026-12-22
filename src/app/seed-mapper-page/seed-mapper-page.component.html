@@ -453,7 +453,8 @@
         <div class="summary-tab-head"><h4>Combat Arts</h4>
           <button type="button" class="small-button heading-action" (click)="sheetPicker.set('arts')">Change</button>
           <span class="column-label">Cost</span></div>
-        <div class="summary-tab-list sheet-cards">
+        <div class="summary-tab-list sheet-cards combat-arts-list"
+          [style.grid-template-rows]="'repeat(' + combatArtColumnRows(focus) + ', auto)'">
           @for (art of sheetCombatArtSlots(focus); track $index) {
             @if (art) {
               <app-ability-card [ability]="art" />

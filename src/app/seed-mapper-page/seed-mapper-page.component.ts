@@ -1530,6 +1530,10 @@ export class SeedMapperPageComponent {
     return padded(arts, Math.max(combatArtLimit(this.currentClass(view)), arts.length));
   }
 
+  combatArtColumnRows(view: SectionView): number {
+    return Math.max(3, Math.ceil(this.sheetCombatArtSlots(view).length / 2));
+  }
+
   sheetHasMagic(attack: boolean): boolean {
     return this.sheetMagic().some((spell) => spell.attack === attack);
   }

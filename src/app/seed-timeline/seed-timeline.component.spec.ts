@@ -716,9 +716,13 @@ describe('SeedTimelineComponent', () => {
     document.body.appendChild(host);
     state.setSkillRank('blackMagic', 'S+');
     state.setSkillRank('whiteMagic', 'S+');
+    state.setCharacterLoadout(seed().id, { combatArts: ['Wrath Strike', 'Haze Slice'] });
     fixture.detectChanges();
-    const lists = host.querySelectorAll<HTMLElement>('.summary-tab-list');
-    expect(lists.length).toBeGreaterThanOrEqual(6);
+    const lists = host.querySelectorAll<HTMLElement>('.summary-tab-list:not(.combat-arts-list)');
+    expect(lists.length).toBeGreaterThanOrEqual(5);
+    const combatArts = host.querySelector<HTMLElement>('[data-panel="combatArts"] .sheet-cards')!;
+    expect(combatArts.querySelectorAll('app-ability-card').length).toBe(2);
+    expect(combatArts.querySelectorAll('button[aria-label="Choose combat arts"]').length).toBe(1);
     for (const list of Array.from(lists)) {
       const entries = Array.from(list.children).map((child) => child.getBoundingClientRect());
       if (entries.length < 2) continue;
@@ -732,6 +736,32 @@ describe('SeedTimelineComponent', () => {
       for (let index = split + 1; index < entries.length; index++) {
         expect(entries[index].left).toBeCloseTo(entries[split].left, 0);
         expect(entries[index].top).toBeGreaterThan(entries[index - 1].top);
+      }
+    }
+    host.remove();
+  });
+
+  it('fills three combat-art slots down the left before using the right, including empty slots', () => {
+    const { fixture, host } = render();
+    document.body.appendChild(host);
+    const names = ['Curved Shot', 'Encloser', 'Wrath Strike', 'Haze Slice', 'Rend Armor', 'Gale Blow', 'Chop', 'Blaze Blow'];
+    for (const { count, leftCount } of [{ count: 2, leftCount: 3 }, { count: 4, leftCount: 3 },
+      { count: 6, leftCount: 3 }, { count: 8, leftCount: 4 }]) {
+      state.setCharacterLoadout(seed().id, { combatArts: names.slice(0, count) });
+      fixture.detectChanges();
+      const list = host.querySelector<HTMLElement>('[data-panel="combatArts"] .combat-arts-list')!;
+      const slots = Array.from(list.children).map((child) => child.getBoundingClientRect());
+      expect(slots.length).toBe(Math.max(3, count));
+      for (let index = 0; index < leftCount; index++) {
+        expect(slots[index].left).withContext(`${count} arts, slot ${index + 1}`).toBeCloseTo(slots[0].left, 0);
+        if (index > 0) expect(slots[index].top).toBeGreaterThan(slots[index - 1].top);
+      }
+      if (count === 2) {
+        expect(list.children[2].matches('button[aria-label="Choose combat arts"]')).toBeTrue();
+      }
+      if (slots.length > leftCount) {
+        expect(slots[leftCount].left).toBeGreaterThan(slots[0].left);
+        expect(slots[leftCount].top).toBeCloseTo(slots[0].top, 0);
       }
     }
     host.remove();
