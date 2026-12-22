@@ -157,7 +157,7 @@
                 }
                 <div class="summary-tab-head"><h4>Items</h4>
                   <button type="button" class="small-button heading-action" (click)="m.equipmentSectionId.set(focus.section.id)">Change</button></div>
-                <div class="summary-tab-list">
+                <div class="summary-tab-list" [style.--rows]="rows(m.sheetItems(focus).length)">
                   @for (item of m.sheetItems(focus); track $index) {
                     @if (item) {
                       <ng-container [ngTemplateOutlet]="sheetItemRow"
@@ -171,7 +171,7 @@
               @case ('magic') {
                 <div class="summary-tab-head"><h4>Magic</h4><span class="column-label">Uses</span></div>
                 @if (m.sheetHasMagic(true) || m.sheetHasMagic(false)) {
-                  <div class="summary-tab-list">
+                  <div class="summary-tab-list" [style.--rows]="rows(m.sheetMagic().length)">
                     @for (spell of m.sheetMagic(); track spell.name) {
                       @if (spell.attack) {
                         <ng-container [ngTemplateOutlet]="sheetMagicRow" [ngTemplateOutletContext]="{ $implicit: spell }" />
@@ -190,7 +190,8 @@
               @case ('abilities') {
                 <div class="summary-tab-head"><h4>Abilities</h4>
                   <button type="button" class="small-button heading-action" (click)="m.sheetPicker.set('abilities')">Change</button></div>
-                <div class="summary-tab-list">
+                <div class="summary-tab-list"
+                  [style.--rows]="rows(1 + m.sheetClassAbilities(focus).length + m.sheetEquippedAbilities(focus).length)">
                   <ng-container [ngTemplateOutlet]="sheetDetail"
                     [ngTemplateOutletContext]="{ $implicit: recruitment?.personalAbility ?? null, icon: recruitment?.personalAbility ? m.abilityIconUrl(recruitment!.personalAbility!.name) : null }" />
                   @for (ability of m.sheetClassAbilities(focus); track $index) {
@@ -212,8 +213,7 @@
               @case ('combatArts') {
                 <div class="summary-tab-head"><h4>Combat Arts</h4>
                   <button type="button" class="small-button heading-action" (click)="m.sheetPicker.set('arts')">Change</button></div>
-                <div class="summary-tab-list sheet-cards combat-arts-list"
-                  [style.grid-template-rows]="'repeat(' + m.combatArtColumnRows(focus) + ', auto)'">
+                <div class="summary-tab-list sheet-cards combat-arts-list" [style.--rows]="m.combatArtColumnRows(focus)">
                   @for (art of m.sheetCombatArtSlots(focus); track $index) {
                     @if (art) {
                       <app-ability-card [ability]="art" />
@@ -233,7 +233,7 @@
                 @if (recruitment?.blaze; as blaze) {
                   @let blazeIcon = m.blazeIconUrl(blaze.type?.name);
                   <div class="summary-tab-head"><h4>Blaze</h4></div>
-                  <div class="summary-tab-list">
+                  <div class="summary-tab-list" [style.--rows]="rows([blaze.type, blaze.ability, blaze.manage, blaze.source].filter(isPresent).length)">
                     @if (blaze.type; as type) {
                       <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: type, icon: blazeIcon }" />
                     }
@@ -248,7 +248,7 @@
                     }
                   </div>
                   <div class="summary-tab-head"><h4>Blaze Arts</h4><span class="column-label">HP Cost</span></div>
-                  <div class="summary-tab-list sheet-cards">
+                  <div class="summary-tab-list sheet-cards" [style.--rows]="rows(m.sheetArtCards().length)">
                     @for (art of m.sheetArtCards(); track art.id) {
                       <app-ability-card [ability]="art" />
                     } @empty {

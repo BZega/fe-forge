@@ -225,6 +225,16 @@ $row-height: 2.25rem;
 .sheet-item {
   padding: 0;
 
+  // Only the row is dimmed for unusable items; their details popover stays fully readable.
+  &.unusable {
+    opacity: 1;
+
+    > .equipped-mark,
+    ::ng-deep .picker-item-name {
+      opacity: 0.42;
+    }
+  }
+
   app-item-card {
     flex: 1;
     min-width: 0;
@@ -234,6 +244,7 @@ $row-height: 2.25rem;
     .picker-item {
       padding: 0 0 0 0.1rem;
       border-radius: 0;
+      opacity: 1;
 
       &:hover {
         background: transparent;

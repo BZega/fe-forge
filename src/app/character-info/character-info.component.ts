@@ -47,6 +47,13 @@ export class CharacterInfoComponent {
   readonly basicDescriptions = SHEET_BASIC_DESCRIPTIONS;
   readonly growthDescriptions = SHEET_GROWTH_DESCRIPTIONS;
 
+  readonly isPresent = (entry: unknown): boolean => !!entry;
+
+  /** Rows a two-column, column-first list needs so its left column fills first. */
+  rows(count: number): number {
+    return Math.max(1, Math.ceil(count / 2));
+  }
+
   stepTab(direction: 1 | -1): void {
     const mapper = this.mapper();
     const tabs = mapper.summaryTabs();

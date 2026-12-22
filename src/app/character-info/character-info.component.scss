@@ -1,4 +1,6 @@
 :host { display: block; flex: 1 0 100%; min-width: 0; }
+/* Open detail popovers float above the timeline too; scrolling closes them before the timeline slides over. */
+:host:has(details[open]) { position: relative; z-index: 31; }
 
 .mapper-summary {
   position: relative;
@@ -10,7 +12,8 @@
   border-radius: 8px;
   background: var(--panel);
   font-variant-numeric: tabular-nums;
-  clip-path: inset(var(--mapper-identity-offset, 0px) 0 0 0 round 8px);
+  /* Only the top is clipped (as the stacked card slides away), so detail popovers can overflow the other edges. */
+  clip-path: inset(var(--mapper-identity-offset, 0px) -100vw -100vh -100vw);
 }
 .mapper-summary::before {
   content: '';
@@ -196,20 +199,16 @@
   }
 }
 .summary-tab-head ~ .summary-tab-head { margin-top: 0.5rem; }
-/* Two-column lists fill down the left column first, like the in-game screens. */
+/*
+ * Two-column lists fill down the left column first, like the in-game screens. A grid rather than CSS columns
+ * keeps each row whole, so its details popover floats over the list instead of wrapping into the next column.
+ */
 .summary-tab-list, .summary-tab-list.sheet-cards {
-  display: block;
-  column-count: 2;
-  column-gap: 1rem;
-
-  > * { break-inside: avoid-column; }
-}
-.summary-tab-list.combat-arts-list {
   display: grid;
   grid-auto-flow: column;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 1), auto);
   column-gap: 1rem;
-  column-count: auto;
 }
 .empty-box--round { border-radius: 50%; }
 .summary-pager { position: relative; display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: auto; padding-top: 0.2rem; }

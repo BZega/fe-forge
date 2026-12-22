@@ -1,8 +1,11 @@
 const TRIGGER = '.stat-with-popover';
+/** Character-sheet rows open their details as floating popovers rather than expanding in place. */
+const SHEET_POPOVER = 'details.sheet-row[open], .sheet-row details[open], .sheet-cards details[open]';
 
 /**
  * On touch screens a tapped tooltip trigger keeps focus (and so its tooltip) until something else takes it.
  * Close it whenever the user scrolls or taps anywhere else, and let a second tap on the same trigger close it.
+ * Character-sheet detail popovers (item, ability and art details) behave the same way for every pointer.
  */
 export function installTooltipDismissal(doc: Document): () => void {
   const touchScreen = matchMedia('(hover: none)');
@@ -17,7 +20,14 @@ export function installTooltipDismissal(doc: Document): () => void {
   const isTouch = (event?: PointerEvent): boolean =>
     touchScreen.matches || (event ? event.pointerType !== 'mouse' : lastPointerWasTouch);
 
+  const closePopovers = (keep?: EventTarget | null): void => {
+    for (const popover of doc.querySelectorAll<HTMLDetailsElement>(SHEET_POPOVER)) {
+      if (!(keep instanceof Node && popover.contains(keep))) popover.open = false;
+    }
+  };
+
   const onPointerDown = (event: PointerEvent): void => {
+    closePopovers(event.target);
     lastPointerWasTouch = event.pointerType !== 'mouse';
     if (!isTouch(event)) return;
     const open = openTrigger();
@@ -31,6 +41,7 @@ export function installTooltipDismissal(doc: Document): () => void {
     retappedTrigger = null;
   };
   const onScroll = (): void => {
+    closePopovers();
     if (isTouch()) dismiss();
   };
 

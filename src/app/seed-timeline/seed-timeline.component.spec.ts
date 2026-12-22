@@ -741,6 +741,50 @@ describe('SeedTimelineComponent', () => {
     host.remove();
   });
 
+  it('floats summary item details over the list without moving rows or dimming them', () => {
+    const { fixture, page, host } = render();
+    document.body.appendChild(host);
+    try {
+      page.equipmentSectionId.set(seed().id);
+      page.onEquipmentConfirmed(['Iron Sword', 'Bronze Sword', 'Wooden Bow', 'Iron Bow']);
+      page.summaryTab.set('inventory');
+      fixture.detectChanges();
+      const list = host.querySelector<HTMLElement>('[data-panel="inventory"] .summary-tab-list')!;
+      const positions = () => {
+        const origin = list.getBoundingClientRect();
+        return Array.from(list.children).map((row) => {
+          const rect = row.getBoundingClientRect();
+          return [Math.round(rect.left - origin.left), Math.round(rect.top - origin.top)];
+        });
+      };
+      const closed = positions();
+      const items = list.querySelectorAll<HTMLDetailsElement>('details');
+      for (const index of [0, 2]) {
+        items[index].open = true;
+        fixture.detectChanges();
+        expect(positions()).withContext(`item ${index}`).toEqual(closed);
+        const popover = items[index].querySelector<HTMLElement>('.equipment-details')!;
+        popover.scrollIntoView({ block: 'end' });
+        const box = popover.getBoundingClientRect();
+        const card = host.querySelector('.mapper-summary')!.getBoundingClientRect();
+        expect(box.bottom).withContext(`item ${index} overflows the card`).toBeGreaterThan(card.bottom);
+        // The bottom of the popover is on top of the rows and card edge below it rather than clipped.
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.bottom - 4);
+        expect(popover.contains(hit)).withContext(`item ${index}`).toBeTrue();
+        let opacity = 1;
+        for (let element: HTMLElement | null = popover; element && element !== host; element = element.parentElement) {
+          opacity *= Number(getComputedStyle(element).opacity);
+        }
+        expect(opacity).withContext(`item ${index}`).toBe(1);
+        items[index].open = false;
+      }
+      const unusable = list.querySelector<HTMLElement>('.sheet-item-row.unusable .picker-item-name')!;
+      expect(Number(getComputedStyle(unusable).opacity)).toBeLessThan(1);
+    } finally {
+      host.remove();
+    }
+  });
+
   it('fills three combat-art slots down the left before using the right, including empty slots', () => {
     const { fixture, host } = render();
     document.body.appendChild(host);

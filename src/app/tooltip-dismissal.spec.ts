@@ -49,6 +49,30 @@ describe('installTooltipDismissal', () => {
     expect(document.activeElement).not.toBe(trigger);
   });
 
+  it('closes open character-sheet detail popovers on scroll or a tap elsewhere, for mouse and touch alike', () => {
+    setUp(false);
+    const row = document.createElement('div');
+    row.className = 'sheet-row';
+    row.innerHTML = '<details open><summary>Iron Sword</summary><p class="popover">Details</p></details>';
+    const unrelated = document.createElement('details');
+    unrelated.open = true;
+    document.body.append(row, unrelated);
+    try {
+      const details = row.querySelector('details')!;
+      tap(row.querySelector<HTMLElement>('.popover')!, 'mouse');
+      expect(details.open).withContext('tapping inside keeps it open').toBeTrue();
+      tap(elsewhere, 'mouse');
+      expect(details.open).toBeFalse();
+      details.open = true;
+      document.dispatchEvent(new Event('scroll'));
+      expect(details.open).toBeFalse();
+      expect(unrelated.open).withContext('details outside character sheets are untouched').toBeTrue();
+    } finally {
+      row.remove();
+      unrelated.remove();
+    }
+  });
+
   it('leaves mouse and keyboard tooltips alone on hover-capable screens', () => {
     setUp(false);
     document.dispatchEvent(new Event('scroll'));
