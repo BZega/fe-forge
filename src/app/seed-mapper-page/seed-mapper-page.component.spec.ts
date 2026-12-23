@@ -38,6 +38,100 @@ describe('SeedMapperPageComponent starting stats', () => {
     names.forEach((name) => state.addAvailableClass(classes.find((unitClass) => unitClass.name === name)!.id));
 
   describe('save confirmations', () => {
+    it('replaces Save to Browser with a confirmed overwrite for the active save', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      const host: HTMLElement = fixture.nativeElement;
+      state.reset();
+      mapper.onUnitChange(unitId('Cai'));
+      fixture.detectChanges();
+      const action = (name: string) => Array.from(host.querySelectorAll<HTMLButtonElement>('.timeline-actions button'))
+        .find((button) => button.textContent!.trim() === name);
+
+      action('Save to Browser')!.click();
+      fixture.detectChanges();
+      const saved = mapper.selectedSave()!;
+      expect(action('Save to Browser')).toBeUndefined();
+      expect(action('Overwrite')).toBeDefined();
+      state.toggleStat(state.seedMap().sections[0].id, state.seedMap().sections[0].rows[0].id, 'str');
+      action('Overwrite')!.click();
+      expect(mapper.pending()?.kind).toBe('overwrite');
+      mapper.cancelPending();
+      expect(mapper.selectedSave()!.seed.sections[0].rows[0].str).toBe(0);
+
+      action('Overwrite')!.click();
+      mapper.confirmPending();
+      fixture.detectChanges();
+      expect(mapper.saves().length).toBe(1);
+      expect(mapper.selectedSave()!.id).toBe(saved.id);
+      expect(mapper.selectedSave()!.seed.sections[0].rows[0].str).toBe(1);
+      expect(mapper.changeCount()).toBe(0);
+
+      mapper.requestReset();
+      fixture.detectChanges();
+      expect(action('Save to Browser')).toBeDefined();
+      expect(action('Overwrite')).toBeUndefined();
+    });
+
+    it('confirms a manual character change and clears the old map only on acceptance', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      const host: HTMLElement = fixture.nativeElement;
+      state.reset();
+      mapper.onUnitChange(unitId('Cai'));
+      mapper.saveToList();
+      const saved = mapper.selectedSave()!;
+      const section = state.seedMap().sections[0];
+      state.toggleStat(section.id, section.rows[0].id, 'str');
+      state.addLevel(section.id);
+      state.setCharacterLoadout(section.id, { combatArts: ['Test art'] });
+      mapper.updateDeterministicSettings({ part3Level: 20 });
+      fixture.detectChanges();
+      const before = state.snapshot();
+      const picker = fixture.debugElement.queryAll(By.directive(SearchableSelectComponent))
+        .find((entry) => entry.componentInstance.label() === 'Unit')!.componentInstance as SearchableSelectComponent;
+      picker.openPanel();
+      picker.pick(unitId('Klapka'));
+      fixture.detectChanges();
+      expect(mapper.pending()?.kind).toBe('unit');
+      expect(host.querySelector('app-confirm-dialog')!.textContent).toContain('unsaved change');
+      expect(state.snapshot()).toEqual(before);
+      mapper.cancelPending();
+      fixture.detectChanges();
+      expect(state.snapshot()).toEqual(before);
+      expect(host.querySelector<HTMLInputElement>('[aria-label="Unit"]')!.value).toBe('Cai');
+
+      picker.openPanel();
+      picker.pick(unitId('Klapka'));
+      mapper.confirmPending();
+      fixture.detectChanges();
+      expect(state.seedMap().unitId).toBe(unitId('Klapka'));
+      expect(state.seedMap().sections.length).toBe(1);
+      expect(state.seedMap().sections[0].rows.length).toBe(1);
+      expect(state.seedMap().sections[0].rows[0].marks.str).toBe(0);
+      expect(state.seedMap().loadout).toBeUndefined();
+      expect(state.seedMap().rng).toBeUndefined();
+      expect(mapper.loadedSave()).toBeNull();
+      expect(mapper.saves().find((entry) => entry.id === saved.id)).toEqual(saved);
+    });
+
+    it('switches an unchanged saved manual character without prompting or modifying the save', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      state.reset();
+      mapper.onUnitChange(unitId('Cai'));
+      mapper.saveToList();
+      const saved = mapper.selectedSave()!;
+      mapper.onUnitChange(unitId('Cai'));
+      expect(mapper.pending()).toBeNull();
+      expect(mapper.selectedSave()!.id).toBe(saved.id);
+      mapper.onUnitChange(unitId('Klapka'));
+      expect(mapper.pending()).toBeNull();
+      expect(state.seedMap().unitId).toBe(unitId('Klapka'));
+      expect(mapper.loadedSave()).toBeNull();
+      expect(mapper.saves().find((entry) => entry.id === saved.id)).toEqual(saved);
+    });
+
     it('confirms mode changes for modified maps and starts clean after acceptance', () => {
       const fixture = TestBed.createComponent(SeedMapperPageComponent);
       const mapper = fixture.componentInstance;
@@ -518,6 +612,9 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(modes.querySelectorAll('button').length).toBe(3);
       expect(controls.querySelector(control)).not.toBeNull();
       expect(controls.querySelector('[aria-label="Starting Class"]')).not.toBeNull();
+      if (source !== 'recruited') {
+        expect(controls.querySelector('.setup-class-controls .classes-button')).not.toBeNull();
+      }
 
       if (window.matchMedia('(min-width: 721px)').matches) {
         const titleRect = title.getBoundingClientRect();
@@ -528,8 +625,16 @@ describe('SeedMapperPageComponent starting stats', () => {
         expect(controls.getBoundingClientRect().top).toBeGreaterThanOrEqual(modesRect.bottom);
         expect(controls.scrollWidth).toBe(controls.clientWidth);
       } else {
-        expect(getComputedStyle(titleRow).display).toBe('contents');
-        expect(getComputedStyle(controls).display).toBe('contents');
+        expect(getComputedStyle(titleRow).display).toBe('flex');
+        expect(getComputedStyle(controls).display).toBe('flex');
+        expect(title.getBoundingClientRect().bottom).toBeLessThanOrEqual(modes.getBoundingClientRect().top);
+        if (source === 'saved') {
+          const save = controls.querySelector<HTMLElement>('.save-selector')!.getBoundingClientRect();
+          const remove = controls.querySelector<HTMLElement>('.delete-multiple')!.getBoundingClientRect();
+          const upload = controls.querySelector<HTMLElement>('.upload-json')!.getBoundingClientRect();
+          expect(Math.abs(save.top - remove.top)).toBeLessThan(1);
+          expect(Math.abs(save.top - upload.top)).toBeLessThan(1);
+        }
       }
     }
   });
@@ -973,6 +1078,7 @@ describe('SeedMapperPageComponent starting stats', () => {
     expect(component.availableClasses(component.sectionViews()[0]).map((unitClass) => unitClass.name)).toEqual(['Guardian']);
 
     component.onUnitChange(unitId('Tahonia'));
+    component.confirmPending();
     expect(component.sectionViews()[0].classId).toBe(battlemaster.id);
     expect(component.availableClasses(component.sectionViews()[0]).map((unitClass) => unitClass.name)).toEqual(['Battlemaster']);
   });
@@ -982,8 +1088,10 @@ describe('SeedMapperPageComponent starting stats', () => {
     expect(state.seedMap().startStats).toEqual({ hp: 27, str: 10, mag: 7, spd: 8, dex: 8, def: 6, res: 5, lck: 6, cha: 5 });
 
     component.onUnitChange(unitId('Eshmel (F)'));
+    component.confirmPending();
     expect(state.seedMap().startStats.str).toBe(12);
 
+    state.reset();
     state.setStatsLevel(10);
     state.setStartStat('str', 20);
     component.onUnitChange(unitId('Peter'));

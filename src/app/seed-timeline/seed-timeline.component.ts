@@ -439,7 +439,7 @@ export class SeedTimelineComponent {
   /** The automatic seed search's progress as a whole percentage, while it is scanning. */
   searchProgress(): number | null {
     const finder = this.mapper().seedFinder;
-    return finder?.status() === 'searching' ? Math.floor(finder.progress() * 100) : null;
+    return this.mapper().experimental && finder.status() === 'searching' ? Math.floor(finder.progress() * 100) : null;
   }
 
   examPredictionLabel(prediction: ExamPrediction): string {

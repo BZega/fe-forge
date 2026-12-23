@@ -224,7 +224,8 @@ do not capture pointer input, and empty values show Base Value 0. Zero bonuses a
 Attack uses separate Phys, Mys, and unarmed Atk descriptions for the active weapon.
 Attack Speed and Avoid have a minimum of 0; Avoid uses the floored Attack Speed.
 Switching Manual, Recruited, or Saves starts a new map and asks for confirmation
-before discarding unsaved changes. Changing a recruited character, route, or chapter
+before discarding unsaved changes. Changing the selected manual character also starts
+a new map and confirms before discarding unsaved changes. Changing a recruited character, route, or chapter
 also confirms before replacing a map edited after its recruitment data was applied.
 In BETA on desktop, Growth Mapper keeps the selected timeline's summary sticky while scrolling. The
 Timeline controls also stick below it, including the timeline selector, **Add levels**,
@@ -369,16 +370,21 @@ weapon updates the bonus automatically. Legacy saved weapon-type selections alon
 no longer activate bonuses. These bonuses also share the +10 per-stat limit.
 Growth Mapper saves and new exam/reclass sections retain equipment by item name.
 
-## Experimental Growth Mapper
+## Deterministic Growth Planner
 
-`/growth-mapper/experimental` is the full BETA Growth Mapper (character info and sheet, timeline,
-branches, exams, reclasses, mounts, boosters, inventory, abilities, saves) plus a deterministic
-reconstruction of the growth RNG. There is no button for it; open the URL directly. The standard
-Growth Mapper and BETA view are unchanged and ignore the experimental settings.
+In the Growth Mapper's BETA view, select **Deterministic Stats** to enable the experimental deterministic
+reconstruction of the growth RNG and rename the page Growth Planner. The regular mapper and BETA view
+without this option do not search for seeds. The older `/growth-mapper/experimental` URL opens BETA with
+the option enabled.
 
 - **Part 3 level:** set the level where Part 3 begins in Selection. Level-ups require two increases
   before that level and zero from that level onward.
-- **Automatic seed search:** there is no search button. Each time a level is added (+ Lv, Add levels, or an
+- **Saved maps:** when deterministic stats are enabled after mapping or a save is loaded, use **Check Seed**
+  to check the focused timeline and its ancestors. A known saved seed is used immediately. Multiple matches
+  remain candidates for future levels; if none match, the existing entries are excluded and new entries
+  start a fresh search. Check state and the excluded entries are saved with the map. For an unchanged
+  loaded save they are updated immediately; save or overwrite separately if the map has unsaved edits.
+- **Automatic seed search:** each time a level is added (+ Lv, Add levels, or an
   Exam / Reclass row), the levels entered so far on that timeline and earlier pushes are validated: a
   level-up before Part 3 that shows fewer than two increases (fewer only when stats are capped) stops the
   search until it is corrected or the Part 3 level is set. A just-added empty level is left for the next
@@ -571,6 +577,8 @@ confirmation before removal.
 
 **New Growth Map** and **Save to Browser** are in the Timeline utilities beside
 **Projected Stats**. Saving creates a browser-local entry with an automatic name.
+Once a map is saved or loaded, **Overwrite** replaces **Save to Browser** in the
+Timeline utilities and updates that entry after confirmation.
 The bottom **Saves** panel appears only after saving, loading, or uploading a save.
 It shows that save with **Overwrite**, **Rename**, **Download**, and **Delete**
 actions. Use **Rename** to customize its name and **Download** for a portable JSON

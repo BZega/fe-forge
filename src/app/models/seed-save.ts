@@ -92,6 +92,9 @@ export interface SectionSnapshot {
   exams: InlineExamSnapshot[];
   /** Experimental view: indices of rows predicted from the seed rather than recorded. */
   predictedRows?: number[];
+  seedSearchIgnoredRows?: number[];
+  seedSearchIgnoredExams?: number[];
+  seedSearchIgnoredBranchExam?: true;
   comparators: ComparatorSnapshot[];
 }
 
@@ -120,6 +123,7 @@ export interface DeterministicSettings {
   /** Legacy saved override; the experimental mapper uses the fixed Part 3 minimum. */
   minimumFromPart3?: number;
   source: 'manual' | 'search';
+  isChecked?: boolean;
 }
 
 export function copyDeterministicSettings(settings: DeterministicSettings): DeterministicSettings {
@@ -180,6 +184,9 @@ export interface SectionDto {
   reclasses: ReclassDto[];
   exams: InlineExamDto[];
   predictedRows?: number[];
+  seedSearchIgnoredRows?: number[];
+  seedSearchIgnoredExams?: number[];
+  seedSearchIgnoredBranchExam?: true;
   comparators: ComparatorDto[];
 }
 
@@ -305,6 +312,16 @@ function readSeedMap(raw: unknown): SeedMapDto {
     }
 
     const rows = readRows(section['rows']);
+    const exams = readInlineExams(section['exams'], rows.length);
+    const ignoredExams = section['seedSearchIgnoredExams'] === undefined
+      ? undefined : readIgnoredSeedRows(section['seedSearchIgnoredExams'], rows.length);
+    if (ignoredExams?.some((row) => !exams.some((exam) => exam.row === row))) {
+      fail('ignored seed exam does not exist');
+    }
+    if (section['seedSearchIgnoredBranchExam'] !== undefined
+      && (section['seedSearchIgnoredBranchExam'] !== true || !exam || exam.reclass)) {
+      fail('invalid ignored branch exam');
+    }
 
     sections.push({
       exam,
@@ -321,8 +338,11 @@ function readSeedMap(raw: unknown): SeedMapDto {
         mountChanges: readMountChanges(section['mountChanges'], rows.length),
       }),
       reclasses: readReclasses(section['reclasses'], rows.length),
-      exams: readInlineExams(section['exams'], rows.length),
+      exams,
       ...(section['predictedRows'] === undefined ? {} : { predictedRows: readPredictedRows(section['predictedRows'], rows.length) }),
+      ...(section['seedSearchIgnoredRows'] === undefined ? {} : { seedSearchIgnoredRows: readIgnoredSeedRows(section['seedSearchIgnoredRows'], rows.length) }),
+      ...(ignoredExams === undefined ? {} : { seedSearchIgnoredExams: ignoredExams }),
+      ...(section['seedSearchIgnoredBranchExam'] === true ? { seedSearchIgnoredBranchExam: true as const } : {}),
       comparators: readComparators(section['comparators']),
     });
   });
@@ -361,6 +381,7 @@ function readDeterministicSettings(raw: unknown): DeterministicSettings {
     || !(raw['part3Level'] === null || integer(raw['part3Level'], 1, 99))
     || !(raw['minimumBeforePart3'] === undefined || integer(raw['minimumBeforePart3'], 0, 9))
     || !(raw['minimumFromPart3'] === undefined || integer(raw['minimumFromPart3'], 0, 9))
+    || !(raw['isChecked'] === undefined || typeof raw['isChecked'] === 'boolean')
     || (raw['source'] !== 'manual' && raw['source'] !== 'search')) {
     return fail('invalid experimental RNG settings');
   }
@@ -370,6 +391,7 @@ function readDeterministicSettings(raw: unknown): DeterministicSettings {
     part3Level: raw['part3Level'] as number | null,
     ...(raw['minimumBeforePart3'] === undefined ? {} : { minimumBeforePart3: raw['minimumBeforePart3'] as number }),
     ...(raw['minimumFromPart3'] === undefined ? {} : { minimumFromPart3: raw['minimumFromPart3'] as number }),
+    ...(raw['isChecked'] === undefined ? {} : { isChecked: raw['isChecked'] as boolean }),
     source: raw['source'],
   };
 }
@@ -626,6 +648,13 @@ function readPredictedRows(raw: unknown, rowCount: number): number[] {
     return fail('predicted rows must be a list');
   }
   return [...new Set(raw.filter((row): row is number => Number.isInteger(row) && row >= 0 && row < rowCount))].sort((a, b) => a - b);
+}
+
+function readIgnoredSeedRows(raw: unknown, rowCount: number): number[] {
+  if (!Array.isArray(raw) || raw.some((row) => !Number.isInteger(row) || row < 0 || row >= rowCount)) {
+    return fail('invalid ignored seed observations');
+  }
+  return [...new Set(raw as number[])].sort((a, b) => a - b);
 }
 
 function readMarks(raw: unknown): GrowthRates {

@@ -17,7 +17,7 @@ import { estimateRoll, MAX_UNRELIABLE_GAINS, MIN_READINGS_TO_FILL, RollBounds, r
 import { CURRENT_SAVE_VERSION, DeterministicSettings, migrateSave, newSaveId, SeedSave } from '../models/seed-save';
 import { DeterministicExamResult, rollPercent, simulateExam } from '../models/deterministic-growth';
 import { AutoSeedFinder, SEED_FINDER_OPTIONS } from '../experimental-mapper/auto-seed-finder';
-import { DeterministicTimeline, predictedMarks } from '../experimental-mapper/deterministic-timeline';
+import { DEFAULT_SETTINGS, DeterministicTimeline, predictedMarks } from '../experimental-mapper/deterministic-timeline';
 import { RngDetails, RngDetailsDialogComponent } from '../experimental-mapper/rng-details-dialog.component';
 import { SeedNoticeDialogComponent } from '../experimental-mapper/seed-notice-dialog.component';
 import { SearchableSelectComponent, SelectItemGroup } from '../searchable-select/searchable-select.component';
@@ -31,7 +31,7 @@ import { GrowthDataService } from '../services/growth-data.service';
 import { SeedSaveStorageService } from '../services/seed-save-storage.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
 import { SpoilerService } from '../services/spoiler.service';
-import { ALWAYS_AVAILABLE_CLASS, availableClassIds, effectiveClassId, ExamDraft, InlineExam, MAX_LEVEL, MIN_LEVEL, rowSwitchesTo, SeedComparator, SeedMapperStateService, SeedMarkUpdate, SeedRow, SeedSection, switchesClass } from '../services/seed-mapper-state.service';
+import { ALWAYS_AVAILABLE_CLASS, availableClassIds, effectiveClassId, ExamDraft, IgnoredSeedEvent, InlineExam, MAX_LEVEL, MIN_LEVEL, rowSwitchesTo, SeedComparator, SeedMapperStateService, SeedMarkUpdate, SeedRow, SeedSection, switchesClass } from '../services/seed-mapper-state.service';
 import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.component';
 import { BattalionDialogComponent } from '../battalion-dialog/battalion-dialog.component';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
@@ -51,12 +51,13 @@ import { BoosterCounts, BoosterEntry, boosterStats } from '../models/stat-booste
 import { boosterUsage } from '../services/seed-mapper-state.service';
 
 interface PendingAction {
-  kind: 'load' | 'upload' | 'overwrite' | 'delete' | 'reset' | 'delete-multiple' | 'cancel-delete-multiple' | 'setup-source' | 'recruitment';
+  kind: 'load' | 'upload' | 'overwrite' | 'delete' | 'reset' | 'delete-multiple' | 'cancel-delete-multiple' | 'setup-source' | 'recruitment' | 'unit';
   save?: SeedSave;
   file?: File;
   ids?: string[];
   source?: SetupSource;
   recruitment?: RecruitmentSelection;
+  unitId?: number | null;
   message: string;
 }
 
@@ -296,18 +297,18 @@ export class SeedMapperPageComponent {
   private readonly spoilers = inject(SpoilerService);
   private readonly recruitmentData = inject(RecruitmentDataService);
   private readonly destroyRef = inject(DestroyRef);
-  /**
-   * Opened at /growth-mapper/experimental: the BETA mapper plus deterministic seed reconstruction.
-   * There is deliberately no toggle; the experimental view is reached only through its URL.
-   */
-  readonly experimental = inject(ActivatedRoute, { optional: true })?.snapshot.data['experimental'] === true;
+  private readonly experimentalRoute = inject(ActivatedRoute, { optional: true })?.snapshot.data['experimental'] === true;
+  readonly deterministicEnabled = signal(this.experimentalRoute);
+  get experimental(): boolean {
+    return this.betaView() && this.deterministicEnabled();
+  }
   readonly deterministic = new DeterministicTimeline(this);
   readonly rngDetails = signal<RngDetails | null>(null);
   readonly rngFixError = signal<string | null>(null);
-  /** Experimental view: searches for the seed each time a level is added. */
-  readonly seedFinder = this.experimental
-    ? new AutoSeedFinder(this.deterministic, this, inject(SEED_FINDER_OPTIONS, { optional: true }) ?? {})
-    : null;
+  readonly seedFinder = new AutoSeedFinder(this.deterministic, this, inject(SEED_FINDER_OPTIONS, { optional: true }) ?? {});
+  readonly needsSeedCheck = signal(false);
+  readonly seedCheckMessage = signal<string | null>(null);
+  private checkedSave: { id: string; data: string; freshSearch: boolean } | null = null;
   private readonly zone = inject(NgZone);
   readonly seedMap = this.state.seedMap;
   readonly saves = this.storage.saves;
@@ -386,7 +387,7 @@ export class SeedMapperPageComponent {
   readonly helpText = [
     'Enter the unit’s stats and change the starting level if it is not 1. Mark which stats rose on each level up.',
     'Recruited selection fills the starting class, level, stats, skill ranks, abilities, combat arts, and supported equipment from a character’s route and chapter. Unsupported items are omitted. Changing selections starts a new map; unsaved changes require confirmation.',
-    'Saved selection loads a browser save or uploads a JSON file. New Growth Map and Save to Browser are in the Timeline utilities. The bottom Saves panel appears for the selected save, with Overwrite, Rename, Download, and Delete actions.',
+    'Saved selection loads a browser save or uploads a JSON file. New Growth Map and Save to Browser are in the Timeline utilities; once saved, Overwrite updates that save. The bottom Saves panel appears for the selected save, with Overwrite, Rename, Download, and Delete actions.',
     'Add levels opens a draft for the selected timeline, with one level ready to mark. Choose a count to enter a batch up to Lv 99, then confirm. Cancel leaves the timeline unchanged.',
     'The main actions and Timeline controls stay visible while scrolling. On mobile, open Actions beside the timeline selector for the Timeline utilities. Add levels and Exam / Reclass apply to the selected timeline; Current follows the latest branch.',
     'Starting stats exclude mount bonuses. Each timeline adds its mount’s bonus at the selected bond level.',
@@ -671,11 +672,13 @@ export class SeedMapperPageComponent {
 
   readonly seedFinderStatus = computed(() => {
     const finder = this.seedFinder;
-    if (!finder || this.deterministic.settings().seed !== null) return null;
+    if (!this.experimental || this.deterministic.settings().seed !== null) return null;
     switch (finder.status()) {
       case 'invalid': return finder.problem();
       case 'ambiguous': return 'Several seeds still match. Add another level to narrow them down.';
-      case 'none': return 'No candidates found. Check your data entry and change an earlier level.';
+      case 'none': return finder.freshSearch()
+        ? 'No seed matched the saved entries. Add a level to start a fresh search.'
+        : 'No candidates found. Check your data entry and change an earlier level.';
       case 'stale': return 'An earlier level changed. The seed search restarts when you add a level.';
       default: return null;
     }
@@ -689,8 +692,81 @@ export class SeedMapperPageComponent {
 
   /** Experimental view: hands a newly added level to the automatic seed finder. */
   private pushLevels(sectionId: number, pendingRowId: number | null): void {
+    if (!this.experimental || this.needsSeedCheck()) return;
     const view = this.sectionViews().find((candidate) => candidate.section.id === sectionId);
-    if (view) this.seedFinder?.push(view, pendingRowId);
+    if (view) this.seedFinder.push(view, pendingRowId);
+  }
+
+  setDeterministicEnabled(enabled: boolean): void {
+    this.seedFinder.reset();
+    this.checkedSave = null;
+    this.seedCheckMessage.set(null);
+    this.deterministicEnabled.set(enabled);
+    if (!enabled) {
+      this.needsSeedCheck.set(false);
+      return;
+    }
+    const settings = this.deterministic.settings();
+    const hasEntries = this.seedMap().sections.some((section) => section.exam || section.rows.length > 1
+      || section.rows.some((row) => row.exam || this.statKeys.some((stat) => row.marks[stat] !== 0)));
+    this.needsSeedCheck.set(settings.seed === null && settings.isChecked !== true && (!!this.loadedSave() || hasEntries));
+  }
+
+  checkSavedSeed(): void {
+    const view = this.focusedTimeline();
+    if (!this.experimental || !this.needsSeedCheck() || !view) return;
+    const loaded = this.loadedSave();
+    const saved = loaded ? this.storage.get(loaded.id) : null;
+    const currentData = this.seedCheckData(this.currentDto());
+    const savedData = saved ? this.seedCheckData(this.serializer.toDto(this.serializer.fromDto(saved.seed))) : null;
+    this.checkedSave = saved && currentData === savedData ? { id: saved.id, data: savedData, freshSearch: false } : null;
+    this.seedCheckMessage.set(saved && !this.checkedSave
+      ? 'Save or overwrite this map to keep the seed check for your unsaved changes.' : null);
+    this.updateDeterministicSettings({ isChecked: true });
+    this.needsSeedCheck.set(false);
+    this.persistCheckedSeed();
+    this.seedFinder.checkSaved(view);
+  }
+
+  /** Persist only RNG metadata, never unrelated unsaved map edits. */
+  persistCheckedSeed(): void {
+    const checked = this.checkedSave;
+    const saved = checked ? this.storage.get(checked.id) : null;
+    if (!checked || !saved) return;
+    if (this.seedCheckData(this.serializer.toDto(this.serializer.fromDto(saved.seed))) !== checked.data) {
+      this.checkedSave = null;
+      return;
+    }
+    const sections = checked.freshSearch ? saved.seed.sections.map((section) => ({
+      ...section,
+      seedSearchIgnoredRows: section.rows.map((_, index) => index),
+      seedSearchIgnoredExams: section.exams.map((exam) => exam.row),
+      ...(section.exam && !section.exam.reclass ? { seedSearchIgnoredBranchExam: true as const } : {}),
+    })) : saved.seed.sections;
+    this.storage.overwrite(saved.id, { ...saved.seed, sections, rng: { ...this.deterministic.settings() } });
+  }
+
+  ignoreSavedSeedEvents(events: readonly IgnoredSeedEvent[]): void {
+    this.state.ignoreSeedEvents(events);
+    if (this.checkedSave) this.checkedSave.freshSearch = true;
+  }
+
+  discardCheckedSeed(): void {
+    this.checkedSave = null;
+  }
+
+  private seedCheckData(dto: ReturnType<SeedSerializerService['toDto']>): string {
+    const { rng, sections, ...data } = dto;
+    const { seed, slot, part3Level, source } = rng ?? DEFAULT_SETTINGS;
+    return JSON.stringify({ ...data, rng: { seed, slot, part3Level, source }, sections: sections.map((section) => {
+      const { seedSearchIgnoredRows: __, seedSearchIgnoredExams: ___, seedSearchIgnoredBranchExam: ____, ...rest } = section;
+      return rest;
+    }) });
+  }
+
+  toggleBetaView(): void {
+    if (this.betaView()) this.setDeterministicEnabled(false);
+    this.betaView.update((value) => !value);
   }
 
   private lastRowId(sectionId: number): number | null {
@@ -703,15 +779,19 @@ export class SeedMapperPageComponent {
   }
 
   constructor() {
-    if (this.experimental) {
+    if (this.experimentalRoute) {
       this.betaView.set(true);
-      effect(() => {
+    }
+    effect(() => {
+      if (this.experimental) {
         const plans = this.deterministic.predictedRowPlans();
         if (plans.length) untracked(() => this.state.applyPredictedRows(plans));
-      });
-      effect(() => this.seedFinder?.check());
-      this.destroyRef.onDestroy(() => this.seedFinder?.dispose());
-    }
+      }
+    });
+    effect(() => {
+      if (this.experimental) this.seedFinder.check();
+    });
+    this.destroyRef.onDestroy(() => this.seedFinder.dispose());
     afterNextRender(() => {
       const mobile = matchMedia('(max-width: 720px)');
       const update = () => {
@@ -2640,6 +2720,22 @@ export class SeedMapperPageComponent {
   }
 
   onUnitChange(id: number | null): void {
+    const current = this.seedMap().unitId;
+    if (id === current) return;
+    if (current !== null) {
+      this.guard({ kind: 'unit', unitId: id, message: 'Changing characters starts a new growth map. Save first to keep the current map. Continue?' },
+        () => this.startManualUnit(id));
+      return;
+    }
+    this.applyManualUnit(id);
+  }
+
+  private startManualUnit(id: number | null): void {
+    this.reset();
+    this.applyManualUnit(id);
+  }
+
+  private applyManualUnit(id: number | null): void {
     this.state.setUnit(id);
 
     const unit = this.allUnits().find((candidate) => candidate.id === id);
@@ -3495,6 +3591,9 @@ export class SeedMapperPageComponent {
       case 'recruitment':
         if (action.recruitment) this.startRecruitment(action.recruitment);
         break;
+      case 'unit':
+        if (action.unitId !== undefined) this.startManualUnit(action.unitId);
+        break;
       case 'delete':
         if (action.save) {
           this.storage.remove(action.save.id);
@@ -3622,6 +3721,10 @@ export class SeedMapperPageComponent {
   }
 
   private reset(): void {
+    this.seedFinder.reset();
+    this.checkedSave = null;
+    this.seedCheckMessage.set(null);
+    this.needsSeedCheck.set(false);
     this.state.reset();
     this.setupSource.set('manual');
     this.recruitmentUnitId.set(null);
@@ -3652,10 +3755,15 @@ export class SeedMapperPageComponent {
   private apply(save: SeedSave): void {
     const missing = this.serializer.missingNames(save.seed);
 
+    this.seedFinder.reset();
+    this.checkedSave = null;
+    this.seedCheckMessage.set(null);
     this.state.restore(this.serializer.fromDto(save.seed), {
       id: save.id,
       name: save.name,
     });
+    const settings = this.deterministic.settings();
+    this.needsSeedCheck.set(this.experimental && settings.seed === null && settings.isChecked !== true);
     this.setupSource.set('saved');
     this.timelineResetVersion.update((version) => version + 1);
     this.renamingId.set(null);

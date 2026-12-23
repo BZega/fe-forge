@@ -71,6 +71,9 @@ export class SeedSerializerService {
           ...(exam.keepClass ? { keepClass: true } : {}),
         })),
         ...(section.predictedRows?.length ? { predictedRows: [...section.predictedRows] } : {}),
+        ...(section.seedSearchIgnoredRows?.length ? { seedSearchIgnoredRows: [...section.seedSearchIgnoredRows] } : {}),
+        ...(section.seedSearchIgnoredExams?.length ? { seedSearchIgnoredExams: [...section.seedSearchIgnoredExams] } : {}),
+        ...(section.seedSearchIgnoredBranchExam ? { seedSearchIgnoredBranchExam: true as const } : {}),
         comparators: section.comparators.map((comparator) => ({
           unitClass: this.nameOf(this.classes(), comparator.classId),
           mount: this.nameOf(this.mounts(), comparator.mountId),
@@ -131,6 +134,9 @@ export class SeedSerializerService {
           ...(exam.keepClass ? { keepClass: true } : {}),
         })),
         ...(section.predictedRows?.length ? { predictedRows: [...section.predictedRows] } : {}),
+        ...(section.seedSearchIgnoredRows?.length ? { seedSearchIgnoredRows: [...section.seedSearchIgnoredRows] } : {}),
+        ...(section.seedSearchIgnoredExams?.length ? { seedSearchIgnoredExams: [...section.seedSearchIgnoredExams] } : {}),
+        ...(section.seedSearchIgnoredBranchExam ? { seedSearchIgnoredBranchExam: true as const } : {}),
         comparators: section.comparators.map((comparator) => ({
           classId: this.idOf(this.classes(), comparator.unitClass),
           mountId: this.idOf(this.mounts(), comparator.mount),

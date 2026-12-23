@@ -1478,6 +1478,7 @@ describe('SeedTimelineComponent', () => {
     fixture.detectChanges();
     Array.from(setup.querySelectorAll<HTMLButtonElement>('.option'))
       .find((button) => button.textContent!.trim() === 'Mu')!.click();
+    page.confirmPending();
     fixture.detectChanges();
     expect(state.seedMap().unitId).toBe(unitId('Mu'));
     expect(identity.getAttribute('aria-label')).toBe('Mu');
@@ -1493,7 +1494,7 @@ describe('SeedTimelineComponent', () => {
   });
 
   it('keeps the dropdown open through option focus without changing mapper layout', () => {
-    const { fixture, host: page } = render();
+    const { fixture, page: mapper, host: page } = render();
     const unit = page.querySelector<HTMLInputElement>('[aria-label="Seed setup"] input[aria-label="Unit"]')!;
     const select = unit.closest('app-searchable-select')!;
     unit.dispatchEvent(new Event('focus'));
@@ -1511,6 +1512,7 @@ describe('SeedTimelineComponent', () => {
     expect(state.seedMap().unitId).toBe(unitId('Cai'));
 
     option.click();
+    mapper.confirmPending();
     fixture.detectChanges();
     expect(state.seedMap().unitId).toBe(unitId('Mu'));
     expect(select.querySelector('.panel')).toBeNull();

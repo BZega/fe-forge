@@ -1,15 +1,11 @@
 <ng-template #pageTitle>
   <div class="page-header-title">
-    <h1>Growth Mapper</h1>
+    <h1>{{ experimental ? 'Growth Planner' : 'Growth Mapper' }}</h1>
     <app-help-dialog heading="Growth Mapper" [paragraphs]="experimental ? experimentalHelp.concat(helpText) : helpText" />
-    @if (experimental) {
-      <span class="experimental-badge" title="Deterministic RNG reconstruction; not verified against the game">Experimental</span>
-    } @else {
-      <button type="button" class="ghost-button beta-toggle"
-        [attr.aria-pressed]="betaView()" (click)="betaView.set(!betaView())">
-        {{ betaView() ? 'Exit BETA' : 'BETA view' }}
-      </button>
-    }
+    <button type="button" class="ghost-button beta-toggle"
+      [attr.aria-pressed]="betaView()" (click)="toggleBetaView()">
+      {{ betaView() ? 'Exit BETA' : 'BETA view' }}
+    </button>
   </div>
 </ng-template>
 
@@ -56,6 +52,25 @@
       <header class="seed-header">
         <div class="setup-heading">
           <h2>{{ setupSource() === 'saved' ? 'Saved Selection' : setupSource() === 'manual' ? 'Manual Selection' : 'Recruited Selection' }}</h2>
+          @if (betaView()) {
+            <div class="setup-deterministic">
+              <label class="setup-select deterministic-toggle">
+                <input type="checkbox" [checked]="deterministicEnabled()"
+                  (change)="setDeterministicEnabled($any($event.target).checked)" />
+                <span>Deterministic Stats</span>
+              </label>
+              @if (experimental) {
+                <label class="setup-select part3-level">
+                  <span>Part 3 Lv</span>
+                  <input type="number" min="1" max="99" placeholder="Not yet" aria-label="Part 3 begins at level"
+                    [value]="deterministic.settings().part3Level ?? ''" (change)="onPart3LevelChange($event)" />
+                </label>
+                @if (needsSeedCheck()) {
+                  <button type="button" class="ghost-button check-seed" (click)="checkSavedSeed()">Check Seed</button>
+                }
+              }
+            </div>
+          }
           <div class="setup-mode" role="group" aria-label="Starting selection">
             <button type="button" class="ghost-button" [class.active]="setupSource() === 'manual'"
               [attr.aria-pressed]="setupSource() === 'manual'" (click)="setSetupSource('manual')">Manual</button>
@@ -63,7 +78,9 @@
               [attr.aria-pressed]="setupSource() === 'recruited'" title="Choose recruitment data"
               (click)="setSetupSource('recruited')">Recruited</button>
             <button type="button" class="ghost-button" [class.active]="setupSource() === 'saved'"
-              [attr.aria-pressed]="setupSource() === 'saved'" (click)="setSetupSource('saved')">Saves</button>
+              [attr.aria-pressed]="setupSource() === 'saved'" (click)="setSetupSource('saved')">
+              <span class="desktop-save-label">Saves</span><span class="mobile-save-label">Saved</span>
+            </button>
           </div>
         </div>
         <div class="setup-controls">
@@ -73,10 +90,10 @@
               [disabled]="saves().length === 0" (valueChange)="selectSave($event)" />
             <button type="button" class="ghost-button delete-multiple"
               [disabled]="saves().length === 0" (click)="deletingMultiple.set(true)">Delete Multiple</button>
-            <button type="button" class="ghost-button" (click)="uploadInput.click()">Upload JSON</button>
+            <button type="button" class="ghost-button upload-json" (click)="uploadInput.click()">Upload JSON</button>
             <input #uploadInput type="file" accept="application/json,.json" hidden (change)="onUpload($event)" />
           } @else if (setupSource() === 'recruited') {
-            <div class="picker picker--inline">
+            <div class="picker picker--inline unit-picker">
               <app-searchable-select class="compact" label="Recruitment character" placeholder="— Select a character —"
                 [items]="recruitmentUnits()" [value]="recruitmentUnitId()" [clearable]="false"
                 (valueChange)="selectRecruitmentUnit($event)" />
@@ -102,19 +119,21 @@
               </label>
             }
           } @else {
-            <div class="picker picker--inline">
+            <div class="picker picker--inline unit-picker">
               <app-searchable-select class="compact" label="Unit" placeholder="— Select a unit —"
                 [items]="units()" [value]="seedMap().unitId" (valueChange)="onUnitChange($event)" />
             </div>
           }
-          <div class="picker picker--inline">
-            <app-searchable-select class="compact" label="Starting Class" placeholder="— Starting class —"
-              [groups]="availableClassGroups(seedView)" [clearable]="false" [value]="seedView.classId"
-              (valueChange)="onClassChange(seedView, $event)" />
+          <div class="setup-class-controls">
+            <div class="picker picker--inline class-picker">
+              <app-searchable-select class="compact" label="Starting Class" placeholder="— Starting class —"
+                [groups]="availableClassGroups(seedView)" [clearable]="false" [value]="seedView.classId"
+                (valueChange)="onClassChange(seedView, $event)" />
+            </div>
+            @if (setupSource() !== 'recruited' || recruitmentUnitId() !== null || changeCount() > 0) {
+              <ng-container [ngTemplateOutlet]="classesButton" [ngTemplateOutletContext]="{ view: seedView }" />
+            }
           </div>
-          @if (setupSource() !== 'recruited' || recruitmentUnitId() !== null || changeCount() > 0) {
-            <ng-container [ngTemplateOutlet]="classesButton" [ngTemplateOutletContext]="{ view: seedView }" />
-          }
           @if (mountsForClass(seedView.classId).length > 0) {
             <div class="setup-mount-controls">
               <div class="setup-select setup-mount">
@@ -138,18 +157,14 @@
               }
             </div>
           }
-          @if (experimental) {
-            <label class="setup-select part3-level">
-              <span>Part 3 begins at Lv</span>
-              <input type="number" min="1" max="99" placeholder="Not yet" aria-label="Part 3 begins at level"
-                [value]="deterministic.settings().part3Level ?? ''" (change)="onPart3LevelChange($event)" />
-            </label>
-          }
         </div>
       </header>
 
       @if (experimental && seedMap().unitId !== null && seedFinderStatus(); as finderMessage) {
         <p class="setup-notice" role="status">{{ finderMessage }}</p>
+      }
+      @if (experimental && seedCheckMessage(); as message) {
+        <p class="setup-notice" role="status">{{ message }}</p>
       }
       @if (setupSource() === 'recruited' && recruitmentNotice()) {
         <p class="setup-notice" role="status">{{ recruitmentNotice() }}</p>
@@ -255,7 +270,7 @@
 <ng-template #classesButton let-view="view">
   <button
     type="button"
-    class="ghost-button"
+    class="ghost-button classes-button"
     [title]="'Available classes: ' + pickerSummary(availableClassNames(view))"
     (click)="openClassPicker()"
   >
@@ -393,8 +408,8 @@
     (closed)="rngDetails.set(null); rngFixError.set(null)" />
 }
 
-@if (seedFinder?.notice(); as notice) {
-  <app-seed-notice-dialog [notice]="notice" (closed)="seedFinder!.dismissNotice()" />
+@if (experimental && seedFinder.notice(); as notice) {
+  <app-seed-notice-dialog [notice]="notice" (closed)="seedFinder.dismissNotice()" />
 }
 
 @if (sheetMountOpen() && focusedTimeline(); as focus) {

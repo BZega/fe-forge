@@ -20,7 +20,11 @@ import { SeedFinderNotice } from './auto-seed-finder';
         @if (found) {
           Only seed <code>{{ seed() }}</code> matches every level entered, so the timelines now continue to Lv 99 from it.
         } @else {
-          Check your data entry: no seed matches every level entered. The search resumes after you change an earlier level and then add a level.
+          @if (notice().freshSearch) {
+            No seed matches the saved entries. New levels will start a fresh search.
+          } @else {
+            Check your data entry: no seed matches every level entered. The search resumes after you change an earlier level and then add a level.
+          }
         }
       </p>
       <footer class="dialog-footer">

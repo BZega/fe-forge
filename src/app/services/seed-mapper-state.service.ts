@@ -31,6 +31,14 @@ export interface SeedRow {
   mount?: { mountId: number | null; mountLevel: number };
   /** Experimental view: marks filled from the deterministic seed rather than recorded. Editing a mark records the row. */
   predicted?: true;
+  seedSearchIgnoredLevel?: true;
+  seedSearchIgnoredExam?: true;
+}
+
+export interface IgnoredSeedEvent {
+  sectionId: number;
+  rowId: number | null;
+  kind: 'level' | 'exam';
 }
 
 /**
@@ -77,6 +85,7 @@ export interface SeedExam {
 }
 
 export interface SeedSection {
+  seedSearchIgnoredBranchExam?: true;
   boosters?: SeedBoosterUse[];
   battalionId?: number | null;
   equipment?: string[];
@@ -316,6 +325,13 @@ export class SeedMapperStateService {
           ...(section.rows.some((row) => row.predicted) ? {
             predictedRows: section.rows.flatMap((row, rowIndex) => (row.predicted ? [rowIndex] : [])),
           } : {}),
+          ...(section.rows.some((row) => row.seedSearchIgnoredLevel) ? {
+            seedSearchIgnoredRows: section.rows.flatMap((row, index) => row.seedSearchIgnoredLevel ? [index] : []),
+          } : {}),
+          ...(section.rows.some((row) => row.seedSearchIgnoredExam) ? {
+            seedSearchIgnoredExams: section.rows.flatMap((row, index) => row.seedSearchIgnoredExam ? [index] : []),
+          } : {}),
+          ...(section.seedSearchIgnoredBranchExam ? { seedSearchIgnoredBranchExam: true as const } : {}),
           comparators: section.comparators.map((comparator) => ({
             classId: comparator.classId,
             mountId: comparator.mountId,
@@ -341,6 +357,8 @@ export class SeedMapperStateService {
               id: this.nextRowId++, marks: { ...marks },
               ...(mount ? { mount: { mountId: mount.mountId, mountLevel: mount.mountLevel } } : {}),
               ...(entry.predictedRows?.includes(rowIndex) ? { predicted: true as const } : {}),
+              ...(entry.seedSearchIgnoredRows?.includes(rowIndex) ? { seedSearchIgnoredLevel: true as const } : {}),
+              ...(entry.seedSearchIgnoredExams?.includes(rowIndex) ? { seedSearchIgnoredExam: true as const } : {}),
             },
             entry.reclasses.find((reclass) => reclass.rowIndex === rowIndex)?.classId ?? null,
           ),
@@ -358,6 +376,7 @@ export class SeedMapperStateService {
 
       sections.push({
         id: this.nextSectionId++,
+        ...(entry.seedSearchIgnoredBranchExam ? { seedSearchIgnoredBranchExam: true as const } : {}),
         exam:
           entry.exam && parent
             ? {
@@ -626,6 +645,22 @@ export class SeedMapperStateService {
       const { rng: _, ...rest } = map;
       return settings ? { ...rest, rng: copyDeterministicSettings(settings) } : rest;
     });
+  }
+
+  ignoreSeedEvents(events: readonly IgnoredSeedEvent[]): void {
+    const keys = new Set(events.map((event) => `${event.kind}:${event.sectionId}:${event.rowId ?? 'branch'}`));
+    this.mutate((map) => ({
+      ...map,
+      sections: map.sections.map((section) => ({
+        ...section,
+        ...(keys.has(`exam:${section.id}:branch`) ? { seedSearchIgnoredBranchExam: true as const } : {}),
+        rows: section.rows.map((row) => ({
+          ...row,
+          ...(keys.has(`level:${section.id}:${row.id}`) ? { seedSearchIgnoredLevel: true as const } : {}),
+          ...(keys.has(`exam:${section.id}:${row.id}`) ? { seedSearchIgnoredExam: true as const } : {}),
+        })),
+      })),
+    }));
   }
 
   setSkillRank(skill: SkillKey, rank: SkillRank): void {
@@ -1233,7 +1268,11 @@ function withReclass(row: SeedRow, classId: number | null): SeedRow {
 function withExam(row: SeedRow, exam: InlineExam | null): SeedRow {
   const { exam: _, ...rest } = row;
 
-  return exam === null ? rest : { ...rest, exam: { ...exam } };
+  if (exam === null) {
+    const { seedSearchIgnoredExam: __, ...withoutIgnoredExam } = rest;
+    return withoutIgnoredExam;
+  }
+  return { ...rest, exam: { ...exam } };
 }
 
 function foldEndExams(sections: SeedSection[]): SeedSection[] {
@@ -1266,7 +1305,8 @@ function foldEndExams(sections: SeedSection[]): SeedSection[] {
         ...parent,
         rows: [
           ...parent.rows,
-          withExam(withReclass(firstRow, null), {
+          withExam(withReclass(section.seedSearchIgnoredBranchExam
+            ? { ...firstRow, seedSearchIgnoredExam: true } : firstRow, null), {
             classId: exam.classId,
             chance: exam.chance,
             passed: exam.passed,

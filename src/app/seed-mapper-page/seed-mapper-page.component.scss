@@ -141,6 +141,10 @@
     display: inline-flex;
     gap: 0.25rem;
 
+    .mobile-save-label {
+      display: none;
+    }
+
     .active {
       border-color: var(--accent);
       color: var(--accent);
@@ -148,7 +152,9 @@
   }
 
   .setup-heading,
-  .setup-controls {
+  .setup-controls,
+  .setup-deterministic,
+  .setup-class-controls {
     display: contents;
   }
 
@@ -163,7 +169,11 @@
     }
 
     .setup-heading {
-      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .setup-heading .setup-mode {
+      margin-left: auto;
     }
 
     .setup-controls {
@@ -228,6 +238,10 @@
     background: var(--panel);
     color: var(--text);
     font: inherit;
+  }
+
+  .deterministic-toggle {
+    white-space: nowrap;
   }
 
   .setup-notice {
@@ -621,11 +635,123 @@
     h2 {
       font-size: 1rem;
     }
+
+    .setup-heading,
+    .setup-controls {
+      display: flex;
+      width: 100%;
+      min-width: 0;
+      gap: 0.5rem;
+    }
+
+    .setup-heading {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .desktop-save-label {
+      display: none;
+    }
+
+    .setup-mode .mobile-save-label {
+      display: inline;
+    }
+
+    .setup-deterministic {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      width: 100%;
+      min-width: 0;
+
+      .setup-select {
+        flex: none;
+        gap: 0.25rem;
+        font-size: 0.7rem;
+        white-space: nowrap;
+      }
+
+      .deterministic-toggle input {
+        margin: 0;
+      }
+
+      .part3-level input {
+        width: 3.75rem;
+        padding-inline: 0.25rem;
+      }
+
+      .check-seed {
+        flex: none;
+        padding-inline: 0.35rem;
+        font-size: 0.7rem;
+        white-space: nowrap;
+      }
+    }
+
+    .setup-controls {
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .unit-picker {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+
+    .class-picker {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .setup-class-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+
+    .save-selector {
+      flex: 1 1 0;
+      width: 0;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .delete-multiple,
+    .upload-json {
+      padding-inline: 0.35rem;
+      font-size: 0.7rem;
+    }
+
+    .delete-multiple,
+    .upload-json,
+    .classes-button {
+      flex: none;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 360px) {
+      .setup-deterministic {
+        gap: 0.25rem;
+
+        .setup-select,
+        .check-seed {
+          font-size: 0.65rem;
+        }
+
+        .part3-level input {
+          width: 3.25rem;
+        }
+
+        .check-seed {
+          padding-inline: 0.25rem;
+        }
+      }
+    }
   }
 
-  .picker--inline {
-    flex: 1 1 100%;
-
+  .seed-header .picker--inline {
     app-searchable-select {
       flex: 1;
       min-width: 0;

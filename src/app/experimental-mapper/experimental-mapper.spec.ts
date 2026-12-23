@@ -9,6 +9,7 @@ import { SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.co
 import { SeedSearchRunner } from '../seed-search/seed-search-runner';
 import { MAX_LEVEL, SeedMapperStateService } from '../services/seed-mapper-state.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
+import { SeedSaveStorageService } from '../services/seed-save-storage.service';
 import { AutoSeedFinder, AutoSeedFinderOptions, SEED_FINDER_OPTIONS } from './auto-seed-finder';
 
 const classes = unitClassData as UnitClass[];
@@ -69,12 +70,12 @@ describe('Experimental Growth Mapper', () => {
     for (let wait = 0; wait < 2000 && finder.status() === 'searching'; wait++) await new Promise((resolve) => setTimeout(resolve, 2));
   };
 
-  it('is a forced BETA view without a toggle or manual seed search, while the standard mapper is unchanged', () => {
+  it('offers deterministic stats in BETA and preserves the experimental URL', () => {
     const { page, host } = render();
     expect(page.experimental).toBeTrue();
     expect(page.betaView()).toBeTrue();
-    expect(host.querySelector('.beta-toggle')).toBeNull();
-    expect(host.querySelector('.page-header-title .experimental-badge')!.textContent!.trim()).toBe('Experimental');
+    expect(host.querySelector('.beta-toggle')).not.toBeNull();
+    expect(host.querySelector('h1')!.textContent).toContain('Growth Planner');
     expect(host.querySelector('app-experimental-panel')).toBeNull();
     expect(host.querySelector('app-character-info')).not.toBeNull();
     expect(host.querySelector('app-seed-timeline')).not.toBeNull();
@@ -84,11 +85,174 @@ describe('Experimental Growth Mapper', () => {
 
     const standard = render(false);
     expect(standard.page.experimental).toBeFalse();
-    expect(standard.page.seedFinder).toBeNull();
+    expect(standard.page.seedFinder.status()).toBe('idle');
     expect(standard.page.betaView()).toBeFalse();
     expect(standard.host.querySelector('.beta-toggle')).not.toBeNull();
     expect(standard.host.querySelector('app-experimental-panel')).toBeNull();
     expect(standard.host.querySelector('.rng-badge')).toBeNull();
+  });
+
+  it('does not search while unchecked, and asks to check existing mapping when enabled', () => {
+    const { fixture, page, host } = render(false, 1, smallSearch(SECRET, 1024));
+    page.betaView.set(true);
+    recordFrom(page, SECRET, 0);
+    page.addLevel(page.sectionViews()[0]);
+    fixture.detectChanges();
+    expect(page.seedFinder.status()).toBe('idle');
+    expect(host.querySelector('h1')!.textContent).toContain('Growth Mapper');
+    page.setDeterministicEnabled(true);
+    fixture.detectChanges();
+    expect(page.needsSeedCheck()).toBeTrue();
+    expect(host.textContent).toContain('Check Seed');
+    expect(host.querySelector('h1')!.textContent).toContain('Growth Planner');
+    page.addLevel(page.sectionViews()[0]);
+    expect(page.seedFinder.status()).toBe('idle');
+    page.setDeterministicEnabled(false);
+    expect(page.seedFinder.status()).toBe('idle');
+  });
+
+  it('persists a saved-branch check and its no-match fallback without overwriting map edits', async () => {
+    const { fixture, page } = render(false, 5, smallSearch(SECRET + 1, 16));
+    for (let row = 0; row < 5; row++) recordFrom(page, SECRET, row);
+    const serializer = TestBed.inject(SeedSerializerService);
+    const storage = TestBed.inject(SeedSaveStorageService);
+    const saved = storage.create('Mapped', serializer.toDto(state.snapshot()));
+    page.betaView.set(true);
+    page.setDeterministicEnabled(true);
+    page.requestLoad(saved);
+    if (page.pending()) page.confirmPending();
+    fixture.detectChanges();
+    expect(page.needsSeedCheck()).toBeTrue();
+    page.checkSavedSeed();
+    expect(page.needsSeedCheck()).toBeFalse();
+    expect(storage.get(saved.id)!.seed.rng?.isChecked).toBeTrue();
+    await settle(page.seedFinder);
+    fixture.detectChanges();
+    expect(page.seedFinder.status()).toBe('none');
+    expect(storage.get(saved.id)!.seed.sections[0].seedSearchIgnoredRows).toEqual([0, 1, 2, 3, 4]);
+    const restored = migrateSave(JSON.parse(JSON.stringify(storage.get(saved.id)!)));
+    page.requestLoad(restored);
+    if (page.pending()) page.confirmPending();
+    fixture.detectChanges();
+    expect(page.needsSeedCheck()).toBeFalse();
+    expect(seed().rows.every((row) => row.seedSearchIgnoredLevel)).toBeTrue();
+    page.addLevel(page.sectionViews()[0]);
+    expect(page.seedFinder.status()).toBe('idle');
+    const branchId = state.addBranch(seed().id, seed().rows[0].id,
+      { classId: page.sectionViews()[0].classId!, chance: 0, passed: true, reclass: true })!;
+    const branch = page.sectionViews().find((view) => view.section.id === branchId)!;
+    const rates = page.rowGrowth(branch, 0)!;
+    const result = simulateLevelUp(advanceSeedBy(SECRET, page.slotOf(branch, 0)), rates,
+      page.deterministic.roomAt(branch, 0), page.deterministic.minimumAt(page.levelOf(branch, 0)), EXPERIMENTAL_RULES);
+    for (const stat of STAT_KEYS) {
+      if (result.finalGains[stat] > 0 && rates[stat] < 100) state.toggleStat(branchId, branch.section.rows[0].id, stat);
+    }
+    page.addLevel(page.sectionViews().find((view) => view.section.id === branchId)!);
+    expect(page.seedFinder.status()).not.toBe('idle');
+    expect(page.seedFinder.status()).not.toBe('invalid');
+    await settle(page.seedFinder);
+  });
+
+  it('checks only the focused saved branch and uses a unique match', async () => {
+    const { fixture, page } = render(false, 3, smallSearch(SECRET, 1));
+    for (let row = 0; row < 3; row++) recordFrom(page, SECRET, row);
+    state.addBranch(seed().id, seed().rows[0].id,
+      { classId: page.sectionViews()[0].classId!, chance: 0, passed: true, reclass: true });
+    const serializer = TestBed.inject(SeedSerializerService);
+    const storage = TestBed.inject(SeedSaveStorageService);
+    const saved = storage.create('Branches', serializer.toDto(state.snapshot()));
+    page.betaView.set(true);
+    page.setDeterministicEnabled(true);
+    page.requestLoad(saved);
+    if (page.pending()) page.confirmPending();
+    page.timelineFocusId.set(seed().id);
+    page.checkSavedSeed();
+    await settle(page.seedFinder);
+    fixture.detectChanges();
+    expect(page.seedFinder.status()).toBe('found');
+    expect(storage.get(saved.id)!.seed.rng?.seed).toBe(SECRET);
+  });
+
+  it('cancels a running search when deterministic stats are disabled', async () => {
+    const { page } = render(true, 1, {
+      space: { start: 0, end: 1 << 20 }, runner: new SeedSearchRunner(null), scan: { sliceSize: 1 },
+    });
+    recordFrom(page, SECRET, 0);
+    page.addLevel(page.sectionViews()[0]);
+    expect(page.seedFinder.status()).toBe('searching');
+    page.setDeterministicEnabled(false);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(page.seedFinder.status()).toBe('idle');
+    expect(page.deterministic.settings().seed).toBeNull();
+  });
+
+  it('retains ambiguous saved-map candidates for subsequent levels', async () => {
+    const { page } = render(false, 1, smallSearch(SECRET - (1 << 15), 1 << 16));
+    recordFrom(page, SECRET, 0);
+    page.betaView.set(true);
+    page.setDeterministicEnabled(true);
+    page.checkSavedSeed();
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('ambiguous');
+    expect(page.seedFinder.candidateCount()).toBeGreaterThanOrEqual(2);
+    expect(seed().rows[0].seedSearchIgnoredLevel).toBeUndefined();
+    page.addLevel(page.sectionViews()[0]);
+    recordFrom(page, SECRET, 1);
+    page.addLevel(page.sectionViews()[0]);
+    await settle(page.seedFinder);
+    expect(['ambiguous', 'found']).toContain(page.seedFinder.status());
+    expect(seed().rows[0].seedSearchIgnoredLevel).toBeUndefined();
+  });
+
+  it('cancels a running search when another map is loaded', async () => {
+    const { page } = render(true, 1, {
+      space: { start: 0, end: 1 << 20 }, runner: new SeedSearchRunner(null), scan: { sliceSize: 1 },
+    });
+    const serializer = TestBed.inject(SeedSerializerService);
+    const storage = TestBed.inject(SeedSaveStorageService);
+    const other = storage.create('Other map', serializer.toDto(state.snapshot()));
+    recordFrom(page, SECRET, 0);
+    page.addLevel(page.sectionViews()[0]);
+    expect(page.seedFinder.status()).toBe('searching');
+    page.requestLoad(other);
+    if (page.pending()) page.confirmPending();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(page.seedFinder.status()).toBe('idle');
+    expect(page.deterministic.settings().seed).toBeNull();
+    expect(page.needsSeedCheck()).toBeTrue();
+  });
+
+  it('does not save a check based on unsaved edits into the original map', () => {
+    const { fixture, page, host } = render(false, 1, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    const serializer = TestBed.inject(SeedSerializerService);
+    const storage = TestBed.inject(SeedSaveStorageService);
+    const saved = storage.create('Original', serializer.toDto(state.snapshot()));
+    page.betaView.set(true);
+    page.setDeterministicEnabled(true);
+    page.requestLoad(saved);
+    if (page.pending()) page.confirmPending();
+    state.toggleStat(seed().id, seed().rows[0].id, 'cha');
+    page.checkSavedSeed();
+    fixture.detectChanges();
+    expect(storage.get(saved.id)!.seed.rng).toBeUndefined();
+    expect(host.textContent).toContain('Save or overwrite this map');
+  });
+
+  it('does not persist an unsaved Part 3 setting while checking a loaded map', () => {
+    const { page } = render(false, 1, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    const serializer = TestBed.inject(SeedSerializerService);
+    const storage = TestBed.inject(SeedSaveStorageService);
+    const saved = storage.create('Original', serializer.toDto(state.snapshot()));
+    page.betaView.set(true);
+    page.setDeterministicEnabled(true);
+    page.requestLoad(saved);
+    if (page.pending()) page.confirmPending();
+    page.updateDeterministicSettings({ part3Level: 20 });
+    page.checkSavedSeed();
+    expect(storage.get(saved.id)!.seed.rng).toBeUndefined();
+    expect(page.seedCheckMessage()).toContain('Save or overwrite');
   });
 
   it('fills every timeline to Lv 99 from a known seed, flags rerolls and never changes recorded marks', () => {

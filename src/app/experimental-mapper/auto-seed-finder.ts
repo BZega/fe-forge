@@ -3,6 +3,7 @@ import { advanceSeed, EXPERIMENTAL_RULES } from '../models/deterministic-growth'
 import { STAT_KEYS } from '../models/growth.models';
 import { compileSearch, equivalentCandidates, ExamObservation, LevelObservation, matchesSeed, SEED_SPACE_31, SeedObservation } from '../models/seed-search';
 import type { SectionView, SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
+import type { IgnoredSeedEvent } from '../services/seed-mapper-state.service';
 import { rangeSize, SeedRange, SeedScanOptions, SeedSearchRunner } from '../seed-search/seed-search-runner';
 import type { DeterministicTimeline, TimelineEvent } from './deterministic-timeline';
 
@@ -19,6 +20,7 @@ export type SeedFinderStatus = 'idle' | 'invalid' | 'searching' | 'ambiguous' | 
 export interface SeedFinderNotice {
   kind: 'found' | 'none';
   seed?: number;
+  freshSearch?: boolean;
 }
 
 /** An observation before its offset from the search's first event is known. */
@@ -59,6 +61,7 @@ export class AutoSeedFinder {
   /** Why the last search did not run. */
   readonly problem = signal<string | null>(null);
   readonly notice = signal<SeedFinderNotice | null>(null);
+  readonly freshSearch = signal(false);
 
   /** Event keys searched so far, with the signature each had when last searched. */
   private readonly committed = signal<ReadonlyMap<string, string>>(new Map());
@@ -69,6 +72,7 @@ export class AutoSeedFinder {
   private remaining: SeedRange[];
   private candidates: number[] = [];
   private suspended = false;
+  private savedCheckEvents: IgnoredSeedEvent[] | null = null;
 
   constructor(
     private readonly timeline: DeterministicTimeline,
@@ -86,11 +90,13 @@ export class AutoSeedFinder {
    */
   push(view: SectionView, pendingRowId: number | null): void {
     if (this.timeline.settings().seed !== null) return;
+    this.freshSearch.set(false);
     untracked(() => this.check());
     const keys = new Set(this.committed().keys());
     for (const event of this.timeline.eventsOf(view)) {
       const row = event.rowIndex >= 0 ? event.view.section.rows[event.rowIndex] : null;
-      if (event.kind === 'level' && (row?.predicted || row?.id === pendingRowId)) continue;
+      if ((event.kind === 'level' && (row?.predicted || row?.id === pendingRowId || row?.seedSearchIgnoredLevel))
+        || (event.kind === 'exam' && (row ? row.seedSearchIgnoredExam : event.view.section.seedSearchIgnoredBranchExam))) continue;
       keys.add(eventKey(event));
     }
     const entries = this.collect(keys);
@@ -105,6 +111,36 @@ export class AutoSeedFinder {
       return;
     }
     this.search([...entries.values()]);
+  }
+
+  /** Checks the focused branch and its ancestors, retaining candidates for later additions. */
+  checkSaved(view: SectionView): void {
+    this.reset();
+    const allEvents = this.mapper.sectionViews().flatMap((section) => this.timeline.eventsOf(section));
+    this.savedCheckEvents = allEvents.map((event) => ({
+      sectionId: event.view.section.id,
+      rowId: event.rowIndex < 0 ? null : event.view.section.rows[event.rowIndex].id,
+      kind: event.kind,
+    }));
+    this.push(view, null);
+    if (this.status() === 'invalid' || this.status() === 'idle') this.savedCheckEvents = null;
+  }
+
+  reset(): void {
+    this.runner.cancel();
+    this.committed.set(new Map());
+    this.stale.set(false);
+    this.base = null;
+    this.remaining = [{ ...this.space }];
+    this.candidates = [];
+    this.suspended = false;
+    this.savedCheckEvents = null;
+    this.status.set('idle');
+    this.progress.set(0);
+    this.candidateCount.set(0);
+    this.problem.set(null);
+    this.notice.set(null);
+    this.freshSearch.set(false);
   }
 
   /** Clears the cache when anything already searched has changed. Run from an effect so it follows the map. */
@@ -130,10 +166,12 @@ export class AutoSeedFinder {
 
   private invalidate(): void {
     this.runner.cancel();
+    this.mapper.discardCheckedSeed();
     this.base = null;
     this.remaining = [{ ...this.space }];
     this.candidates = [];
     this.suspended = false;
+    this.savedCheckEvents = null;
     this.stale.set(true);
     this.status.set('stale');
     this.progress.set(0);
@@ -164,6 +202,7 @@ export class AutoSeedFinder {
     this.candidates = this.candidates.filter((seed) => matchesSeed(compiled, seed));
     this.publish();
     if (this.distinct() >= 2) {
+      this.savedCheckEvents = null;
       this.status.set('ambiguous');
       return;
     }
@@ -183,6 +222,7 @@ export class AutoSeedFinder {
         this.remaining = remaining;
         this.publish();
         if (this.distinct() >= 2) {
+          this.savedCheckEvents = null;
           this.status.set('ambiguous');
         } else {
           this.conclude();
@@ -194,15 +234,28 @@ export class AutoSeedFinder {
   private conclude(): void {
     const [group] = equivalentCandidates(this.candidates);
     if (!group) {
-      this.suspended = true;
+      const ignored = this.savedCheckEvents;
+      if (ignored !== null) {
+        this.mapper.ignoreSavedSeedEvents(ignored);
+        this.committed.set(new Map());
+        this.base = null;
+        this.remaining = [{ ...this.space }];
+        this.candidates = [];
+        this.savedCheckEvents = null;
+        this.freshSearch.set(true);
+        this.mapper.persistCheckedSeed();
+      } else {
+        this.suspended = true;
+      }
       this.status.set('none');
-      this.notice.set({ kind: 'none' });
+      this.notice.set({ kind: 'none', ...(ignored === null ? {} : { freshSearch: true }) });
       return;
     }
     // Equivalent candidates share every seed after the first event, so anchor there.
     const anchor = group.length === 1 ? { seed: group[0], slot: this.base! } : { seed: advanceSeed(group[0]), slot: this.base! + 1 };
     this.status.set('found');
     this.mapper.updateDeterministicSettings({ ...anchor, source: 'search' });
+    this.mapper.persistCheckedSeed();
     this.notice.set({ kind: 'found', seed: anchor.seed });
   }
 
