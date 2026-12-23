@@ -424,6 +424,17 @@ export class SeedTimelineComponent {
     return !prediction.recorded ? 'projected' : prediction.conflicts.length ? 'conflict' : 'match';
   }
 
+  mobileLevelDescription(level: TimelineLevel): string {
+    const descriptions = [`Lv ${level.level}`];
+    if (level.rerollCandidate) descriptions.push('reroll candidate: at most two stats increased');
+    if (level.prediction) {
+      const status = this.predictionStatus(level.prediction);
+      descriptions.push(status === 'conflict' ? 'recorded growth differs from the prediction'
+        : status === 'match' ? 'recorded growth matches the prediction' : 'predicted growth');
+    }
+    return descriptions.join('; ');
+  }
+
   /** The automatic seed search's progress as a whole percentage, while it is scanning. */
   searchProgress(): number | null {
     const finder = this.mapper().seedFinder;

@@ -1,10 +1,11 @@
 @let m = mapper();
 @let focus = this.focus();
-@let profile = m.summaryProfile(focus);
-@let totals = m.summaryTotals(focus);
-@let growth = m.endGrowth(focus);
-@let growthDetails = m.rowGrowthDetails(focus, focus.section.rows.length - 1, true);
-@let stats = m.sheetStats(focus);
+@let preview = this.preview();
+@let profile = m.summaryProfile(preview);
+@let totals = m.summaryTotals(preview);
+@let growth = m.endGrowth(preview);
+@let growthDetails = m.rowGrowthDetails(preview, preview.section.rows.length - 1, true);
+@let stats = m.sheetStats(preview);
 @let recruitment = m.sheetUnit();
 @let tabs = m.summaryTabs();
 @let activeTab = m.activeSummaryTab();
@@ -59,7 +60,17 @@
         [title]="profile.companion.title">
         {{ profile.companion.value === 'None' ? 'No ' + profile.companion.label : profile.companion.value }}
       </span>
-      <span class="summary-fact summary-level"><span class="summary-fact-label">Lv</span><b>{{ m.endLevelOf(focus) }}</b></span>
+      <span class="summary-fact summary-level"><span class="summary-fact-label">Lv</span>
+        @if (m.experimental) {
+          <input class="summary-level-input" type="number" inputmode="numeric" min="1" max="99"
+            aria-label="Preview character level" [attr.aria-invalid]="levelError() ? 'true' : null"
+            [attr.aria-describedby]="levelError() ? 'summary-level-error' : null"
+            [value]="m.endLevelOf(preview)" title="Enter a mapped level; clear for the latest"
+            (change)="selectLevel($event)" (keydown.enter)="$any($event.target).blur()" />
+        } @else {
+          <b>{{ m.endLevelOf(focus) }}</b>
+        }
+      </span>
       <span class="summary-fact summary-mov stat-with-popover" tabindex="0" aria-describedby="summary-tooltip-mov"
         (keydown.escape)="$any($event.currentTarget).blur()"><span class="summary-fact-label">Mov</span><b [class.stat-bonus]="profile.movBoosted">{{ profile.mov ?? '—' }}</b>
         <app-stat-tooltip id="summary-tooltip-mov" [description]="profile.identityDetails.mov.description"
@@ -80,6 +91,9 @@
         }
       </div>
     </div>
+    @if (levelError(); as error) {
+      <p class="summary-level-error" id="summary-level-error" role="alert">{{ error }}</p>
+    }
     @if (stats) {
       <dl class="sheet-stats summary-identity-combat">
         @for (stat of m.identityCombat(stats.combat); track stat.key; let i = $index) {

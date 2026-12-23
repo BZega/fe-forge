@@ -139,7 +139,17 @@
         @if (asLevel(item); as level) {
           <div class="tgrid-label" [class.tgrid-label--mount]="level.mount" [title]="level.className">
             <span class="tgrid-level-line">
-              <span class="tgrid-level">Lv {{ level.level }}</span>
+              <span class="tgrid-level tgrid-level--desktop">Lv {{ level.level }}</span>
+              @if (level.prediction) {
+                <button type="button" class="tgrid-level tgrid-level--mobile"
+                  [class.tgrid-level--reroll]="level.rerollCandidate"
+                  [class.tgrid-level--conflict]="predictionStatus(level.prediction) === 'conflict'"
+                  [attr.aria-label]="mobileLevelDescription(level) + '; open RNG details'"
+                  [title]="mobileLevelDescription(level)" (click)="openPrediction(level)">Lv {{ level.level }}</button>
+              } @else {
+                <span class="tgrid-level tgrid-level--mobile" [class.tgrid-level--reroll]="level.rerollCandidate"
+                  [attr.aria-label]="mobileLevelDescription(level)" [title]="mobileLevelDescription(level)">Lv {{ level.level }}</span>
+              }
               @if (level.rerollCandidate) {
                 <span class="reroll-flag" role="img" [attr.aria-label]="'Reroll candidate at Lv ' + level.level + ': at most two stats increased'"
                   title="Reroll candidate: at most two stats increased">

@@ -2225,7 +2225,7 @@ export class SeedMapperPageComponent {
 
     const classId = this.rowClassId(view, rows.length - 1);
     const { mount, level } = this.rowMount(view, rows.length - 1);
-    const end = this.progress().get(view.section.id)?.after.at(-1) ?? start;
+    const end = this.progress().get(view.section.id)?.after[rows.length - 1] ?? start;
 
     return this.totals(end.gains, end.floorBoosts, classId, classId === null ? null : ridden(mount, level), view.section, this.endLevelOf(view));
   }
@@ -2236,6 +2236,27 @@ export class SeedMapperPageComponent {
 
   endLevelOf(view: SectionView): number {
     return this.levelOf(view, view.section.rows.length - 1);
+  }
+
+  summaryMappedLevels(view: SectionView): { level: number; view: SectionView }[] {
+    const mapped = new Map<number, SectionView>();
+    let complete = true;
+    for (const { part, until } of this.pathTo(view)) {
+      if (!complete) break;
+      const slice = (count: number): SectionView => ({
+        ...part, section: { ...part.section, rows: part.section.rows.slice(0, count) },
+      });
+      mapped.set(this.startLevelOf(part), slice(0));
+      for (let index = 0; index <= until; index++) {
+        const row = part.section.rows[index];
+        if (!row || (!row.predicted && !this.statKeys.some((stat) => row.marks[stat] > 0))) {
+          complete = false;
+          break;
+        }
+        mapped.set(this.levelOf(part, index), slice(index + 1));
+      }
+    }
+    return [...mapped].map(([level, mappedView]) => ({ level, view: mappedView }));
   }
 
   private totals(

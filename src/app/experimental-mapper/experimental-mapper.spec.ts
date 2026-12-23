@@ -236,6 +236,94 @@ describe('Experimental Growth Mapper', () => {
     expect(page.deterministic.rowPrediction(page.sectionViews()[0], 0)!.result.rerollCount).toBe(0);
   });
 
+  it('exposes mobile level statuses and keeps prediction details available', () => {
+    const { fixture, page, host } = render(true, 1);
+    const mobileLabel = () => host.querySelector<HTMLElement>('.tgrid-level--mobile')!;
+    expect(mobileLabel().classList.contains('tgrid-level--reroll')).toBeFalse();
+
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    const view = page.sectionViews()[0];
+    const prediction = page.deterministic.rowPrediction(view, 0)!;
+    const growth = page.rowGrowth(view, 0)!;
+    const wrong = STAT_KEYS.find((stat) => prediction.result.finalGains[stat] === 0 && growth[stat] < 100)!;
+    state.toggleStat(seed().id, seed().rows[0].id, wrong);
+    STAT_KEYS.filter((stat) => stat !== wrong && seed().rows[0].marks[stat] > 0 && growth[stat] < 100)
+      .forEach((stat) => state.toggleStat(seed().id, seed().rows[0].id, stat));
+    fixture.detectChanges();
+    expect(mobileLabel().classList.contains('tgrid-level--reroll')).toBeTrue();
+    expect(mobileLabel().classList.contains('tgrid-level--conflict')).toBeTrue();
+    expect(mobileLabel().getAttribute('aria-label')).toContain('reroll candidate');
+    expect(mobileLabel().getAttribute('aria-label')).toContain('differs from the prediction');
+    expect(host.querySelectorAll<HTMLElement>('.cell')[STAT_KEYS.indexOf(wrong)].classList.contains('cell--conflict')).toBeTrue();
+
+    mobileLabel().click();
+    fixture.detectChanges();
+    expect(page.rngDetails()).not.toBeNull();
+    const others = STAT_KEYS.filter((stat) => stat !== wrong && growth[stat] < 100).slice(0, 2);
+    others.forEach((stat) => state.toggleStat(seed().id, seed().rows[0].id, stat));
+    fixture.detectChanges();
+    expect(mobileLabel().classList.contains('tgrid-level--reroll')).toBeFalse();
+    expect(mobileLabel().classList.contains('tgrid-level--conflict')).toBeTrue();
+  });
+
+  it('previews mapped character levels without modifying the timeline', () => {
+    const { fixture, page, host } = render(true, 1);
+    const selector = () => host.querySelector<HTMLInputElement>('[aria-label="Preview character level"]')!;
+    const choose = (value: string) => {
+      selector().value = value;
+      selector().dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    expect(page.summaryMappedLevels(page.sectionViews()[0]).map((entry) => entry.level)).toEqual([1]);
+    choose('5');
+    expect(host.querySelector('#summary-level-error')!.textContent).toContain('mapped level');
+    expect(selector().value).toBe('2');
+    choose('1');
+    expect(host.querySelector('#summary-level-error')).toBeNull();
+
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    state.setInlineExam(seed().id, seed().rows[1].id, { classId: classId('Gladiator'), chance: 100, passed: true });
+    fixture.detectChanges();
+    expect(page.summaryMappedLevels(page.sectionViews()[0]).length).toBe(99);
+    const rowsBefore = JSON.stringify(seed().rows);
+    const firstGain = page.deterministic.rowPrediction(page.sectionViews()[0], 0)!.result.finalGains;
+    const baseStats = () => Array.from(host.querySelectorAll<HTMLTableCellElement>('.summary-base td'))
+      .map((cell) => Number(cell.textContent!.trim()));
+    choose('1');
+    const starting = baseStats();
+    const initialClass = host.querySelector('.summary-class-name')!.textContent!.trim();
+    choose('2');
+    const afterFirst = baseStats();
+    STAT_KEYS.forEach((stat, index) => expect(afterFirst[index] - starting[index]).withContext(stat).toBe(firstGain[stat]));
+    choose('3');
+    expect(host.querySelector('.summary-class-name')!.textContent!.trim()).not.toBe(initialClass);
+    expect(JSON.stringify(seed().rows)).toBe(rowsBefore);
+    choose('');
+    expect(selector().value).toBe('99');
+  });
+
+  it('previews an ancestor level on the selected branch', () => {
+    const { fixture, page, host } = render(true, 1);
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    const branchId = state.addBranch(seed().id, seed().rows[1].id,
+      { classId: classId('Gladiator'), chance: 0, passed: true, reclass: true })!;
+    page.timelineFocusId.set(branchId);
+    fixture.detectChanges();
+    const selector = host.querySelector<HTMLInputElement>('[aria-label="Preview character level"]')!;
+    selector.value = '2';
+    selector.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(selector.value).toBe('2');
+    const parent = page.sectionViews()[0];
+    expect(host.querySelector('.summary-class-name')!.textContent!.trim()).toBe(page.summaryProfile({
+      ...parent, section: { ...parent.section, rows: parent.section.rows.slice(0, 1) },
+    }).className);
+    expect(page.focusedTimeline()!.section.id).toBe(branchId);
+  });
+
   it('advances one slot per exam, predicts exam results and populates new branches from the seed', () => {
     const { fixture, page, host } = render();
     page.updateDeterministicSettings({ seed: SECRET, slot: 0 });

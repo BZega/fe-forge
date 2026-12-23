@@ -395,13 +395,18 @@ Growth Mapper and BETA view are unchanged and ignore the experimental settings.
   predicted level-ups. Predicted rows are saved with the map (an optional `predictedRows` list), shown with
   lighter marks, and updated whenever an earlier level, class, mount or exam changes; editing a mark makes
   the row recorded. Known level-ups that increase zero, one or two stats have a red flag beside their
-  level as reroll candidates; the flag does not indicate whether the RNG internally rerolled.
+  level as reroll candidates; the flag does not indicate whether the RNG internally rerolled. On mobile,
+  level text is red for a reroll candidate, yellow for a prediction mismatch, and white otherwise;
+  red takes priority when both apply, with mismatched stats highlighted separately.
+- **Character level preview:** select a mapped level in the collapsed character info to preview its stats
+  and class without changing the timeline. Only continuous recorded or predicted levels are selectable;
+  clear the level field to return to the end of the timeline.
 - **Exams:** with a seed, entering a success rate selects the predicted pass or fail in the exam dialog (and
   for inline exam rates); the result can still be overridden.
 - **Timeline:** each level shows whether the recorded growth matches the prediction (✓), differs (!, with
   the differing stats outlined), or is a prediction (◇). Exams show predicted pass or fail. Predictions never
   change recorded marks. Changing an earlier class, mount or exam recalculates every later prediction.
-- **RNG details:** tap a timeline badge to see each attempt's rolls, discarded attempts, fallback
+- **RNG details:** tap a timeline badge (or the level text on mobile) to see each attempt's rolls, discarded attempts, fallback
   picks, reroll count, seeds before and after, and effective growth rates. Seed RNG shows predicted
   rolls for all attempts and exams as whole percentages rounded down; a dash means no roll was used.
   When no seed is available for an event, it shows the existing estimated ranges instead.

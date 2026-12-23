@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { AbilityCardComponent } from '../ability-card/ability-card.component';
 import { ItemCardComponent } from '../item-card/item-card.component';
 import { CompactBreakdown, SHEET_BASIC_DESCRIPTIONS, SHEET_GROWTH_DESCRIPTIONS } from '../models/stat-display';
@@ -38,6 +38,16 @@ export interface SummaryBloodmark {
 export class CharacterInfoComponent {
   readonly mapper = input.required<SeedMapperPageComponent>();
   readonly focus = input.required<SectionView>();
+  readonly selectedLevel = signal<{ timelineId: number; level: number } | null>(null);
+  readonly levelError = signal<string | null>(null);
+  readonly mappedLevels = computed(() => this.mapper().experimental ? this.mapper().summaryMappedLevels(this.focus()) : []);
+  readonly preview = computed(() => {
+    const focus = this.focus();
+    const selected = this.selectedLevel();
+    return selected?.timelineId === focus.section.id
+      ? this.mappedLevels().find((entry) => entry.level === selected.level)?.view ?? focus
+      : focus;
+  });
   readonly activeTabLabel = computed(() => {
     const mapper = this.mapper();
     return mapper.summaryTabs().find((tab) => tab.key === mapper.activeSummaryTab())?.label ?? 'Stats';
@@ -48,6 +58,25 @@ export class CharacterInfoComponent {
   readonly growthDescriptions = SHEET_GROWTH_DESCRIPTIONS;
 
   readonly isPresent = (entry: unknown): boolean => !!entry;
+
+  selectLevel(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const value = input.value.trim();
+    if (value === '' && !input.validity.badInput) {
+      this.selectedLevel.set(null);
+      this.levelError.set(null);
+      input.value = String(this.mapper().endLevelOf(this.preview()));
+      return;
+    }
+    const level = Number(value);
+    if (Number.isInteger(level) && this.mappedLevels().some((entry) => entry.level === level)) {
+      this.selectedLevel.set(level === this.mapper().endLevelOf(this.focus()) ? null : { timelineId: this.focus().section.id, level });
+      this.levelError.set(null);
+    } else {
+      this.levelError.set('Enter a mapped level, or clear the field for the latest level.');
+      input.value = String(this.mapper().endLevelOf(this.preview()));
+    }
+  }
 
   /** Rows a two-column, column-first list needs so its left column fills first. */
   rows(count: number): number {
