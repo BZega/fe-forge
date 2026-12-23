@@ -17,6 +17,16 @@ export const routes: Routes = [
         (m) => m.SeedMapperPageComponent,
       ),
   },
+  {
+    // Experimental deterministic-RNG mapper; reachable only by URL.
+    path: 'growth-mapper/experimental',
+    data: { spoilerData: 'builds', experimental: true },
+    title: 'Growth Mapper (Experimental)',
+    loadComponent: () =>
+      import('./seed-mapper-page/seed-mapper-page.component').then(
+        (m) => m.SeedMapperPageComponent,
+      ),
+  },
   { path: 'seed-mapper', redirectTo: 'growth-mapper' },
   {
     path: 'calculator',

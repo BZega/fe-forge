@@ -61,14 +61,18 @@
     </div>
   }
 
-  <p class="hint">
-    The range each roll must fall in, using every section that shares it. Green means
-    the stat rose at that growth or lower; red means the roll was above that growth.
-    <strong>?</strong> means only level ups that raised 2 stats or fewer used the roll; the
-    guaranteed minimum may have added those stats, so they don't count.
-  </p>
-
   @if (active(); as section) {
+    @if (hasPredictions()) {
+      <p class="hint">Predicted rolls are shown as whole percentages, rounded down. Dashes mean no roll was used.
+        Discarded attempts and the accepted attempt are shown separately; exam rolls appear under Str.</p>
+    }
+    @if (hasEstimates()) {
+      <p class="hint">
+        Estimated ranges use every section that shares the roll. Green means the stat rose at that growth
+        or lower; red means the roll was above that growth. <strong>?</strong> means the guaranteed minimum
+        may have added stats, so the level cannot determine the roll.
+      </p>
+    }
     <div class="grid" [style.--stat-count]="statKeys.length">
       <div></div>
       @for (stat of statKeys; track stat) {
@@ -76,8 +80,11 @@
       }
 
       @for (row of section.rows; track $index) {
-        <div class="grid-label" [class.grid-label--exam]="row.exam">
+        <div class="grid-label" [class.grid-label--exam]="row.exam" [class.grid-label--attempt]="row.attempt">
           {{ row.label }}
+          @if (row.attempt) {
+            <span class="grid-attempt">{{ row.attempt }}</span>
+          }
           @if (row.passChance !== null) {
             <span class="grid-pass" [title]="'Exam passed at ' + row.passChance + '%'">
               ✓ {{ row.passChance }}%

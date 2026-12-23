@@ -1,0 +1,443 @@
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, provideRouter } from '@angular/router';
+import unitClassData from '../data/unit-classes.json';
+import unitData from '../data/units.json';
+import { advanceSeed, advanceSeedBy, EXPERIMENTAL_RULES, formatSeed, RNG_STAT_ORDER, rollPercent, simulateExam, simulateLevelUp } from '../models/deterministic-growth';
+import { STAT_KEYS, Unit, UnitClass } from '../models/growth.models';
+import { migrateSave } from '../models/seed-save';
+import { SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
+import { SeedSearchRunner } from '../seed-search/seed-search-runner';
+import { MAX_LEVEL, SeedMapperStateService } from '../services/seed-mapper-state.service';
+import { SeedSerializerService } from '../services/seed-serializer.service';
+import { AutoSeedFinder, AutoSeedFinderOptions, SEED_FINDER_OPTIONS } from './auto-seed-finder';
+
+const classes = unitClassData as UnitClass[];
+const classId = (name: string) => classes.find((unitClass) => unitClass.name === name)!.id;
+const unitId = (name: string) => (unitData as Pick<Unit, 'id' | 'name'>[]).find((unit) => unit.name === name)!.id;
+const SECRET = 0x15782a84;
+
+describe('Experimental Growth Mapper', () => {
+  let state: SeedMapperStateService;
+
+  const render = (experimental = true, levels = 4, finder: AutoSeedFinderOptions = {}) => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      imports: [SeedMapperPageComponent],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { data: experimental ? { experimental: true } : {} } } },
+        { provide: SEED_FINDER_OPTIONS, useValue: finder },
+      ],
+    });
+    const fixture = TestBed.createComponent(SeedMapperPageComponent);
+    state = TestBed.inject(SeedMapperStateService);
+    state.reset();
+    state.setUnit(unitId('Cai'));
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 10));
+    // A new map already has its first level-up row.
+    for (let index = 1; index < levels; index++) state.addLevel(state.seedMap().sections[0].id);
+    fixture.detectChanges();
+    return { fixture, page: fixture.componentInstance, host: fixture.nativeElement as HTMLElement };
+  };
+  const seed = () => state.seedMap().sections[0];
+  /** Records exactly the stats the prediction raises (100%+ growths fill themselves). */
+  const recordPrediction = (page: SeedMapperPageComponent, rowIndex: number) => {
+    const view = page.sectionViews()[0];
+    const prediction = page.deterministic.rowPrediction(view, rowIndex)!;
+    for (const stat of STAT_KEYS) {
+      if (prediction.result.finalGains[stat] > 0 && (page.rowGrowth(view, rowIndex)![stat] < 100)) {
+        state.toggleStat(seed().id, seed().rows[rowIndex].id, stat);
+      }
+    }
+    return prediction;
+  };
+  /** Records the level-up a seed produces at a row without telling the mapper the seed. */
+  const recordFrom = (page: SeedMapperPageComponent, secret: number, rowIndex: number) => {
+    const view = page.sectionViews()[0];
+    const growth = page.rowGrowth(view, rowIndex)!;
+    const result = simulateLevelUp(advanceSeedBy(secret, page.slotOf(view, rowIndex)), growth, page.deterministic.roomAt(view, rowIndex),
+      page.deterministic.minimumAt(page.levelOf(view, rowIndex)), EXPERIMENTAL_RULES);
+    for (const stat of STAT_KEYS) {
+      if (result.finalGains[stat] > 0 && growth[stat] < 100) state.toggleStat(seed().id, seed().rows[rowIndex].id, stat);
+    }
+  };
+  /** Searches a small range on the main thread. */
+  const smallSearch = (start: number, size: number): AutoSeedFinderOptions => ({
+    space: { start, end: start + size }, runner: new SeedSearchRunner(null), scan: { sliceSize: 1 << 12 },
+  });
+  const settle = async (finder: AutoSeedFinder) => {
+    for (let wait = 0; wait < 2000 && finder.status() === 'searching'; wait++) await new Promise((resolve) => setTimeout(resolve, 2));
+  };
+
+  it('is a forced BETA view without a toggle or manual seed search, while the standard mapper is unchanged', () => {
+    const { page, host } = render();
+    expect(page.experimental).toBeTrue();
+    expect(page.betaView()).toBeTrue();
+    expect(host.querySelector('.beta-toggle')).toBeNull();
+    expect(host.querySelector('.page-header-title .experimental-badge')!.textContent!.trim()).toBe('Experimental');
+    expect(host.querySelector('app-experimental-panel')).toBeNull();
+    expect(host.querySelector('app-character-info')).not.toBeNull();
+    expect(host.querySelector('app-seed-timeline')).not.toBeNull();
+    expect(host.textContent).not.toContain('Find seed');
+    expect(host.querySelector('[aria-label="Seed setup"] [aria-label="Part 3 begins at level"]')).not.toBeNull();
+    TestBed.resetTestingModule();
+
+    const standard = render(false);
+    expect(standard.page.experimental).toBeFalse();
+    expect(standard.page.seedFinder).toBeNull();
+    expect(standard.page.betaView()).toBeFalse();
+    expect(standard.host.querySelector('.beta-toggle')).not.toBeNull();
+    expect(standard.host.querySelector('app-experimental-panel')).toBeNull();
+    expect(standard.host.querySelector('.rng-badge')).toBeNull();
+  });
+
+  it('fills every timeline to Lv 99 from a known seed, flags rerolls and never changes recorded marks', () => {
+    const { fixture, page, host } = render();
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    expect(state.seedMap().rng).toEqual(jasmine.objectContaining({ seed: SECRET, slot: 0, source: 'manual' }));
+
+    const view = page.sectionViews()[0];
+    expect(page.endLevelOf(view)).toBe(MAX_LEVEL);
+    // The three earlier empty rows stay unrecorded; the empty final row and every later level are predicted.
+    expect(seed().rows.map((row) => row.predicted === true).indexOf(true)).toBe(3);
+    expect(seed().rows.slice(3).every((row) => row.predicted)).toBeTrue();
+    for (let row = 3; row < seed().rows.length; row++) {
+      const prediction = page.deterministic.rowPrediction(view, row)!;
+      expect(prediction.predicted).toBeTrue();
+      expect(prediction.recorded).toBeFalse();
+      const growth = page.rowGrowth(view, row)!;
+      for (const stat of STAT_KEYS) {
+        expect(seed().rows[row].marks[stat] > 0 || growth[stat] >= 100).withContext(`row ${row} ${stat}`).toBe(prediction.result.finalGains[stat] > 0);
+      }
+    }
+    const first = page.deterministic.rowPrediction(view, 0)!;
+    expect(first.result.seedBefore).toBe(SECRET);
+    expect(page.deterministic.rowPrediction(view, 1)!.result.seedBefore).toBe(advanceSeed(SECRET));
+
+    const badges = () => Array.from(host.querySelectorAll<HTMLElement>('.rng-badge'));
+    expect(badges().length).toBe(seed().rows.length);
+    expect(badges().every((badge) => badge.classList.contains('rng-badge--projected'))).toBeTrue();
+    expect(badges()[0].textContent!.trim()).toBe('◇');
+    const ghosts = [0, 1, 2].reduce((sum, row) =>
+      sum + STAT_KEYS.filter((stat) => page.deterministic.rowPrediction(view, row)!.result.finalGains[stat] > 0).length, 0);
+    expect(host.querySelectorAll('.cell[data-predicted]').length).toBe(ghosts);
+    expect(host.querySelectorAll('.cell--predicted').length).toBe((seed().rows.length - 3) * STAT_KEYS.length);
+
+    const candidates = seed().rows.filter((_, row) => {
+      const prediction = page.deterministic.rowPrediction(view, row)!;
+      return STAT_KEYS.filter((stat) => prediction.result.finalGains[stat] > 0).length <= 2;
+    }).length;
+    expect(host.querySelectorAll('.reroll-flag').length).toBe(candidates);
+    expect(host.querySelector('.cell--reroll, .tgrid-add--reroll')).toBeNull();
+
+    recordPrediction(page, 0);
+    fixture.detectChanges();
+    expect(badges()[0].classList.contains('rng-badge--match')).toBeTrue();
+    expect(badges()[0].textContent!.trim()).toBe('✓');
+    const wrong = RNG_STAT_ORDER.find((stat) => first.result.finalGains[stat] === 0)!;
+    state.toggleStat(seed().id, seed().rows[0].id, wrong);
+    fixture.detectChanges();
+    expect(badges()[0].classList.contains('rng-badge--conflict')).toBeTrue();
+    expect(seed().rows[0].marks[wrong]).toBe(1);
+    expect(host.querySelectorAll<HTMLElement>('.cell')[STAT_KEYS.indexOf(wrong)].classList.contains('cell--conflict')).toBeTrue();
+
+    // Editing a predicted level records it; predictions after it keep following the seed.
+    const edited = seed().rows[10];
+    const stat = STAT_KEYS.find((key) => page.rowGrowth(view, 10)![key] < 100)!;
+    state.toggleStat(seed().id, edited.id, stat);
+    fixture.detectChanges();
+    expect(seed().rows[10].predicted).toBeUndefined();
+    expect(seed().rows[10].marks[stat]).toBe(edited.marks[stat] > 0 ? 0 : 1);
+    expect(page.endLevelOf(page.sectionViews()[0])).toBe(MAX_LEVEL);
+    expect(page.keepsPredictedLevels(page.sectionViews()[0])).toBeTrue();
+
+    // Clearing the seed removes the trailing predictions, back to the recorded level.
+    page.updateDeterministicSettings({ seed: null, slot: 0 });
+    fixture.detectChanges();
+    expect(seed().rows.length).toBe(11);
+    expect(seed().rows[10].predicted).toBeUndefined();
+    expect(host.querySelectorAll('.rng-badge').length).toBe(0);
+  });
+
+  it('recalculates predicted levels when a class changes, without advancing the seed', () => {
+    const { fixture, page } = render();
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    const before = page.deterministic.rowPrediction(page.sectionViews()[0], 5)!;
+    state.addAvailableClass(classId('Gladiator'));
+    state.setReclass(seed().id, seed().rows[1].id, classId('Gladiator'));
+    fixture.detectChanges();
+    const view = page.sectionViews()[0];
+    const after = page.deterministic.rowPrediction(view, 5)!;
+    expect(after.result.seedBefore).toBe(before.result.seedBefore);
+    expect(after.result.effectiveGrowthRates).not.toEqual(before.result.effectiveGrowthRates);
+    const growth = page.rowGrowth(view, 5)!;
+    for (const stat of STAT_KEYS) {
+      expect(seed().rows[5].marks[stat] > 0 || growth[stat] >= 100).toBe(after.result.finalGains[stat] > 0);
+    }
+  });
+
+  it('shows predicted Seed RNG rolls for every attempt and exam, retaining estimates before the seed', () => {
+    const { fixture, page, host } = render(true, 4);
+    state.setInlineExam(seed().id, seed().rows[1].id, { classId: classId('Gladiator'), chance: 50, passed: true });
+    page.updateDeterministicSettings({ seed: SECRET, slot: 1 });
+    fixture.detectChanges();
+    const view = page.sectionViews()[0];
+    const rows = page.rngSections()[0].rows;
+    expect(rows[0].predicted).toBeUndefined();
+    const exam = rows[1];
+    expect(exam.predicted).toBeTrue();
+    const examResult = simulateExam(SECRET, 50);
+    expect(exam.rolls[STAT_KEYS.indexOf('str')].text).toBe(`${Math.floor(rollPercent(examResult.roll))}%`);
+    expect(exam.rolls.filter((_, index) => STAT_KEYS[index] !== 'str').every((roll) => roll.text === '—')).toBeTrue();
+
+    for (let index = 1; index < view.section.rows.length; index++) {
+      const prediction = page.deterministic.rowPrediction(view, index)!;
+      const levelRows = rows.filter((row) => row.label === `Lv ${prediction.level}` || row.label.startsWith(`Lv ${prediction.level} (`));
+      expect(levelRows.length).toBe(prediction.result.attempts.length);
+      levelRows.forEach((row, attemptIndex) => {
+        const attempt = prediction.result.attempts[attemptIndex];
+        STAT_KEYS.forEach((stat, statIndex) => {
+          const roll = attempt.rolls[stat];
+          expect(row.rolls[statIndex].text).toBe(roll === undefined ? '—' : `${Math.floor(rollPercent(roll))}%`);
+        });
+        if (levelRows.length > 1) expect(row.attempt).toBe(attempt.accepted ? 'accepted' : 'discarded');
+      });
+    }
+
+    page.openRng();
+    fixture.detectChanges();
+    const dialog = host.querySelector('app-seed-rng-dialog')!;
+    expect(dialog.textContent).toContain('Predicted rolls are shown as whole percentages');
+    expect(dialog.textContent).toContain('Estimated ranges');
+    for (const cell of Array.from(dialog.querySelectorAll('.roll'))) {
+      expect(cell.textContent!.trim()).toMatch(/^(—|\?|\d{1,3}%|[≤>]\d+%|\d+-\d+%|x)$/);
+    }
+  });
+
+  it('flags known levels with zero, one or two increased stats, but not blank or three-stat levels', () => {
+    const { fixture, page, host } = render(true, 1);
+    const flag = () => host.querySelector('.reroll-flag');
+    expect(flag()).toBeNull();
+    const row = seed().rows[0];
+    for (const [index, stat] of (['str', 'mag', 'spd'] as const).entries()) {
+      state.toggleStat(seed().id, row.id, stat);
+      fixture.detectChanges();
+      expect(!!flag()).withContext(`${index + 1} stats`).toBe(index < 2);
+    }
+
+    state.reset();
+    state.setUnit(unitId('Cai'));
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 99));
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    expect(host.querySelector('.reroll-flag')?.getAttribute('aria-label')).toContain('at most two stats');
+    expect(page.deterministic.rowPrediction(page.sectionViews()[0], 0)!.result.rerollCount).toBe(0);
+  });
+
+  it('advances one slot per exam, predicts exam results and populates new branches from the seed', () => {
+    const { fixture, page, host } = render();
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    state.setInlineExam(seed().id, seed().rows[2].id, { classId: classId('Gladiator'), chance: 55, passed: true });
+    const branchId = state.addBranch(seed().id, seed().rows[1].id, { classId: classId('Gladiator'), chance: 40, passed: false })!;
+    fixture.detectChanges();
+    const view = page.sectionViews()[0];
+    const inline = page.deterministic.inlineExamPrediction(view, 2)!;
+    expect(inline.slot).toBe(2);
+    expect(inline.result.seedBefore).toBe(advanceSeedBy(SECRET, 2));
+    expect(inline.result.passed).toBe(simulateExam(advanceSeedBy(SECRET, 2), 55).passed);
+    expect(inline.conflict).toBe(!inline.result.passed);
+    expect(page.deterministic.rowPrediction(view, 2)!.result.seedBefore).toBe(advanceSeedBy(SECRET, 3));
+
+    const branch = page.sectionViews().find((candidate) => candidate.section.id === branchId)!;
+    expect(page.endLevelOf(branch)).toBe(MAX_LEVEL);
+    expect(branch.section.rows.every((row) => row.predicted)).toBeTrue();
+    const exam = page.deterministic.branchExamPrediction(branch)!;
+    expect(exam.slot).toBe(2);
+    expect(exam.result.seedBefore).toBe(advanceSeedBy(SECRET, 2));
+    expect(page.deterministic.rowPrediction(branch, 0)!.result.seedBefore).toBe(advanceSeedBy(SECRET, 3));
+    expect(page.deterministic.eventsOf(branch).slice(0, 4).map((event) => [event.slot, event.kind]))
+      .toEqual([[0, 'level'], [1, 'level'], [2, 'exam'], [3, 'level']]);
+
+    page.timelineFocusId.set(seed().id);
+    fixture.detectChanges();
+    const examButton = host.querySelector<HTMLButtonElement>('.tgrid-note .rng-exam')!;
+    expect(examButton.textContent).toContain(inline.result.passed ? 'Predicted pass' : 'Predicted fail');
+  });
+
+  it('selects the predicted exam result from the success rate entered', () => {
+    const { fixture, page, host } = render();
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    const view = page.sectionViews()[0];
+    page.openBranchAt(view, 2);
+    fixture.detectChanges();
+    const chance = host.querySelector<HTMLInputElement>('app-exam-dialog input[aria-label="Pass chance"]')!;
+    const selected = () => host.querySelector('app-exam-dialog .outcome-option--selected')?.textContent!.trim();
+    for (const rate of [5, 50, 95]) {
+      chance.value = String(rate);
+      chance.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      const expected = simulateExam(advanceSeedBy(SECRET, 2), rate).passed;
+      expect(selected()).withContext(`${rate}%`).toBe(expected ? 'Pass' : 'Fail');
+      expect(host.querySelector('app-exam-dialog .hint--predicted')!.textContent).toContain(`predicts a ${expected ? 'pass' : 'fail'}`);
+    }
+    // The prediction can be overridden.
+    host.querySelector<HTMLButtonElement>(`app-exam-dialog .outcome-option--${simulateExam(advanceSeedBy(SECRET, 2), 95).passed ? 'fail' : 'pass'}`)!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('app-exam-dialog .hint--predicted')!.textContent).toContain('You chose the other result');
+    page.closeExam();
+
+    // Predicted rows are not recorded data, so they never pin a known Str roll that would override the seed.
+    page.openBranchAt(page.sectionViews()[0], 30);
+    fixture.detectChanges();
+    const later = host.querySelector<HTMLInputElement>('app-exam-dialog input[aria-label="Pass chance"]')!;
+    later.value = '50';
+    later.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(host.querySelector('app-exam-dialog .known')).toBeNull();
+    const examSlot = page.slotOf(page.sectionViews()[0], 29) + 1;
+    expect(selected()).toBe(simulateExam(advanceSeedBy(SECRET, examSlot), 50).passed ? 'Pass' : 'Fail');
+    page.closeExam();
+
+    state.setInlineExam(seed().id, seed().rows[2].id, { classId: classId('Gladiator'), chance: 55, passed: true });
+    const row = seed().rows[2];
+    for (const rate of [1, 99]) {
+      page.onInlineExamChance(page.sectionViews()[0], row, { target: { value: String(rate) } } as unknown as Event);
+      expect(seed().rows[2].exam!.chance).toBe(rate);
+      expect(seed().rows[2].exam!.passed).toBe(simulateExam(advanceSeedBy(SECRET, 2), rate).passed);
+    }
+  });
+
+  it('uses fixed minimums and accepts the Part 3 level in Selection', () => {
+    const { fixture, page, host } = render();
+    expect(page.deterministic.minimumAt(10)).toBe(2);
+    const input = host.querySelector<HTMLInputElement>('[aria-label="Seed setup"] input[aria-label="Part 3 begins at level"]')!;
+    input.value = '20';
+    input.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(page.deterministic.minimumAt(19)).toBe(2);
+    expect(page.deterministic.minimumAt(20)).toBe(0);
+    page.updateDeterministicSettings({ minimumBeforePart3: 3, minimumFromPart3: 1 });
+    expect(page.deterministic.minimumAt(19)).toBe(2);
+    expect(page.deterministic.minimumAt(20)).toBe(0);
+    input.value = '100';
+    input.dispatchEvent(new Event('change'));
+    expect(input.value).toBe('20');
+    input.value = '';
+    input.dispatchEvent(new Event('change'));
+    expect(page.deterministic.settings().part3Level).toBeNull();
+  });
+
+  it('saves and restores the seed and predicted levels with the map, and keeps older saves loading', () => {
+    const { fixture, page } = render();
+    page.updateDeterministicSettings({ seed: SECRET, slot: 2, part3Level: 30, source: 'search' });
+    fixture.detectChanges();
+    const predicted = seed().rows.flatMap((row, index) => (row.predicted ? [index] : []));
+    expect(predicted.length).toBeGreaterThan(0);
+    const serializer = TestBed.inject(SeedSerializerService);
+    const dto = serializer.toDto(state.snapshot());
+    expect(dto.sections[0].predictedRows).toEqual(predicted);
+    const loaded = migrateSave(JSON.parse(JSON.stringify({ version: 2, seed: dto })));
+    state.reset();
+    expect(state.seedMap().rng).toBeUndefined();
+    state.restore(serializer.fromDto(loaded.seed), null);
+    expect(state.seedMap().rng).toEqual({ seed: SECRET, slot: 2, part3Level: 30, source: 'search' });
+    expect(seed().rows.flatMap((row, index) => (row.predicted ? [index] : []))).toEqual(predicted);
+    const { rng: _, ...older } = dto;
+    const olderSections = older.sections.map(({ predictedRows: __, ...section }) => section);
+    const migrated = migrateSave({ version: 2, seed: { ...older, sections: olderSections } }).seed;
+    expect(migrated.rng).toBeUndefined();
+    expect(migrated.sections[0].predictedRows).toBeUndefined();
+    for (const rng of [{ ...dto.rng, seed: -1 }, { ...dto.rng, seed: 2 ** 32 }, { ...dto.rng, source: 'guess' }, { ...dto.rng, part3Level: 0 }]) {
+      expect(() => migrateSave({ version: 2, seed: { ...dto, rng } })).toThrowError();
+    }
+    expect(() => migrateSave({ version: 2, seed: { ...dto, sections: [{ ...dto.sections[0], predictedRows: 3 }] } })).toThrowError();
+  });
+
+  it('finds the seed automatically as levels are added, then fills the map and announces it', async () => {
+    const { fixture, page, host } = render(true, 1, smallSearch(SECRET - (1 << 15), 1 << 16));
+    const finder = page.seedFinder!;
+    let sawProgress = false;
+    for (let row = 0; row < 8 && finder.status() !== 'found'; row++) {
+      recordFrom(page, SECRET, row);
+      page.addLevel(page.sectionViews()[0]);
+      fixture.detectChanges();
+      expect(['searching', 'ambiguous', 'found']).withContext(`after Lv ${page.levelOf(page.sectionViews()[0], row)}`).toContain(finder.status());
+      if (finder.status() === 'searching') {
+        sawProgress ||= host.querySelector('.seed-search-progress') !== null;
+        await settle(finder);
+        fixture.detectChanges();
+      }
+      if (finder.status() === 'ambiguous') {
+        expect(finder.candidateCount()).toBeGreaterThanOrEqual(2);
+        expect(host.querySelector('.seed-search-progress')).toBeNull();
+      }
+    }
+    expect(sawProgress).toBeTrue();
+    expect(finder.status()).toBe('found');
+    expect(finder.progress()).toBe(1);
+    expect(state.seedMap().rng).toEqual(jasmine.objectContaining({ seed: SECRET, slot: 0, source: 'search' }));
+    fixture.detectChanges();
+    expect(page.endLevelOf(page.sectionViews()[0])).toBe(MAX_LEVEL);
+    expect(host.querySelectorAll('.rng-badge--conflict').length).toBe(0);
+    const notice = host.querySelector<HTMLElement>('app-seed-notice-dialog')!;
+    expect(notice.textContent).toContain('Seed found');
+    expect(notice.textContent).toContain(formatSeed(SECRET));
+    notice.querySelector<HTMLButtonElement>('.button--primary')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('app-seed-notice-dialog')).toBeNull();
+  });
+
+  it('validates entries, reports no candidates, and clears its cache when an earlier level changes', async () => {
+    // The true seed lies outside the searched range, so the search must end without a candidate.
+    const { fixture, page, host } = render(true, 1, smallSearch(SECRET + 1, 1 << 12));
+    const finder = page.seedFinder!;
+    const view = () => page.sectionViews()[0];
+    state.toggleStat(seed().id, seed().rows[0].id, 'str');
+    page.addLevel(view());
+    fixture.detectChanges();
+    expect(finder.status()).toBe('invalid');
+    expect(finder.problem()).toContain(`Lv ${page.levelOf(view(), 0)} shows 1 stat increase`);
+    expect(host.querySelector('[aria-label="Seed setup"] [role="status"]')!.textContent).toContain('shows 1 stat increase');
+    expect(host.querySelector('.seed-search-progress')).toBeNull();
+
+    // Fixing the earlier level clears the cache; the search runs at the next added level.
+    state.toggleStat(seed().id, seed().rows[0].id, 'str');
+    recordFrom(page, SECRET, 0);
+    fixture.detectChanges();
+    expect(finder.status()).toBe('stale');
+    for (let row = 1; row < 10 && finder.status() !== 'none'; row++) {
+      recordFrom(page, SECRET, row);
+      page.addLevel(view());
+      fixture.detectChanges();
+      await settle(finder);
+      fixture.detectChanges();
+    }
+    expect(finder.status()).toBe('none');
+    expect(host.querySelector('app-seed-notice-dialog')!.textContent).toContain('No candidates found');
+    finder.dismissNotice();
+
+    // Further levels do not search again until an earlier level changes, even if the change is undone.
+    const last = seed().rows.length - 1;
+    recordFrom(page, SECRET, last);
+    page.addLevel(view());
+    fixture.detectChanges();
+    expect(finder.status()).toBe('none');
+    expect(host.querySelector('app-seed-notice-dialog')).toBeNull();
+    state.toggleStat(seed().id, seed().rows[0].id, 'cha');
+    fixture.detectChanges();
+    expect(finder.status()).toBe('stale');
+    state.toggleStat(seed().id, seed().rows[0].id, 'cha');
+    fixture.detectChanges();
+    expect(finder.status()).toBe('stale');
+    recordFrom(page, SECRET, seed().rows.length - 1);
+    page.addLevel(view());
+    fixture.detectChanges();
+    expect(['searching', 'ambiguous', 'none']).toContain(finder.status());
+    expect(finder.progress()).toBeLessThan(1);
+    await settle(finder);
+    expect(state.seedMap().rng?.seed ?? null).toBeNull();
+  });
+});

@@ -255,7 +255,9 @@ header, stat columns and growth row take over the top of the screen. Once its ta
 have scrolled off, the timeline's Total Level-Up Stats row slides open into Base,
 Class, Bonus, Level and Current so no stats are lost, and folds back on the way up.
 On touch screens, a tapped tooltip closes when you scroll, tap elsewhere, or tap the
-same value again. The summary also lists modeled personal and Blaze stat bonuses; listed
+same value again. Item, ability and art details on the character sheets open as floating
+popovers over the list (without moving other rows) and close when you scroll or tap or
+click anywhere else. The summary also lists modeled personal and Blaze stat bonuses; listed
 individual bonuses are before the shared +10 cap, which is reflected in the current
 stats. The unit and starting-class selectors are in Seed setup. On mobile, the
 summary folds away while a dropdown that opens
@@ -366,6 +368,76 @@ Abilities and a weapon in Inventory to activate its bonus; changing or removing 
 weapon updates the bonus automatically. Legacy saved weapon-type selections alone
 no longer activate bonuses. These bonuses also share the +10 per-stat limit.
 Growth Mapper saves and new exam/reclass sections retain equipment by item name.
+
+## Experimental Growth Mapper
+
+`/growth-mapper/experimental` is the full BETA Growth Mapper (character info and sheet, timeline,
+branches, exams, reclasses, mounts, boosters, inventory, abilities, saves) plus a deterministic
+reconstruction of the growth RNG. There is no button for it; open the URL directly. The standard
+Growth Mapper and BETA view are unchanged and ignore the experimental settings.
+
+- **Part 3 level:** set the level where Part 3 begins in Selection. Level-ups require two increases
+  before that level and zero from that level onward.
+- **Automatic seed search:** there is no search button. Each time a level is added (+ Lv, Add levels, or an
+  Exam / Reclass row), the levels entered so far on that timeline and earlier pushes are validated: a
+  level-up before Part 3 that shows fewer than two increases (fewer only when stats are capped) stops the
+  search until it is corrected or the Part 3 level is set. A just-added empty level is left for the next
+  push. Every 31-bit seed is simulated with rerolls and fallback picks in a pool of Web Workers. A progress
+  bar at the top of the timeline shows the share of seeds checked while zero or one candidate has been
+  found; the scan stops as soon as a second distinct candidate matches. The unchecked seed ranges and the
+  candidates are cached, so the next push re-checks the candidates against the new data and resumes the
+  scan where it stopped: ruled-out seeds are never searched again. When every seed has been checked, a
+  single candidate becomes the seed (with a "Seed found" popup); no candidate shows "No candidates found"
+  and pauses the search until an earlier level changes. Changing any level, exam or setting that was
+  already searched clears the cache (even if the change is undone) and the search restarts at the next
+  push. Candidates that lead to the same next seed are treated as one, since they predict identically.
+- **Growth map to Lv 99:** with a seed, every timeline, including new branches, is filled through Lv 99 with
+  predicted level-ups. Predicted rows are saved with the map (an optional `predictedRows` list), shown with
+  lighter marks, and updated whenever an earlier level, class, mount or exam changes; editing a mark makes
+  the row recorded. Known level-ups that increase zero, one or two stats have a red flag beside their
+  level as reroll candidates; the flag does not indicate whether the RNG internally rerolled.
+- **Exams:** with a seed, entering a success rate selects the predicted pass or fail in the exam dialog (and
+  for inline exam rates); the result can still be overridden.
+- **Timeline:** each level shows whether the recorded growth matches the prediction (✓), differs (!, with
+  the differing stats outlined), or is a prediction (◇). Exams show predicted pass or fail. Predictions never
+  change recorded marks. Changing an earlier class, mount or exam recalculates every later prediction.
+- **RNG details:** tap a timeline badge to see each attempt's rolls, discarded attempts, fallback
+  picks, reroll count, seeds before and after, and effective growth rates. Seed RNG shows predicted
+  rolls for all attempts and exams as whole percentages rounded down; a dash means no roll was used.
+  When no seed is available for an event, it shows the existing estimated ranges instead.
+- The seed and settings are saved with the map (an optional `rng` field); older saves load unchanged.
+
+The engine (`src/app/models/deterministic-growth.ts`) and solver (`src/app/models/seed-search.ts`) are
+independent of Angular. Growth rates, mount and bond modifiers, class path bonuses and stat caps come from
+the mapper's existing calculations. The model:
+
+- Xorshift128 seeded as the game does; outputs are masked to 31 bits while the state stays 32-bit.
+- The next persistent seed is the first output of a fresh generator. Growth rolls use the same stream,
+  starting with that output, in the internal order HP, Str, Mag, Dex, Spd, Lck, Def, Res, Cha.
+- A stat rises when `roll % 1,000,000 < remainder × 10,000`, after `floor(growth ÷ 100)` guaranteed points.
+  Negative growth is treated as 0%, and gains never exceed the stat cap.
+- Up to four attempts; the first meeting the minimum (two distinct stats before Part 3, none from Part 3,
+  limited to the eligible uncapped stats) is kept, otherwise the fourth. Discarded attempts add nothing.
+- If the kept attempt is short of the minimum, extra stats are picked by `rng() % total weight` with weight
+  `growth × 100`, in internal order and without replacement.
+- An exam passes when the second output's roll is strictly below the success rate. It advances the seed
+  once whether it passes or fails.
+
+Experimental assumptions, which follow published research but are unverified against the game and are
+isolated in `EXPERIMENTAL_RULES`:
+
+- Capped stats, 0% (or negative) growth and exact multiples of 100% draw no roll.
+- A minimum of zero still rerolls an attempt that raised nothing.
+- Story Part is approximated by the level entered for Part 3; the minimums are fixed at two before
+  Part 3 and zero afterward.
+- Multi-level EXP settlements, empty level-ups and modifier ordering beyond FE Forge's existing growth
+  calculations are not modelled specially.
+
+The PRNG, seed advancement, stat order, exam roll, reroll sequence and weighted fallback reproduce public
+simulator results ([growth seed](https://fireemblem.top/en/growth-seed),
+[growth mechanics](https://fireemblem.top/en/topics/growth-mechanics),
+[RNG overview](https://fireemblemwiki.org/wiki/Random_number_generator),
+[fefw-editor](https://github.com/Antiadvocate/fefw-editor)); no third-party code is used.
 
 ## Running it
 

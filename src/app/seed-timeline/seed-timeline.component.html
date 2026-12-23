@@ -71,6 +71,13 @@
           }
         </div>
       </div>
+      @let percent = searchProgress();
+      @if (percent !== null) {
+        <div class="seed-search-progress" role="progressbar" aria-label="Finding the seed" aria-valuemin="0" aria-valuemax="100"
+          [attr.aria-valuenow]="percent" [style.--search-progress]="percent + '%'">
+          <span class="seed-search-progress-label">Finding seed… {{ percent }}%</span>
+        </div>
+      }
     </header>
 
     <div class="tgrid" [style.--stat-count]="statKeys.length">
@@ -104,6 +111,10 @@
           <div class="tgrid-branch">
             <span class="tgrid-branch-label">{{ branch.label }}</span>
             <span class="tgrid-branch-detail">{{ branch.detail }}</span>
+            @if (branch.examPrediction; as prediction) {
+              <button type="button" class="rng-exam" [class.rng-exam--conflict]="prediction.conflict"
+                (click)="openExamPrediction(branch.label, prediction)">{{ examPredictionLabel(prediction) }}</button>
+            }
           </div>
         }
 
@@ -129,6 +140,19 @@
           <div class="tgrid-label" [class.tgrid-label--mount]="level.mount" [title]="level.className">
             <span class="tgrid-level-line">
               <span class="tgrid-level">Lv {{ level.level }}</span>
+              @if (level.rerollCandidate) {
+                <span class="reroll-flag" role="img" [attr.aria-label]="'Reroll candidate at Lv ' + level.level + ': at most two stats increased'"
+                  title="Reroll candidate: at most two stats increased">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 1h1.5v14H3zM4.5 2h8l-2 3 2 3h-8z" /></svg>
+                </span>
+              }
+              @if (level.prediction; as prediction) {
+                @let status = predictionStatus(prediction);
+                <button type="button" [class]="'rng-badge rng-badge--' + status"
+                  [title]="status === 'conflict' ? 'Recorded growth differs from the prediction' : status === 'match' ? 'Recorded growth matches the prediction' : level.predicted ? 'Predicted from the seed (edit a stat to record this level)' : 'Predicted growth (not yet recorded)'"
+                  [attr.aria-label]="'RNG details for Lv ' + level.level + ': ' + (status === 'conflict' ? 'differs from prediction' : status === 'match' ? 'matches prediction' : 'predicted')"
+                  (click)="openPrediction(level)">{{ status === 'conflict' ? '!' : status === 'match' ? '✓' : '◇' }}</button>
+              }
               @if (level.mount) {
                 <button
                   type="button"
@@ -153,6 +177,9 @@
               class="cell"
               [class.cell--on]="level.marks[stat] > 0"
               [class.cell--auto]="level.auto[stat]"
+              [class.cell--conflict]="level.prediction?.conflicts?.includes(stat)"
+              [class.cell--predicted]="level.predicted"
+              [attr.data-predicted]="level.prediction && !level.prediction.recorded && !level.predicted && level.prediction.result.finalGains[stat] > 0 ? '+' + level.prediction.result.finalGains[stat] : null"
               [class.cell--locked]="!level.editable || mapperRef.isStatLockedAt(level.view, level.rowIndex, stat)"
               [disabled]="!level.editable || mapperRef.isStatLockedAt(level.view, level.rowIndex, stat)"
               [title]="mapperRef.isStatCappedAt(level.view, level.rowIndex, stat) ? 'Base stat cap reached' : mapperRef.statRoomAt(level.view, level.rowIndex, stat) === 1 && (mapperRef.rowGrowth(level.view, level.rowIndex)?.[stat] ?? 0) > 100 ? 'Only one point remains before the base stat cap' : mapperRef.rowGrowth(level.view, level.rowIndex)?.[stat] === 100 ? '100% growth guarantees +1' : level.source ?? ''"
@@ -174,7 +201,12 @@
           </button>
 
           @if (level.note) {
-            <div class="tgrid-note">{{ level.note }}</div>
+            <div class="tgrid-note">{{ level.note }}
+              @if (level.examPrediction; as prediction) {
+                · <button type="button" class="rng-exam" [class.rng-exam--conflict]="prediction.conflict"
+                  (click)="openExamPrediction(level.note!, prediction)">{{ examPredictionLabel(prediction) }}</button>
+              }
+            </div>
           }
         }
       }
@@ -248,7 +280,8 @@
       <button
         type="button"
         class="ghost-button"
-        [disabled]="focus.section.rows.length <= 1"
+        [disabled]="focus.section.rows.length <= 1 || mapperRef.keepsPredictedLevels(focus)"
+        [title]="mapperRef.keepsPredictedLevels(focus) ? 'Predicted levels run to Lv 99 while a seed is set' : ''"
         (click)="removeLastLevel(focus)"
       >
         Remove Lv {{ mapperRef.endLevelOf(focus) }}

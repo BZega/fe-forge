@@ -186,7 +186,8 @@
   opacity: 1;
 }
 
-.hint--locked {
+.hint--locked,
+.hint--predicted {
   color: var(--accent);
   opacity: 1;
 }

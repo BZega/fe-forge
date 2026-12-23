@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, HostListener, input, OnInit, output, signal } from '@angular/core';
+import { DeterministicExamResult, rollPercent } from '../models/deterministic-growth';
 import { describeBounds, knownOutcome, RollBounds } from '../models/seed-roll';
 import { snapRank } from '../class-plan/class-plan.component';
 import { SearchableSelectComponent, SelectItemGroup } from '../searchable-select/searchable-select.component';
@@ -26,6 +27,8 @@ export class ExamDialogComponent implements OnInit {
   readonly canSwitchMode = input(true);
   readonly strBounds = input<RollBounds>({ lower: null, upper: null });
   readonly level = input<number | null>(null);
+  /** Experimental view: the seed's result for a success rate, which selects pass or fail automatically. */
+  readonly predictExam = input<((chance: number) => DeterministicExamResult) | null>(null);
 
   readonly classFocus = computed(() => this.focusFor(this.classGroups()));
   readonly reclassFocus = computed(() => this.focusFor(this.reclassGroups()));
@@ -68,7 +71,20 @@ export class ExamDialogComponent implements OnInit {
     return chance === null ? null : knownOutcome(this.strBounds(), chance);
   });
 
-  readonly outcome = computed(() => this.forced() ?? this.passed());
+  readonly predicted = computed(() => {
+    const chance = this.chance();
+    const predict = this.predictExam();
+
+    return chance === null || !predict ? null : predict(chance);
+  });
+
+  readonly predictedRoll = computed(() => {
+    const roll = this.predicted()?.roll;
+
+    return roll === undefined ? '' : rollPercent(roll).toFixed(4);
+  });
+
+  readonly outcome = computed(() => this.forced() ?? this.passed() ?? this.predicted()?.passed ?? null);
 
   readonly canConfirm = computed(() =>
     this.reclassing()
@@ -94,6 +110,12 @@ export class ExamDialogComponent implements OnInit {
       this.mode.set(mode);
       this.classId.set(null);
     }
+  }
+
+  /** With a seed, a new success rate re-selects the predicted result. */
+  setChance(text: string): void {
+    this.chanceText.set(text);
+    if (this.predictExam()) this.passed.set(null);
   }
 
   confirm(): void {

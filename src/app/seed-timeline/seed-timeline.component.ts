@@ -7,6 +7,8 @@ import { boosterDescription } from '../models/stat-boosters';
 import { StatIncreaseMenuComponent } from '../stat-increase-menu/stat-increase-menu.component';
 import { CompactBreakdown, SHEET_BASIC_DESCRIPTIONS, SHEET_GROWTH_DESCRIPTIONS, compactBreakdown } from '../models/stat-display';
 import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
+import type { ExamPrediction, RowPrediction } from '../experimental-mapper/deterministic-timeline';
+import { rollPercent } from '../models/deterministic-growth';
 
 interface TimelineLevel {
   kind: 'level';
@@ -23,6 +25,13 @@ interface TimelineLevel {
   mount: Mount | null;
   bondLevel: number | null;
   mountEditable: boolean;
+  /** Experimental view only: the deterministic prediction for this level-up and any exam taken before it. */
+  prediction: RowPrediction | null;
+  examPrediction: ExamPrediction | null;
+  /** Experimental view: the marks were filled from the seed. */
+  predicted: boolean;
+  /** Experimental view: a known level-up raised at most two stats. */
+  rerollCandidate: boolean;
 }
 
 interface ForkOption {
@@ -43,6 +52,7 @@ interface TimelineBranch {
   key: string;
   label: string;
   detail: string;
+  examPrediction: ExamPrediction | null;
 }
 
 interface TimelineGrowth {
@@ -285,12 +295,18 @@ export class SeedTimelineComponent {
     if (boosters) note = [note, boosters].filter(Boolean).join(' · ');
 
     const { mount, level: bondLevel } = mapper.rowMount(view, rowIndex);
+    const prediction = mapper.experimental ? mapper.deterministic.rowPrediction(view, rowIndex) : null;
+    const examPrediction = mapper.experimental ? mapper.deterministic.inlineExamPrediction(view, rowIndex) : null;
 
     for (const stat of this.statKeys) {
       const room = mapper.statRoomAt(view, rowIndex, stat);
       if (cells.marks[stat] > room) cells.marks[stat] = room;
       if (room === 0) cells.auto[stat] = false;
     }
+    const recorded = !ownerRow.predicted && this.statKeys.some((stat) => ownerRow.marks[stat] > 0);
+    const gains = prediction && !recorded
+      ? this.statKeys.filter((stat) => prediction.result.finalGains[stat] > 0).length
+      : this.statKeys.filter((stat) => cells.marks[stat] > 0).length;
 
     return {
       kind: 'level',
@@ -307,6 +323,10 @@ export class SeedTimelineComponent {
       mount,
       bondLevel,
       mountEditable: !inherited,
+      prediction,
+      examPrediction,
+      predicted: prediction?.predicted ?? false,
+      rerollCandidate: mapper.experimental && (recorded || prediction !== null) && gains <= 2,
     };
   }
 
@@ -372,6 +392,7 @@ export class SeedTimelineComponent {
           detail: exam.reclass
             ? `From Lv ${next.firstLevel}; no roll used`
             : `Uses the Lv ${next.firstLevel} roll; Lv ${next.firstLevel} comes from the roll after it`,
+          examPrediction: mapper.experimental ? mapper.deterministic.branchExamPrediction(next) : null,
         });
       } else if (rows.length > 0 && this.childrenAt(view, rows.at(-1)!.id).length > 0) {
         items.push(this.fork(view, rows.at(-1)!.id, mapper.levelOf(view, rows.length), view.section.id));
@@ -380,6 +401,39 @@ export class SeedTimelineComponent {
 
     return items;
   });
+
+  /** Experimental view: shows the RNG details behind a level-up prediction. */
+  openPrediction(level: TimelineLevel): void {
+    const prediction = level.prediction;
+    if (!prediction) return;
+    this.mapper().rngDetails.set({
+      title: `${level.view.title} · Lv ${level.level}`,
+      growth: prediction.result,
+      observed: prediction.recorded ? prediction.observed : null,
+    });
+  }
+
+  openExamPrediction(label: string, prediction: ExamPrediction): void {
+    this.mapper().rngDetails.set({
+      title: label,
+      exam: { result: prediction.result, chance: prediction.chance, recordedPassed: prediction.recordedPassed },
+    });
+  }
+
+  predictionStatus(prediction: RowPrediction): 'match' | 'conflict' | 'projected' {
+    return !prediction.recorded ? 'projected' : prediction.conflicts.length ? 'conflict' : 'match';
+  }
+
+  /** The automatic seed search's progress as a whole percentage, while it is scanning. */
+  searchProgress(): number | null {
+    const finder = this.mapper().seedFinder;
+    return finder?.status() === 'searching' ? Math.floor(finder.progress() * 100) : null;
+  }
+
+  examPredictionLabel(prediction: ExamPrediction): string {
+    return `Predicted ${prediction.result.passed ? 'pass' : 'fail'} (roll ${rollPercent(prediction.result.roll).toFixed(4)}%)`
+      + (prediction.conflict ? ' — differs from the recorded result' : '');
+  }
 
   asLevel(item: TimelineItem): TimelineLevel | null {
     return item.kind === 'level' ? item : null;

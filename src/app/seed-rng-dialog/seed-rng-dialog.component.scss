@@ -169,6 +169,18 @@
   column-gap: 0.3rem;
 }
 
+.grid-attempt {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: normal;
+  opacity: 0.75;
+}
+
+.grid-label--attempt {
+  flex-wrap: wrap;
+  column-gap: 0.25rem;
+}
+
 .grid-pass {
   padding: 0 0.25rem;
   border-radius: 3px;

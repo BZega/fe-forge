@@ -1,6 +1,7 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { afterNextRender, afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, NgZone, signal, viewChild } from '@angular/core';
+import { afterNextRender, afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, NgZone, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { BranchMode, ExamDialogComponent } from '../exam-dialog/exam-dialog.component';
 import { PickerDialogComponent, PickerGroup, PickerItem } from '../picker-dialog/picker-dialog.component';
 import { classUnlockLevel, snapRank } from '../class-plan/class-plan.component';
@@ -13,10 +14,15 @@ import { isMountedClass } from '../models/bonuses';
 import { AbilityBonusStatKey, abilitiesFor, abilityBoosts, baseStatsOf, bondLevelOf, characterKey, ClassAbility, classLabel, CLASS_RANK_ORDER, ClassRank, DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, isEquippedMount, MAX_EQUIPPED_ABILITIES, Mount, MountBondLevel, mountBonusAt, mountGrowthAt, SKILL_KEYS, SKILL_LABELS, SKILL_RANKS, SkillKey, SkillRank, SkillRanks, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, sumGrowth, toGrowth, Unit, UnitClass, WeaponKey, ZERO_GROWTH } from '../models/growth.models';
 import { abilitiesAt, abilityAt, abilityLock, blazeBonusOf, capAssignedModifier, MAX_EXTRA_BONUS, personalBonusesAt, statAbilityPickerGroups, usesWeapon } from '../models/bonuses';
 import { estimateRoll, MAX_UNRELIABLE_GAINS, MIN_READINGS_TO_FILL, RollBounds, rollBounds, RollEstimate, RollObservation, UNKNOWN_ROLL } from '../models/seed-roll';
-import { CURRENT_SAVE_VERSION, migrateSave, newSaveId, SeedSave } from '../models/seed-save';
+import { CURRENT_SAVE_VERSION, DeterministicSettings, migrateSave, newSaveId, SeedSave } from '../models/seed-save';
+import { DeterministicExamResult, rollPercent, simulateExam } from '../models/deterministic-growth';
+import { AutoSeedFinder, SEED_FINDER_OPTIONS } from '../experimental-mapper/auto-seed-finder';
+import { DeterministicTimeline } from '../experimental-mapper/deterministic-timeline';
+import { RngDetails, RngDetailsDialogComponent } from '../experimental-mapper/rng-details-dialog.component';
+import { SeedNoticeDialogComponent } from '../experimental-mapper/seed-notice-dialog.component';
 import { SearchableSelectComponent, SelectItemGroup } from '../searchable-select/searchable-select.component';
 import { HelpDialogComponent } from '../help-dialog/help-dialog.component';
-import { SeedRngDialogComponent, RngSection } from '../seed-rng-dialog/seed-rng-dialog.component';
+import { SeedRngDialogComponent, RngRow, RngSection } from '../seed-rng-dialog/seed-rng-dialog.component';
 import { SeedTimelineComponent } from '../seed-timeline/seed-timeline.component';
 import { CharacterInfoComponent } from '../character-info/character-info.component';
 import { CharacterDetailComponent } from '../character-detail/character-detail.component';
@@ -165,6 +171,8 @@ interface ExamDialogState {
   initialMode: BranchMode;
   canSwitchMode: boolean;
   strBounds: RollBounds;
+  /** Experimental view: the seed's exam result for a success rate at this exam's slot. */
+  predictExam: ((chance: number) => DeterministicExamResult) | null;
   level: number;
   parentId: number;
   afterRowId: number | null;
@@ -260,6 +268,8 @@ export const STATUS_DISMISS_MS = 6000;
     ProjectionDialogComponent,
     SearchableSelectComponent,
     SeedRngDialogComponent,
+    SeedNoticeDialogComponent,
+    RngDetailsDialogComponent,
     SeedTimelineComponent,
     StatBoosterDialogComponent,
   ],
@@ -271,6 +281,7 @@ export const STATUS_DISMISS_MS = 6000;
     '[style.--mapper-legacy-header-height]': '(summaryScrolls() || (betaView() && sheetExpanded()) ? 0 : headerHeight() - identityOffset()) + "px"',
     '[style.--mapper-identity-offset]': 'identityOffset() + "px"',
     '[class.beta-view]': 'betaView()',
+    '[class.experimental-view]': 'experimental',
     '[class.summary-scrolls]': 'summaryScrolls()',
     '[class.keyboard-adjusting]': 'betaView() && keyboardAdjusting()',
     '(dropdownkeyboardwillopen)': 'onDropdownKeyboardWillOpen($event)',
@@ -285,6 +296,17 @@ export class SeedMapperPageComponent {
   private readonly spoilers = inject(SpoilerService);
   private readonly recruitmentData = inject(RecruitmentDataService);
   private readonly destroyRef = inject(DestroyRef);
+  /**
+   * Opened at /growth-mapper/experimental: the BETA mapper plus deterministic seed reconstruction.
+   * There is deliberately no toggle; the experimental view is reached only through its URL.
+   */
+  readonly experimental = inject(ActivatedRoute, { optional: true })?.snapshot.data['experimental'] === true;
+  readonly deterministic = new DeterministicTimeline(this);
+  readonly rngDetails = signal<RngDetails | null>(null);
+  /** Experimental view: searches for the seed each time a level is added. */
+  readonly seedFinder = this.experimental
+    ? new AutoSeedFinder(this.deterministic, this, inject(SEED_FINDER_OPTIONS, { optional: true }) ?? {})
+    : null;
   private readonly zone = inject(NgZone);
   readonly seedMap = this.state.seedMap;
   readonly saves = this.storage.saves;
@@ -374,6 +396,14 @@ export class SeedMapperPageComponent {
     'Use the Timeline selector to focus a branch, or Current to follow the latest branch. A marked stat may fill automatically when the same roll raised another stat with an equal or lower growth rate, once a level up on that roll raised 3 or more stats.',
     'Press + beside a level to branch off with an exam in place of that level up, or choose Exam / Reclass to continue the seed with an exam row and a new level. Passing an exam raises stats below the new class floor; the added points appear on the exam line and the pass chance is available in Seed RNG.',
     'Choose Reclass in the same dialog to switch to a class the unit already has from that level on. The level stays, and the new class growth rates appear on a reclass row above it.',
+  ];
+  /** Shown first in the experimental view's help. */
+  readonly experimentalHelp = [
+    'Experimental: this view adds a deterministic reconstruction of the growth RNG. Each level-up and exam advances the seed once; reclasses do not.',
+    'The seed is found automatically. Mark a level’s stats, then add the next level (+ Lv, Add levels or Exam / Reclass): the levels so far are checked and the search continues in the background, with progress at the top of the timeline. Level-ups before Part 3 must show at least two increases, or the search waits. Seeds already ruled out stay ruled out, and the bar hides while two or more candidates match until you add another level. When every seed has been checked, a single match becomes the seed; if none match, check your entries. Changing a level that was already searched restarts the search from the next added level.',
+    'With a seed, every timeline, including new branches, is filled through Lv 99 with predicted level-ups (lighter marks) that update when earlier levels, classes or exams change. Editing a predicted level records it. Level-ups raising at most two stats have a red flag as reroll candidates. Exams predict pass or fail from the success rate you enter.',
+    'Each level shows ✓ when the recorded growth matches the prediction, ! when it differs (the differing stats are outlined), or ◇ for predictions. Tap a badge or exam prediction for the rolls, rerolls, fallback picks and seeds.',
+    'Set the level Part 3 begins at so level-ups stop requiring two increased stats. These rules match public simulator results but are unverified against the game, so treat predictions as provisional.',
   ];
 
   readonly allUnits = toSignal(this.api.getUnits(), { initialValue: [] as Unit[] });
@@ -519,7 +549,7 @@ export class SeedMapperPageComponent {
                 label: this.examLabel(view),
                 exam: true,
                 passChance: view.section.exam?.passed ? view.section.exam.chance : null,
-                rolls: this.rollsAt(view.exam.slot),
+                ...this.rngExamRolls(view.exam.slot, view.section.exam?.chance ?? 0, !view.section.exam?.reclass),
               },
             ]
           : []),
@@ -530,20 +560,48 @@ export class SeedMapperPageComponent {
                   label: row.exam.passed ? 'Exam' : 'Skip',
                   exam: true,
                   passChance: row.exam.passed ? row.exam.chance : null,
-                  rolls: this.rollsAt(this.slotOf(view, index) - 1),
+                  ...this.rngExamRolls(this.slotOf(view, index) - 1, row.exam.chance, true),
                 },
               ]
             : []),
-          {
-            label: `Lv ${this.levelOf(view, index)}`,
-            exam: false,
-            passChance: null,
-            rolls: this.rollsAt(this.slotOf(view, index)),
-          },
+          ...this.rngLevelRows(view, index),
         ]),
       ],
     })),
   );
+
+  private rngLevelRows(view: SectionView, index: number): RngRow[] {
+    const label = `Lv ${this.levelOf(view, index)}`;
+    const prediction = this.experimental ? this.deterministic.rowPrediction(view, index) : null;
+    if (!prediction) {
+      return [{ label, exam: false, passChance: null, rolls: this.rollsAt(this.slotOf(view, index)) }];
+    }
+    return prediction.result.attempts.map((attempt, attemptIndex, attempts) => ({
+      label: attempts.length > 1 ? `${label} (${attemptIndex + 1}/${attempts.length})` : label,
+      exam: false,
+      passChance: null,
+      predicted: true,
+      ...(attempts.length > 1 ? { attempt: attempt.accepted ? 'accepted' as const : 'discarded' as const } : {}),
+      rolls: this.statKeys.map((stat): RollEstimate => {
+        const roll = attempt.rolls[stat];
+        return roll === undefined
+          ? { state: 'none', text: '—' }
+          : { state: attempt.gains[stat] > 0 ? 'below' : 'above', text: `${Math.floor(rollPercent(roll))}%` };
+      }),
+    }));
+  }
+
+  private rngExamRolls(slot: number, chance: number, isExam: boolean): Pick<RngRow, 'rolls' | 'predicted'> {
+    const seed = this.experimental && isExam ? this.deterministic.seedAt(slot) : null;
+    if (seed === null) return { rolls: this.rollsAt(slot) };
+    const result = simulateExam(seed, chance);
+    return {
+      predicted: true,
+      rolls: this.statKeys.map((stat): RollEstimate => stat === 'str'
+        ? { state: result.passed ? 'below' : 'above', text: `${Math.floor(rollPercent(result.roll))}%` }
+        : { state: 'none', text: '—' }),
+    };
+  }
 
   openRng(): void {
     const seed = this.sectionViews()[0];
@@ -557,7 +615,64 @@ export class SeedMapperPageComponent {
     this.rngSectionId.set(null);
   }
 
+  updateDeterministicSettings(change: Partial<DeterministicSettings>): void {
+    this.state.setDeterministicSettings({ ...this.deterministic.settings(), ...change });
+  }
+
+  onPart3LevelChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const text = input.value.trim();
+    const level = text === '' ? null : Number(text);
+    if (level === null || (Number.isInteger(level) && level >= 1 && level <= MAX_LEVEL)) {
+      this.updateDeterministicSettings({ part3Level: level });
+    } else {
+      input.value = String(this.deterministic.settings().part3Level ?? '');
+    }
+  }
+
+  readonly seedFinderStatus = computed(() => {
+    const finder = this.seedFinder;
+    if (!finder || this.deterministic.settings().seed !== null) return null;
+    switch (finder.status()) {
+      case 'invalid': return finder.problem();
+      case 'ambiguous': return 'Several seeds still match. Add another level to narrow them down.';
+      case 'none': return 'No candidates found. Check your data entry and change an earlier level.';
+      case 'stale': return 'An earlier level changed. The seed search restarts when you add a level.';
+      default: return null;
+    }
+  });
+
+  /** Experimental view: predicts an exam taken at `slot` from the seed, when it is known. */
+  examPredictor(slot: number): ((chance: number) => DeterministicExamResult) | null {
+    const seed = this.experimental ? this.deterministic.seedAt(slot) : null;
+    return seed === null ? null : (chance) => simulateExam(seed, chance);
+  }
+
+  /** Experimental view: hands a newly added level to the automatic seed finder. */
+  private pushLevels(sectionId: number, pendingRowId: number | null): void {
+    const view = this.sectionViews().find((candidate) => candidate.section.id === sectionId);
+    if (view) this.seedFinder?.push(view, pendingRowId);
+  }
+
+  private lastRowId(sectionId: number): number | null {
+    return this.seedMap().sections.find((section) => section.id === sectionId)?.rows.at(-1)?.id ?? null;
+  }
+
+  /** Experimental view: whether the last level is a prediction that would be filled again if removed. */
+  keepsPredictedLevels(view: SectionView): boolean {
+    return this.experimental && this.deterministic.settings().seed !== null && view.section.rows.at(-1)?.predicted === true;
+  }
+
   constructor() {
+    if (this.experimental) {
+      this.betaView.set(true);
+      effect(() => {
+        const plans = this.deterministic.predictedRowPlans();
+        if (plans.length) untracked(() => this.state.applyPredictedRows(plans));
+      });
+      effect(() => this.seedFinder?.check());
+      this.destroyRef.onDestroy(() => this.seedFinder?.dispose());
+    }
     afterNextRender(() => {
       const mobile = matchMedia('(max-width: 720px)');
       const update = () => {
@@ -807,6 +922,15 @@ export class SeedMapperPageComponent {
     if (classId === null || this.seedMap().unitId === null || this.endLevelOf(view) >= MAX_LEVEL) return null;
     const { mount, level } = this.rowMount(view, index);
     return this.combine(this.seedMap().unitId, classId, mount, level, this.endLevelOf(view) + 1);
+  }
+
+  /** Growth rates for a future level of this timeline, continuing its last class and mount. */
+  forecastGrowth(view: SectionView, level: number): GrowthRates | null {
+    const index = view.section.rows.length - 1;
+    const classId = this.rowClassId(view, index);
+    if (classId === null || this.seedMap().unitId === null || level > MAX_LEVEL) return null;
+    const { mount, level: bondLevel } = this.rowMount(view, index);
+    return this.combine(this.seedMap().unitId, classId, mount, bondLevel, level);
   }
 
   equipmentNames(view: SectionView): readonly string[] {
@@ -2547,6 +2671,7 @@ export class SeedMapperPageComponent {
   addLevel(view: SectionView): void {
     if (this.canAddLevel(view)) {
       this.state.addLevel(view.section.id);
+      this.pushLevels(view.section.id, this.lastRowId(view.section.id));
     }
   }
 
@@ -2600,6 +2725,7 @@ export class SeedMapperPageComponent {
     );
     this.state.addLevels(entry.sectionId, marks, shared);
     this.levelEntry.set(null);
+    this.pushLevels(entry.sectionId, null);
   }
 
   removeLevel(view: SectionView, row: SeedRow): void {
@@ -2660,6 +2786,7 @@ export class SeedMapperPageComponent {
       initialMode: 'exam',
       canSwitchMode: true,
       strBounds: this.strBoundsAt(from.slot + 1, null),
+      predictExam: this.examPredictor(from.slot + 1),
       level: from.level + 1,
       parentId: view.section.id,
       afterRowId: row?.id ?? null,
@@ -2698,8 +2825,10 @@ export class SeedMapperPageComponent {
     for (const view of this.sectionViews()) {
       view.section.rows.forEach((row, rowIndex) => {
         const key = this.growthKey(view, rowIndex);
+        const owner = owners.get(key);
 
-        if (!owners.has(key)) {
+        // A recorded row owns a shared roll ahead of a row predicted from the seed.
+        if (!owner || (owner.view.section.rows[owner.rowIndex].predicted && !row.predicted)) {
           owners.set(key, { view, rowIndex });
         }
 
@@ -2737,6 +2866,7 @@ export class SeedMapperPageComponent {
       initialMode: 'exam',
       canSwitchMode: true,
       strBounds: this.strBoundsAt(from.slot + 1, null),
+      predictExam: this.examPredictor(from.slot + 1),
       level: from.level + 1,
       parentId: view.section.id,
       afterRowId: row?.id ?? null,
@@ -2764,6 +2894,7 @@ export class SeedMapperPageComponent {
       initialMode: 'exam',
       canSwitchMode: false,
       strBounds: this.strBoundsAt(view.exam.slot, view.section.id),
+      predictExam: this.examPredictor(view.exam.slot),
       level: view.exam.level + 1,
       parentId: parent.section.id,
       afterRowId: exam.afterRowId,
@@ -2793,6 +2924,7 @@ export class SeedMapperPageComponent {
     if (draft.reclass) {
       if (dialog.reclassRowId === null) {
         this.state.addReclassLevel(dialog.parentId, draft.classId);
+        this.pushLevels(dialog.parentId, this.lastRowId(dialog.parentId));
       } else {
         this.state.setReclass(dialog.parentId, dialog.reclassRowId, draft.classId);
       }
@@ -2811,6 +2943,7 @@ export class SeedMapperPageComponent {
         passed: draft.passed,
         ...(draft.passed && draft.keepClass ? { keepClass: true } : {}),
       });
+      this.pushLevels(dialog.parentId, this.lastRowId(dialog.parentId));
       return;
     }
 
@@ -2895,7 +3028,10 @@ export class SeedMapperPageComponent {
     const chance = Number(input.value);
 
     if (input.value.trim() !== '' && Number.isInteger(chance) && chance >= 0 && chance <= 100) {
-      this.updateInlineExam(view, row, { chance });
+      const predicted = this.examPredictor(this.slotOf(view, view.section.rows.indexOf(row)) - 1)?.(chance);
+      this.updateInlineExam(view, row, predicted
+        ? { chance, passed: predicted.passed, keepClass: predicted.passed ? row.exam?.keepClass : undefined }
+        : { chance });
     } else {
       input.value = String(row.exam?.chance ?? '');
     }
@@ -3516,8 +3652,9 @@ function branchKey(sectionId: number, rowId: number | null): string {
   return `${sectionId}:${rowId ?? 'exam'}`;
 }
 
+/** Rows that inform roll estimates: recorded (not predicted) level-ups that raised enough stats. */
 function isReliable(row: SeedRow): boolean {
-  return STAT_KEYS.filter((stat) => row.marks[stat] > 0).length > MAX_UNRELIABLE_GAINS;
+  return !row.predicted && STAT_KEYS.filter((stat) => row.marks[stat] > 0).length > MAX_UNRELIABLE_GAINS;
 }
 
 function levelSlot(firstSlot: number, rows: readonly SeedRow[], rowIndex: number): number {

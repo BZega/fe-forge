@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 
 import { DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, MAX_BASE_STATS, MAX_EQUIPPED_ABILITIES, SKILL_KEYS, SKILL_RANKS, SkillKey, SkillRank, SkillRanks, STAT_KEYS, StatKey, WeaponKey, ZERO_GROWTH } from '../models/growth.models';
-import { CharacterLoadout, copyLoadout, EMPTY_STATS, SeedMapSnapshot, StatValues } from '../models/seed-save';
+import { CharacterLoadout, copyDeterministicSettings, copyLoadout, DeterministicSettings, EMPTY_STATS, SeedMapSnapshot, StatValues } from '../models/seed-save';
 import { GrowthDataService } from './growth-data.service';
 import { equippedItems, equipmentWeapon } from '../models/equipment';
 import { BoosterCounts, boosterError, sumBoosters } from '../models/stat-boosters';
@@ -29,6 +29,20 @@ export interface SeedRow {
   reclassTo?: number;
   exam?: InlineExam;
   mount?: { mountId: number | null; mountLevel: number };
+  /** Experimental view: marks filled from the deterministic seed rather than recorded. Editing a mark records the row. */
+  predicted?: true;
+}
+
+/**
+ * Predicted-row changes for one section: marks for rows that become or stay predicted, predicted rows to append,
+ * rows to remove, and rows to reset to empty recorded rows.
+ */
+export interface PredictedRowsPlan {
+  sectionId: number;
+  marks: { rowId: number; marks: GrowthRates }[];
+  append: GrowthRates[];
+  remove: number[];
+  clear: number[];
 }
 
 export interface SeedMarkUpdate {
@@ -84,6 +98,8 @@ export interface SeedMap {
   availableClassIds: number[];
   loadout?: CharacterLoadout;
   skillRanks?: SkillRanks;
+  /** Experimental Growth Mapper seed; ignored by the standard views. */
+  rng?: DeterministicSettings;
   sections: SeedSection[];
 }
 
@@ -253,6 +269,7 @@ export class SeedMapperStateService {
       statsLevel: map.statsLevel,
       startStats: { ...map.startStats },
       ...(map.skillRanks ? { skillRanks: { ...map.skillRanks } } : {}),
+      ...(map.rng ? { rng: copyDeterministicSettings(map.rng) } : {}),
       availableClassIds: [...map.availableClassIds],
       ...(map.loadout ? { loadout: copyLoadout(map.loadout) } : {}),
       sections: map.sections.map((section) => {
@@ -296,6 +313,9 @@ export class SeedMapperStateService {
             row.reclassTo === undefined ? [] : [{ rowIndex, classId: row.reclassTo }],
           ),
           exams: section.rows.flatMap((row, rowIndex) => (row.exam ? [{ rowIndex, ...row.exam }] : [])),
+          ...(section.rows.some((row) => row.predicted) ? {
+            predictedRows: section.rows.flatMap((row, rowIndex) => (row.predicted ? [rowIndex] : [])),
+          } : {}),
           comparators: section.comparators.map((comparator) => ({
             classId: comparator.classId,
             mountId: comparator.mountId,
@@ -320,6 +340,7 @@ export class SeedMapperStateService {
             {
               id: this.nextRowId++, marks: { ...marks },
               ...(mount ? { mount: { mountId: mount.mountId, mountLevel: mount.mountLevel } } : {}),
+              ...(entry.predictedRows?.includes(rowIndex) ? { predicted: true as const } : {}),
             },
             entry.reclasses.find((reclass) => reclass.rowIndex === rowIndex)?.classId ?? null,
           ),
@@ -383,6 +404,7 @@ export class SeedMapperStateService {
         ? null : Math.min(MAX_BASE_STATS[stat], snapshot.startStats[stat]!)])) as SeedMap['startStats'],
       availableClassIds: [...snapshot.availableClassIds],
       ...(snapshot.skillRanks ? { skillRanks: { ...snapshot.skillRanks } } : {}),
+      ...(snapshot.rng ? { rng: copyDeterministicSettings(snapshot.rng) } : {}),
       ...(snapshot.loadout ? { loadout: copyLoadout(snapshot.loadout) } : {}),
       sections: foldEndExams(sections),
     };
@@ -598,6 +620,14 @@ export class SeedMapperStateService {
     });
   }
 
+  /** Sets or clears the experimental seed settings. Counts as an unsaved change like any other edit. */
+  setDeterministicSettings(settings: DeterministicSettings | null): void {
+    this.mutate((map) => {
+      const { rng: _, ...rest } = map;
+      return settings ? { ...rest, rng: copyDeterministicSettings(settings) } : rest;
+    });
+  }
+
   setSkillRank(skill: SkillKey, rank: SkillRank): void {
     if (!SKILL_KEYS.includes(skill) || !SKILL_RANKS.includes(rank)) throw new Error('Invalid skill rank.');
     this.mutate((map) => {
@@ -668,7 +698,7 @@ export class SeedMapperStateService {
         rows: [
           ...section.rows.map((row) => {
             const marks = updates.get(section.id)?.get(row.id);
-            return marks ? { ...row, marks: { ...marks } } : row;
+            return marks ? { ...recordedRow(row), marks: { ...marks } } : row;
           }),
           ...(section.id === sectionId ? rows : []),
         ],
@@ -677,6 +707,44 @@ export class SeedMapperStateService {
           rows: [...comparator.rows, ...rows.map((row) => ({ id: row.id, marks: { ...ZERO_GROWTH } }))],
         })) : section.comparators,
       })),
+    }));
+  }
+
+  /** Experimental view: keeps predicted rows in line with the deterministic seed. */
+  applyPredictedRows(plans: readonly PredictedRowsPlan[]): void {
+    if (plans.length === 0) return;
+    const bySection = new Map(plans.map((plan) => [plan.sectionId, plan]));
+    this.mutate((map) => ({
+      ...map,
+      sections: map.sections.map((section) => {
+        const plan = bySection.get(section.id);
+        if (!plan) return section;
+        const marks = new Map(plan.marks.map((update) => [update.rowId, update.marks]));
+        const remove = new Set(plan.remove);
+        const clear = new Set(plan.clear);
+        const added: SeedRow[] = plan.append.map((entry) => ({ ...this.createRow(), marks: { ...entry }, predicted: true }));
+        return {
+          ...section,
+          rows: [
+            ...section.rows
+              .filter((row) => !remove.has(row.id))
+              .map((row) => {
+                if (clear.has(row.id)) return { ...recordedRow(row), marks: { ...ZERO_GROWTH } };
+                const next = marks.get(row.id);
+                return next ? { ...row, marks: { ...next }, predicted: true as const } : row;
+              }),
+            ...added,
+          ],
+          ...(section.boosters && remove.size ? { boosters: section.boosters.filter((entry) => entry.rowId === null || !remove.has(entry.rowId)) } : {}),
+          comparators: section.comparators.map((comparator) => ({
+            ...comparator,
+            rows: [
+              ...comparator.rows.filter((row) => !remove.has(row.id)),
+              ...added.map((row) => ({ id: row.id, marks: { ...ZERO_GROWTH } })),
+            ],
+          })),
+        };
+      }),
     }));
   }
 
@@ -744,7 +812,7 @@ export class SeedMapperStateService {
           ? {
               ...section,
               rows: section.rows.map((row) =>
-                rowIds.has(row.id) ? { ...row, marks: { ...row.marks, [stat]: value } } : row,
+                rowIds.has(row.id) ? { ...recordedRow(row), marks: { ...row.marks, [stat]: value } } : row,
               ),
             }
           : section;
@@ -1256,7 +1324,13 @@ function canFold(section: SeedSection, parent: SeedSection, exam: SeedExam): boo
 function toggle(rows: SeedRow[], rowId: number, stat: StatKey): SeedRow[] {
   return rows.map((row) =>
     row.id === rowId
-      ? { ...row, marks: { ...row.marks, [stat]: row.marks[stat] > 0 ? 0 : 1 } }
+      ? { ...recordedRow(row), marks: { ...row.marks, [stat]: row.marks[stat] > 0 ? 0 : 1 } }
       : row,
   );
+}
+
+function recordedRow(row: SeedRow): SeedRow {
+  if (!row.predicted) return row;
+  const { predicted: _, ...rest } = row;
+  return rest;
 }

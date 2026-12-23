@@ -65,6 +65,18 @@
   flex: none;
 }
 
+.experimental-badge {
+  flex: none;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .dirty {
   font-size: 0.8rem;
   color: var(--accent);
@@ -205,6 +217,17 @@
       color: var(--text);
       font: inherit;
     }
+  }
+
+  .part3-level input {
+    width: 5rem;
+    min-height: 1.9rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
   }
 
   .setup-notice {

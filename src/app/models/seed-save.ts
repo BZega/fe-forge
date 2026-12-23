@@ -90,6 +90,8 @@ export interface SectionSnapshot {
   rows: GrowthRates[];
   reclasses: ReclassSnapshot[];
   exams: InlineExamSnapshot[];
+  /** Experimental view: indices of rows predicted from the seed rather than recorded. */
+  predictedRows?: number[];
   comparators: ComparatorSnapshot[];
 }
 
@@ -100,7 +102,28 @@ export interface SeedMapSnapshot {
   availableClassIds: number[];
   loadout?: CharacterLoadout;
   skillRanks?: SkillRanks;
+  rng?: DeterministicSettings;
   sections: SectionSnapshot[];
+}
+
+/**
+ * Experimental Growth Mapper settings. The seed is the unit's persistent growth seed immediately before the
+ * event at `slot` (the mapper's roll-slot index; the first mapped level-up is slot 0), or null until known.
+ */
+export interface DeterministicSettings {
+  seed: number | null;
+  slot: number;
+  /** Level from which Part 3 rules apply; null while the unit is still in Parts 1–2. */
+  part3Level: number | null;
+  /** Legacy saved override; the experimental mapper uses the fixed Part 1–2 minimum. */
+  minimumBeforePart3?: number;
+  /** Legacy saved override; the experimental mapper uses the fixed Part 3 minimum. */
+  minimumFromPart3?: number;
+  source: 'manual' | 'search';
+}
+
+export function copyDeterministicSettings(settings: DeterministicSettings): DeterministicSettings {
+  return { ...settings };
 }
 
 export interface CharacterLoadout {
@@ -156,6 +179,7 @@ export interface SectionDto {
   rows: GrowthRates[];
   reclasses: ReclassDto[];
   exams: InlineExamDto[];
+  predictedRows?: number[];
   comparators: ComparatorDto[];
 }
 
@@ -166,6 +190,7 @@ export interface SeedMapDto {
   availableClasses: string[];
   loadout?: CharacterLoadout;
   skillRanks?: SkillRanks;
+  rng?: DeterministicSettings;
   sections: SectionDto[];
 }
 
@@ -297,6 +322,7 @@ function readSeedMap(raw: unknown): SeedMapDto {
       }),
       reclasses: readReclasses(section['reclasses'], rows.length),
       exams: readInlineExams(section['exams'], rows.length),
+      ...(section['predictedRows'] === undefined ? {} : { predictedRows: readPredictedRows(section['predictedRows'], rows.length) }),
       comparators: readComparators(section['comparators']),
     });
   });
@@ -323,7 +349,28 @@ function readSeedMap(raw: unknown): SeedMapDto {
     availableClasses: readNames(raw['availableClasses']),
     ...(raw['loadout'] === undefined ? {} : { loadout: readLoadout(raw['loadout']) }),
     ...(raw['skillRanks'] === undefined ? {} : { skillRanks: readSkillRanks(raw['skillRanks']) }),
+    ...(raw['rng'] === undefined ? {} : { rng: readDeterministicSettings(raw['rng']) }),
     sections,
+  };
+}
+
+function readDeterministicSettings(raw: unknown): DeterministicSettings {
+  const integer = (value: unknown, min: number, max: number) =>
+    typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
+  if (!isRecord(raw) || !(raw['seed'] === null || integer(raw['seed'], 0, 0xffffffff)) || !integer(raw['slot'], 0, Number.MAX_SAFE_INTEGER)
+    || !(raw['part3Level'] === null || integer(raw['part3Level'], 1, 99))
+    || !(raw['minimumBeforePart3'] === undefined || integer(raw['minimumBeforePart3'], 0, 9))
+    || !(raw['minimumFromPart3'] === undefined || integer(raw['minimumFromPart3'], 0, 9))
+    || (raw['source'] !== 'manual' && raw['source'] !== 'search')) {
+    return fail('invalid experimental RNG settings');
+  }
+  return {
+    seed: raw['seed'] as number | null,
+    slot: raw['slot'] as number,
+    part3Level: raw['part3Level'] as number | null,
+    ...(raw['minimumBeforePart3'] === undefined ? {} : { minimumBeforePart3: raw['minimumBeforePart3'] as number }),
+    ...(raw['minimumFromPart3'] === undefined ? {} : { minimumFromPart3: raw['minimumFromPart3'] as number }),
+    source: raw['source'],
   };
 }
 
@@ -572,6 +619,13 @@ function readRows(raw: unknown): GrowthRates[] {
   }
 
   return raw.map(readMarks);
+}
+
+function readPredictedRows(raw: unknown, rowCount: number): number[] {
+  if (!Array.isArray(raw)) {
+    return fail('predicted rows must be a list');
+  }
+  return [...new Set(raw.filter((row): row is number => Number.isInteger(row) && row >= 0 && row < rowCount))].sort((a, b) => a - b);
 }
 
 function readMarks(raw: unknown): GrowthRates {

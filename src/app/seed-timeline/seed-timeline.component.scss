@@ -321,6 +321,135 @@
   opacity: 0.55;
 }
 
+/* Experimental view: deterministic predictions. */
+.rng-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+
+  &--match {
+    border-color: #2f9e4f;
+    color: #7fd18b;
+  }
+
+  &--projected {
+    border-style: dashed;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  &--conflict {
+    border-color: #ff8d8d;
+    background: #9c2b2b;
+    color: #fff;
+  }
+}
+
+.cell {
+  position: relative;
+}
+
+.cell[data-predicted]::after {
+  content: attr(data-predicted);
+  position: absolute;
+  top: 0.05rem;
+  right: 0.2rem;
+  color: var(--accent);
+  font-size: 0.6rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.cell[data-predicted] {
+  border-style: dashed;
+  border-color: rgb(240 192 74 / 70%);
+}
+
+.cell--conflict {
+  border-color: #ff8d8d;
+  box-shadow: inset 0 0 0 1px #ff8d8d;
+}
+
+// Predicted from the seed: lighter than recorded marks.
+.cell--predicted.cell--on,
+.cell--predicted.cell--auto {
+  background: rgb(29 111 58 / 40%);
+  border-style: dotted;
+  color: #cfeedd;
+}
+
+.reroll-flag {
+  display: inline-flex;
+  flex: none;
+  color: #ff7070;
+
+  svg {
+    width: 0.9rem;
+    height: 0.9rem;
+    fill: currentColor;
+  }
+}
+
+.seed-search-progress {
+  position: relative;
+  flex: 1 0 100%;
+  height: 1.15rem;
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: #142c30;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--search-progress, 0%);
+    background: linear-gradient(90deg, rgb(240 192 74 / 45%), rgb(240 192 74 / 75%));
+    transition: width 0.2s linear;
+  }
+}
+
+.seed-search-progress-label {
+  position: relative;
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.rng-exam {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline dotted;
+  cursor: pointer;
+
+  &--conflict {
+    color: #ff8d8d;
+    font-weight: 700;
+  }
+}
+
+.tgrid-note:has(.rng-exam--conflict),
+.tgrid-branch-detail:has(.rng-exam--conflict) {
+  opacity: 1;
+}
+
 .tgrid-add {
   background: transparent;
   border: 1px dashed var(--panel-border);

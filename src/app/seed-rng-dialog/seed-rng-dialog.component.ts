@@ -7,6 +7,8 @@ export interface RngRow {
   exam: boolean;
   passChance: number | null;
   rolls: RollEstimate[];
+  predicted?: boolean;
+  attempt?: 'accepted' | 'discarded';
 }
 
 export interface RngSection {
@@ -41,6 +43,8 @@ export class SeedRngDialogComponent {
   readonly active = computed(
     () => this.sections().find((section) => section.id === this.activeId()) ?? null,
   );
+  readonly hasPredictions = computed(() => this.active()?.rows.some((row) => row.predicted) ?? false);
+  readonly hasEstimates = computed(() => this.active()?.rows.some((row) => !row.predicted) ?? false);
 
   constructor() {
     effect(() => {

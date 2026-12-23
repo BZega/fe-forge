@@ -1,11 +1,15 @@
 <ng-template #pageTitle>
   <div class="page-header-title">
     <h1>Growth Mapper</h1>
-    <app-help-dialog heading="Growth Mapper" [paragraphs]="helpText" />
-    <button type="button" class="ghost-button beta-toggle"
-      [attr.aria-pressed]="betaView()" (click)="betaView.set(!betaView())">
-      {{ betaView() ? 'Exit BETA' : 'BETA view' }}
-    </button>
+    <app-help-dialog heading="Growth Mapper" [paragraphs]="experimental ? experimentalHelp.concat(helpText) : helpText" />
+    @if (experimental) {
+      <span class="experimental-badge" title="Deterministic RNG reconstruction; not verified against the game">Experimental</span>
+    } @else {
+      <button type="button" class="ghost-button beta-toggle"
+        [attr.aria-pressed]="betaView()" (click)="betaView.set(!betaView())">
+        {{ betaView() ? 'Exit BETA' : 'BETA view' }}
+      </button>
+    }
   </div>
 </ng-template>
 
@@ -134,9 +138,19 @@
               }
             </div>
           }
+          @if (experimental) {
+            <label class="setup-select part3-level">
+              <span>Part 3 begins at Lv</span>
+              <input type="number" min="1" max="99" placeholder="Not yet" aria-label="Part 3 begins at level"
+                [value]="deterministic.settings().part3Level ?? ''" (change)="onPart3LevelChange($event)" />
+            </label>
+          }
         </div>
       </header>
 
+      @if (experimental && seedMap().unitId !== null && seedFinderStatus(); as finderMessage) {
+        <p class="setup-notice" role="status">{{ finderMessage }}</p>
+      }
       @if (setupSource() === 'recruited' && recruitmentNotice()) {
         <p class="setup-notice" role="status">{{ recruitmentNotice() }}</p>
       }
@@ -312,6 +326,7 @@
     [initialMode]="dialog.initialMode"
     [canSwitchMode]="dialog.canSwitchMode"
     [strBounds]="dialog.strBounds"
+    [predictExam]="dialog.predictExam"
     [level]="dialog.level"
     (confirmed)="onExamConfirmed($event)"
     (closed)="closeExam()"
@@ -371,6 +386,14 @@
     context="Selections apply to the entire mapped character. Skill abilities use their highest unlocked version. Combat-art upgrades are permanent after confirming and do not require a higher skill rank."
     (upgradeRequested)="upgradeSheetArt($event.item, $event.picker)"
     (confirmed)="confirmSheetPicker($event)" (closed)="closeSheetPicker()" />
+}
+
+@if (rngDetails(); as details) {
+  <app-rng-details-dialog [details]="details" (closed)="rngDetails.set(null)" />
+}
+
+@if (seedFinder?.notice(); as notice) {
+  <app-seed-notice-dialog [notice]="notice" (closed)="seedFinder!.dismissNotice()" />
 }
 
 @if (sheetMountOpen() && focusedTimeline(); as focus) {

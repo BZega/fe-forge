@@ -6,6 +6,7 @@ import { prerenderParams } from './models/route-params';
 const prerenderPaths = [
   '',
   'growth-mapper',
+  'growth-mapper/experimental',
   'seed-mapper',
   'calculator',
   'projected-stats',

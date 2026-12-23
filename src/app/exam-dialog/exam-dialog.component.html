@@ -92,7 +92,7 @@
             placeholder="0"
             aria-label="Pass chance"
             [value]="chanceText()"
-            (input)="chanceText.set($any($event.target).value)"
+            (input)="setChance($any($event.target).value)"
             (keydown.enter)="confirm()"
           />
           <span class="chance-unit">%</span>
@@ -141,6 +141,16 @@
         />
         Switch to new class
       </label>
+    }
+
+    @if (forced() === null && predicted(); as prediction) {
+      <p class="hint hint--predicted">
+        The seed predicts a <strong>{{ prediction.passed ? 'pass' : 'fail' }}</strong>: the exam roll is
+        {{ predictedRoll() }}%, {{ prediction.passed ? 'below' : 'not below' }} {{ chance() }}%.
+        @if (passed() !== null && passed() !== prediction.passed) {
+          You chose the other result.
+        }
+      </p>
     }
 
     <p class="hint" [class.hint--locked]="forced() !== null">

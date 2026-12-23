@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import { Battalion, Mount, Unit, UnitClass } from '../models/growth.models';
-import { copyLoadout, SeedMapDto, SeedMapSnapshot } from '../models/seed-save';
+import { copyDeterministicSettings, copyLoadout, SeedMapDto, SeedMapSnapshot } from '../models/seed-save';
 import { GrowthDataService } from './growth-data.service';
 import { ITEMS } from '../models/equipment';
 
@@ -27,6 +27,7 @@ export class SeedSerializerService {
       statsLevel: snapshot.statsLevel,
       startStats: { ...snapshot.startStats },
       ...(snapshot.skillRanks ? { skillRanks: { ...snapshot.skillRanks } } : {}),
+      ...(snapshot.rng ? { rng: copyDeterministicSettings(snapshot.rng) } : {}),
       ...(snapshot.loadout ? { loadout: copyLoadout(snapshot.loadout) } : {}),
       availableClasses: snapshot.availableClassIds.flatMap((id) => {
         const name = this.nameOf(this.classes(), id);
@@ -69,6 +70,7 @@ export class SeedSerializerService {
           passed: exam.passed,
           ...(exam.keepClass ? { keepClass: true } : {}),
         })),
+        ...(section.predictedRows?.length ? { predictedRows: [...section.predictedRows] } : {}),
         comparators: section.comparators.map((comparator) => ({
           unitClass: this.nameOf(this.classes(), comparator.classId),
           mount: this.nameOf(this.mounts(), comparator.mountId),
@@ -85,6 +87,7 @@ export class SeedSerializerService {
       statsLevel: seed.statsLevel,
       startStats: { ...seed.startStats },
       ...(seed.skillRanks ? { skillRanks: { ...seed.skillRanks } } : {}),
+      ...(seed.rng ? { rng: copyDeterministicSettings(seed.rng) } : {}),
       ...(seed.loadout ? { loadout: copyLoadout(seed.loadout) } : {}),
       availableClassIds: seed.availableClasses.flatMap((name) => {
         const id = this.idOf(this.classes(), name);
@@ -127,6 +130,7 @@ export class SeedSerializerService {
           passed: exam.passed,
           ...(exam.keepClass ? { keepClass: true } : {}),
         })),
+        ...(section.predictedRows?.length ? { predictedRows: [...section.predictedRows] } : {}),
         comparators: section.comparators.map((comparator) => ({
           classId: this.idOf(this.classes(), comparator.unitClass),
           mountId: this.idOf(this.mounts(), comparator.mount),
