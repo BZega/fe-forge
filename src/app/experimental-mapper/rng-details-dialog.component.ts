@@ -8,6 +8,7 @@ export interface RngDetails {
   exam?: { result: DeterministicExamResult; chance: number; recordedPassed?: boolean };
   /** Recorded rises, when the level-up was observed. */
   observed?: Record<StatKey, boolean> | null;
+  canFix?: boolean;
 }
 
 /** Diagnostic detail for one deterministic event: every attempt's rolls, rerolls, fallback picks and seeds. */
@@ -81,8 +82,17 @@ export interface RngDetails {
         <p class="hint">An exam passes only when its roll is strictly below the success rate. Passing or failing advances the seed once.</p>
       }
       <footer class="dialog-footer">
+        @if (details.canFix) {
+          <button type="button" class="button button--primary" (click)="fixAll.emit()">Fix all timelines</button>
+        }
         <button type="button" class="button button--primary" (click)="closed.emit()">Close</button>
       </footer>
+      @if (details.canFix) {
+        <p class="hint">Fix replaces mismatched recorded level-ups across all timelines with predictions. Exams are not changed.</p>
+      }
+      @if (error(); as message) {
+        <p class="hint" role="alert">{{ message }}</p>
+      }
     </div>
   `,
   styleUrls: ['../exam-dialog/exam-dialog.component.scss', './rng-details-dialog.component.scss'],
@@ -90,7 +100,9 @@ export interface RngDetails {
 })
 export class RngDetailsDialogComponent {
   readonly details = input.required<RngDetails>();
+  readonly error = input<string | null>(null);
   readonly closed = output<void>();
+  readonly fixAll = output<void>();
   readonly order = RNG_STAT_ORDER;
   readonly labels = STAT_LABELS;
   readonly seed = (value: number) => `${formatSeed(value)} (${value >>> 0})`;

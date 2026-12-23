@@ -389,7 +389,8 @@
 }
 
 @if (rngDetails(); as details) {
-  <app-rng-details-dialog [details]="details" (closed)="rngDetails.set(null)" />
+  <app-rng-details-dialog [details]="details" [error]="rngFixError()" (fixAll)="fixMismatchedLevels()"
+    (closed)="rngDetails.set(null); rngFixError.set(null)" />
 }
 
 @if (seedFinder?.notice(); as notice) {

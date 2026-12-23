@@ -139,7 +139,13 @@
         @if (asLevel(item); as level) {
           <div class="tgrid-label" [class.tgrid-label--mount]="level.mount" [title]="level.className">
             <span class="tgrid-level-line">
-              <span class="tgrid-level tgrid-level--desktop">Lv {{ level.level }}</span>
+              @if (level.prediction) {
+                <button type="button" class="tgrid-level tgrid-level--desktop"
+                  [attr.aria-label]="mobileLevelDescription(level) + '; open RNG details'"
+                  (click)="openPrediction(level)">Lv {{ level.level }}</button>
+              } @else {
+                <span class="tgrid-level tgrid-level--desktop">Lv {{ level.level }}</span>
+              }
               @if (level.prediction) {
                 <button type="button" class="tgrid-level tgrid-level--mobile"
                   [class.tgrid-level--reroll]="level.rerollCandidate"

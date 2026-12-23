@@ -406,10 +406,12 @@ Growth Mapper and BETA view are unchanged and ignore the experimental settings.
 - **Timeline:** each level shows whether the recorded growth matches the prediction (✓), differs (!, with
   the differing stats outlined), or is a prediction (◇). Exams show predicted pass or fail. Predictions never
   change recorded marks. Changing an earlier class, mount or exam recalculates every later prediction.
-- **RNG details:** tap a timeline badge (or the level text on mobile) to see each attempt's rolls, discarded attempts, fallback
+- **RNG details:** tap a timeline badge or level text to see each attempt's rolls, discarded attempts, fallback
   picks, reroll count, seeds before and after, and effective growth rates. Seed RNG shows predicted
   rolls for all attempts and exams as whole percentages rounded down; a dash means no roll was used.
   When no seed is available for an event, it shows the existing estimated ranges instead.
+- **Fix mismatches:** open a mismatched level and choose Fix all timelines to replace mismatching recorded
+  level-ups with seed predictions across the map. This does not change exam outcomes.
 - The seed and settings are saved with the map (an optional `rng` field); older saves load unchanged.
 
 The engine (`src/app/models/deterministic-growth.ts`) and solver (`src/app/models/seed-search.ts`) are

@@ -17,7 +17,7 @@ import { estimateRoll, MAX_UNRELIABLE_GAINS, MIN_READINGS_TO_FILL, RollBounds, r
 import { CURRENT_SAVE_VERSION, DeterministicSettings, migrateSave, newSaveId, SeedSave } from '../models/seed-save';
 import { DeterministicExamResult, rollPercent, simulateExam } from '../models/deterministic-growth';
 import { AutoSeedFinder, SEED_FINDER_OPTIONS } from '../experimental-mapper/auto-seed-finder';
-import { DeterministicTimeline } from '../experimental-mapper/deterministic-timeline';
+import { DeterministicTimeline, predictedMarks } from '../experimental-mapper/deterministic-timeline';
 import { RngDetails, RngDetailsDialogComponent } from '../experimental-mapper/rng-details-dialog.component';
 import { SeedNoticeDialogComponent } from '../experimental-mapper/seed-notice-dialog.component';
 import { SearchableSelectComponent, SelectItemGroup } from '../searchable-select/searchable-select.component';
@@ -303,6 +303,7 @@ export class SeedMapperPageComponent {
   readonly experimental = inject(ActivatedRoute, { optional: true })?.snapshot.data['experimental'] === true;
   readonly deterministic = new DeterministicTimeline(this);
   readonly rngDetails = signal<RngDetails | null>(null);
+  readonly rngFixError = signal<string | null>(null);
   /** Experimental view: searches for the seed each time a level is added. */
   readonly seedFinder = this.experimental
     ? new AutoSeedFinder(this.deterministic, this, inject(SEED_FINDER_OPTIONS, { optional: true }) ?? {})
@@ -613,6 +614,44 @@ export class SeedMapperPageComponent {
 
   closeRng(): void {
     this.rngSectionId.set(null);
+  }
+
+  fixMismatchedLevels(): void {
+    this.rngFixError.set(null);
+    if (!this.experimental || this.deterministic.settings().seed === null) {
+      this.rngFixError.set('A known seed is required to fix level-ups.');
+      return;
+    }
+
+    const limit = this.sectionViews().reduce((count, view) => count + view.section.rows.length, 0);
+    for (let repaired = 0; repaired <= limit; repaired++) {
+      let first: { view: SectionView; index: number; slot: number } | null = null;
+      for (const view of this.sectionViews()) {
+        for (let index = 0; index < view.section.rows.length; index++) {
+          const prediction = this.deterministic.rowPrediction(view, index);
+          if (prediction?.conflicts.length && (!first || prediction.slot < first.slot)) {
+            first = { view, index, slot: prediction.slot };
+          }
+        }
+      }
+      if (!first) {
+        this.rngDetails.set(null);
+        return;
+      }
+      if (repaired === limit) break;
+      const { view, rowIndex } = this.rowOwner(first.view, first.index);
+      const prediction = this.deterministic.rowPrediction(view, rowIndex);
+      const growth = this.rowGrowth(view, rowIndex);
+      const row = view.section.rows[rowIndex];
+      if (!prediction || !growth || !row || row.predicted) break;
+      this.state.applyPredictedRows([{
+        sectionId: view.section.id,
+        marks: [{ rowId: row.id, marks: predictedMarks(prediction.result, growth) }],
+        append: [], remove: [], clear: [],
+      }]);
+      this.state.applyPredictedRows(this.deterministic.predictedRowPlans());
+    }
+    this.rngFixError.set('Some mismatches could not be fixed. Review the timelines and try again.');
   }
 
   updateDeterministicSettings(change: Partial<DeterministicSettings>): void {

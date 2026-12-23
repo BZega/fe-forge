@@ -237,7 +237,7 @@ export class DeterministicTimeline {
 }
 
 /** Marks that reproduce a predicted level-up; 100%+ growths fill a single point by themselves. */
-function predictedMarks(result: DeterministicGrowthResult, growth: GrowthRates): GrowthRates {
+export function predictedMarks(result: DeterministicGrowthResult, growth: GrowthRates): GrowthRates {
   return toGrowth(Object.fromEntries(STAT_KEYS.map((stat) => {
     const gain = result.finalGains[stat];
     return [stat, growth[stat] >= 100 && gain === 1 ? 0 : gain];

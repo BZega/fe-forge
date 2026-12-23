@@ -410,6 +410,7 @@ export class SeedTimelineComponent {
       title: `${level.view.title} · Lv ${level.level}`,
       growth: prediction.result,
       observed: prediction.recorded ? prediction.observed : null,
+      canFix: prediction.conflicts.length > 0,
     });
   }
 

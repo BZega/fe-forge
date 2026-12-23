@@ -267,6 +267,91 @@ describe('Experimental Growth Mapper', () => {
     expect(mobileLabel().classList.contains('tgrid-level--conflict')).toBeTrue();
   });
 
+  it('fixes mismatched levels across timelines without changing exams or matching records', () => {
+    const { fixture, page, host } = render(true, 1);
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    const branchId = state.addBranch(seed().id, seed().rows[1].id,
+      { classId: classId('Gladiator'), chance: 0, passed: true, reclass: true })!;
+    fixture.detectChanges();
+    const views = () => page.sectionViews();
+    const parent = () => views()[0];
+    const branch = () => views().find((view) => view.section.id === branchId)!;
+
+    const matching = seed().rows[3];
+    state.setMarks([{ sectionId: seed().id, rowId: matching.id }], 'str', matching.marks.str);
+    fixture.detectChanges();
+    const matchingMarks = { ...seed().rows[3].marks };
+    const makeMismatch = (view: ReturnType<typeof parent>, index: number) => {
+      const prediction = page.deterministic.rowPrediction(view, index)!;
+      const growth = page.rowGrowth(view, index)!;
+      const wrong = STAT_KEYS.find((stat) => prediction.result.finalGains[stat] === 0
+        && growth[stat] < 100 && page.statRoomAt(view, index, stat) > 0)!;
+      expect(wrong).toBeDefined();
+      state.toggleStat(view.section.id, view.section.rows[index].id, wrong);
+      fixture.detectChanges();
+      expect(page.deterministic.rowPrediction(view, index)!.conflicts.length).toBeGreaterThan(0);
+    };
+    makeMismatch(parent(), 0);
+    makeMismatch(branch(), 0);
+    const exam = { ...branch().section.exam! };
+    const button = host.querySelector<HTMLButtonElement>('.tgrid-level--desktop[aria-label*="differs from the prediction"]')!;
+    button.click();
+    fixture.detectChanges();
+    expect(host.querySelector('app-rng-details-dialog')!.textContent).toContain('across all timelines');
+    host.querySelector<HTMLButtonElement>('app-rng-details-dialog button.button--primary')!.click();
+    fixture.detectChanges();
+    expect(page.rngFixError()).toBeNull();
+    expect(page.rngDetails()).toBeNull();
+    expect(seed().rows[0].predicted).toBeTrue();
+    expect(branch().section.rows[0].predicted).toBeTrue();
+    expect(seed().rows[3].predicted).toBeUndefined();
+    expect(seed().rows[3].marks).toEqual(matchingMarks);
+    expect(branch().section.exam).toEqual(exam);
+    for (const view of views()) {
+      view.section.rows.forEach((row, index) => {
+        expect(page.deterministic.rowPrediction(view, index)?.conflicts ?? []).withContext(`${view.title} row ${index}`).toEqual([]);
+        if (row.predicted) {
+          const result = page.deterministic.rowPrediction(view, index)!.result;
+          const cells = page.effectiveRow(page.rowGrowth(view, index), row, page.slotOf(view, index));
+          STAT_KEYS.forEach((stat) => expect(Math.min(cells.marks[stat], page.statRoomAt(view, index, stat)))
+            .withContext(`${view.title} row ${index} ${stat}`).toBe(result.finalGains[stat]));
+        }
+      });
+    }
+  });
+
+  it('repairs shared rolls in every timeline and respects stat caps', () => {
+    const { fixture, page, host } = render(true, 1);
+    state.setStartStat('hp', 99);
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0, part3Level: 1 });
+    fixture.detectChanges();
+    const branchId = state.addBranch(seed().id, seed().rows[1].id,
+      { classId: page.sectionViews()[0].classId!, chance: 0, passed: true, reclass: true })!;
+    fixture.detectChanges();
+    const parent = () => page.sectionViews()[0];
+    const branch = () => page.sectionViews().find((view) => view.section.id === branchId)!;
+    expect(page.slotOf(parent(), 2)).toBe(page.slotOf(branch(), 0));
+    const prediction = page.deterministic.rowPrediction(parent(), 2)!;
+    const growth = page.rowGrowth(parent(), 2)!;
+    const wrong = STAT_KEYS.find((stat) => prediction.result.finalGains[stat] === 0
+      && growth[stat] < 100 && page.statRoomAt(parent(), 2, stat) > 0)!;
+    page.setSharedMark(parent(), 2, wrong, true);
+    fixture.detectChanges();
+    expect(page.deterministic.rowPrediction(branch(), 0)!.conflicts).toContain(wrong);
+
+    host.querySelector<HTMLButtonElement>('.tgrid-level--desktop[aria-label*="differs from the prediction"]')!.click();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-rng-details-dialog button.button--primary')!.click();
+    fixture.detectChanges();
+    expect(page.rngFixError()).toBeNull();
+    expect(seed().rows[2].predicted).toBeTrue();
+    expect(branch().section.rows[0].predicted).toBeTrue();
+    expect(page.deterministic.rowPrediction(parent(), 2)!.conflicts).toEqual([]);
+    expect(page.deterministic.rowPrediction(branch(), 0)!.conflicts).toEqual([]);
+    expect(page.deterministic.rowPrediction(parent(), 2)!.result.finalGains.hp).toBe(0);
+  });
+
   it('previews mapped character levels without modifying the timeline', () => {
     const { fixture, page, host } = render(true, 1);
     const selector = () => host.querySelector<HTMLInputElement>('[aria-label="Preview character level"]')!;

@@ -164,6 +164,17 @@
   display: none;
 }
 
+button.tgrid-level {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
 .tgrid-label--mount {
   position: relative;
   padding-right: 1.7rem;
@@ -709,15 +720,6 @@
   .tgrid-level--mobile {
     display: inline-block;
     color: #fff;
-  }
-
-  button.tgrid-level--mobile {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
   }
 
   .tgrid-level--mobile.tgrid-level--conflict {
