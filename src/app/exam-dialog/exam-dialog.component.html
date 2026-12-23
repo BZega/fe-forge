@@ -61,6 +61,28 @@
       Switches to a class the unit already has. It doesn't use a roll or skip a level, and no class base stats are applied.
     </p>
   } @else {
+    @if (floorSuggestions().length) {
+      <div class="floor-notice">
+        <strong>Class Floors bonus detected</strong>
+        <button type="button" class="button" [attr.aria-expanded]="showFloorClasses()"
+          (click)="showFloorClasses.set(!showFloorClasses())">{{ showFloorClasses() ? 'Hide Classes' : 'See Classes' }}</button>
+        @if (showFloorClasses()) {
+          <p class="hint">Based on stats after this level; an exam replaces the level-up.</p>
+          <div class="floor-table-wrap">
+            <table class="floor-table">
+              <thead><tr><th scope="col">Class</th>@for (stat of floorStats(); track stat) {<th scope="col">{{ statLabels[stat] }}</th>}</tr></thead>
+              <tbody>
+                @for (item of floorSuggestions(); track item.id) {
+                  <tr><th scope="row"><button type="button" class="floor-class"
+                    [class.floor-class--selected]="classId() === item.id" [attr.aria-pressed]="classId() === item.id"
+                    (click)="selectClass(item.id)">{{ item.name }}</button></th>@for (stat of floorStats(); track stat) {<td>{{ item.boosts[stat] > 0 ? '+' + item.boosts[stat] : '—' }}</td>}</tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
     @if (knownRange(); as range) {
       <p class="known">
         Known Str roll for this level: <strong>{{ range }}</strong>
@@ -76,7 +98,7 @@
           [groups]="classGroups()"
           [focusGroup]="classFocus()"
           [value]="classId()"
-          (valueChange)="classId.set($event)"
+          (valueChange)="selectClass($event)"
         />
       </div>
 
@@ -91,6 +113,7 @@
             step="1"
             placeholder="0"
             aria-label="Pass chance"
+            [disabled]="guaranteedExam()"
             [value]="chanceText()"
             (input)="setChance($any($event.target).value)"
             (keydown.enter)="confirm()"
@@ -113,8 +136,8 @@
           class="outcome-option outcome-option--pass"
           [class.outcome-option--selected]="outcome() === true"
           [attr.aria-checked]="outcome() === true"
-          [disabled]="forced() === false"
-          (click)="passed.set(true)"
+          [disabled]="passUnavailable()"
+          (click)="selectOutcome(true)"
         >
           Pass
         </button>
@@ -124,13 +147,19 @@
           class="outcome-option outcome-option--fail"
           [class.outcome-option--selected]="outcome() === false"
           [attr.aria-checked]="outcome() === false"
-          [disabled]="forced() === true"
-          (click)="passed.set(false)"
+          [disabled]="failUnavailable()"
+          (click)="selectOutcome(false)"
         >
           Fail
         </button>
       </div>
     </div>
+
+    @if (guaranteedExam()) {
+      <p class="hint hint--locked">This class exam always passes at 100%.</p>
+    } @else if (passUnavailable() || failUnavailable()) {
+      <p class="hint hint--locked">The known Str roll rules out {{ passUnavailable() ? 'a pass at 100%' : 'a fail at 1%' }}.</p>
+    }
 
     @if (outcome() === true) {
       <label class="switch-class">
@@ -154,7 +183,9 @@
     }
 
     <p class="hint" [class.hint--locked]="forced() !== null">
-      @if (forced() === true) {
+      @if (guaranteedExam()) {
+        Passing unlocks the class{{ switchClass() ? ' and switches to it' : ' while staying in the current class' }}.
+      } @else if (forced() === true) {
         The Str roll is {{ knownRange() }}, so a {{ chance() }}% exam has to pass.
       } @else if (forced() === false) {
         The Str roll is {{ knownRange() }}, so a {{ chance() }}% exam has to fail.

@@ -1,16 +1,16 @@
 import { InjectionToken, signal, untracked } from '@angular/core';
 import { advanceSeed, EXPERIMENTAL_RULES } from '../models/deterministic-growth';
 import { STAT_KEYS } from '../models/growth.models';
-import { compileSearch, equivalentCandidates, ExamObservation, LevelObservation, matchesSeed, SEED_SPACE_31, SeedObservation } from '../models/seed-search';
+import { compileSearch, ExamObservation, LevelObservation, SEED_SPACE_31, SeedObservation } from '../models/seed-search';
 import type { SectionView, SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
 import type { IgnoredSeedEvent } from '../services/seed-mapper-state.service';
-import { rangeSize, SeedRange, SeedScanOptions, SeedSearchRunner } from '../seed-search/seed-search-runner';
+import { SeedRange, SeedScanOptions, SeedSearchRunner } from '../seed-search/seed-search-runner';
 import type { DeterministicTimeline, TimelineEvent } from './deterministic-timeline';
 
 /**
  * - idle: nothing searched yet.
  * - invalid: the entered data failed validation, so no search ran.
- * - searching: scanning with 0–1 candidates found.
+ * - searching: re-checking cached candidates, then scanning unchecked seeds, in the background.
  * - ambiguous: 2+ distinct candidates remain; the scan waits for more levels.
  * - found / none: every seed was checked and one candidate (or none) remains.
  * - stale: an earlier level changed, so the cache was cleared until the next level is added.
@@ -46,17 +46,18 @@ export interface AutoSeedFinderOptions {
 export const SEED_FINDER_OPTIONS = new InjectionToken<AutoSeedFinderOptions>('SEED_FINDER_OPTIONS');
 
 /**
- * Finds the seed automatically. Each time a level is added, the levels entered so far are validated and
- * the search continues: seeds already ruled out stay ruled out (the unchecked ranges are kept), previous
- * candidates are re-checked against the new data, and the scan stops as soon as two distinct candidates match.
+ * Finds the seed automatically. Each time a level is added, the levels entered so far are validated and a new
+ * pass starts, interrupting any pass still running: the cached candidates are re-checked against the new data,
+ * then the seeds not yet scanned are checked. Matches are cached as candidates; every other seed checked is
+ * ruled out and never searched again.
  * When every seed has been checked, a single candidate becomes the seed; none pauses the search until an
  * earlier level changes. Changing any level already searched clears the cache, even if the change is reverted.
  */
 export class AutoSeedFinder {
   readonly status = signal<SeedFinderStatus>('idle');
-  /** Share of the seed space checked, 0–1. */
+  /** Share of the current pass's candidates and unscanned seeds checked, 0–1. */
   readonly progress = signal(0);
-  /** Distinct candidates found so far. */
+  /** Distinct candidate groups found so far, capped at two. */
   readonly candidateCount = signal(0);
   /** Why the last search did not run. */
   readonly problem = signal<string | null>(null);
@@ -69,8 +70,11 @@ export class AutoSeedFinder {
   private readonly runner: SeedSearchRunner;
   private readonly space: SeedRange;
   private base: number | null = null;
+  /** Seeds not yet scanned. */
   private remaining: SeedRange[];
-  private candidates: number[] = [];
+  /** Seeds matching every observation so far. */
+  private candidates: Uint32Array[] = [];
+  private groups: { seed: number; next: number; count: number }[] = [];
   private suspended = false;
   private savedCheckEvents: IgnoredSeedEvent[] | null = null;
 
@@ -127,12 +131,13 @@ export class AutoSeedFinder {
   }
 
   reset(): void {
-    this.runner.cancel();
+    this.pause();
     this.committed.set(new Map());
     this.stale.set(false);
     this.base = null;
     this.remaining = [{ ...this.space }];
     this.candidates = [];
+    this.groups = [];
     this.suspended = false;
     this.savedCheckEvents = null;
     this.status.set('idle');
@@ -161,15 +166,16 @@ export class AutoSeedFinder {
   }
 
   dispose(): void {
-    this.runner.cancel();
+    this.pause();
   }
 
   private invalidate(): void {
-    this.runner.cancel();
+    this.pause();
     this.mapper.discardCheckedSeed();
     this.base = null;
     this.remaining = [{ ...this.space }];
     this.candidates = [];
+    this.groups = [];
     this.suspended = false;
     this.savedCheckEvents = null;
     this.stale.set(true);
@@ -180,7 +186,10 @@ export class AutoSeedFinder {
   }
 
   private pause(): void {
-    if (this.runner.running) this.remaining = this.runner.cancel();
+    if (!this.runner.running) return;
+    const left = this.runner.cancelWork();
+    this.remaining = left.ranges;
+    this.candidates.push(...left.candidates);
   }
 
   private search(entries: FinderEntry[]): void {
@@ -199,29 +208,27 @@ export class AutoSeedFinder {
       observations: observed.map((entry) => ({ ...entry.observation!, offset: entry.slot - base }) as SeedObservation),
       rules: EXPERIMENTAL_RULES,
     });
-    this.candidates = this.candidates.filter((seed) => matchesSeed(compiled, seed));
-    this.publish();
-    if (this.distinct() >= 2) {
-      this.savedCheckEvents = null;
-      this.status.set('ambiguous');
-      return;
-    }
-    if (this.remaining.length === 0) {
-      this.conclude();
-      return;
-    }
     this.status.set('searching');
-    this.runner.scan(compiled, this.remaining, {
-      match: (seed) => {
-        this.candidates.push(seed);
-        this.candidateCount.set(this.distinct());
-        return this.distinct() >= 2;
+    this.progress.set(0);
+    this.groups = [];
+    this.candidateCount.set(0);
+    // Survivors and new matches are cached as they arrive; anything left unchecked comes back through pause().
+    const work = { ranges: this.remaining, candidates: this.candidates };
+    this.candidates = [];
+    this.runner.run(compiled, work, {
+      matches: (seeds) => {
+        this.candidates.push(seeds);
+        for (const seed of seeds) this.recordCandidate(seed);
+        this.candidateCount.set(this.groups.length);
+        if (this.groups.length >= 2) this.savedCheckEvents = null;
       },
-      progress: (remaining) => this.progress.set(this.checked(remaining)),
-      finished: (remaining) => {
-        this.remaining = remaining;
-        this.publish();
-        if (this.distinct() >= 2) {
+      progress: (done, total) => this.progress.set(total > 0 ? done / total : 1),
+      finished: (left) => {
+        this.remaining = left.ranges;
+        this.candidates.push(...left.candidates);
+        this.progress.set(1);
+        this.candidateCount.set(this.groups.length);
+        if (this.groups.length >= 2) {
           this.savedCheckEvents = null;
           this.status.set('ambiguous');
         } else {
@@ -231,16 +238,24 @@ export class AutoSeedFinder {
     }, this.options.scan);
   }
 
+  private recordCandidate(seed: number): void {
+    if (this.groups.length >= 2) return;
+    const next = advanceSeed(seed);
+    const group = this.groups.find((candidate) => candidate.next === next);
+    if (group) group.count++;
+    else this.groups.push({ seed, next, count: 1 });
+  }
+
   private conclude(): void {
-    const [group] = equivalentCandidates(this.candidates);
+    const [group] = this.groups;
+    const base = this.base!;
+    // The search is over either way, so release the caches; a later search starts from the full seed space.
+    this.releaseCache();
     if (!group) {
       const ignored = this.savedCheckEvents;
       if (ignored !== null) {
         this.mapper.ignoreSavedSeedEvents(ignored);
         this.committed.set(new Map());
-        this.base = null;
-        this.remaining = [{ ...this.space }];
-        this.candidates = [];
         this.savedCheckEvents = null;
         this.freshSearch.set(true);
         this.mapper.persistCheckedSeed();
@@ -252,25 +267,19 @@ export class AutoSeedFinder {
       return;
     }
     // Equivalent candidates share every seed after the first event, so anchor there.
-    const anchor = group.length === 1 ? { seed: group[0], slot: this.base! } : { seed: advanceSeed(group[0]), slot: this.base! + 1 };
+    const anchor = group.count === 1 ? { seed: group.seed, slot: base } : { seed: group.next, slot: base + 1 };
     this.status.set('found');
     this.mapper.updateDeterministicSettings({ ...anchor, source: 'search' });
     this.mapper.persistCheckedSeed();
     this.notice.set({ kind: 'found', seed: anchor.seed });
   }
 
-  private distinct(): number {
-    return equivalentCandidates(this.candidates).length;
-  }
-
-  private publish(): void {
-    this.candidateCount.set(this.distinct());
-    this.progress.set(this.checked(this.remaining));
-  }
-
-  private checked(remaining: readonly SeedRange[]): number {
-    const total = this.space.end - this.space.start;
-    return total > 0 ? 1 - rangeSize(remaining) / total : 1;
+  /** Drops the candidate cache and the record of scanned seeds. */
+  private releaseCache(): void {
+    this.base = null;
+    this.remaining = [{ ...this.space }];
+    this.candidates = [];
+    this.groups = [];
   }
 
   /** Entries for the given event keys, from every timeline of the map. */

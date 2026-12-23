@@ -170,4 +170,71 @@ describe('seed search', () => {
         },
       }, { workers: 2, chunk: 1 << 16 });
   });
+
+  for (const workers of [false, true]) {
+    it(`re-checks candidates before scanning ranges, reporting combined progress ${workers ? 'with workers' : 'without workers'}`, (done) => {
+      const secret = 50_000;
+      const weak = compileSearch({ observations: [observe(secret, 0)] });
+      const strong = compileSearch({ observations: [observe(secret, 0), observe(advanceSeed(secret), 1), observe(advanceSeedBy(secret, 2), 2)] });
+      const cached = matchesIn(weak, 0, 1 << 16);
+      const range = { start: 1 << 16, end: 1 << 17 };
+      const runner = workers ? new SeedSearchRunner() : new SeedSearchRunner(null);
+      const matches: number[] = [];
+      const progress: [number, number][] = [];
+      runner.run(strong, { candidates: [Uint32Array.from(cached.slice(0, 3)), Uint32Array.from(cached.slice(3))], ranges: [range] }, {
+        matches: (batch) => matches.push(...batch),
+        progress: (checked, total) => progress.push([checked, total]),
+        finished: (remaining) => {
+          expect(remaining).toEqual({ ranges: [], candidates: [] });
+          expect(matches.sort((a, b) => a - b)).toEqual([secret, ...matchesIn(strong, range.start, range.end)]);
+          const total = cached.length + range.end - range.start;
+          expect(progress.every(([, of]) => of === total)).toBeTrue();
+          expect(progress.every(([checked], index) => index === 0 || checked >= progress[index - 1][0])).toBeTrue();
+          done();
+        },
+      }, { workers: 2, chunk: 1 << 13, candidateChunk: 4, sliceSize: 1 << 11 });
+    });
+  }
+
+  it('returns unchecked candidates and seeds when a pass is cancelled', (done) => {
+    const weak = compileSearch({ observations: [observe(50_000, 0)] });
+    const candidates = Uint32Array.from(matchesIn(weak, 0, 1 << 16));
+    const runner = new SeedSearchRunner(null);
+    const reported: number[] = [];
+    let updates = 0;
+    runner.run(weak, { candidates: [candidates], ranges: [{ start: 1 << 16, end: 1 << 18 }] }, {
+      matches: (batch) => reported.push(...batch),
+      progress: () => {
+        if (++updates < 2) return;
+        const left = runner.cancelWork();
+        const unchecked = left.candidates.flatMap((seeds) => [...seeds]);
+        // Every candidate is either reported as still matching or returned for the next pass.
+        expect([...reported.filter((seed) => seed < 1 << 16), ...unchecked].sort((a, b) => a - b)).toEqual([...candidates]);
+        expect(left.ranges).toEqual([{ start: 1 << 16, end: 1 << 18 }]);
+        expect(runner.running).toBeFalse();
+        setTimeout(done, 30);
+      },
+      finished: () => fail('a cancelled pass does not finish'),
+    }, { candidateChunk: 1 << 20, sliceSize: 2 });
+  });
+
+  for (const workers of [false, true]) {
+    it(`collects every candidate in batches ${workers ? 'with workers' : 'without workers'}`, (done) => {
+      const compiled = compileSearch({ observations: [observe(50_000, 0)] });
+      const ranges = [{ start: 0, end: 1 << 15 }, { start: 1 << 16, end: (1 << 16) + (1 << 15) }];
+      const expected = ranges.flatMap((range) => matchesIn(compiled, range.start, range.end));
+      const runner = workers ? new SeedSearchRunner() : new SeedSearchRunner(null);
+      const matches: number[] = [];
+      runner.scan(compiled, ranges, {
+        match: () => { fail('batch scans should not report individual matches'); return false; },
+        matches: (batch) => matches.push(...batch),
+        progress: () => undefined,
+        finished: (remaining) => {
+          expect(remaining).toEqual([]);
+          expect(matches.sort((a, b) => a - b)).toEqual(expected);
+          done();
+        },
+      }, { workers: 2, chunk: 1 << 14, sliceSize: 1 << 12 });
+    });
+  }
 });

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ExamDraft } from '../services/seed-mapper-state.service';
 import { ExamDialogComponent } from './exam-dialog.component';
+import { toGrowth } from '../models/growth.models';
 
 describe('ExamDialogComponent reclass mode', () => {
   let fixture: ComponentFixture<ExamDialogComponent>;
@@ -63,7 +64,7 @@ describe('ExamDialogComponent reclass mode', () => {
 
     const buttons = () => Array.from(host().querySelectorAll<HTMLButtonElement>('.outcome-option'));
     expect(host().querySelector('.known')!.textContent).toContain('above 55%');
-    expect(buttons().map((button) => button.disabled)).toEqual([true, false]);
+    expect(buttons().map((button) => button.disabled)).toEqual([false, false]);
     expect(dialog.outcome()).toBeFalse();
 
     open();
@@ -75,6 +76,82 @@ describe('ExamDialogComponent reclass mode', () => {
     buttons()[0].click();
     dialog.confirm();
     expect(confirmed!.passed).toBeTrue();
+  });
+
+  it('sets default chances for pass and fail and can confirm immediately', () => {
+    open();
+    dialog.classId.set(9);
+    const buttons = () => Array.from(host().querySelectorAll<HTMLButtonElement>('.outcome-option'));
+    const chance = () => host().querySelector<HTMLInputElement>('input[aria-label="Pass chance"]')!;
+    buttons()[0].click();
+    fixture.detectChanges();
+    expect(chance().value).toBe('100');
+    expect(dialog.canConfirm()).toBeTrue();
+    dialog.confirm();
+    expect(confirmed!).toEqual({ classId: 9, chance: 100, passed: true, reclass: false, keepClass: false });
+
+    buttons()[1].click();
+    fixture.detectChanges();
+    expect(chance().value).toBe('1');
+    expect(dialog.canConfirm()).toBeTrue();
+    dialog.confirm();
+    expect(confirmed!).toEqual({ classId: 9, chance: 1, passed: false, reclass: false, keepClass: false });
+    dialog.setChance('35');
+    expect(dialog.chance()).toBe(35);
+  });
+
+  it('disables a default outcome when known rolls make its chance impossible', () => {
+    open({ strBounds: { lower: null, upper: 1 } });
+    const fail = host().querySelector<HTMLButtonElement>('.outcome-option--fail')!;
+    expect(fail.disabled).toBeTrue();
+    expect(host().querySelector('.hint--locked')!.textContent).toContain('fail at 1%');
+  });
+
+  it('automatically passes Dancer and Divine exams selected from the class list or floor table', () => {
+    const groups = [
+      { label: 'Advanced', items: [{ id: 2, name: 'Dancer' }, { id: 3, name: 'Warrior' }] },
+      { label: 'Divine', items: [{ id: 4, name: 'The Blade' }] },
+    ];
+    open({ classGroups: groups, floorSuggestions: [{ id: 2, name: 'Dancer', boosts: toGrowth({ def: 1 }) }] });
+    host().querySelector<HTMLButtonElement>('.floor-notice button')!.click();
+    fixture.detectChanges();
+    host().querySelector<HTMLButtonElement>('.floor-class')!.click();
+    fixture.detectChanges();
+    const chance = () => host().querySelector<HTMLInputElement>('input[aria-label="Pass chance"]')!;
+    expect(chance().value).toBe('100');
+    expect(chance().disabled).toBeTrue();
+    expect(host().querySelector<HTMLButtonElement>('.outcome-option--fail')!.disabled).toBeTrue();
+    expect(dialog.outcome()).toBeTrue();
+    expect(dialog.canConfirm()).toBeTrue();
+    dialog.setChance('20');
+    dialog.selectOutcome(false);
+    dialog.confirm();
+    expect(confirmed!).toEqual({ classId: 2, chance: 100, passed: true, reclass: false, keepClass: false });
+
+    dialog.selectClass(3);
+    fixture.detectChanges();
+    expect(chance().disabled).toBeFalse();
+    expect(chance().value).toBe('');
+    expect(dialog.canConfirm()).toBeFalse();
+    dialog.selectClass(4);
+    fixture.detectChanges();
+    expect(chance().value).toBe('100');
+    expect(dialog.outcome()).toBeTrue();
+    expect(dialog.canConfirm()).toBeTrue();
+  });
+
+  it('normalizes an existing guaranteed exam without changing reclass behavior', () => {
+    const groups = [{ label: 'Divine', items: [{ id: 4, name: 'The Blade' }] }];
+    open({ classGroups: groups, initial: { classId: 4, chance: 25, passed: false } });
+    expect(dialog.chance()).toBe(100);
+    expect(dialog.outcome()).toBeTrue();
+    dialog.confirm();
+    expect(confirmed!).toEqual({ classId: 4, chance: 100, passed: true, reclass: false, keepClass: false });
+
+    open({ reclassGroups: groups, initialMode: 'reclass', initial: { classId: 4, chance: 25, passed: false } });
+    expect(dialog.guaranteedExam()).toBeFalse();
+    dialog.confirm();
+    expect(confirmed!).toEqual({ classId: 4, chance: 100, passed: true, reclass: true });
   });
 
   it('marks exams as not reclassing', () => {

@@ -2,9 +2,10 @@ import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { afterNextRender, afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, NgZone, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { BranchMode, ExamDialogComponent } from '../exam-dialog/exam-dialog.component';
+import { BranchMode, ExamDialogComponent, FloorSuggestion } from '../exam-dialog/exam-dialog.component';
 import { PickerDialogComponent, PickerGroup, PickerItem } from '../picker-dialog/picker-dialog.component';
 import { classUnlockLevel, snapRank } from '../class-plan/class-plan.component';
+import { isGuaranteedExamClass } from '../models/class-levels';
 import { PlanStep } from '../class-plan/class-plan.component';
 import { ProjectionDialogComponent } from '../projection-dialog/projection-dialog.component';
 import { ProjectionActual } from '../projection-start-dialog/projection-start-dialog.component';
@@ -167,6 +168,7 @@ interface ExamDialogState {
   context: string;
   reclassContext: string;
   classGroups: SelectItemGroup[];
+  floorSuggestions: FloorSuggestion[];
   reclassGroups: SelectItemGroup[];
   initial: { classId: number | null; chance: number; passed: boolean; keepClass?: boolean } | null;
   initialMode: BranchMode;
@@ -402,7 +404,7 @@ export class SeedMapperPageComponent {
   /** Shown first in the experimental view's help. */
   readonly experimentalHelp = [
     'Experimental: this view adds a deterministic reconstruction of the growth RNG. Each level-up and exam advances the seed once; reclasses do not.',
-    'The seed is found automatically. Mark a level’s stats, then add the next level (+ Lv, Add levels or Exam / Reclass): the levels so far are checked and the search continues in the background, with progress at the top of the timeline. Level-ups before Part 3 must show at least two increases, or the search waits. Seeds already ruled out stay ruled out, and the bar hides while two or more candidates match until you add another level. When every seed has been checked, a single match becomes the seed; if none match, check your entries. Changing a level that was already searched restarts the search from the next added level.',
+    'The seed is found automatically. Mark a level’s stats, then add the next level (+ Lv, Add levels or Exam / Reclass): the levels so far are checked and the search continues in the background, with progress at the top of the timeline. Level-ups before Part 3 must show at least two increases, or the search waits. The search checks every seed and caches the remaining candidates for the next level. When every seed has been checked, a single match becomes the seed; if none match, check your entries. Changing a level that was already searched restarts the search from the next added level.',
     'With a seed, every timeline, including new branches, is filled through Lv 99 with predicted level-ups (lighter marks) that update when earlier levels, classes or exams change. Editing a predicted level records it. Level-ups raising at most two stats have a red flag as reroll candidates. Exams predict pass or fail from the success rate you enter.',
     'Each level shows ✓ when the recorded growth matches the prediction, ! when it differs (the differing stats are outlined), or ◇ for predictions. Tap a badge or exam prediction for the rolls, rerolls, fallback picks and seeds.',
     'Set the level Part 3 begins at so level-ups stop requiring two increased stats. These rules match public simulator results but are unverified against the game, so treat predictions as provisional.',
@@ -1007,14 +1009,14 @@ export class SeedMapperPageComponent {
       : (this.rowClasses().get(view.section.id)?.[rowIndex]?.growth ?? view.growth);
   }
 
-  rowGrowthDetails(view: SectionView, rowIndex: number, nextLevel = false): Record<StatKey, { boosted: boolean; title: string; breakdown: CompactBreakdown }> {
+  rowGrowthDetails(view: SectionView, rowIndex: number, nextLevel = false, displayedGrowth?: GrowthRates | null): Record<StatKey, { boosted: boolean; title: string; breakdown: CompactBreakdown }> {
     const selected = this.allUnits().find((unit) => unit.id === this.seedMap().unitId);
     const base = this.allUnits().find((unit) => unit.name === characterKey(selected?.name ?? '')) ?? selected;
     const unitClass = this.classes().find((unitClass) => unitClass.id === this.rowClassId(view, rowIndex));
     const config = unitClass && CLASS_LEVEL_CONFIGS[unitClass.name];
     const level = this.levelOf(view, rowIndex) + (nextLevel ? 1 : 0);
     const levelBonus = toGrowth(config ? config.bonuses[classLevelGate(config, level - 1)] : null);
-    const growth = nextLevel ? this.endGrowth(view) : this.rowGrowth(view, rowIndex);
+    const growth = displayedGrowth === undefined ? (nextLevel ? this.endGrowth(view) : this.rowGrowth(view, rowIndex)) : displayedGrowth;
     const mount = this.rowMount(view, rowIndex);
     const mountGrowth = mountGrowthAt(mount.mount, mount.level);
     return Object.fromEntries(this.statKeys.map((stat) => {
@@ -1041,6 +1043,15 @@ export class SeedMapperPageComponent {
     if (classId === null || this.seedMap().unitId === null || this.endLevelOf(view) >= MAX_LEVEL) return null;
     const { mount, level } = this.rowMount(view, index);
     return this.combine(this.seedMap().unitId, classId, mount, level, this.endLevelOf(view) + 1);
+  }
+
+  summaryGrowth(view: SectionView): GrowthRates | null {
+    if (!this.experimental) return this.endGrowth(view);
+    const index = view.section.rows.length - 1;
+    const classId = this.rowClassId(view, index);
+    if (classId === null || this.seedMap().unitId === null) return null;
+    const { mount, level } = this.rowMount(view, index);
+    return this.combine(this.seedMap().unitId, classId, mount, level, this.endLevelOf(view));
   }
 
   /** Growth rates for a future level of this timeline, continuing its last class and mount. */
@@ -2937,6 +2948,7 @@ export class SeedMapperPageComponent {
       context: describeExam(view.title, from),
       reclassContext: `Switches class from the Lv ${from.level + 1} level up on, as a branch of ${view.title}. No roll is used.`,
       classGroups: this.examClassGroups(view, from.level + 1, taken),
+      floorSuggestions: this.floorSuggestionsAt(view, rowIndex),
       reclassGroups: this.reclassOptions(view, rowIndex, taken),
       initial: null,
       initialMode: 'exam',
@@ -3017,6 +3029,7 @@ export class SeedMapperPageComponent {
       context: inline ? describeInlineExam(view.title, from.level + 1) : describeExam(view.title, from),
       reclassContext: describeReclass(view.title, from.level + 1),
       classGroups: this.examClassGroups(view, from.level + 1),
+      floorSuggestions: [],
       reclassGroups: this.reclassOptions(view, rowIndex),
       initial: null,
       initialMode: 'exam',
@@ -3045,6 +3058,7 @@ export class SeedMapperPageComponent {
       context: describeExam(parent.title, view.exam),
       reclassContext: '',
       classGroups: this.examClassGroups(parent, view.exam.level + 1, new Set(), exam.classId),
+      floorSuggestions: [],
       reclassGroups: [],
       initial: { classId: exam.classId, chance: exam.chance, passed: exam.passed, keepClass: exam.keepClass },
       initialMode: 'exam',
@@ -3131,8 +3145,33 @@ export class SeedMapperPageComponent {
 
     return this.groupClasses(
       this.visibleClasses()
-        .filter((c) => c.id === keepId || (!owned.has(c.id) && !taken.has(c.id) && classUnlockLevel(c) <= level)),
+        .filter((c) => c.id === keepId || (!owned.has(c.id) && !taken.has(c.id) && this.examClassUnlocked(c, level))),
     );
+  }
+
+  private examClassUnlocked(unitClass: UnitClass, level: number): boolean {
+    const part3Class = unitClass.rank === 'Master' || unitClass.rank === 'Divine'
+      || (unitClass.name === 'Dancer' && characterKey(this.unitName()) !== 'Leda');
+    if (this.experimental && part3Class) {
+      const part3Level = this.deterministic.settings().part3Level;
+      return part3Level !== null && level >= part3Level;
+    }
+    return classUnlockLevel(unitClass) <= level;
+  }
+
+  floorSuggestionsAt(view: SectionView, rowIndex: number): FloorSuggestion[] {
+    if (!this.betaView() || !this.canTakeExamAtRow(view, rowIndex)) return [];
+    const row = view.section.rows[rowIndex];
+    if (!row) return [];
+    const gains = this.progress().get(view.section.id)?.after[rowIndex]?.gains;
+    if (!gains) return [];
+    const taken = this.branchClassIds(view, this.rowBefore(view, rowIndex)?.id ?? null);
+    const ids = new Set(this.examClassGroups(view, this.levelOf(view, rowIndex), taken)
+      .flatMap((group) => group.items.map((item) => item.id)));
+    return this.visibleClasses().filter((unitClass) => ids.has(unitClass.id)).flatMap((unitClass) => {
+      const boosts = this.floorBoost(unitClass.id, gains);
+      return this.statKeys.some((stat) => boosts[stat] > 0) ? [{ id: unitClass.id, name: unitClass.name, boosts }] : [];
+    });
   }
 
   reclassOptions(view: SectionView, rowIndex: number, taken: ReadonlySet<number> = new Set()): SelectItemGroup[] {
@@ -3174,13 +3213,21 @@ export class SeedMapperPageComponent {
 
   onInlineExamClass(view: SectionView, row: SeedRow, classId: number | null): void {
     if (classId !== null) {
-      this.updateInlineExam(view, row, { classId });
+      const unitClass = this.classes().find((candidate) => candidate.id === classId);
+      this.updateInlineExam(view, row, unitClass && isGuaranteedExamClass(unitClass)
+        ? { classId, chance: 100, passed: true } : { classId });
       this.loadMounts(classId);
     }
   }
 
   onInlineExamChance(view: SectionView, row: SeedRow, event: Event): void {
     const input = event.target as HTMLInputElement;
+    const unitClass = this.classes().find((candidate) => candidate.id === row.exam?.classId);
+    if (unitClass && isGuaranteedExamClass(unitClass)) {
+      input.value = '100';
+      this.updateInlineExam(view, row, { chance: 100, passed: true });
+      return;
+    }
     const chance = Number(input.value);
 
     if (input.value.trim() !== '' && Number.isInteger(chance) && chance >= 0 && chance <= 100) {
@@ -3194,6 +3241,11 @@ export class SeedMapperPageComponent {
   }
 
   onInlineExamPassed(view: SectionView, row: SeedRow, passed: boolean): void {
+    const unitClass = this.classes().find((candidate) => candidate.id === row.exam?.classId);
+    if (unitClass && isGuaranteedExamClass(unitClass)) {
+      this.updateInlineExam(view, row, { chance: 100, passed: true });
+      return;
+    }
     this.updateInlineExam(view, row, { passed, keepClass: passed ? row.exam?.keepClass : undefined });
   }
 

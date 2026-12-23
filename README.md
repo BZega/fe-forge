@@ -378,7 +378,9 @@ without this option do not search for seeds. The older `/growth-mapper/experimen
 the option enabled.
 
 - **Part 3 level:** set the level where Part 3 begins in Selection. Level-ups require two increases
-  before that level and zero from that level onward.
+  before that level and zero from that level onward. Master and Divine exams are available from that
+  level; without a Part 3 level they cannot be selected in the planner. Dancer follows the same gate
+  for other characters, but is available to Leda at any level.
 - **Saved maps:** when deterministic stats are enabled after mapping or a save is loaded, use **Check Seed**
   to check the focused timeline and its ancestors. A known saved seed is used immediately. Multiple matches
   remain candidates for future levels; if none match, the existing entries are excluded and new entries
@@ -388,13 +390,14 @@ the option enabled.
   Exam / Reclass row), the levels entered so far on that timeline and earlier pushes are validated: a
   level-up before Part 3 that shows fewer than two increases (fewer only when stats are capped) stops the
   search until it is corrected or the Part 3 level is set. A just-added empty level is left for the next
-  push. Every 31-bit seed is simulated with rerolls and fallback picks in a pool of Web Workers. A progress
-  bar at the top of the timeline shows the share of seeds checked while zero or one candidate has been
-  found; the scan stops as soon as a second distinct candidate matches. The unchecked seed ranges and the
-  candidates are cached, so the next push re-checks the candidates against the new data and resumes the
-  scan where it stopped: ruled-out seeds are never searched again. When every seed has been checked, a
+  push. Every 31-bit seed is simulated with rerolls and fallback picks in a pool of Web Workers. Each push
+  starts a new pass, interrupting any pass still running: the cached candidates are re-checked against the
+  new data first, then the seeds not yet scanned are checked. Matches are cached as candidates; every
+  other seed checked is ruled out and never searched again, so later passes only re-check the shrinking
+  candidate list. Levels can be added at any time. A progress bar at the top of the timeline restarts at
+  0% with each pass and shows the share of that pass's candidates and seeds checked. When every seed has been checked, a
   single candidate becomes the seed (with a "Seed found" popup); no candidate shows "No candidates found"
-  and pauses the search until an earlier level changes. Changing any level, exam or setting that was
+  and pauses the search until an earlier level changes. Either result releases the in-memory caches. Changing any level, exam or setting that was
   already searched clears the cache (even if the change is undone) and the search restarts at the next
   push. Candidates that lead to the same next seed are treated as one, since they predict identically.
 - **Growth map to Lv 99:** with a seed, every timeline, including new branches, is filled through Lv 99 with
@@ -405,10 +408,15 @@ the option enabled.
   level text is red for a reroll candidate, yellow for a prediction mismatch, and white otherwise;
   red takes priority when both apply, with mismatched stats highlighted separately.
 - **Character level preview:** select a mapped level in the collapsed character info to preview its stats
-  and class without changing the timeline. Only continuous recorded or predicted levels are selectable;
+  growth rates, and class without changing the timeline. Only continuous recorded or predicted levels are selectable;
   clear the level field to return to the end of the timeline.
-- **Exams:** with a seed, entering a success rate selects the predicted pass or fail in the exam dialog (and
-  for inline exam rates); the result can still be overridden.
+- **Class floors:** in BETA, a red `!` beside a level indicates an eligible exam class can raise a base stat.
+  Open it and choose **See Classes** to compare the increases, calculated from stats after that level;
+  select a class in the table to choose it for the exam.
+  An exam branches in place of the level-up, so its actual bonus may differ.
+- **Exams:** selecting Pass or Fail in the exam dialog sets the chance to 100% or 1%, respectively.
+  The chance can be edited, except Dancer and Divine exams always pass at 100%. With a seed, entering a success rate selects the predicted pass or fail in
+  the exam dialog (and for inline exam rates); the result can still be overridden.
 - **Timeline:** each level shows whether the recorded growth matches the prediction (✓), differs (!, with
   the differing stats outlined), or is a prediction (◇). Exams show predicted pass or fail. Predictions never
   change recorded marks. Changing an earlier class, mount or exam recalculates every later prediction.

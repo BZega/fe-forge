@@ -10,6 +10,7 @@ import { SeedSearchRunner } from '../seed-search/seed-search-runner';
 import { MAX_LEVEL, SeedMapperStateService } from '../services/seed-mapper-state.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
 import { SeedSaveStorageService } from '../services/seed-save-storage.service';
+import { SpoilerService } from '../services/spoiler.service';
 import { AutoSeedFinder, AutoSeedFinderOptions, SEED_FINDER_OPTIONS } from './auto-seed-finder';
 
 const classes = unitClassData as UnitClass[];
@@ -202,6 +203,99 @@ describe('Experimental Growth Mapper', () => {
     await settle(page.seedFinder);
     expect(['ambiguous', 'found']).toContain(page.seedFinder.status());
     expect(seed().rows[0].seedSearchIgnoredLevel).toBeUndefined();
+  });
+
+  /** The finder's caches, read for tests. */
+  const cacheOf = (finder: AutoSeedFinder) => finder as unknown as { candidates: Uint32Array[]; remaining: { start: number; end: number }[] };
+  const cachedCount = (finder: AutoSeedFinder) => cacheOf(finder).candidates.reduce((sum, seeds) => sum + seeds.length, 0);
+
+  it('exhausts ambiguous searches and reuses the candidates without rescanning ruled-out seeds', async () => {
+    const runner = new SeedSearchRunner(null);
+    const run = spyOn(runner, 'run').and.callThrough();
+    const space = { start: SECRET - (1 << 15), end: SECRET + (1 << 15) };
+    const { page } = render(true, 1, { space, runner, scan: { sliceSize: 1 << 12 } });
+    recordFrom(page, SECRET, 0);
+    page.addLevel(page.sectionViews()[0]);
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('ambiguous');
+    expect(page.seedFinder.progress()).toBe(1);
+    expect(page.seedFinder.candidateCount()).toBe(2);
+    expect(run.calls.first().args[1]).toEqual({ ranges: [space], candidates: [] });
+    expect(cacheOf(page.seedFinder).remaining).toEqual([]);
+    const firstCandidates = cachedCount(page.seedFinder);
+    expect(firstCandidates).toBeGreaterThan(1);
+
+    for (let row = 1; row < 8 && page.seedFinder.status() !== 'found'; row++) {
+      recordFrom(page, SECRET, row);
+      page.addLevel(page.sectionViews()[0]);
+      await settle(page.seedFinder);
+    }
+    expect(page.seedFinder.status()).toBe('found');
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    // Later passes only re-check the cached candidates, which shrink each time.
+    const later = run.calls.all().slice(1).map((call) => call.args[1]);
+    expect(later.length).toBeGreaterThan(0);
+    expect(later.every((work) => work.ranges.length === 0)).toBeTrue();
+    expect(later[0].candidates.reduce((sum, seeds) => sum + seeds.length, 0)).toBe(firstCandidates);
+    // Once the seed is found, the caches are released.
+    expect(cachedCount(page.seedFinder)).toBe(0);
+    expect(cacheOf(page.seedFinder).remaining).toEqual([space]);
+  });
+
+  it('restarts progress at 0% when a level is added mid-search, re-checking candidates before unscanned seeds', async () => {
+    const runner = new SeedSearchRunner(null);
+    const run = spyOn(runner, 'run').and.callThrough();
+    const size = 1 << 16;
+    const { fixture, page, host } = render(true, 1, {
+      space: { start: SECRET - 16, end: SECRET - 16 + size },
+      runner,
+      scan: { sliceSize: 128 },
+    });
+    const addLevel = () => {
+      fixture.detectChanges();
+      const button = host.querySelector<HTMLButtonElement>('.timeline-footer button')!;
+      expect(button.disabled).toBeFalse();
+      button.click();
+      fixture.detectChanges();
+    };
+    const waitForProgress = async (share: number) => {
+      for (let wait = 0; wait < 500 && page.seedFinder.progress() < share; wait++) {
+        await new Promise((resolve) => setTimeout(resolve, 2));
+      }
+    };
+    recordFrom(page, SECRET, 0);
+    addLevel();
+    await waitForProgress(0.05);
+    expect(page.seedFinder.status()).toBe('searching');
+    expect(page.seedFinder.progress()).toBeGreaterThanOrEqual(0.05);
+    expect(page.seedFinder.progress()).toBeLessThan(1);
+
+    recordFrom(page, SECRET, 1);
+    addLevel();
+    expect(seed().rows.length).toBe(3);
+    expect(page.seedFinder.status()).toBe('searching');
+    expect(page.seedFinder.progress()).toBe(0);
+    expect(host.querySelector('.seed-search-progress-label')!.textContent).toContain('0%');
+    const restarted = run.calls.mostRecent().args[1];
+    expect(restarted.candidates.reduce((sum, seeds) => sum + seeds.length, 0)).toBeGreaterThan(0);
+    expect(restarted.ranges.reduce((sum, range) => sum + range.end - range.start, 0)).toBeLessThan(size);
+    await waitForProgress(0.01);
+    expect(page.seedFinder.progress()).toBeGreaterThan(0);
+
+    recordFrom(page, SECRET, 2);
+    addLevel();
+    expect(seed().rows.length).toBe(4);
+    expect(page.seedFinder.progress()).toBe(0);
+    await settle(page.seedFinder);
+
+    for (let row = 3; row < 8 && page.seedFinder.status() !== 'found'; row++) {
+      recordFrom(page, SECRET, row);
+      addLevel();
+      await settle(page.seedFinder);
+    }
+    expect(page.seedFinder.status()).toBe('found');
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(cachedCount(page.seedFinder)).toBe(0);
   });
 
   it('cancels a running search when another map is loaded', async () => {
@@ -573,6 +667,178 @@ describe('Experimental Growth Mapper', () => {
     expect(page.focusedTimeline()!.section.id).toBe(branchId);
   });
 
+  it('shows growth rates for the previewed level and branch, including level 99', () => {
+    const { fixture, page, host } = render(true, 1);
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    const branchId = state.addBranch(seed().id, seed().rows[1].id,
+      { classId: classId('Gladiator'), chance: 0, passed: true, reclass: true })!;
+    page.timelineFocusId.set(branchId);
+    fixture.detectChanges();
+    const selector = host.querySelector<HTMLInputElement>('[aria-label="Preview character level"]')!;
+    const check = (level: number, viewIndex: number, rowIndex: number) => {
+      selector.value = String(level);
+      selector.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      const displayed = Array.from(host.querySelectorAll<HTMLTableCellElement>('.summary-growth td'))
+        .map((cell) => cell.firstChild!.textContent!.trim());
+      const growth = page.rowGrowth(page.sectionViews()[viewIndex], rowIndex)!;
+      expect(displayed).toEqual(STAT_KEYS.map((stat) => `${growth[stat]}%`));
+    };
+    check(2, 0, 0);
+    check(4, 1, 0);
+    check(99, 1, 95);
+  });
+
+  it('gates Master and Divine exams at Part 3 while retaining the other level gates', () => {
+    const { fixture, page } = render(true, 1);
+    TestBed.inject(SpoilerService).setAllHidden(false);
+    state.setStatsLevel(19);
+    fixture.detectChanges();
+    const groupsAt = () => {
+      page.openBranchAt(page.sectionViews()[0], 0);
+      return page.examDialog()!.classGroups;
+    };
+    const names = () => groupsAt().flatMap((group) => group.items.map((item) => item.name));
+    expect(groupsAt().map((group) => group.label)).not.toContain('Master');
+    expect(groupsAt().map((group) => group.label)).not.toContain('Divine');
+    expect(names()).not.toContain('Warrior');
+    expect(page.floorSuggestionsAt(page.sectionViews()[0], 0).map((entry) => entry.name)).not.toContain('Swordmaster');
+    page.updateDeterministicSettings({ part3Level: 20 });
+    expect(groupsAt().map((group) => group.label)).toContain('Master');
+    expect(groupsAt().map((group) => group.label)).toContain('Divine');
+    expect(names()).not.toContain('Warrior');
+    expect(page.floorSuggestionsAt(page.sectionViews()[0], 0).map((entry) => entry.name)).toContain('Swordmaster');
+    expect(page.floorSuggestionsAt(page.sectionViews()[0], 0).map((entry) => entry.name)).not.toContain('Warrior');
+    page.updateDeterministicSettings({ part3Level: 21 });
+    expect(groupsAt().map((group) => group.label)).not.toContain('Master');
+    expect(groupsAt().map((group) => group.label)).not.toContain('Divine');
+    page.setDeterministicEnabled(false);
+    expect(groupsAt().map((group) => group.label)).toContain('Divine');
+    expect(groupsAt().map((group) => group.label)).not.toContain('Master');
+    state.setStatsLevel(39);
+    expect(groupsAt().map((group) => group.label)).toContain('Master');
+  });
+
+  it('gates Dancer at Part 3 except for Leda, including floor suggestions', () => {
+    const { fixture, page } = render(true, 1);
+    state.setClass(seed().id, classId('Noble/Commoner'));
+    state.setStartStat('def', 0);
+    fixture.detectChanges();
+    const names = () => {
+      page.openBranchAt(page.sectionViews()[0], 0);
+      return page.examDialog()!.classGroups.flatMap((group) => group.items.map((item) => item.name));
+    };
+    const suggestions = () => page.floorSuggestionsAt(page.sectionViews()[0], 0).map((entry) => entry.name);
+    expect(names()).not.toContain('Dancer');
+    expect(suggestions()).not.toContain('Dancer');
+    page.updateDeterministicSettings({ part3Level: 20 });
+    expect(names()).not.toContain('Dancer');
+    state.setStatsLevel(19);
+    expect(names()).toContain('Dancer');
+    expect(suggestions()).toContain('Dancer');
+    state.setStatsLevel(18);
+    expect(names()).not.toContain('Dancer');
+
+    state.setUnit(unitId('Leda'));
+    state.setClass(seed().id, classId('Noble/Commoner'));
+    state.setStartStat('def', 0);
+    state.setStatsLevel(1);
+    page.updateDeterministicSettings({ part3Level: null });
+    expect(names()).toContain('Dancer');
+    expect(suggestions()).toContain('Dancer');
+    state.setStatsLevel(98);
+    expect(names()).toContain('Dancer');
+
+    state.setUnit(unitId('Cai'));
+    state.setClass(seed().id, classId('Noble/Commoner'));
+    state.setStatsLevel(1);
+    page.setDeterministicEnabled(false);
+    expect(names()).toContain('Dancer');
+  });
+
+  it('sets guaranteed inline exams to 100% and prevents changing them to a failure', () => {
+    const { page } = render(true, 1);
+    state.addExamLevel(seed().id, { classId: classId('Hunter'), chance: 20, passed: false });
+    const view = () => page.sectionViews()[0];
+    const row = () => seed().rows.at(-1)!;
+    for (const name of ['Dancer', 'The Blade']) {
+      page.onInlineExamClass(view(), row(), classId(name));
+      expect(row().exam).toEqual(jasmine.objectContaining({ classId: classId(name), chance: 100, passed: true }));
+      const input = document.createElement('input');
+      input.value = '30';
+      page.onInlineExamChance(view(), row(), { target: input } as unknown as Event);
+      page.onInlineExamPassed(view(), row(), false);
+      expect(input.value).toBe('100');
+      expect(row().exam).toEqual(jasmine.objectContaining({ chance: 100, passed: true }));
+    }
+  });
+
+  it('suggests eligible floor increases after each level and shows the comparison in the exam dialog', () => {
+    const { fixture, page, host } = render(true, 3);
+    state.setClass(seed().id, classId('Noble/Commoner'));
+    state.setStatsLevel(4);
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 50));
+    state.setStartStat('def', 2);
+    state.setStartStat('res', 4);
+    state.toggleStat(seed().id, seed().rows[1].id, 'def');
+    state.toggleStat(seed().id, seed().rows[2].id, 'def');
+    fixture.detectChanges();
+    const suggestions = (row: number) => page.floorSuggestionsAt(page.sectionViews()[0], row);
+    const defNames = (row: number) => suggestions(row).filter((entry) => entry.boosts.def > 0).map((entry) => entry.name);
+    for (const name of ['Gladiator', 'Hunter', 'Soldier', 'Ornius Rider']) expect(defNames(0)).toContain(name);
+    expect(defNames(2)).toContain('Soldier');
+    expect(defNames(2)).not.toContain('Gladiator');
+    expect(defNames(2)).not.toContain('Hunter');
+    expect(defNames(2)).not.toContain('Ornius Rider');
+    expect(suggestions(0).find((entry) => entry.name === 'Soldier')!.boosts.def).toBe(3);
+    expect(suggestions(0).find((entry) => entry.name === 'Diviner')!.boosts.res).toBe(1);
+    const branchId = state.addBranch(seed().id, seed().rows[0].id,
+      { classId: classId('Soldier'), chance: 100, passed: true })!;
+    const branch = page.sectionViews().find((view) => view.section.id === branchId)!;
+    expect(page.examBoostOf(branch).def).toBe(3);
+    expect(page.floorSuggestionsAt(branch, 0).filter((entry) => entry.boosts.def > 0).map((entry) => entry.name))
+      .not.toContain('Gladiator');
+    fixture.detectChanges();
+
+    const button = host.querySelector<HTMLButtonElement>('.tgrid-add[aria-label^="Branch at Lv 5"]')!;
+    expect(button.textContent!.trim()).toBe('!');
+    button.click();
+    fixture.detectChanges();
+    expect(host.querySelector('.floor-notice')!.textContent).toContain('Class Floors bonus detected');
+    host.querySelector<HTMLButtonElement>('.floor-notice button')!.click();
+    fixture.detectChanges();
+    const table = host.querySelector('.floor-table')!;
+    expect(table.querySelector('thead')!.textContent).toContain('Def');
+    expect(table.querySelector('thead')!.textContent).toContain('Res');
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+    expect(rows.find((row) => row.textContent!.includes('Soldier'))!.textContent).toContain('+3');
+    expect(rows.find((row) => row.textContent!.includes('Diviner'))!.textContent).toContain('+1');
+    const soldier = rows.find((row) => row.textContent!.includes('Soldier'))!.querySelector<HTMLButtonElement>('button')!;
+    soldier.click();
+    fixture.detectChanges();
+    expect(soldier.getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelector<HTMLInputElement>('app-exam-dialog input[aria-label="Exam class"]')!.value).toBe('Soldier');
+    const chance = host.querySelector<HTMLInputElement>('app-exam-dialog input[aria-label="Pass chance"]')!;
+    chance.value = '100';
+    chance.dispatchEvent(new Event('input'));
+    host.querySelector<HTMLButtonElement>('app-exam-dialog .outcome-option--pass')!.click();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-exam-dialog .button--primary')!.click();
+    fixture.detectChanges();
+    expect(state.seedMap().sections.some((section) => section.exam?.classId === classId('Soldier')
+      && section.exam.afterRowId === null)).toBeTrue();
+  });
+
+  it('keeps the plus button when no eligible class raises a floor', () => {
+    const { fixture, page, host } = render(true, 1);
+    state.setClass(seed().id, classId('Noble/Commoner'));
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 99));
+    fixture.detectChanges();
+    expect(page.floorSuggestionsAt(page.sectionViews()[0], 0)).toEqual([]);
+    expect(host.querySelector('.tgrid-add')!.textContent!.trim()).toBe('+');
+  });
+
   it('advances one slot per exam, predicts exam results and populates new branches from the seed', () => {
     const { fixture, page, host } = render();
     page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
@@ -620,10 +886,12 @@ describe('Experimental Growth Mapper', () => {
       expect(selected()).withContext(`${rate}%`).toBe(expected ? 'Pass' : 'Fail');
       expect(host.querySelector('app-exam-dialog .hint--predicted')!.textContent).toContain(`predicts a ${expected ? 'pass' : 'fail'}`);
     }
-    // The prediction can be overridden.
-    host.querySelector<HTMLButtonElement>(`app-exam-dialog .outcome-option--${simulateExam(advanceSeedBy(SECRET, 2), 95).passed ? 'fail' : 'pass'}`)!.click();
+    // Choosing an outcome replaces the chance with its default.
+    const choosePass = !simulateExam(advanceSeedBy(SECRET, 2), 95).passed;
+    host.querySelector<HTMLButtonElement>(`app-exam-dialog .outcome-option--${choosePass ? 'pass' : 'fail'}`)!.click();
     fixture.detectChanges();
-    expect(host.querySelector('app-exam-dialog .hint--predicted')!.textContent).toContain('You chose the other result');
+    expect(chance.value).toBe(choosePass ? '100' : '1');
+    expect(selected()).toBe(choosePass ? 'Pass' : 'Fail');
     page.closeExam();
 
     // Predicted rows are not recorded data, so they never pin a known Str roll that would override the seed.
@@ -754,6 +1022,9 @@ describe('Experimental Growth Mapper', () => {
     }
     expect(finder.status()).toBe('none');
     expect(host.querySelector('app-seed-notice-dialog')!.textContent).toContain('No candidates found');
+    // A finished search releases its caches.
+    expect(cachedCount(finder)).toBe(0);
+    expect(cacheOf(finder).remaining).toEqual([{ start: SECRET + 1, end: SECRET + 1 + (1 << 12) }]);
     finder.dismissNotice();
 
     // Further levels do not search again until an earlier level changes, even if the change is undone.

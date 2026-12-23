@@ -62,6 +62,54 @@
   opacity: 0.75;
 }
 
+.floor-notice {
+  margin-top: 0.75rem;
+  padding: 0.6rem;
+  border: 1px solid #ff8d8d;
+  border-radius: 6px;
+  font-size: 0.85rem;
+
+  > .button {
+    margin-left: 0.5rem;
+    padding: 0.3rem 0.5rem;
+  }
+}
+
+.floor-table-wrap {
+  overflow-x: auto;
+}
+
+.floor-table {
+  width: 100%;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  text-align: right;
+
+  th, td {
+    padding: 0.25rem 0.4rem;
+  }
+
+  .floor-class {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--accent);
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .floor-class--selected {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  th:first-child {
+    text-align: left;
+  }
+}
+
 .fields {
   display: grid;
   grid-template-columns: 1fr 6.5rem;

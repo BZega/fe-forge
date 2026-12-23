@@ -3,8 +3,8 @@
 @let preview = this.preview();
 @let profile = m.summaryProfile(preview);
 @let totals = m.summaryTotals(preview);
-@let growth = m.endGrowth(preview);
-@let growthDetails = m.rowGrowthDetails(preview, preview.section.rows.length - 1, true);
+@let growth = m.summaryGrowth(preview);
+@let growthDetails = m.rowGrowthDetails(preview, preview.section.rows.length - 1, !m.experimental, growth);
 @let stats = m.sheetStats(preview);
 @let recruitment = m.sheetUnit();
 @let tabs = m.summaryTabs();

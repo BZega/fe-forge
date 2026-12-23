@@ -32,6 +32,7 @@ interface TimelineLevel {
   predicted: boolean;
   /** Experimental view: a known level-up raised at most two stats. */
   rerollCandidate: boolean;
+  hasFloorSuggestion: boolean;
 }
 
 interface ForkOption {
@@ -327,6 +328,7 @@ export class SeedTimelineComponent {
       examPrediction,
       predicted: prediction?.predicted ?? false,
       rerollCandidate: mapper.experimental && (recorded || prediction !== null) && gains <= 2,
+      hasFloorSuggestion: mapper.floorSuggestionsAt(view, rowIndex).length > 0,
     };
   }
 
