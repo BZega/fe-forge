@@ -75,6 +75,33 @@
   }
 }
 
+.floor-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.floor-popover {
+  width: min(460px, 100%);
+  max-height: min(70vh, 36rem);
+  overflow: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  background: #102629;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 55%);
+}
+
+.floor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .floor-table-wrap {
   overflow-x: auto;
 }

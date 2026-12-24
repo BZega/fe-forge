@@ -64,23 +64,8 @@
     @if (floorSuggestions().length) {
       <div class="floor-notice">
         <strong>Class Floors bonus detected</strong>
-        <button type="button" class="button" [attr.aria-expanded]="showFloorClasses()"
-          (click)="showFloorClasses.set(!showFloorClasses())">{{ showFloorClasses() ? 'Hide Classes' : 'See Classes' }}</button>
-        @if (showFloorClasses()) {
-          <p class="hint">Based on stats after this level; an exam replaces the level-up.</p>
-          <div class="floor-table-wrap">
-            <table class="floor-table">
-              <thead><tr><th scope="col">Class</th>@for (stat of floorStats(); track stat) {<th scope="col">{{ statLabels[stat] }}</th>}</tr></thead>
-              <tbody>
-                @for (item of floorSuggestions(); track item.id) {
-                  <tr><th scope="row"><button type="button" class="floor-class"
-                    [class.floor-class--selected]="classId() === item.id" [attr.aria-pressed]="classId() === item.id"
-                    (click)="selectClass(item.id)">{{ item.name }}</button></th>@for (stat of floorStats(); track stat) {<td>{{ item.boosts[stat] > 0 ? '+' + item.boosts[stat] : '—' }}</td>}</tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
+        <button #floorTrigger type="button" class="button" [attr.aria-expanded]="showFloorClasses()"
+          aria-controls="floor-classes" (click)="openFloorClasses()">See Classes</button>
       </div>
     }
     @if (knownRange(); as range) {
@@ -216,3 +201,28 @@
     </button>
   </footer>
 </div>
+
+@if (showFloorClasses() && !reclassing()) {
+  <div class="floor-overlay" (click)="closeFloorClasses()">
+    <section id="floor-classes" class="floor-popover" role="dialog" aria-labelledby="floor-classes-title"
+      (click)="$event.stopPropagation()">
+      <header class="floor-header">
+        <strong id="floor-classes-title">Class floor increases</strong>
+        <button #floorClose type="button" class="button" (click)="closeFloorClasses()">Hide Classes</button>
+      </header>
+      <p class="hint">Based on personal stats before this level-up.</p>
+      <div class="floor-table-wrap">
+        <table class="floor-table">
+          <thead><tr><th scope="col">Class</th>@for (stat of floorStats(); track stat) {<th scope="col">{{ statLabels[stat] }}</th>}</tr></thead>
+          <tbody>
+            @for (item of floorSuggestions(); track item.id) {
+              <tr><th scope="row"><button type="button" class="floor-class"
+                [class.floor-class--selected]="classId() === item.id" [attr.aria-pressed]="classId() === item.id"
+                (click)="selectFloorClass(item.id)">{{ item.name }}</button></th>@for (stat of floorStats(); track stat) {<td>{{ item.boosts[stat] > 0 ? '+' + item.boosts[stat] : '—' }}</td>}</tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+}

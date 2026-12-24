@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, HostListener, input, OnInit, output, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, Injector, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { DeterministicExamResult, rollPercent } from '../models/deterministic-growth';
 import { describeBounds, knownOutcome, RollBounds } from '../models/seed-roll';
 import { snapRank } from '../class-plan/class-plan.component';
@@ -61,6 +61,9 @@ export class ExamDialogComponent implements OnInit {
   readonly guaranteedExam = computed(() => !this.reclassing() && this.classGroups().some((group) =>
     group.items.some((item) => item.id === this.classId() && isGuaranteedExamClass({ name: item.name, rank: group.label }))));
   readonly showFloorClasses = signal(false);
+  readonly floorTrigger = viewChild<ElementRef<HTMLButtonElement>>('floorTrigger');
+  readonly floorClose = viewChild<ElementRef<HTMLButtonElement>>('floorClose');
+  private readonly injector = inject(Injector);
   readonly statLabels = STAT_LABELS;
   readonly floorStats = computed(() => STAT_KEYS.filter((stat) => this.floorSuggestions().some((item) => item.boosts[stat] > 0)));
 
@@ -134,6 +137,21 @@ export class ExamDialogComponent implements OnInit {
     }
   }
 
+  openFloorClasses(): void {
+    this.showFloorClasses.set(true);
+    afterNextRender(() => this.floorClose()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  selectFloorClass(classId: number): void {
+    this.selectClass(classId);
+    this.closeFloorClasses();
+  }
+
+  closeFloorClasses(): void {
+    this.showFloorClasses.set(false);
+    this.floorTrigger()?.nativeElement.focus();
+  }
+
   setMode(mode: BranchMode): void {
     if (mode !== this.mode()) {
       this.selectClass(null);
@@ -174,6 +192,7 @@ export class ExamDialogComponent implements OnInit {
 
   @HostListener('document:keydown.escape')
   close(): void {
-    this.closed.emit();
+    if (this.showFloorClasses()) this.closeFloorClasses();
+    else this.closed.emit();
   }
 }

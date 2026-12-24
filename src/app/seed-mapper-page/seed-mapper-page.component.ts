@@ -1046,7 +1046,6 @@ export class SeedMapperPageComponent {
   }
 
   summaryGrowth(view: SectionView): GrowthRates | null {
-    if (!this.experimental) return this.endGrowth(view);
     const index = view.section.rows.length - 1;
     const classId = this.rowClassId(view, index);
     if (classId === null || this.seedMap().unitId === null) return null;
@@ -3163,7 +3162,8 @@ export class SeedMapperPageComponent {
     if (!this.betaView() || !this.canTakeExamAtRow(view, rowIndex)) return [];
     const row = view.section.rows[rowIndex];
     if (!row) return [];
-    const gains = this.progress().get(view.section.id)?.after[rowIndex]?.gains;
+    const progress = this.progress().get(view.section.id);
+    const gains = (rowIndex > 0 ? progress?.after[rowIndex - 1] : progress?.start)?.gains;
     if (!gains) return [];
     const taken = this.branchClassIds(view, this.rowBefore(view, rowIndex)?.id ?? null);
     const ids = new Set(this.examClassGroups(view, this.levelOf(view, rowIndex), taken)

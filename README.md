@@ -410,10 +410,10 @@ the option enabled.
 - **Character level preview:** select a mapped level in the collapsed character info to preview its stats
   growth rates, and class without changing the timeline. Only continuous recorded or predicted levels are selectable;
   clear the level field to return to the end of the timeline.
+  The Stats growth row uses the displayed level and focused branch, including without deterministic stats.
 - **Class floors:** in BETA, a red `!` beside a level indicates an eligible exam class can raise a base stat.
-  Open it and choose **See Classes** to compare the increases, calculated from stats after that level;
-  select a class in the table to choose it for the exam.
-  An exam branches in place of the level-up, so its actual bonus may differ.
+  Open it and choose **See Classes** to compare the increases, calculated from personal stats before that
+  level-up; select a class in the floating table to choose it for the exam.
 - **Exams:** selecting Pass or Fail in the exam dialog sets the chance to 100% or 1%, respectively.
   The chance can be edited, except Dancer and Divine exams always pass at 100%. With a seed, entering a success rate selects the predicted pass or fail in
   the exam dialog (and for inline exam rates); the result can still be overridden.

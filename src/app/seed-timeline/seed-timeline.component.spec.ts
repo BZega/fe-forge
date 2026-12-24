@@ -1336,7 +1336,7 @@ describe('SeedTimelineComponent', () => {
     });
   }
 
-  it('shows next-level growth after a gate while retaining the timeline growth rows', () => {
+  it('shows current-level growth and matching tooltip after a gate', () => {
     const { fixture, page, host } = render();
     state.addAvailableClass(classId('Charioteer'));
     state.setStatsLevel(32);
@@ -1344,11 +1344,33 @@ describe('SeedTimelineComponent', () => {
     fixture.detectChanges();
     const view = page.sectionViews()[0];
     expect(page.endLevelOf(view)).toBe(35);
-    const expected = page.endGrowth(view)!;
-    expect(expected).not.toEqual(page.rowGrowth(view, view.section.rows.length - 1)!);
+    const expected = page.rowGrowth(view, view.section.rows.length - 1)!;
+    expect(expected).not.toEqual(page.endGrowth(view)!);
     const values = host.querySelectorAll<HTMLElement>('.summary-table tbody tr:first-child td');
     STAT_KEYS.forEach((stat, index) => expect(values[index].firstChild!.textContent!.trim()).toBe(`${expected[stat]}%`));
+    const classGrowth = classes.find((candidate) => candidate.id === classId('Charioteer'))!.hp;
+    expect(values[0].querySelector('app-stat-tooltip')!.textContent).toContain(`Class +${classGrowth}%`);
     expect(host.querySelector('.tgrid-band--growth')).not.toBeNull();
+  });
+
+  it('updates current growth for the focused branch without deterministic stats', () => {
+    const { fixture, page, host } = render();
+    const branchId = state.addBranch(seed().id, seed().rows[0].id,
+      { classId: classId('Diviner'), chance: 100, passed: true })!;
+    const readGrowth = () => Array.from(host.querySelectorAll<HTMLElement>('.summary-growth td'))
+      .map((cell) => cell.firstChild!.textContent!.trim());
+    const expected = (id: number) => {
+      const view = page.sectionViews().find((candidate) => candidate.section.id === id)!;
+      const growth = page.rowGrowth(view, view.section.rows.length - 1)!;
+      return STAT_KEYS.map((stat) => `${growth[stat]}%`);
+    };
+    page.timelineFocusId.set(seed().id);
+    fixture.detectChanges();
+    expect(readGrowth()).toEqual(expected(seed().id));
+    page.timelineFocusId.set(branchId);
+    fixture.detectChanges();
+    expect(readGrowth()).toEqual(expected(branchId));
+    expect(readGrowth()).not.toEqual(expected(seed().id));
   });
 
   it('integrates the expanded stat breakdown below the timeline with level gains shown separately', () => {
@@ -1528,7 +1550,7 @@ describe('SeedTimelineComponent', () => {
     expect(page.classList.contains('keyboard-adjusting')).toBeFalse();
   });
 
-  it('shows passive stat bonuses and no next-level growth at the level cap', () => {
+  it('shows current-level growth and passive stat bonuses at the level cap', () => {
     const { fixture, page, host } = render();
     state.setStartStat('mag', 20);
     fixture.detectChanges();
@@ -1537,9 +1559,10 @@ describe('SeedTimelineComponent', () => {
     fixture.detectChanges();
     expect(page.endLevelOf(page.sectionViews()[0])).toBe(99);
     expect(page.endGrowth(page.sectionViews()[0])).toBeNull();
-    const empty = host.querySelector('.summary-table tbody tr:first-child td')!;
-    expect(empty.firstChild!.textContent!.trim()).toBe('—');
-    expect(empty.querySelector('app-stat-tooltip')!.textContent).toContain('Base Value 0');
+    const view = page.sectionViews()[0];
+    const expected = page.rowGrowth(view, view.section.rows.length - 1)!;
+    const values = host.querySelectorAll<HTMLElement>('.summary-growth td');
+    STAT_KEYS.forEach((stat, index) => expect(values[index].firstChild!.textContent!.trim()).toBe(`${expected[stat]}%`));
   });
 
   it('updates the sticky summary when changing timelines and shows conditional ability use', () => {

@@ -774,7 +774,7 @@ describe('Experimental Growth Mapper', () => {
     }
   });
 
-  it('suggests eligible floor increases after each level and shows the comparison in the exam dialog', () => {
+  it('suggests eligible floor increases before each level and shows the comparison in the exam dialog', () => {
     const { fixture, page, host } = render(true, 3);
     state.setClass(seed().id, classId('Noble/Commoner'));
     state.setStatsLevel(4);
@@ -793,6 +793,11 @@ describe('Experimental Growth Mapper', () => {
     expect(defNames(2)).not.toContain('Ornius Rider');
     expect(suggestions(0).find((entry) => entry.name === 'Soldier')!.boosts.def).toBe(3);
     expect(suggestions(0).find((entry) => entry.name === 'Diviner')!.boosts.res).toBe(1);
+    expect(suggestions(2).find((entry) => entry.name === 'Soldier')!.boosts.def).toBe(2);
+    const laterBranchId = state.addBranch(seed().id, seed().rows[1].id,
+      { classId: classId('Soldier'), chance: 100, passed: true })!;
+    const laterBranch = page.sectionViews().find((view) => view.section.id === laterBranchId)!;
+    expect(page.examBoostOf(laterBranch).def).toBe(2);
     const branchId = state.addBranch(seed().id, seed().rows[0].id,
       { classId: classId('Soldier'), chance: 100, passed: true })!;
     const branch = page.sectionViews().find((view) => view.section.id === branchId)!;
@@ -817,7 +822,7 @@ describe('Experimental Growth Mapper', () => {
     const soldier = rows.find((row) => row.textContent!.includes('Soldier'))!.querySelector<HTMLButtonElement>('button')!;
     soldier.click();
     fixture.detectChanges();
-    expect(soldier.getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelector('.floor-popover')).toBeNull();
     expect(host.querySelector<HTMLInputElement>('app-exam-dialog input[aria-label="Exam class"]')!.value).toBe('Soldier');
     const chance = host.querySelector<HTMLInputElement>('app-exam-dialog input[aria-label="Pass chance"]')!;
     chance.value = '100';
@@ -828,6 +833,20 @@ describe('Experimental Growth Mapper', () => {
     fixture.detectChanges();
     expect(state.seedMap().sections.some((section) => section.exam?.classId === classId('Soldier')
       && section.exam.afterRowId === null)).toBeTrue();
+  });
+
+  it('includes a floor bonus that the current level-up would otherwise conceal', () => {
+    const { fixture, page } = render(true, 1);
+    state.setClass(seed().id, classId('Noble/Commoner'));
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 50));
+    state.setStartStat('def', 4);
+    state.toggleStat(seed().id, seed().rows[0].id, 'def');
+    fixture.detectChanges();
+    const view = page.sectionViews()[0];
+    expect(page.floorSuggestionsAt(view, 0).find((entry) => entry.name === 'Soldier')!.boosts.def).toBe(1);
+    const branchId = state.addBranch(seed().id, null, { classId: classId('Soldier'), chance: 100, passed: true })!;
+    const branch = page.sectionViews().find((candidate) => candidate.section.id === branchId)!;
+    expect(page.examBoostOf(branch).def).toBe(1);
   });
 
   it('keeps the plus button when no eligible class raises a floor', () => {

@@ -117,6 +117,7 @@ describe('ExamDialogComponent reclass mode', () => {
     fixture.detectChanges();
     host().querySelector<HTMLButtonElement>('.floor-class')!.click();
     fixture.detectChanges();
+    expect(host().querySelector('.floor-popover')).toBeNull();
     const chance = () => host().querySelector<HTMLInputElement>('input[aria-label="Pass chance"]')!;
     expect(chance().value).toBe('100');
     expect(chance().disabled).toBeTrue();
@@ -138,6 +139,31 @@ describe('ExamDialogComponent reclass mode', () => {
     expect(chance().value).toBe('100');
     expect(dialog.outcome()).toBeTrue();
     expect(dialog.canConfirm()).toBeTrue();
+  });
+
+  it('opens floor classes as an overlay and closes it without closing the exam', () => {
+    open({ floorSuggestions: [{ id: 9, name: 'Sniper', boosts: toGrowth({ def: 1 }) }] });
+    const closed = jasmine.createSpy('closed');
+    dialog.closed.subscribe(closed);
+    const trigger = host().querySelector<HTMLButtonElement>('.floor-notice button')!;
+    const show = () => { trigger.click(); fixture.detectChanges(); };
+    show();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(host().querySelector('.dialog .floor-popover')).toBeNull();
+    host().querySelector<HTMLButtonElement>('.floor-header button')!.click();
+    fixture.detectChanges();
+    expect(host().querySelector('.floor-popover')).toBeNull();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    show();
+    host().querySelector<HTMLElement>('.floor-overlay')!.click();
+    fixture.detectChanges();
+    expect(host().querySelector('.floor-popover')).toBeNull();
+    expect(closed).not.toHaveBeenCalled();
+    show();
+    dialog.close();
+    fixture.detectChanges();
+    expect(host().querySelector('.floor-popover')).toBeNull();
+    expect(closed).not.toHaveBeenCalled();
   });
 
   it('normalizes an existing guaranteed exam without changing reclass behavior', () => {
