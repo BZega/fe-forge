@@ -39,7 +39,7 @@ describe('SeedMapperPageComponent starting stats', () => {
     names.forEach((name) => state.addAvailableClass(classes.find((unitClass) => unitClass.name === name)!.id));
 
   describe('save confirmations', () => {
-    it('replaces Save to Browser with a confirmed overwrite for the active save', () => {
+    it('creates named saves and defaults to confirmed overwrite for the active save', () => {
       const fixture = TestBed.createComponent(SeedMapperPageComponent);
       const mapper = fixture.componentInstance;
       const host: HTMLElement = fixture.nativeElement;
@@ -49,29 +49,78 @@ describe('SeedMapperPageComponent starting stats', () => {
       const action = (name: string) => Array.from(host.querySelectorAll<HTMLButtonElement>('.timeline-actions button'))
         .find((button) => button.textContent!.trim() === name);
 
-      action('Save to Browser')!.click();
+      action('Save Plan')!.click();
+      fixture.detectChanges();
+      expect(host.querySelector('app-save-plan-dialog')!.textContent).not.toContain('Overwrite');
+      const name = host.querySelector<HTMLInputElement>('app-save-plan-dialog input')!;
+      name.value = 'First plan';
+      name.dispatchEvent(new Event('input'));
+      host.querySelector<HTMLButtonElement>('app-save-plan-dialog .button:not(.button--primary)')!.click();
+      fixture.detectChanges();
+      expect(mapper.saves().length).toBe(0);
+      action('Save Plan')!.click();
+      fixture.detectChanges();
+      const newName = host.querySelector<HTMLInputElement>('app-save-plan-dialog input')!;
+      newName.value = 'First plan';
+      newName.dispatchEvent(new Event('input'));
+      host.querySelector<HTMLButtonElement>('app-save-plan-dialog .button--primary')!.click();
       fixture.detectChanges();
       const saved = mapper.selectedSave()!;
-      expect(action('Save to Browser')).toBeUndefined();
-      expect(action('Overwrite')).toBeDefined();
+      expect(saved.name).toBe('First plan');
       state.toggleStat(state.seedMap().sections[0].id, state.seedMap().sections[0].rows[0].id, 'str');
-      action('Overwrite')!.click();
-      expect(mapper.pending()?.kind).toBe('overwrite');
-      mapper.cancelPending();
+      action('Save Plan')!.click();
+      fixture.detectChanges();
+      const tabs = host.querySelectorAll<HTMLButtonElement>('app-save-plan-dialog .save-tabs button');
+      expect(tabs[1].getAttribute('aria-pressed')).toBe('true');
+      host.querySelector<HTMLButtonElement>('app-save-plan-dialog .button:not(.button--primary)')!.click();
+      fixture.detectChanges();
       expect(mapper.selectedSave()!.seed.sections[0].rows[0].str).toBe(0);
 
-      action('Overwrite')!.click();
-      mapper.confirmPending();
+      action('Save Plan')!.click();
+      fixture.detectChanges();
+      host.querySelector<HTMLButtonElement>('app-save-plan-dialog .button--primary')!.click();
       fixture.detectChanges();
       expect(mapper.saves().length).toBe(1);
       expect(mapper.selectedSave()!.id).toBe(saved.id);
       expect(mapper.selectedSave()!.seed.sections[0].rows[0].str).toBe(1);
       expect(mapper.changeCount()).toBe(0);
 
+      action('Save Plan')!.click();
+      fixture.detectChanges();
+      host.querySelectorAll<HTMLButtonElement>('app-save-plan-dialog .save-tabs button')[0].click();
+      fixture.detectChanges();
+      const copyName = host.querySelector<HTMLInputElement>('app-save-plan-dialog input')!;
+      copyName.value = 'Second plan';
+      copyName.dispatchEvent(new Event('input'));
+      host.querySelector<HTMLButtonElement>('app-save-plan-dialog .button--primary')!.click();
+      fixture.detectChanges();
+      expect(mapper.saves().map((entry) => entry.name)).toEqual(['First plan', 'Second plan']);
+
       mapper.requestReset();
       fixture.detectChanges();
-      expect(action('Save to Browser')).toBeDefined();
-      expect(action('Overwrite')).toBeUndefined();
+      expect(action('Save Plan')).toBeDefined();
+      action('Save Plan')!.click();
+      fixture.detectChanges();
+      expect(host.querySelector('app-save-plan-dialog')!.textContent).not.toContain('Overwrite');
+    });
+
+    it('uses Map labels and the same save prompt in Mapper mode', () => {
+      const fixture = TestBed.createComponent(SeedMapperPageComponent);
+      const mapper = fixture.componentInstance;
+      const host: HTMLElement = fixture.nativeElement;
+      mapper.betaView.set(false);
+      state.reset();
+      state.setUnit(unitId('Cai'));
+      fixture.detectChanges();
+      const actions = Array.from(host.querySelectorAll<HTMLButtonElement>('.timeline-actions button'));
+      expect(actions.some((button) => button.textContent!.trim() === '+ New Map')).toBeTrue();
+      expect(host.querySelector('.timeline-actions app-stat-increase-menu')).not.toBeNull();
+      actions.find((button) => button.textContent!.trim() === 'Save Map')!.click();
+      fixture.detectChanges();
+      expect(host.querySelector('#save-plan-title')!.textContent).toContain('Save Map');
+      host.querySelector<HTMLButtonElement>('app-save-plan-dialog .button--primary')!.click();
+      fixture.detectChanges();
+      expect(mapper.selectedSave()).not.toBeNull();
     });
 
     it('confirms a manual character change and clears the old map only on acceptance', () => {
@@ -193,15 +242,17 @@ describe('SeedMapperPageComponent starting stats', () => {
       fixture.detectChanges();
 
       expect(state.snapshot()).toEqual(before);
-      expect(host.querySelector('.seed-header h2')!.textContent).toContain('Saved Selection');
+      expect(host.querySelectorAll<HTMLButtonElement>('.setup-mode button')[2].getAttribute('aria-pressed')).toBe('true');
       expect(host.querySelector<HTMLInputElement>('.save-selector input')!.disabled).toBeTrue();
       expect(host.querySelector<HTMLInputElement>('input[type=file]')!.accept).toBe('application/json,.json');
       expect(host.querySelector('.saves')).toBeNull();
       const actions = Array.from(host.querySelectorAll<HTMLButtonElement>('.timeline-actions button'));
-      expect(actions.find((button) => button.textContent!.trim() === 'New Growth Map')!.disabled).toBeTrue();
-      actions.find((button) => button.textContent!.trim() === 'Save to Browser')!.click();
+      expect(actions.find((button) => button.textContent!.trim() === '+ New Plan')!.disabled).toBeTrue();
+      actions.find((button) => button.textContent!.trim() === 'Save Plan')!.click();
       fixture.detectChanges();
-      expect(host.querySelector('[role=alert]')!.textContent).toContain('a unit');
+      host.querySelector<HTMLButtonElement>('app-save-plan-dialog .button--primary')!.click();
+      fixture.detectChanges();
+      expect(host.querySelector('app-save-plan-dialog [role=alert]')!.textContent).toContain('a unit');
       expect(host.querySelector('.saves')).toBeNull();
     });
 
@@ -241,7 +292,9 @@ describe('SeedMapperPageComponent starting stats', () => {
       const action = (name: string) => Array.from(host.querySelectorAll<HTMLButtonElement>('.timeline-actions button'))
         .find((button) => button.textContent!.trim() === name)!;
       expect(host.querySelector('.saves')).toBeNull();
-      action('Save to Browser').click();
+      action('Save Plan').click();
+      fixture.detectChanges();
+      host.querySelector<HTMLButtonElement>('app-save-plan-dialog .button--primary')!.click();
       fixture.detectChanges();
 
       const saved = mapper.selectedSave()!;
@@ -256,7 +309,7 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(host.querySelector('.saves .save-selector')).toBeNull();
       expect(host.querySelector('.saves input')).toBeNull();
 
-      action('New Growth Map').click();
+      action('+ New Plan').click();
       fixture.detectChanges();
       expect(host.querySelector('.saves')).toBeNull();
       expect(mapper.setupSource()).toBe('manual');
@@ -364,11 +417,16 @@ describe('SeedMapperPageComponent starting stats', () => {
       input.dispatchEvent(new Event('input'));
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.save-selector .panel-action')).toBeNull();
-      expect(fixture.nativeElement.querySelector('.save-selector').nextElementSibling.classList.contains('delete-multiple')).toBeTrue();
-      fixture.nativeElement.querySelector('.delete-multiple').click();
+      expect(fixture.nativeElement.querySelector('.save-selector').nextElementSibling.classList.contains('manage-saves')).toBeTrue();
+      const manage: HTMLElement = fixture.nativeElement.querySelector('.manage-saves');
+      manage.querySelector('summary')!.click();
+      Array.from(manage.querySelectorAll<HTMLButtonElement>('button'))
+        .find((button) => button.textContent!.trim() === 'Delete')!.click();
       fixture.detectChanges();
       const bulk: HTMLElement = fixture.nativeElement.querySelector('app-delete-saves-dialog');
       const checkboxes = bulk.querySelectorAll<HTMLInputElement>('input[type=checkbox]');
+      expect(checkboxes[2].checked).toBeTrue();
+      expect(checkboxes[1].checked).toBeFalse();
       checkboxes[0].click();
       fixture.detectChanges();
       expect(checkboxes[1].checked && checkboxes[2].checked).toBeTrue();
@@ -412,7 +470,9 @@ describe('SeedMapperPageComponent starting stats', () => {
       const activeId = mapper.loadedSave()!.id;
       mapper.deletingMultiple.set(true);
       fixture.detectChanges();
-      fixture.nativeElement.querySelectorAll('app-delete-saves-dialog input')[1].click();
+      const inputs = fixture.nativeElement.querySelectorAll('app-delete-saves-dialog input');
+      inputs[2].click();
+      inputs[1].click();
       fixture.detectChanges();
       fixture.nativeElement.querySelector('app-delete-saves-dialog .button--primary').click();
       fixture.detectChanges();
@@ -430,6 +490,8 @@ describe('SeedMapperPageComponent starting stats', () => {
       mapper.saveToList();
       mapper.deletingMultiple.set(true);
       fixture.detectChanges();
+      fixture.nativeElement.querySelectorAll('app-delete-saves-dialog input')[1].click();
+      fixture.detectChanges();
       fixture.nativeElement.querySelector('app-delete-saves-dialog .button:not(.button--primary)').click();
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('app-delete-saves-dialog')).toBeNull();
@@ -444,7 +506,6 @@ describe('SeedMapperPageComponent starting stats', () => {
       mapper.saveToList();
       mapper.deletingMultiple.set(true);
       fixture.detectChanges();
-      fixture.nativeElement.querySelector('app-delete-saves-dialog input').click();
       fixture.nativeElement.querySelector('app-delete-saves-dialog .button:not(.button--primary)').click();
       fixture.detectChanges();
       fixture.nativeElement.querySelector('app-confirm-dialog .button--primary').click();
@@ -561,7 +622,7 @@ describe('SeedMapperPageComponent starting stats', () => {
     expect(page.querySelector('.page-header .page-header-title')).toBeNull();
     expect(page.querySelector('.page-header .timeline-actions')).toBeNull();
     const actions = page.querySelector('.timeline .timeline-actions');
-    expect(actions?.textContent).toContain('Add levels');
+    expect(actions?.textContent).not.toContain('Add levels');
     expect(actions?.textContent).toContain('Seed RNG');
     expect(actions?.textContent).toContain('Exam / Reclass');
     expect(page.querySelector('.seeds')?.firstElementChild?.classList.contains('page-header-title')).toBeTrue();
@@ -590,58 +651,131 @@ describe('SeedMapperPageComponent starting stats', () => {
     }
   });
 
-  it('groups the selection heading and mode buttons separately from each mode’s controls', () => {
+  it('shows selection tabs above each mode’s controls and puts Part 3 level with those controls', () => {
     const fixture = TestBed.createComponent(SeedMapperPageComponent);
     const mapper = fixture.componentInstance;
     const host: HTMLElement = fixture.nativeElement;
     host.style.width = '1260px';
     state.reset();
 
-    for (const [source, heading, control] of [
-      ['manual', 'Manual Selection', '[aria-label="Unit"]'],
-      ['recruited', 'Recruited Selection', '[aria-label="Recruitment character"]'],
-      ['saved', 'Saved Selection', '[aria-label="Select Save"]'],
+    for (const [source, control] of [
+      ['manual', '[aria-label="Unit"]'],
+      ['recruited', '[aria-label="Recruitment character"]'],
+      ['saved', '[aria-label="Select Save"]'],
     ] as const) {
       mapper.setSetupSource(source);
       fixture.detectChanges();
 
       const titleRow = host.querySelector<HTMLElement>('.setup-heading')!;
       const controls = host.querySelector<HTMLElement>('.setup-controls')!;
-      const title = titleRow.querySelector<HTMLElement>('h2')!;
       const modes = titleRow.querySelector<HTMLElement>('.setup-mode')!;
-      expect(title.textContent).toContain(heading);
+      expect(titleRow.querySelector('h2')).toBeNull();
       expect(modes.querySelectorAll('button').length).toBe(3);
+      expect(modes.querySelectorAll('button[aria-pressed="true"]').length).toBe(1);
       expect(controls.querySelector(control)).not.toBeNull();
       expect(controls.querySelector('[aria-label="Starting Class"]')).not.toBeNull();
+      expect(controls.querySelector('[aria-label="Part 3 begins at level"]')).not.toBeNull();
       if (source !== 'recruited') {
         expect(controls.querySelector('.setup-class-controls .classes-button')).not.toBeNull();
       }
 
       if (window.matchMedia('(min-width: 721px)').matches) {
-        const titleRect = title.getBoundingClientRect();
         const modesRect = modes.getBoundingClientRect();
-        expect(Math.abs(titleRect.top + titleRect.height / 2 - modesRect.top - modesRect.height / 2))
-          .toBeLessThan(1);
-        expect(modesRect.right).toBeCloseTo(titleRow.getBoundingClientRect().right, 0);
         expect(controls.getBoundingClientRect().top).toBeGreaterThanOrEqual(modesRect.bottom);
         expect(controls.scrollWidth).toBe(controls.clientWidth);
       } else {
         expect(getComputedStyle(titleRow).display).toBe('flex');
         expect(getComputedStyle(controls).display).toBe('flex');
-        const part3 = titleRow.querySelector<HTMLElement>('.part3-level')!.getBoundingClientRect();
-        const titleRect = title.getBoundingClientRect();
-        expect(Math.abs(titleRect.top + titleRect.height / 2 - part3.top - part3.height / 2))
-          .toBeLessThan(1);
-        expect(part3.left).toBeGreaterThanOrEqual(titleRect.right);
-        expect(title.getBoundingClientRect().bottom).toBeLessThanOrEqual(modes.getBoundingClientRect().top);
         if (source === 'saved') {
           const save = controls.querySelector<HTMLElement>('.save-selector')!.getBoundingClientRect();
-          const remove = controls.querySelector<HTMLElement>('.delete-multiple')!.getBoundingClientRect();
-          const upload = controls.querySelector<HTMLElement>('.upload-json')!.getBoundingClientRect();
-          expect(Math.abs(save.top - remove.top)).toBeLessThan(1);
-          expect(Math.abs(save.top - upload.top)).toBeLessThan(1);
+          const manage = controls.querySelector<HTMLElement>('.manage-saves')!.getBoundingClientRect();
+          expect(Math.abs(save.top - manage.top)).toBeLessThan(1);
         }
       }
+    }
+  });
+
+  it('manages imports, multiple deletions and the selected save download from one menu', () => {
+    const fixture = TestBed.createComponent(SeedMapperPageComponent);
+    const mapper = fixture.componentInstance;
+    const host: HTMLElement = fixture.nativeElement;
+    state.reset();
+    mapper.setSetupSource('saved');
+    fixture.detectChanges();
+    const menu = () => host.querySelector<HTMLDetailsElement>('.manage-saves')!;
+    const action = (name: string) => Array.from(menu().querySelectorAll<HTMLButtonElement>('button'))
+      .find((button) => button.textContent!.trim() === name)!;
+    const input = host.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const upload = spyOn(input, 'click');
+    expect(action('Import').disabled).toBeFalse();
+    expect(action('Delete').disabled).toBeTrue();
+    expect(action('Download').disabled).toBeTrue();
+    menu().open = true;
+    action('Import').click();
+    expect(upload).toHaveBeenCalled();
+    expect(menu().open).toBeFalse();
+
+    state.setUnit(unitId('Cai'));
+    mapper.saveToList();
+    fixture.detectChanges();
+    const saved = mapper.selectedSave()!;
+    const download = spyOn(mapper, 'downloadSave');
+    menu().open = true;
+    action('Download').click();
+    expect(download).toHaveBeenCalledOnceWith(saved);
+    expect(menu().open).toBeFalse();
+    menu().open = true;
+    action('Delete').click();
+    fixture.detectChanges();
+    expect(mapper.deletingMultiple()).toBeTrue();
+    expect(host.querySelector('app-delete-saves-dialog')).not.toBeNull();
+    mapper.deletingMultiple.set(false);
+    state.reset();
+    fixture.detectChanges();
+    expect(action('Delete').disabled).toBeFalse();
+    expect(action('Download').disabled).toBeTrue();
+    menu().open = true;
+    action('Delete').click();
+    fixture.detectChanges();
+    expect(Array.from(host.querySelectorAll<HTMLInputElement>('app-delete-saves-dialog input[type="checkbox"]'))
+      .every((checkbox) => !checkbox.checked)).toBeTrue();
+    mapper.deletingMultiple.set(false);
+    fixture.detectChanges();
+
+    menu().open = true;
+    menu().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(menu().open).toBeFalse();
+    menu().open = true;
+    document.body.click();
+    expect(menu().open).toBeFalse();
+  });
+
+  it('keeps the recruitment dropdown above an overlapping timeline', () => {
+    const fixture = TestBed.createComponent(SeedMapperPageComponent);
+    const mapper = fixture.componentInstance;
+    const host: HTMLElement = fixture.nativeElement;
+    Object.assign(host.style, { position: 'fixed', top: '0', left: '0', width: '100%', height: '600px', zIndex: '10000' });
+    document.body.appendChild(host);
+    try {
+      state.reset();
+      mapper.setSetupSource('recruited');
+      fixture.detectChanges();
+      host.querySelector<HTMLInputElement>('[aria-label="Recruitment character"]')!.focus();
+      fixture.detectChanges();
+      const panel = host.querySelector<HTMLElement>('.unit-picker .panel')!;
+      const timeline = host.querySelector<HTMLElement>('.timeline-bar')!;
+      const timelineContainer = timeline.closest<HTMLElement>('app-seed-timeline')!.parentElement!;
+      const panelRect = panel.getBoundingClientRect();
+      const delta = timeline.getBoundingClientRect().top - panelRect.top - 10;
+      timelineContainer.style.marginTop = `${-delta}px`;
+      const barRect = timeline.getBoundingClientRect();
+      const x = panelRect.left + 20;
+      const y = Math.max(panelRect.top, barRect.top) + 10;
+      expect(y).toBeLessThan(Math.min(panelRect.bottom, barRect.bottom));
+      expect(panel.contains(document.elementFromPoint(x, y))).toBeTrue();
+    } finally {
+      fixture.destroy();
+      host.remove();
     }
   });
 

@@ -53,33 +53,14 @@
     <section class="seed seed--setup" aria-label="Seed setup">
       <header class="seed-header">
         <div class="setup-heading">
-          <h2>{{ setupSource() === 'saved' ? 'Saved Selection' : setupSource() === 'manual' ? 'Manual Selection' : 'Recruited Selection' }}</h2>
-          @if (betaView()) {
-            <div class="setup-deterministic">
-              @if (experimental) {
-                <label class="setup-select part3-level">
-                  <span>Part 3 Lv</span>
-                  <input type="number" min="1" max="99" placeholder="Not yet" aria-label="Part 3 begins at level"
-                    [value]="deterministic.settings().part3Level ?? ''" (change)="onPart3LevelChange($event)" />
-                </label>
-                @if (needsSeedCheck()) {
-                  <button type="button" class="ghost-button check-seed" (click)="checkSavedSeed()">Check Seed</button>
-                } @else if (seedMap().seedFound === 'ERROR') {
-                  <button type="button" class="ghost-button retry-seed" (click)="openSeedRetry()">Retry Search</button>
-                }
-              }
-            </div>
-          }
-          <div class="setup-mode" role="group" aria-label="Starting selection">
-            <button type="button" class="ghost-button" [class.active]="setupSource() === 'manual'"
+          <div class="setup-mode selection-tabs" role="group" aria-label="Starting selection">
+            <button type="button" [class.active]="setupSource() === 'manual'"
               [attr.aria-pressed]="setupSource() === 'manual'" (click)="setSetupSource('manual')">Manual</button>
-            <button type="button" class="ghost-button" [class.active]="setupSource() === 'recruited'"
+            <button type="button" [class.active]="setupSource() === 'recruited'"
               [attr.aria-pressed]="setupSource() === 'recruited'" title="Choose recruitment data"
               (click)="setSetupSource('recruited')">Recruited</button>
-            <button type="button" class="ghost-button" [class.active]="setupSource() === 'saved'"
-              [attr.aria-pressed]="setupSource() === 'saved'" (click)="setSetupSource('saved')">
-              <span class="desktop-save-label">Saves</span><span class="mobile-save-label">Saved</span>
-            </button>
+            <button type="button" [class.active]="setupSource() === 'saved'"
+              [attr.aria-pressed]="setupSource() === 'saved'" (click)="setSetupSource('saved')">Saves</button>
           </div>
         </div>
         <div class="setup-controls">
@@ -87,9 +68,25 @@
             <app-searchable-select class="save-selector compact" label="Select Save" placeholder="Select Save"
               [items]="saveOptions()" [value]="selectedSaveIndex()" [clearable]="false"
               [disabled]="saves().length === 0" (valueChange)="selectSave($event)" />
-            <button type="button" class="ghost-button delete-multiple"
-              [disabled]="saves().length === 0" (click)="deletingMultiple.set(true)">Delete Multiple</button>
-            <button type="button" class="ghost-button upload-json" (click)="uploadInput.click()">Upload JSON</button>
+            <details #manageSaves class="manage-saves" (keydown.escape)="closeManageSaves(true)">
+              <summary>Manage Saves</summary>
+              <div class="manage-saves-menu">
+                <button type="button" (click)="closeManageSaves(); uploadInput.click()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M5 17v3h14v-3" /></svg>
+                  Import
+                </button>
+                <button type="button" [disabled]="saves().length === 0"
+                  (click)="closeManageSaves(); deletingMultiple.set(true)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                  Delete
+                </button>
+                @let save = selectedSave();
+                <button type="button" [disabled]="!save" (click)="closeManageSaves(); save && downloadSave(save)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 17v3h14v-3" /></svg>
+                  Download
+                </button>
+              </div>
+            </details>
             <input #uploadInput type="file" accept="application/json,.json" hidden (change)="onUpload($event)" />
           } @else if (setupSource() === 'recruited') {
             <div class="picker picker--inline unit-picker">
@@ -155,6 +152,18 @@
                 </label>
               }
             </div>
+          }
+          @if (experimental) {
+            <label class="setup-select part3-level">
+              <span>Part 3 Lv</span>
+              <input type="number" min="1" max="99" placeholder="Not yet" aria-label="Part 3 begins at level"
+                [value]="deterministic.settings().part3Level ?? ''" (change)="onPart3LevelChange($event)" />
+            </label>
+            @if (needsSeedCheck()) {
+              <button type="button" class="ghost-button check-seed" (click)="checkSavedSeed()">Check Seed</button>
+            } @else if (seedMap().seedFound === 'ERROR') {
+              <button type="button" class="ghost-button retry-seed" (click)="openSeedRetry()">Retry Search</button>
+            }
           }
         </div>
       </header>
@@ -256,8 +265,15 @@
 </div>
 
 @if (deletingMultiple()) {
-  <app-delete-saves-dialog [saves]="saves()" (deleteRequested)="requestDeleteMultiple($event)"
+  <app-delete-saves-dialog [saves]="saves()" [initialSelectedId]="selectedSave()?.id ?? null"
+    (deleteRequested)="requestDeleteMultiple($event)"
     (cancelRequested)="requestCancelDeleteMultiple($event)" />
+}
+
+@if (saveDialogOpen()) {
+  <app-save-plan-dialog [planner]="betaView()" [activeSaveName]="selectedSave()?.name ?? null"
+    [defaultName]="defaultSaveName()" [errors]="saveDialogErrors()"
+    (confirmed)="confirmSaveDialog($event)" (closed)="closeSaveDialog()" />
 }
 
 @if (pending(); as action) {
@@ -325,6 +341,19 @@
     (selected)="rngSectionId.set($event)"
     (closed)="closeRng()"
   />
+}
+
+@if (examLevelView(); as view) {
+  @if (examLevelMinimum(); as minimum) {
+    <app-exam-level-dialog
+      [timeline]="view.title"
+      [minLevel]="minimum"
+      [maxLevel]="endLevelOf(view)"
+      [error]="examLevelError()"
+      (selected)="selectExamLevel($event)"
+      (closed)="examLevelSectionId.set(null)"
+    />
+  }
 }
 
 @if (examDialog(); as dialog) {

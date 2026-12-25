@@ -1,7 +1,8 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { afterNextRender, afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, NgZone, signal, untracked, viewChild } from '@angular/core';
+import { afterNextRender, afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, NgZone, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BranchMode, ExamDialogComponent, FloorSuggestion } from '../exam-dialog/exam-dialog.component';
+import { ExamLevelDialogComponent } from '../exam-level-dialog/exam-level-dialog.component';
 import { PickerDialogComponent, PickerGroup, PickerItem } from '../picker-dialog/picker-dialog.component';
 import { classUnlockLevel, snapRank } from '../class-plan/class-plan.component';
 import { isGuaranteedExamClass } from '../models/class-levels';
@@ -51,6 +52,7 @@ import { StatBoosterDialogComponent } from '../stat-booster-dialog/stat-booster-
 import { BoosterCounts, BoosterEntry, boosterStats } from '../models/stat-boosters';
 import { boosterUsage } from '../services/seed-mapper-state.service';
 import { SiteFooterComponent } from '../site-footer/site-footer.component';
+import { SavePlanChoice, SavePlanDialogComponent } from '../save-plan-dialog/save-plan-dialog.component';
 
 interface PendingAction {
   kind: 'load' | 'upload' | 'overwrite' | 'delete' | 'reset' | 'mode' | 'delete-multiple' | 'cancel-delete-multiple' | 'setup-source' | 'recruitment' | 'unit';
@@ -266,6 +268,7 @@ export const STATUS_DISMISS_MS = 6000;
     ConfirmDialogComponent,
     DeleteSavesDialogComponent,
     ExamDialogComponent,
+    ExamLevelDialogComponent,
     EquipmentDialogComponent,
     MountDialogComponent,
     HelpDialogComponent,
@@ -278,12 +281,14 @@ export const STATUS_DISMISS_MS = 6000;
     SeedNoticeDialogComponent,
     SeedRetryDialogComponent,
     RngDetailsDialogComponent,
+    SavePlanDialogComponent,
     SeedTimelineComponent,
     SiteFooterComponent,
     StatBoosterDialogComponent,
   ],
   templateUrl: './seed-mapper-page.component.html',
-  styleUrls: ['../styles/character-sheet.scss', '../styles/game-sheet.scss', '../styles/stat-popover.scss', './seed-mapper-page.component.scss'],
+  styleUrls: ['../styles/character-sheet.scss', '../styles/game-sheet.scss', '../styles/stat-popover.scss',
+    '../styles/selection-tabs.scss', './seed-mapper-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[style.--mapper-header-height]': '(summaryScrolls() || !betaView() || sheetExpanded() ? 0 : headerHeight() - identityOffset()) + "px"',
@@ -316,6 +321,8 @@ export class SeedMapperPageComponent {
   readonly seedRetryError = signal<string | null>(null);
   readonly needsSeedCheck = computed(() => this.experimental && !this.seedMap().seedPopulated
     && parseSeed(this.seedMap().seedFound) !== null);
+  readonly hasFoundSeed = computed(() => this.experimental
+    && (this.deterministic.settings().seed !== null || parseSeed(this.seedMap().seedFound) !== null));
   private checkedSave: { id: string; data: string } | null = null;
   private readonly zone = inject(NgZone);
   readonly seedMap = this.state.seedMap;
@@ -367,6 +374,7 @@ export class SeedMapperPageComponent {
   readonly minLevel = MIN_LEVEL;
   readonly maxLevel = MAX_LEVEL;
   readonly header = viewChild<ElementRef<HTMLElement>>('pageHeader');
+  readonly manageSaves = viewChild<ElementRef<HTMLDetailsElement>>('manageSaves');
   readonly headerHeight = signal(0);
   readonly timelineElement = viewChild<ElementRef<HTMLElement>>('timelineElement');
   readonly timelineTableOnly = signal(false);
@@ -403,9 +411,9 @@ export class SeedMapperPageComponent {
   readonly helpText = [
     'Enter the unit’s stats and change the starting level if it is not 1. Mark which stats rose on each level up.',
     'Recruited selection fills the starting class, level, stats, skill ranks, abilities, combat arts, and supported equipment from a character’s route and chapter. Unsupported items are omitted. Changing selections starts a new map; unsaved changes require confirmation.',
-    'Saved selection loads a browser save or uploads a JSON file. New Growth Map and Save to Browser are in the Timeline utilities; once saved, Overwrite updates that save. The bottom Saves panel appears for the selected save, with Overwrite, Rename, Download, and Delete actions.',
-    'Add levels opens a draft for the selected timeline, with one level ready to mark. Choose a count to enter a batch up to Lv 99, then confirm. Cancel leaves the timeline unchanged.',
-    'The main actions and Timeline controls stay visible while scrolling. On mobile, open Actions beside the timeline selector for the Timeline utilities. Add levels and Exam / Reclass apply to the selected timeline; Current follows the latest branch.',
+    'Saves loads a browser save. Manage Saves imports JSON files, deletes saves, or downloads the selected save. New Plan / New Map starts over. Save Plan / Save Map creates a named save or overwrites the active save. The bottom Saves panel also offers Overwrite, Rename, Download, and Delete actions.',
+    'In Mapper, Add levels opens a draft for the selected timeline, with one level ready to mark. Choose a count to enter a batch up to Lv 99, then confirm. Cancel leaves the timeline unchanged.',
+    'The main actions and Timeline controls stay visible while scrolling. On mobile, open Actions beside the timeline selector for the Timeline utilities. Exam / Reclass applies to the selected timeline; Current follows the latest branch.',
     'Starting stats exclude mount bonuses. Each timeline adds its mount’s bonus at the selected bond level.',
     'Stat boosters adds permanent base stats at the selected mapped level, after its level up, or before the timeline starts. Enter starting stats before these recorded boosters. Each item has a timeline-wide use limit; branches inherit uses before the fork and track the remaining allowance independently.',
     'Use Classes to choose classes the unit already has available; Noble/Commoner is always available. Use Abilities to equip up to five stat-boosting abilities for each section.',
@@ -418,7 +426,7 @@ export class SeedMapperPageComponent {
   /** Shown first in the experimental view's help. */
   readonly experimentalHelp = [
     'Planner automatically reconstructs the growth RNG. Each level-up and exam advances the seed once; reclasses do not. Switch to Mapper for manual entry; switching modes starts a new map, while browser saves are retained.',
-    'Mark a level’s stats, then add the next level (+ Lv, Add levels or Exam / Reclass): the search runs in the background with progress at the top of the timeline. Level-ups before Part 3 must show at least two increases, or the search waits. A single match is offered for confirmation; Cancel retains it for the Check Seed button. If none match, correct your entries and add a level to restart the search.',
+    'Mark a level’s stats, then add the next level (+ Lv or Exam / Reclass): the search runs in the background with progress at the top of the timeline. Level-ups before Part 3 must show at least two increases, or the search waits. A single match is offered for confirmation; Cancel retains it for the Check Seed button. If none match, correct your entries and add a level to restart the search.',
     'With a seed, every timeline, including new branches, is filled through Lv 99 with predicted level-ups (lighter marks) that update when earlier levels, classes or exams change. Editing a predicted level records it. Level-ups raising at most two stats have a red flag as reroll candidates. Exams predict pass or fail from the success rate you enter.',
     'Each level shows ✓ when the recorded growth matches the prediction, ! when it differs (the differing stats are outlined), or ◇ for predictions. Tap a badge or exam prediction for the rolls, rerolls, fallback picks and seeds.',
     'Set the level Part 3 begins at so level-ups stop requiring two increased stats. These rules match public simulator results but are unverified against the game, so treat predictions as provisional.',
@@ -1910,12 +1918,18 @@ export class SeedMapperPageComponent {
   }
 
   canAppendExam(view: SectionView | null): boolean {
-    return view !== null && this.canTakeExamAt(view, this.endLevelOf(view));
+    return view !== null && (this.hasFoundSeed()
+      ? this.canTakeExam(view) && this.pathTo(view).some(({ until }) => until >= 0)
+      : this.canTakeExamAt(view, this.endLevelOf(view)));
   }
 
   appendExamHint(view: SectionView | null): string {
     if (!view || !this.canTakeExam(view)) {
       return 'Pick a unit and class first';
+    }
+
+    if (this.hasFoundSeed()) {
+      return 'Choose a level on this timeline for an exam or reclass';
     }
 
     const next = this.endLevelOf(view) + 1;
@@ -2689,6 +2703,19 @@ export class SeedMapperPageComponent {
       () => this.startSetupSource(source));
   }
 
+  closeManageSaves(returnFocus = false): void {
+    const menu = this.manageSaves()?.nativeElement;
+    if (!menu?.open) return;
+    menu.open = false;
+    if (returnFocus) menu.querySelector<HTMLElement>('summary')?.focus();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onOutsideManageSavesClick(event: MouseEvent): void {
+    const menu = this.manageSaves()?.nativeElement;
+    if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) this.closeManageSaves();
+  }
+
   private startSetupSource(source: SetupSource): void {
     this.reset();
     this.setupSource.set(source);
@@ -3007,10 +3034,35 @@ export class SeedMapperPageComponent {
 
   // --- exams -------------------------------------------------------------
 
+  readonly examLevelSectionId = signal<number | null>(null);
+  readonly examLevelError = signal<string | null>(null);
+  readonly examLevelView = computed(() => this.sectionViews().find((view) => view.section.id === this.examLevelSectionId()) ?? null);
+  readonly examLevelMinimum = computed(() => {
+    const view = this.examLevelView();
+    return view ? this.pathTo(view).find(({ until }) => until >= 0)?.part.firstLevel ?? null : null;
+  });
+
   openAppendExam(view: SectionView | null): void {
     if (view && this.canAppendExam(view)) {
-      this.openExam(view, view.section.rows.length, true);
+      if (this.hasFoundSeed()) {
+        this.examLevelError.set(null);
+        this.examLevelSectionId.set(view.section.id);
+      } else {
+        this.openExam(view, view.section.rows.length, true);
+      }
     }
+  }
+
+  selectExamLevel(level: number): void {
+    const view = this.examLevelView();
+    const part = view && this.pathTo(view).find(({ part, until }) =>
+      level >= part.firstLevel && level <= this.levelOf(part, until));
+    if (!part || !Number.isInteger(level) || !this.canTakeExam(part.part)) {
+      this.examLevelError.set('That level is no longer available. Cancel and choose a timeline again.');
+      return;
+    }
+    this.examLevelSectionId.set(null);
+    this.openBranchAt(part.part, level - part.part.firstLevel);
   }
 
   openExamAt(view: SectionView, rowIndex: number): void {
@@ -3498,6 +3550,8 @@ export class SeedMapperPageComponent {
   // --- saves -------------------------------------------------------------
 
   readonly saveName = signal('');
+  readonly saveDialogOpen = signal(false);
+  readonly saveDialogErrors = signal<readonly string[]>([]);
   readonly renamingId = signal<string | null>(null);
   readonly renameValue = signal('');
   readonly pending = signal<PendingAction | null>(null);
@@ -3634,6 +3688,36 @@ export class SeedMapperPageComponent {
 
   examCount(save: SeedSave): number {
     return save.seed.sections.length - 1;
+  }
+
+  openSaveDialog(): void {
+    this.saveDialogErrors.set([]);
+    this.saveDialogOpen.set(true);
+  }
+
+  closeSaveDialog(): void {
+    this.saveDialogOpen.set(false);
+    this.saveDialogErrors.set([]);
+  }
+
+  confirmSaveDialog(choice: SavePlanChoice): void {
+    if (!this.canSave()) {
+      this.attemptedSave.set(true);
+      this.saveDialogErrors.set(this.saveProblems());
+      return;
+    }
+
+    if (choice.mode === 'overwrite') {
+      const save = this.selectedSave();
+      if (!save || !this.overwrite(save)) {
+        this.saveDialogErrors.set(['The active save is no longer available. Choose New Save instead.']);
+        return;
+      }
+    } else {
+      this.saveName.set(choice.name);
+      this.saveToList();
+    }
+    this.closeSaveDialog();
   }
 
   saveToList(): void {
@@ -3863,7 +3947,7 @@ export class SeedMapperPageComponent {
     }
   }
 
-  private overwrite(save: SeedSave | undefined): void {
+  private overwrite(save: SeedSave | undefined): boolean {
     const updated = save && this.storage.overwrite(save.id, this.currentDto());
 
     if (updated) {
@@ -3871,7 +3955,10 @@ export class SeedMapperPageComponent {
       this.checkedSave = { id: updated.id, data: this.seedCheckData(this.currentDto()) };
       this.attemptedSave.set(false);
       this.status.set(`Updated “${updated.name}”.`);
+      return true;
     }
+    this.status.set('The save could not be found.');
+    return false;
   }
 
   private reset(): void {

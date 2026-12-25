@@ -227,11 +227,10 @@ before discarding unsaved changes. Changing the selected manual character also s
 a new map and confirms before discarding unsaved changes. Changing a recruited character, route, or chapter
 also confirms before replacing a map edited after its recruitment data was applied.
 In Planner on desktop, the selected timeline's summary stays sticky while scrolling. The
-Timeline controls also stick below it, including the timeline selector, **Add levels**,
-**Seed RNG**, **Exam / Reclass**, Projected Stats, and the Stat Increase menu.
+Timeline controls also stick below it, including the timeline selector, **Seed RNG**,
+**Exam / Reclass**, **Stat Booster**, and Projected Stats.
 At mobile widths (720px and below), the Timeline utilities are grouped under
-**Actions** beside the timeline selector. **Stat Increase** expands within that
-dropdown. Choosing an action, tapping outside, or pressing Escape closes it;
+**Actions** beside the timeline selector. Choosing an action, tapping outside, or pressing Escape closes it;
 disabled actions retain their usual restrictions. Desktop buttons are unchanged.
 The collapsed summary is modeled on the in-game status screen. The unit card shows
 the unit name with its Bloodmark icons (tap or hover for details), the current class
@@ -267,12 +266,13 @@ Growth rows remain in the timeline to show changes along the route. With the
 Planner sheet expanded, Base, Class, Bonus, Level and Current appear at the bottom
 of the timeline; Level includes applied level gains and stat boosters, while
 class-floor increases remain in Base. Starting stats remain editable in Seed setup.
-**Add levels** opens a draft for the selected timeline with one level ready to mark.
+In Mapper mode, **Add levels** opens a draft for the selected timeline with one level ready to mark.
 Choose a count from 1 to `99 - current level` to enter multiple level-ups together.
 Tap the stats that rose, then confirm the batch; Cancel, closing, or Escape discards
 the draft. Shared-roll observations update together only after confirmation.
 The original **+ Lv** button remains below the timeline for immediate single-level
-additions without opening the modal.
+additions without opening the modal, with **Remove Lv** on the right. In Planner,
+both buttons are hidden once a seed is found, including before it is confirmed.
 Inventory groups weapon versions in a dropdown. Selecting a weapon reveals another
 base-version copy so the six inventory slots can contain duplicates, with a separate
 version for each copy. Weapons the unit cannot currently equip are greyed out but
@@ -290,8 +290,9 @@ with the map.
 The modal carries forward the timeline's current class and mount, including
 level-gated growth changes. Use Exam / Reclass between batches to change class.
 
-The **Stat Increase** menu groups Items (permanent stat boosters), Inventory,
-Abilities and Assign (battalion) in Growth Mapper and the Projected Stats build
+Planner's **Stat Booster** button opens permanent stat boosters directly. The **Stat Increase**
+menu groups Items (permanent stat boosters), Inventory, Abilities and Assign (battalion)
+in Mapper mode and the Projected Stats build
 editor's actual-stat area. Build results show Stat boosters in Base view and
 the Stat Increase menu in In-game view. The battalion
 dialog has searchable type tabs and an All tab, ordered by rank; expand a battalion
@@ -330,8 +331,9 @@ the map and are included in projected history; starting Mount and Bond controls
 are compactly grouped with the other selection controls. On desktop, the selection
 title and mode buttons sit above the controls, which wrap when space is limited.
 Shared ancestor levels must be edited on their own timeline.
-The header's **Exam / Reclass** action adds a level to the selected timeline;
-**Current** follows the latest branch.
+The header's **Exam / Reclass** action adds a level to the selected timeline.
+After a Planner seed is found, it instead asks for a level on the selected
+timeline and opens an exam or reclass branch there; **Current** follows the latest branch.
 Riding icons are silver without mount bonuses, gold with mount bonuses, and black
 with a gold outline while that level's picker is open.
 Usable skills use a gold border, retaining the normal green panel background and
@@ -385,7 +387,7 @@ seeds. The older `/growth-mapper/experimental` URL also opens Planner.
   A declined candidate can be reopened with **Check Seed**. `ERROR` means no seed matched or the entries
   were invalid; retry with known-good level-ups or correct the searched data and add a level to restart. An unchanged browser save is
   updated automatically; save or overwrite separately if the map has unsaved edits.
-- **Automatic seed search:** each time a level is added (+ Lv, Add levels, or an
+- **Automatic seed search:** each time a level is added (+ Lv or an
   Exam / Reclass row), only that timeline and its ancestors are validated, not descendant or sibling timelines: a
   level-up before Part 3 that shows fewer than two increases (fewer only when stats are capped) stops the
   search until it is corrected or the Part 3 level is set. Recorded increases shared with the timeline
@@ -592,15 +594,16 @@ Some numbers are worked out rather than taken from the files:
 
 ## Saves
 
-Use **Saved** beside **Manual** and **Recruitment** to open **Saved Selection**.
-Choose a browser save from **Select Save**, or use **Upload JSON** to restore a
-file. **Delete Multiple** selects browser saves for deletion together, with
-confirmation before removal.
+Choose **Saves** beside **Manual** and **Recruited**, then select a browser save
+from **Select Save**. **Manage Saves** offers **Import** for JSON files, **Delete**
+to select one or more browser saves for deletion with confirmation, and **Download**
+for the selected saved version. The active save is preselected for deletion, and
+Download is disabled until a save is selected.
 
-**New Growth Map** and **Save to Browser** are in the Timeline utilities beside
-**Projected Stats**. Saving creates a browser-local entry with an automatic name.
-Once a map is saved or loaded, **Overwrite** replaces **Save to Browser** in the
-Timeline utilities and updates that entry after confirmation.
+**New Plan** / **New Map** and **Save Plan** / **Save Map** are in the Timeline
+utilities beside **Projected Stats**. Saving opens a prompt to create a named
+browser-local entry or overwrite the active save; overwrite is selected by default
+when a save is active. Leaving the name empty creates an automatic name.
 The bottom **Saves** panel appears only after saving, loading, or uploading a save.
 It shows that save with **Overwrite**, **Rename**, **Download**, and **Delete**
 actions. Use **Rename** to customize its name and **Download** for a portable JSON

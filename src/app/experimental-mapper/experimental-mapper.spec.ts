@@ -113,6 +113,7 @@ describe('Experimental Growth Mapper', () => {
 
   it('offers a found seed without populating it until confirmed, including after reload', async () => {
     const { fixture, page, host } = render(true, 1, smallSearch(SECRET, 1));
+    expect(host.querySelectorAll('.timeline-footer button').length).toBe(2);
     recordFrom(page, SECRET, 0);
     page.addLevel(page.sectionViews()[0]);
     await settle(page.seedFinder);
@@ -121,10 +122,20 @@ describe('Experimental Growth Mapper', () => {
     expect(page.deterministic.settings().seed).toBeNull();
     expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
     expect(state.seedMap().seedPopulated).toBeFalse();
+    expect(host.querySelector('.timeline-footer')).toBeNull();
     const buttons = host.querySelectorAll<HTMLButtonElement>('app-seed-notice-dialog .dialog-footer button');
     buttons[0].click();
     fixture.detectChanges();
     expect(page.needsSeedCheck()).toBeTrue();
+    const examAction = Array.from(host.querySelectorAll<HTMLButtonElement>('.timeline-actions button'))
+      .find((button) => button.textContent!.includes('Exam / Reclass'))!;
+    expect(examAction.disabled).toBeFalse();
+    examAction.click();
+    fixture.detectChanges();
+    expect(host.querySelector('app-exam-level-dialog')).not.toBeNull();
+    host.querySelector<HTMLButtonElement>('app-exam-level-dialog button[type="button"]')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('app-exam-level-dialog')).toBeNull();
     const serializer = TestBed.inject(SeedSerializerService);
     const saved = TestBed.inject(SeedSaveStorageService).create('Candidate', serializer.toDto(state.snapshot()));
     page.requestLoad(migrateSave(JSON.parse(JSON.stringify(saved))));
@@ -132,6 +143,7 @@ describe('Experimental Growth Mapper', () => {
     fixture.detectChanges();
     expect(page.needsSeedCheck()).toBeTrue();
     expect(page.seedFinder.status()).toBe('idle');
+    expect(host.querySelector('.timeline-footer')).toBeNull();
     host.querySelector<HTMLButtonElement>('.check-seed')!.click();
     fixture.detectChanges();
     host.querySelector<HTMLButtonElement>('app-seed-notice-dialog .button--primary')!.click();
@@ -140,6 +152,7 @@ describe('Experimental Growth Mapper', () => {
     expect(state.seedMap().seedPopulated).toBeTrue();
     expect(page.endLevelOf(page.focusedTimeline()!)).toBe(99);
     expect(page.needsSeedCheck()).toBeFalse();
+    expect(host.querySelector('.timeline-footer')).toBeNull();
   });
 
   it('updates a map saved during a search without marking an unchanged map dirty', async () => {
@@ -1032,6 +1045,97 @@ describe('Experimental Growth Mapper', () => {
     expect(page.endLevelOf(page.sectionViews()[0])).toBe(99);
   });
 
+  it('lets the Exam / Reclass action choose a level after a seed is populated', () => {
+    const { fixture, page, host } = render();
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    const button = Array.from(host.querySelectorAll<HTMLButtonElement>('.timeline-actions button'))
+      .find((item) => item.textContent!.includes('Exam / Reclass'))!;
+    expect(button.disabled).toBeFalse();
+    button.click();
+    fixture.detectChanges();
+    const input = host.querySelector<HTMLInputElement>('app-exam-level-dialog input')!;
+    const next = host.querySelector<HTMLButtonElement>('app-exam-level-dialog button[type="submit"]')!;
+    expect(input.min).toBe('2');
+    expect(input.max).toBe('99');
+    const enter = (value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    expect(next.disabled).toBeTrue();
+    enter('1');
+    expect(next.disabled).toBeTrue();
+    enter('100');
+    expect(next.disabled).toBeTrue();
+    enter('10.5');
+    expect(next.disabled).toBeTrue();
+    enter('2');
+    expect(next.disabled).toBeFalse();
+    next.click();
+    fixture.detectChanges();
+    expect(page.examDialog()!.level).toBe(2);
+    page.closeExam();
+    fixture.detectChanges();
+    button.click();
+    fixture.detectChanges();
+    const laterInput = host.querySelector<HTMLInputElement>('app-exam-level-dialog input')!;
+    laterInput.value = '10';
+    laterInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-exam-level-dialog button[type="submit"]')!.click();
+    fixture.detectChanges();
+    const dialog = page.examDialog()!;
+    expect(dialog.level).toBe(10);
+    expect(dialog.predictExam).not.toBeNull();
+    expect(dialog.afterRowId).toBe(seed().rows[7].id);
+    expect(dialog.classGroups.map((group) => group.label)).not.toContain('Advanced');
+    page.onExamConfirmed({ classId: classId('Soldier'), chance: 100, passed: true });
+    fixture.detectChanges();
+    const branch = state.seedMap().sections[1];
+    expect(branch.exam!.parentId).toBe(seed().id);
+    expect(branch.exam!.afterRowId).toBe(seed().rows[7].id);
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+  });
+
+  it('chooses levels on the selected branch path, including ancestors and Lv 99', () => {
+    const { fixture, page, host } = render();
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    state.addAvailableClass(classId('Gladiator'));
+    fixture.detectChanges();
+    const branchId = state.addBranch(seed().id, seed().rows[7].id,
+      { classId: classId('Soldier'), chance: 100, passed: true })!;
+    page.timelineFocusId.set(branchId);
+    fixture.detectChanges();
+    const action = () => Array.from(host.querySelectorAll<HTMLButtonElement>('.timeline-actions button'))
+      .find((item) => item.textContent!.includes('Exam / Reclass'))!;
+    const choose = (level: number) => {
+      action().click();
+      fixture.detectChanges();
+      const input = host.querySelector<HTMLInputElement>('app-exam-level-dialog input')!;
+      input.value = String(level);
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      host.querySelector<HTMLButtonElement>('app-exam-level-dialog button[type="submit"]')!.click();
+      fixture.detectChanges();
+    };
+    choose(5);
+    expect(page.examDialog()!.parentId).toBe(seed().id);
+    expect(page.examDialog()!.afterRowId).toBe(seed().rows[2].id);
+    page.closeExam();
+    fixture.detectChanges();
+    choose(99);
+    const selected = page.sectionViews().find((view) => view.section.id === branchId)!;
+    expect(page.examDialog()!.parentId).toBe(branchId);
+    expect(page.examDialog()!.level).toBe(99);
+    expect(page.examDialog()!.afterRowId).toBe(selected.section.rows.at(-2)!.id);
+    page.onExamConfirmed({ classId: classId('Gladiator'), chance: 100, passed: true, reclass: true });
+    fixture.detectChanges();
+    expect(state.seedMap().sections.at(-1)!.exam).toEqual(jasmine.objectContaining({
+      parentId: branchId, afterRowId: selected.section.rows.at(-2)!.id, reclass: true,
+    }));
+  });
+
   it('fills every timeline to Lv 99 from a known seed, flags rerolls and never changes recorded marks', () => {
     const { fixture, page, host } = render();
     page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
@@ -1099,6 +1203,7 @@ describe('Experimental Growth Mapper', () => {
     expect(seed().rows.length).toBe(11);
     expect(seed().rows[10].predicted).toBeUndefined();
     expect(host.querySelectorAll('.rng-badge').length).toBe(0);
+    expect(host.querySelectorAll('.timeline-footer button').length).toBe(2);
   });
 
   it('recalculates predicted levels when a class changes, without advancing the seed', () => {

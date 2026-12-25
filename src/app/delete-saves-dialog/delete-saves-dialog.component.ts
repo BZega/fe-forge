@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, computed, ElementRef, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { SeedSave } from '../models/seed-save';
 
 @Component({
@@ -36,14 +36,20 @@ import { SeedSave } from '../models/seed-save';
   styleUrls: ['../exam-dialog/exam-dialog.component.scss', '../ability-warning-dialog/ability-warning-dialog.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DeleteSavesDialogComponent implements AfterViewInit {
+export class DeleteSavesDialogComponent implements OnInit, AfterViewInit {
   readonly saves = input.required<readonly SeedSave[]>();
+  readonly initialSelectedId = input<string | null>(null);
   readonly deleteRequested = output<string[]>();
   readonly cancelRequested = output<boolean>();
   readonly selected = signal<string[]>([]);
   readonly allSelected = computed(() => this.saves().length > 0 && this.selected().length === this.saves().length);
   readonly someSelected = computed(() => this.selected().length > 0 && !this.allSelected());
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+
+  ngOnInit(): void {
+    const id = this.initialSelectedId();
+    if (id !== null && this.saves().some((save) => save.id === id)) this.selected.set([id]);
+  }
 
   ngAfterViewInit(): void {
     this.dialog().nativeElement.showModal();

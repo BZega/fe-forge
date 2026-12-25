@@ -300,15 +300,15 @@ describe('SeedTimelineComponent', () => {
   it('closes Actions after choosing an action, on outside clicks, and on Escape', () => {
     const { fixture, page, host } = render();
     const trigger = host.querySelector<HTMLButtonElement>('.timeline-actions-trigger')!;
-    const openLevels = spyOn(page, 'openLevelEntry');
+    const openRng = spyOn(page, 'openRng');
     const restoreFocus = spyOn(trigger, 'focus');
 
     trigger.click();
     fixture.detectChanges();
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
-    toggleButton(host, 'Add levels')!.click();
+    toggleButton(host, 'Seed RNG')!.click();
     fixture.detectChanges();
-    expect(openLevels).toHaveBeenCalledWith(page.focusedTimeline());
+    expect(openRng).toHaveBeenCalled();
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(restoreFocus).toHaveBeenCalled();
 
@@ -325,7 +325,7 @@ describe('SeedTimelineComponent', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('preserves disabled actions and keeps Stat Increase usable inside Actions', () => {
+  it('preserves disabled actions and opens stat boosters from Planner Actions', () => {
     const { fixture, page, host } = render();
     const trigger = host.querySelector<HTMLButtonElement>('.timeline-actions-trigger')!;
     state.reset();
@@ -338,21 +338,12 @@ describe('SeedTimelineComponent', () => {
     fixture.detectChanges();
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
 
-    const statMenu = host.querySelector<HTMLDetailsElement>('.timeline-actions .stat-menu')!;
-    statMenu.querySelector<HTMLElement>('summary')!.click();
+    expect(host.querySelector('.timeline-actions .stat-menu')).toBeNull();
+    toggleButton(host, 'Stat Booster')!.click();
     fixture.detectChanges();
-    expect(statMenu.open).toBeTrue();
-    statMenu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    fixture.detectChanges();
-    expect(statMenu.open).toBeFalse();
-    expect(trigger.getAttribute('aria-expanded')).toBe('true');
-    statMenu.querySelector<HTMLElement>('summary')!.click();
-    fixture.detectChanges();
-    Array.from(statMenu.querySelectorAll('button')).find((button) => button.textContent!.trim() === 'Inventory')!.click();
-    fixture.detectChanges();
-    expect(page.equipmentSectionId()).toBe(seed().id);
+    expect(page.boosterEditor()).not.toBeNull();
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
-    expect(host.querySelector('app-equipment-dialog')).not.toBeNull();
+    expect(host.querySelector('app-stat-booster-dialog')).not.toBeNull();
   });
 
   it('opens Actions upward when space below is limited and closes when its scroller moves', async () => {
@@ -383,7 +374,7 @@ describe('SeedTimelineComponent', () => {
     recruitedButton.click();
     fixture.detectChanges();
     expect(state.snapshot()).toEqual(before);
-    expect(host.querySelector('.seed-header h2')!.textContent).toContain('Recruited Selection');
+    expect(recruitedButton.getAttribute('aria-pressed')).toBe('true');
     expect(host.querySelector('.seed-header')!.textContent).not.toContain('Classes (');
 
     page.selectRecruitmentUnit(unitId('Anatolia'));
@@ -612,7 +603,7 @@ describe('SeedTimelineComponent', () => {
     state.setUnit(unitId('Cai'));
     fixture.detectChanges();
     expect(host.querySelector('.seeds .mapper-summary')).not.toBeNull();
-    expect(toggleButton(host, 'Add levels')).toBeDefined();
+    expect(toggleButton(host, 'Add levels')).toBeUndefined();
     host.querySelector<HTMLButtonElement>('.summary-expand')!.click();
     fixture.detectChanges();
     expect(page.sheetExpanded()).toBeTrue();
@@ -851,16 +842,21 @@ describe('SeedTimelineComponent', () => {
     main.remove();
   });
 
-  it('keeps the original single-level button alongside the header batch modal', () => {
-    const { fixture, page, host } = render();
+  it('keeps the single-level button and batch modal in Mapper mode', () => {
+    const { fixture, page, host } = render(false);
+    document.body.appendChild(host);
     const count = seed().rows.length;
     const single = host.querySelector<HTMLButtonElement>('.timeline-footer .ghost-button')!;
+    const remove = host.querySelector<HTMLButtonElement>('.timeline-remove-level')!;
     expect(single.textContent).toContain(`+ Lv ${page.endLevelOf(page.sectionViews()[0]) + 1}`);
+    expect(remove.getBoundingClientRect().right)
+      .toBeCloseTo(host.querySelector('.timeline-footer')!.getBoundingClientRect().right, 0);
     single.click();
     fixture.detectChanges();
     expect(seed().rows.length).toBe(count + 1);
     expect(page.levelEntry()).toBeNull();
-    toggleButton(host, 'Add levels')!.click();
+    Array.from(host.querySelectorAll<HTMLButtonElement>('.page-header-actions button'))
+      .find((button) => button.textContent!.includes('Add levels'))!.click();
     fixture.detectChanges();
     expect(host.querySelector('app-level-entry-dialog')).not.toBeNull();
     expect(host.querySelectorAll('app-level-entry-dialog .stat-toggle').length).toBe(9);
@@ -869,6 +865,7 @@ describe('SeedTimelineComponent', () => {
     fixture.detectChanges();
     expect(page.levelEntry()).toBeNull();
     expect(seed().rows.length).toBe(count + 1);
+    host.remove();
   });
 
   it('masks scrolling borders behind the unboxed page header and preserves the timeline outline', () => {
@@ -972,7 +969,7 @@ describe('SeedTimelineComponent', () => {
   });
 
   it('selects and clears a battalion for only the focused branch', () => {
-    const { fixture, page, host } = render();
+    const { fixture, page, host } = render(false);
     const first = state.addBranch(seed().id, seed().rows[0].id, { classId: classId('Diviner'), chance: 100, passed: true })!;
     const latest = state.addBranch(seed().id, seed().rows[0].id, { classId: classId('Gladiator'), chance: 100, passed: true })!;
     fixture.detectChanges();
@@ -1037,8 +1034,11 @@ describe('SeedTimelineComponent', () => {
 
   it('opens equipment for the focused timeline', () => {
     const { fixture, page, host } = render();
-    const equipmentButton = () => Array.from(host.querySelectorAll<HTMLButtonElement>('button'))
-      .find((button) => button.textContent!.trim() === 'Inventory')!;
+    page.summaryTab.set('inventory');
+    fixture.detectChanges();
+    const equipmentButton = () => host.querySelector<HTMLButtonElement>(
+      page.sheetExpanded() ? '.inventory-column .sheet-heading .heading-action' : '[data-panel="inventory"] .heading-action',
+    )!;
     equipmentButton().click();
     fixture.detectChanges();
     expect(page.equipmentSectionId()).toBe(seed().id);
@@ -1372,7 +1372,7 @@ describe('SeedTimelineComponent', () => {
     expect(Array.from(host.querySelectorAll('.tgrid-stats--open .tgrid-stat-label')).map((label) => label.textContent!.trim()))
       .toEqual(['Base', 'Class', 'Bonus', 'Level', 'Current']);
     expect(host.querySelectorAll('.tgrid-stats--open .tgrid-stat').length).toBe(5 * STAT_KEYS.length);
-    expect(toggleButton(host, 'Add levels')).toBeDefined();
+    expect(toggleButton(host, 'Add levels')).toBeUndefined();
     expect(toggleButton(host, 'Seed RNG')).toBeDefined();
     expect(toggleButton(host, 'Exam / Reclass')).toBeDefined();
     expect(host.querySelector('.tgrid-caption')!.textContent!.trim()).toBe('Stats');
