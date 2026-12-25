@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 
 import { DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, MAX_BASE_STATS, MAX_EQUIPPED_ABILITIES, SKILL_KEYS, SKILL_RANKS, SkillKey, SkillRank, SkillRanks, STAT_KEYS, StatKey, WeaponKey, ZERO_GROWTH } from '../models/growth.models';
 import { CharacterLoadout, copyDeterministicSettings, copyLoadout, DeterministicSettings, EMPTY_STATS, SeedMapSnapshot, StatValues } from '../models/seed-save';
+import { formatSeed } from '../models/deterministic-growth';
 import { GrowthDataService } from './growth-data.service';
 import { equippedItems, equipmentWeapon } from '../models/equipment';
 import { BoosterCounts, boosterError, sumBoosters } from '../models/stat-boosters';
@@ -31,6 +32,7 @@ export interface SeedRow {
   mount?: { mountId: number | null; mountLevel: number };
   /** Experimental view: marks filled from the deterministic seed rather than recorded. Editing a mark records the row. */
   predicted?: true;
+  seedSearchSelectedLevel?: true;
   seedSearchIgnoredLevel?: true;
   seedSearchIgnoredExam?: true;
 }
@@ -39,6 +41,11 @@ export interface IgnoredSeedEvent {
   sectionId: number;
   rowId: number | null;
   kind: 'level' | 'exam';
+}
+
+export interface SeedSearchLevelRef {
+  sectionId: number;
+  rowId: number;
 }
 
 /**
@@ -109,6 +116,8 @@ export interface SeedMap {
   skillRanks?: SkillRanks;
   /** Experimental Growth Mapper seed; ignored by the standard views. */
   rng?: DeterministicSettings;
+  seedFound: string;
+  seedPopulated: boolean;
   sections: SeedSection[];
 }
 
@@ -279,6 +288,8 @@ export class SeedMapperStateService {
       startStats: { ...map.startStats },
       ...(map.skillRanks ? { skillRanks: { ...map.skillRanks } } : {}),
       ...(map.rng ? { rng: copyDeterministicSettings(map.rng) } : {}),
+      seedFound: map.seedFound,
+      seedPopulated: map.seedPopulated,
       availableClassIds: [...map.availableClassIds],
       ...(map.loadout ? { loadout: copyLoadout(map.loadout) } : {}),
       sections: map.sections.map((section) => {
@@ -325,6 +336,9 @@ export class SeedMapperStateService {
           ...(section.rows.some((row) => row.predicted) ? {
             predictedRows: section.rows.flatMap((row, rowIndex) => (row.predicted ? [rowIndex] : [])),
           } : {}),
+          ...(section.rows.some((row) => row.seedSearchSelectedLevel) ? {
+            seedSearchSelectedRows: section.rows.flatMap((row, index) => row.seedSearchSelectedLevel ? [index] : []),
+          } : {}),
           ...(section.rows.some((row) => row.seedSearchIgnoredLevel) ? {
             seedSearchIgnoredRows: section.rows.flatMap((row, index) => row.seedSearchIgnoredLevel ? [index] : []),
           } : {}),
@@ -357,6 +371,7 @@ export class SeedMapperStateService {
               id: this.nextRowId++, marks: { ...marks },
               ...(mount ? { mount: { mountId: mount.mountId, mountLevel: mount.mountLevel } } : {}),
               ...(entry.predictedRows?.includes(rowIndex) ? { predicted: true as const } : {}),
+              ...(entry.seedSearchSelectedRows?.includes(rowIndex) ? { seedSearchSelectedLevel: true as const } : {}),
               ...(entry.seedSearchIgnoredRows?.includes(rowIndex) ? { seedSearchIgnoredLevel: true as const } : {}),
               ...(entry.seedSearchIgnoredExams?.includes(rowIndex) ? { seedSearchIgnoredExam: true as const } : {}),
             },
@@ -424,6 +439,8 @@ export class SeedMapperStateService {
       availableClassIds: [...snapshot.availableClassIds],
       ...(snapshot.skillRanks ? { skillRanks: { ...snapshot.skillRanks } } : {}),
       ...(snapshot.rng ? { rng: copyDeterministicSettings(snapshot.rng) } : {}),
+      seedFound: snapshot.seedFound ?? (snapshot.rng?.seed == null ? '' : formatSeed(snapshot.rng.seed)),
+      seedPopulated: snapshot.seedPopulated ?? (snapshot.rng?.seed != null),
       ...(snapshot.loadout ? { loadout: copyLoadout(snapshot.loadout) } : {}),
       sections: foldEndExams(sections),
     };
@@ -643,8 +660,78 @@ export class SeedMapperStateService {
   setDeterministicSettings(settings: DeterministicSettings | null): void {
     this.mutate((map) => {
       const { rng: _, ...rest } = map;
-      return settings ? { ...rest, rng: copyDeterministicSettings(settings) } : rest;
+      const seedChanged = (map.rng?.seed ?? null) !== (settings?.seed ?? null);
+      return {
+        ...rest,
+        ...(settings ? { rng: copyDeterministicSettings(settings) } : {}),
+        ...(seedChanged ? {
+          seedFound: settings?.seed == null ? '' : formatSeed(settings.seed),
+          seedPopulated: settings?.seed != null,
+        } : {}),
+      };
     });
+  }
+
+  setSeedSearchState(seedFound: string, seedPopulated: boolean): void {
+    if (this.mapState().seedFound === seedFound && this.mapState().seedPopulated === seedPopulated) return;
+    this.mapState.update((map) => ({ ...map, seedFound, seedPopulated }));
+  }
+
+  setSeedSearchCandidate(seedFound: string, settings: DeterministicSettings): void {
+    this.mapState.update((map) => ({
+      ...map, rng: copyDeterministicSettings(settings), seedFound, seedPopulated: false,
+    }));
+  }
+
+  setSeedSearchSelection(levels: readonly SeedSearchLevelRef[], selected: readonly SeedSearchLevelRef[]): void {
+    const key = (level: SeedSearchLevelRef) => `${level.sectionId}:${level.rowId}`;
+    const offered = new Set(levels.map(key));
+    const chosen = new Set(selected.map(key));
+    this.mapState.update((map) => ({
+      ...map,
+      sections: map.sections.map((section) => ({
+        ...section,
+        rows: section.rows.map((row) => {
+          const id = key({ sectionId: section.id, rowId: row.id });
+          if (!offered.has(id)) return row;
+          const { seedSearchSelectedLevel: _, seedSearchIgnoredLevel: __, ...rest } = row;
+          return { ...rest, ...(chosen.has(id) ? { seedSearchSelectedLevel: true as const } : { seedSearchIgnoredLevel: true as const }) };
+        }),
+      })),
+    }));
+  }
+
+  addSeedSearchLevels(levels: readonly SeedSearchLevelRef[]): void {
+    const keys = new Set(levels.map((level) => `${level.sectionId}:${level.rowId}`));
+    if (!keys.size) return;
+    this.mapState.update((map) => ({
+      ...map,
+      sections: map.sections.map((section) => ({
+        ...section,
+        rows: section.rows.map((row) => keys.has(`${section.id}:${row.id}`) && !row.seedSearchSelectedLevel && !row.seedSearchIgnoredLevel
+          ? { ...row, seedSearchSelectedLevel: true as const }
+          : row),
+      })),
+    }));
+  }
+
+  clearSeedSearchSelection(): void {
+    const map = this.mapState();
+    if (!map.sections.some((section) => section.seedSearchIgnoredBranchExam
+      || section.rows.some((row) => row.seedSearchSelectedLevel || row.seedSearchIgnoredLevel || row.seedSearchIgnoredExam))) return;
+    this.mapState.update((current) => ({
+      ...current,
+      sections: current.sections.map((section) => {
+        const { seedSearchIgnoredBranchExam: _, ...rest } = section;
+        return {
+          ...rest,
+          rows: section.rows.map((row) => {
+            const { seedSearchSelectedLevel: __, seedSearchIgnoredLevel: ___, seedSearchIgnoredExam: ____, ...remaining } = row;
+            return remaining;
+          }),
+        };
+      }),
+    }));
   }
 
   ignoreSeedEvents(events: readonly IgnoredSeedEvent[]): void {
@@ -1147,6 +1234,8 @@ export class SeedMapperStateService {
         unitId: null,
         statsLevel: MIN_LEVEL,
         startStats: { ...EMPTY_STATS },
+        seedFound: '',
+        seedPopulated: false,
         availableClassIds: [],
         sections: [
           {

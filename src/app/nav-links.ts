@@ -10,7 +10,7 @@ export interface NavLink {
 export const TOOL_LINKS: readonly NavLink[] = [
   {
     path: '/growth-mapper',
-    label: 'Growth Mapper',
+    label: 'Growth Planner',
     icon: 'whiteMagic',
     description:
       'Mark which stats rose on each level up to map your save\'s fixed growth rolls, then replay them through other classes, exams and reclasses to find the path that gets the most out of every level.',

@@ -1,6 +1,7 @@
 import { DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, SKILL_KEYS, SKILL_RANKS, SkillRanks, STAT_KEYS, StatKey, WEAPON_KEYS, WeaponKey, ZERO_GROWTH } from './growth.models';
 import { BoosterCounts, boosterError, STAT_BOOSTERS, sumBoosters } from './stat-boosters';
 import { isUniversalSpell, MAX_INVENTORY_ITEMS } from './equipment';
+import { formatSeed, parseSeed } from './deterministic-growth';
 
 export interface BoosterUseDto {
   row: number | null;
@@ -92,6 +93,7 @@ export interface SectionSnapshot {
   exams: InlineExamSnapshot[];
   /** Experimental view: indices of rows predicted from the seed rather than recorded. */
   predictedRows?: number[];
+  seedSearchSelectedRows?: number[];
   seedSearchIgnoredRows?: number[];
   seedSearchIgnoredExams?: number[];
   seedSearchIgnoredBranchExam?: true;
@@ -106,6 +108,8 @@ export interface SeedMapSnapshot {
   loadout?: CharacterLoadout;
   skillRanks?: SkillRanks;
   rng?: DeterministicSettings;
+  seedFound?: string;
+  seedPopulated?: boolean;
   sections: SectionSnapshot[];
 }
 
@@ -184,6 +188,7 @@ export interface SectionDto {
   reclasses: ReclassDto[];
   exams: InlineExamDto[];
   predictedRows?: number[];
+  seedSearchSelectedRows?: number[];
   seedSearchIgnoredRows?: number[];
   seedSearchIgnoredExams?: number[];
   seedSearchIgnoredBranchExam?: true;
@@ -198,6 +203,8 @@ export interface SeedMapDto {
   loadout?: CharacterLoadout;
   skillRanks?: SkillRanks;
   rng?: DeterministicSettings;
+  seedFound?: string;
+  seedPopulated?: boolean;
   sections: SectionDto[];
 }
 
@@ -313,6 +320,13 @@ function readSeedMap(raw: unknown): SeedMapDto {
 
     const rows = readRows(section['rows']);
     const exams = readInlineExams(section['exams'], rows.length);
+    const selectedRows = section['seedSearchSelectedRows'] === undefined
+      ? undefined : readIgnoredSeedRows(section['seedSearchSelectedRows'], rows.length);
+    const ignoredRows = section['seedSearchIgnoredRows'] === undefined
+      ? undefined : readIgnoredSeedRows(section['seedSearchIgnoredRows'], rows.length);
+    if (selectedRows?.some((row) => ignoredRows?.includes(row))) {
+      fail('a seed search level cannot be both selected and ignored');
+    }
     const ignoredExams = section['seedSearchIgnoredExams'] === undefined
       ? undefined : readIgnoredSeedRows(section['seedSearchIgnoredExams'], rows.length);
     if (ignoredExams?.some((row) => !exams.some((exam) => exam.row === row))) {
@@ -340,7 +354,8 @@ function readSeedMap(raw: unknown): SeedMapDto {
       reclasses: readReclasses(section['reclasses'], rows.length),
       exams,
       ...(section['predictedRows'] === undefined ? {} : { predictedRows: readPredictedRows(section['predictedRows'], rows.length) }),
-      ...(section['seedSearchIgnoredRows'] === undefined ? {} : { seedSearchIgnoredRows: readIgnoredSeedRows(section['seedSearchIgnoredRows'], rows.length) }),
+      ...(selectedRows === undefined ? {} : { seedSearchSelectedRows: selectedRows }),
+      ...(ignoredRows === undefined ? {} : { seedSearchIgnoredRows: ignoredRows }),
       ...(ignoredExams === undefined ? {} : { seedSearchIgnoredExams: ignoredExams }),
       ...(section['seedSearchIgnoredBranchExam'] === true ? { seedSearchIgnoredBranchExam: true as const } : {}),
       comparators: readComparators(section['comparators']),
@@ -359,6 +374,18 @@ function readSeedMap(raw: unknown): SeedMapDto {
     if (error) fail(error);
   });
 
+  const rng = raw['rng'] === undefined ? undefined : readDeterministicSettings(raw['rng']);
+  const seedFound = raw['seedFound'] === undefined
+    ? (rng?.seed == null ? '' : formatSeed(rng.seed)) : raw['seedFound'];
+  const seedPopulated = raw['seedPopulated'] === undefined ? rng?.seed != null : raw['seedPopulated'];
+  if (typeof seedFound !== 'string' || (seedFound !== '' && seedFound !== 'ERROR' && parseSeed(seedFound) === null)
+    || typeof seedPopulated !== 'boolean'
+    || (seedPopulated && (seedFound === '' || seedFound === 'ERROR' || rng?.seed == null || parseSeed(seedFound) !== rng.seed))
+    || (!seedPopulated && rng?.seed != null)
+    || (seedFound !== '' && seedFound !== 'ERROR' && !rng)) {
+    return fail('invalid seed search state');
+  }
+
   return {
     unit: readUnitName(raw['unit']),
     statsLevel:
@@ -369,7 +396,9 @@ function readSeedMap(raw: unknown): SeedMapDto {
     availableClasses: readNames(raw['availableClasses']),
     ...(raw['loadout'] === undefined ? {} : { loadout: readLoadout(raw['loadout']) }),
     ...(raw['skillRanks'] === undefined ? {} : { skillRanks: readSkillRanks(raw['skillRanks']) }),
-    ...(raw['rng'] === undefined ? {} : { rng: readDeterministicSettings(raw['rng']) }),
+    ...(rng ? { rng } : {}),
+    seedFound,
+    seedPopulated,
     sections,
   };
 }

@@ -4,7 +4,7 @@ import { skillIconUrl, useFallbackIcon } from '../icon-links';
 import { SkillKey } from '../models/growth.models';
 import { RESOURCE_LINKS, TOOL_LINKS } from '../nav-links';
 import { SPOILER_TIERS, SpoilerService, SpoilerTier } from '../services/spoiler.service';
-import { KO_FI_USERNAME } from '../support.config';
+import { SUPPORT_URL } from '../support.config';
 
 @Component({
   selector: 'app-home-page',
@@ -18,7 +18,7 @@ export class HomePageComponent {
 
   readonly tools = TOOL_LINKS;
   readonly resources = RESOURCE_LINKS;
-  readonly supportUrl = `https://ko-fi.com/${encodeURIComponent(KO_FI_USERNAME)}`;
+  readonly supportUrl = SUPPORT_URL;
   readonly useFallbackIcon = useFallbackIcon;
 
   cardIcon(skill: SkillKey): string {

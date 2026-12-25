@@ -601,32 +601,21 @@ describe('SeedTimelineComponent', () => {
     expect(view.mountLevel).toBe(3);
   });
 
-  it('defaults to the original layout and switches layouts without changing the seed or focused branch', () => {
+  it('switches from Mapper to Planner through a new-map confirmation', () => {
     const { fixture, page, host } = render(false);
-    const before = state.seedMap();
-    page.timelineFocusId.set(seed().id);
-    fixture.detectChanges();
-    const toggle = () => host.querySelector<HTMLButtonElement>('.beta-toggle')!;
-    expect(toggle().getAttribute('aria-pressed')).toBe('false');
     expect(host.querySelector('.mapper-summary')).toBeNull();
-    expect(host.querySelector('.seeds .page-header')).toBeNull();
     expect(host.querySelector('.page-header-actions')!.textContent).toContain('Add levels');
-    expect(toggleButton(host, 'Add levels')).toBeUndefined();
-    toggle().click();
+    host.querySelector<HTMLButtonElement>('.view-switch-button')!.click();
     fixture.detectChanges();
-    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    expect(page.pending()?.kind).toBe('mode');
+    page.confirmPending();
+    state.setUnit(unitId('Cai'));
+    fixture.detectChanges();
     expect(host.querySelector('.seeds .mapper-summary')).not.toBeNull();
     expect(toggleButton(host, 'Add levels')).toBeDefined();
     host.querySelector<HTMLButtonElement>('.summary-expand')!.click();
     fixture.detectChanges();
     expect(page.sheetExpanded()).toBeTrue();
-    toggle().click();
-    fixture.detectChanges();
-    expect(host.querySelector('.mapper-summary')).toBeNull();
-    expect(state.seedMap()).toBe(before);
-    expect(page.timelineFocusId()).toBe(seed().id);
-    toggle().click();
-    fixture.detectChanges();
     expect(host.querySelector('#mapper-character-sheet')).not.toBeNull();
     expect(host.querySelector('.sheet-collapse')!.getAttribute('aria-expanded')).toBe('true');
     expect(host.querySelector('.page-header .mapper-summary')).toBeNull();
@@ -634,12 +623,6 @@ describe('SeedTimelineComponent', () => {
     // The expanded sheet itself must not offset the timeline before the compact header appears.
     expect(host.style.getPropertyValue('--mapper-header-height')).toBe('0px');
     expect(host.style.getPropertyValue('--mapper-legacy-header-height')).toBe('0px');
-    toggle().click();
-    fixture.detectChanges();
-    expect(host.style.getPropertyValue('--mapper-legacy-header-height')).not.toBe('0px');
-    host.querySelector<HTMLButtonElement>('.page-header-actions button')!.click();
-    fixture.detectChanges();
-    expect(page.levelEntry()).not.toBeNull();
   });
 
   it('keeps mobile on the tabbed summary, without Expand/Collapse, and lets it scroll away above the timeline', () => {
@@ -1468,7 +1451,7 @@ describe('SeedTimelineComponent', () => {
     const startingClass = setup.querySelector<HTMLInputElement>('input[aria-label="Starting Class"]')!;
     expect(unit).not.toBeNull();
     expect(startingClass).not.toBeNull();
-    expect(host.querySelector('.page-header input')).toBeNull();
+    expect(host.querySelector('.page-header input[aria-label="Preview character level"]')).not.toBeNull();
 
     const identity = host.querySelector<HTMLElement>('.summary-identity')!;
     expect(identity.getAttribute('aria-label')).toBe('Cai');
@@ -1480,7 +1463,7 @@ describe('SeedTimelineComponent', () => {
     const strength = totals[STAT_KEYS.indexOf('str')].value!;
     expect(totals[0].value).not.toBeNull();
     expect(fact('.summary-hp')).toBe(`HP ${totals[0].value} / ${totals[0].value}`);
-    expect(fact('.summary-level')).toBe(`Lv ${page.endLevelOf(view)}`);
+    expect(identity.querySelector<HTMLInputElement>('.summary-level-input')!.value).toBe(String(page.endLevelOf(view)));
     expect(fact('.summary-mov')).toBe(`Mov ${5 + noble.bonusStats.mov}`);
     expect(fact('.summary-bld')).toBe(`Bld ${Math.max(1, Math.floor(strength / 5))}`);
     expect(identity.querySelector('.summary-companion-name')!.textContent!.trim()).toBe('No Battalion');

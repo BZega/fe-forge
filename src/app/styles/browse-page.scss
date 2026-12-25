@@ -48,6 +48,8 @@
 app-growth-list {
   flex: 1;
   min-height: 0;
+  width: 100vw;
+  align-self: center;
 }
 
 @media (max-width: 720px) {

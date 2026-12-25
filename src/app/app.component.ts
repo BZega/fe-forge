@@ -1,6 +1,6 @@
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, HostListener, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Data, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
 import { SPOILER_TIERS, SpoilerService, SpoilerTier } from './services/spoiler.service';
 import { RESOURCE_LINKS, TOOL_LINKS } from './nav-links';
@@ -8,6 +8,7 @@ import { SuggestionDialogComponent } from './suggestion-dialog/suggestion-dialog
 import { SpoilerNoticeComponent } from './spoiler-notice/spoiler-notice.component';
 import { SpoilerCatalogService } from './services/spoiler-catalog.service';
 import { installTooltipDismissal } from './tooltip-dismissal';
+import { SiteFooterComponent } from './site-footer/site-footer.component';
 
 const TEXT_FIELD = 'input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select';
 const KEYBOARD_KEY = 'fe-forge:keyboard-inset';
@@ -18,7 +19,7 @@ const isEditing = () => document.activeElement?.matches(TEXT_FIELD) ?? false;
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, SuggestionDialogComponent, SpoilerNoticeComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, SuggestionDialogComponent, SpoilerNoticeComponent, SiteFooterComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
@@ -33,10 +34,11 @@ export class AppComponent {
   private readonly dismissedVisit = signal<number | null>(null);
   private readonly visit = toSignal(this.router.events.pipe(
     filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-    map((event) => ({ id: event.id, data: this.spoilerRouteData() })),
-  ), { initialValue: { id: 0, data: this.spoilerRouteData() } });
+    map((event) => ({ id: event.id, data: this.currentRouteData() })),
+  ), { initialValue: { id: 0, data: this.currentRouteData() } });
+  readonly footerInContent = computed(() => this.visit().data['footerInContent'] === true);
   private readonly hasMissingSpoilerData = computed(() => {
-    const source = this.visit().data;
+    const source = this.visit().data['spoilerData'];
     const hidden = (items: readonly { name: string; rank?: string }[]) =>
       items.some((item) => this.spoilers.isSpoiler(item));
 
@@ -75,14 +77,12 @@ export class AppComponent {
   private layoutViewportHeight = typeof window === 'undefined' ? 844 : window.innerHeight;
   private keyboardInset = readKeyboardInset();
 
-  private spoilerRouteData(): 'units' | 'classes' | 'mounts' | 'builds' | null {
+  private currentRouteData(): Data {
     let route = this.router.routerState.snapshot.root;
     while (route.firstChild) {
       route = route.firstChild;
     }
-    const source = route.data['spoilerData'];
-    return source === 'units' || source === 'classes' || source === 'mounts' || source === 'builds'
-      ? source : null;
+    return route.data;
   }
 
   dismissSpoilerNotice(dontTellAgain: boolean): void {

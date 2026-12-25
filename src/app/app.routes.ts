@@ -10,18 +10,18 @@ export const routes: Routes = [
   },
   {
     path: 'growth-mapper',
-    data: { spoilerData: 'builds' },
-    title: 'Growth Mapper',
+    data: { spoilerData: 'builds', footerInContent: true },
+    title: 'Growth Planner',
     loadComponent: () =>
       import('./seed-mapper-page/seed-mapper-page.component').then(
         (m) => m.SeedMapperPageComponent,
       ),
   },
   {
-    // Experimental deterministic-RNG mapper; reachable only by URL.
+    // Keep the former experimental URL working.
     path: 'growth-mapper/experimental',
-    data: { spoilerData: 'builds', experimental: true },
-    title: 'Growth Mapper (Experimental)',
+    data: { spoilerData: 'builds', experimental: true, footerInContent: true },
+    title: 'Growth Planner',
     loadComponent: () =>
       import('./seed-mapper-page/seed-mapper-page.component').then(
         (m) => m.SeedMapperPageComponent,
@@ -92,7 +92,7 @@ export const routes: Routes = [
   },
   {
     path: 'characters',
-    data: { spoilerData: 'units' },
+    data: { spoilerData: 'units', footerInContent: true },
     title: 'Characters',
     loadComponent: () =>
       import('./units-page/units-page.component').then((m) => m.UnitsPageComponent),
@@ -108,7 +108,7 @@ export const routes: Routes = [
   },
   {
     path: 'classes',
-    data: { spoilerData: 'classes' },
+    data: { spoilerData: 'classes', footerInContent: true },
     title: 'Classes',
     loadComponent: () =>
       import('./classes-page/classes-page.component').then(
@@ -124,13 +124,14 @@ export const routes: Routes = [
   },
   {
     path: 'mounts',
-    data: { spoilerData: 'mounts' },
+    data: { spoilerData: 'mounts', footerInContent: true },
     title: 'Mounts',
     loadComponent: () =>
       import('./mounts-page/mounts-page.component').then((m) => m.MountsPageComponent),
   },
   {
     path: 'battalions',
+    data: { footerInContent: true },
     title: 'Battalions',
     loadComponent: () =>
       import('./battalions-page/battalions-page.component').then(

@@ -52,19 +52,23 @@ thead .list-bonus {
   overscroll-behavior: none;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  border: 1px solid var(--panel-border);
-  border-bottom: none;
-  border-radius: 10px 10px 0 0;
-  background: var(--panel);
-
   &::-webkit-scrollbar {
     width: 0;
     height: 0;
   }
 }
 
+.scroller > app-site-footer {
+  margin-top: 2rem;
+}
+
 .list {
-  width: 100%;
+  width: calc(100% - 2.5rem);
+  max-width: 1040px;
+  margin: 0 auto;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: var(--panel);
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.85rem;
@@ -76,6 +80,12 @@ thead .list-bonus {
     text-align: right;
     border-bottom: 1px solid rgb(255 255 255 / 12%);
     border-right: 1px solid rgb(255 255 255 / 12%);
+  }
+
+  @media (max-width: 720px) {
+    .list {
+      width: calc(100% - 1.5rem);
+    }
   }
 
   tr > *:last-child {

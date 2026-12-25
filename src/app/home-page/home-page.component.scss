@@ -389,14 +389,6 @@ h3 {
   text-transform: uppercase;
 }
 
-.footer {
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--panel-border);
-  color: rgb(236 228 204 / 45%);
-  font-size: 0.78rem;
-  text-align: center;
-}
-
 @media (max-width: 720px) {
   :host {
     padding: 0 1rem 1.5rem;

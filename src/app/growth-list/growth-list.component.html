@@ -1,5 +1,6 @@
 @if (rowCount() === 0) {
   <p class="empty">Loading…</p>
+  <app-site-footer />
 } @else {
   <div class="scroller">
     <table class="list" [class.list--bonus]="bonusLayout()">
@@ -110,5 +111,6 @@
         </tbody>
       }
     </table>
+    <app-site-footer />
   </div>
 }

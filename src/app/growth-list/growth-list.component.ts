@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BONUS_STAT_LABELS, BonusStatKey, STAT_KEYS, StatKey } from '../models/growth.models';
+import { SiteFooterComponent } from '../site-footer/site-footer.component';
 
 export interface GrowthListRow {
   id: number;
@@ -41,7 +42,7 @@ export interface StatBonusChip {
 
 @Component({
   selector: 'app-growth-list',
-  imports: [RouterLink],
+  imports: [RouterLink, SiteFooterComponent],
   templateUrl: './growth-list.component.html',
   styleUrl: './growth-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -61,8 +61,36 @@
   flex-wrap: wrap;
 }
 
-.beta-toggle {
-  flex: none;
+.view-switch {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 20%);
+}
+
+.view-switch-button {
+  min-height: 2.1rem;
+  padding: 0.3rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+
+  &:hover { opacity: 1; }
+
+  &--active {
+    background: var(--accent);
+    color: #102124;
+    opacity: 1;
+  }
 }
 
 .experimental-badge {
@@ -97,6 +125,8 @@
 .seeds {
   flex: 1;
   min-height: 0;
+  width: 100vw;
+  align-self: center;
   overflow: auto;
   overscroll-behavior: none;
   scrollbar-width: none;
@@ -104,10 +134,15 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  padding-bottom: 1.5rem;
 
   > * {
     flex-shrink: 0;
+  }
+
+  > :not(app-site-footer) {
+    width: calc(100% - 2.5rem);
+    max-width: calc(1400px - 2.5rem);
+    align-self: center;
   }
 
   &::-webkit-scrollbar {
@@ -592,6 +627,10 @@
   .seeds {
     flex: none;
     overflow: visible;
+
+    > :not(app-site-footer) {
+      width: calc(100% - 1.2rem);
+    }
   }
 
   .page-header {
@@ -645,8 +684,12 @@
     }
 
     .setup-heading {
-      flex-direction: column;
-      align-items: flex-start;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .setup-heading .setup-mode {
+      flex: 0 0 100%;
     }
 
     .desktop-save-label {
@@ -658,11 +701,7 @@
     }
 
     .setup-deterministic {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      width: 100%;
-      min-width: 0;
+      display: contents;
 
       .setup-select {
         flex: none;
@@ -732,9 +771,11 @@
     }
 
     @media (max-width: 360px) {
-      .setup-deterministic {
-        gap: 0.25rem;
+      .setup-heading h2 {
+        font-size: 0.9375rem;
+      }
 
+      .setup-deterministic {
         .setup-select,
         .check-seed {
           font-size: 0.65rem;

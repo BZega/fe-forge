@@ -5,6 +5,7 @@ import { Battalion, Mount, Unit, UnitClass } from '../models/growth.models';
 import { copyDeterministicSettings, copyLoadout, SeedMapDto, SeedMapSnapshot } from '../models/seed-save';
 import { GrowthDataService } from './growth-data.service';
 import { ITEMS } from '../models/equipment';
+import { formatSeed } from '../models/deterministic-growth';
 
 @Injectable({ providedIn: 'root' })
 export class SeedSerializerService {
@@ -28,6 +29,8 @@ export class SeedSerializerService {
       startStats: { ...snapshot.startStats },
       ...(snapshot.skillRanks ? { skillRanks: { ...snapshot.skillRanks } } : {}),
       ...(snapshot.rng ? { rng: copyDeterministicSettings(snapshot.rng) } : {}),
+      seedFound: snapshot.seedFound ?? (snapshot.rng?.seed == null ? '' : formatSeed(snapshot.rng.seed)),
+      seedPopulated: snapshot.seedPopulated ?? (snapshot.rng?.seed != null),
       ...(snapshot.loadout ? { loadout: copyLoadout(snapshot.loadout) } : {}),
       availableClasses: snapshot.availableClassIds.flatMap((id) => {
         const name = this.nameOf(this.classes(), id);
@@ -71,6 +74,7 @@ export class SeedSerializerService {
           ...(exam.keepClass ? { keepClass: true } : {}),
         })),
         ...(section.predictedRows?.length ? { predictedRows: [...section.predictedRows] } : {}),
+        ...(section.seedSearchSelectedRows?.length ? { seedSearchSelectedRows: [...section.seedSearchSelectedRows] } : {}),
         ...(section.seedSearchIgnoredRows?.length ? { seedSearchIgnoredRows: [...section.seedSearchIgnoredRows] } : {}),
         ...(section.seedSearchIgnoredExams?.length ? { seedSearchIgnoredExams: [...section.seedSearchIgnoredExams] } : {}),
         ...(section.seedSearchIgnoredBranchExam ? { seedSearchIgnoredBranchExam: true as const } : {}),
@@ -91,6 +95,8 @@ export class SeedSerializerService {
       startStats: { ...seed.startStats },
       ...(seed.skillRanks ? { skillRanks: { ...seed.skillRanks } } : {}),
       ...(seed.rng ? { rng: copyDeterministicSettings(seed.rng) } : {}),
+      ...(seed.seedFound === undefined ? {} : { seedFound: seed.seedFound }),
+      ...(seed.seedPopulated === undefined ? {} : { seedPopulated: seed.seedPopulated }),
       ...(seed.loadout ? { loadout: copyLoadout(seed.loadout) } : {}),
       availableClassIds: seed.availableClasses.flatMap((name) => {
         const id = this.idOf(this.classes(), name);
@@ -134,6 +140,7 @@ export class SeedSerializerService {
           ...(exam.keepClass ? { keepClass: true } : {}),
         })),
         ...(section.predictedRows?.length ? { predictedRows: [...section.predictedRows] } : {}),
+        ...(section.seedSearchSelectedRows?.length ? { seedSearchSelectedRows: [...section.seedSearchSelectedRows] } : {}),
         ...(section.seedSearchIgnoredRows?.length ? { seedSearchIgnoredRows: [...section.seedSearchIgnoredRows] } : {}),
         ...(section.seedSearchIgnoredExams?.length ? { seedSearchIgnoredExams: [...section.seedSearchIgnoredExams] } : {}),
         ...(section.seedSearchIgnoredBranchExam ? { seedSearchIgnoredBranchExam: true as const } : {}),

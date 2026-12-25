@@ -213,11 +213,10 @@ level gains and class floor increases) between **0 and 99 for every stat**.
 Class stat bonuses and the shared **+10 non-class bonus** are added afterward,
 with final stats floored at 0, so displayed in-game totals can exceed those base caps. Projected probability
 distributions also stop at the base caps before bonuses are added.
-Growth Mapper defaults to the original layout, with **Add levels**, **Seed RNG**,
-and **Exam / Reclass** in the top header. Use **BETA view** at the top to try the
-new stat-sheet layout, or **Exit BETA** to return. Switching layouts preserves the
-growth map and selected timeline; the view choice resets when the page is reopened.
-In BETA, the selection controls come first; the unit summary appears below them
+Growth Planner is the default view and automatically searches for a growth seed. Choose **Mapper**
+for the original manual-entry view. Switching modes starts a new growth map and confirms if there
+are unsaved changes; browser saves remain available. The mode resets to Planner when the page is reopened.
+In Planner, the selection controls come first; the unit summary appears below them
 after a unit is selected. Hover, focus, or tap a stat in the character sheets,
 timeline, or projection results to see its description and breakdown. Tooltips
 do not capture pointer input, and empty values show Base Value 0. Zero bonuses are omitted.
@@ -227,7 +226,7 @@ Switching Manual, Recruited, or Saves starts a new map and asks for confirmation
 before discarding unsaved changes. Changing the selected manual character also starts
 a new map and confirms before discarding unsaved changes. Changing a recruited character, route, or chapter
 also confirms before replacing a map edited after its recruitment data was applied.
-In BETA on desktop, Growth Mapper keeps the selected timeline's summary sticky while scrolling. The
+In Planner on desktop, the selected timeline's summary stays sticky while scrolling. The
 Timeline controls also stick below it, including the timeline selector, **Add levels**,
 **Seed RNG**, **Exam / Reclass**, Projected Stats, and the Stat Increase menu.
 At mobile widths (720px and below), the Timeline utilities are grouped under
@@ -265,7 +264,7 @@ summary folds away while a dropdown that opens
 the on-screen keyboard is open, including focus changes onto its options. It
 returns after selection or explicit dismissal, not when the search input blurs.
 Growth rows remain in the timeline to show changes along the route. With the
-BETA sheet expanded, Base, Class, Bonus, Level and Current appear at the bottom
+Planner sheet expanded, Base, Class, Bonus, Level and Current appear at the bottom
 of the timeline; Level includes applied level gains and stat boosters, while
 class-floor increases remain in Base. Starting stats remain editable in Seed setup.
 **Add levels** opens a draft for the selected timeline with one level ready to mark.
@@ -372,46 +371,57 @@ Growth Mapper saves and new exam/reclass sections retain equipment by item name.
 
 ## Deterministic Growth Planner
 
-In the Growth Mapper's BETA view, select **Deterministic Stats** to enable the experimental deterministic
-reconstruction of the growth RNG and rename the page Growth Planner. The regular mapper and BETA view
-without this option do not search for seeds. The older `/growth-mapper/experimental` URL opens BETA with
-the option enabled.
+Planner automatically reconstructs the growth RNG; Mapper uses manual entry and does not search for
+seeds. The older `/growth-mapper/experimental` URL also opens Planner.
 
 - **Part 3 level:** set the level where Part 3 begins in Selection. Level-ups require two increases
   before that level and zero from that level onward. Master and Divine exams are available from that
   level; without a Part 3 level they cannot be selected in the planner. Dancer follows the same gate
   for other characters, but is available to Leda at any level.
-- **Saved maps:** when deterministic stats are enabled after mapping or a save is loaded, use **Check Seed**
-  to check the focused timeline and its ancestors. A known saved seed is used immediately. Multiple matches
-  remain candidates for future levels; if none match, the existing entries are excluded and new entries
-  start a fresh search. Check state and the excluded entries are saved with the map. For an unchanged
-  loaded save they are updated immediately; save or overwrite separately if the map has unsaved edits.
+- **Saved maps:** loading or uploading a map without a seed or candidate automatically searches its focused
+  timeline and ancestors. Existing applied seeds are retained. The JSON's `seedFound` and `seedPopulated`
+  fields record a candidate and whether it was applied; old saves without them remain compatible.
+  A declined candidate can be reopened with **Check Seed**. `ERROR` means no seed matched or the entries
+  were invalid; retry with known-good level-ups or correct the searched data and add a level to restart. An unchanged browser save is
+  updated automatically; save or overwrite separately if the map has unsaved edits.
 - **Automatic seed search:** each time a level is added (+ Lv, Add levels, or an
-  Exam / Reclass row), the levels entered so far on that timeline and earlier pushes are validated: a
+  Exam / Reclass row), only that timeline and its ancestors are validated, not descendant or sibling timelines: a
   level-up before Part 3 that shows fewer than two increases (fewer only when stats are capped) stops the
-  search until it is corrected or the Part 3 level is set. A just-added empty level is left for the next
-  push. Every 31-bit seed is simulated with rerolls and fallback picks in a pool of Web Workers. Each push
+  search until it is corrected or the Part 3 level is set. Recorded increases shared with the timeline
+  are included. A just-added level is left for the next push. Every 31-bit seed is simulated with
+  rerolls and fallback picks in a pool of Web Workers. Each push
   starts a new pass, interrupting any pass still running: the cached candidates are re-checked against the
   new data first, then the seeds not yet scanned are checked. Matches are cached as candidates; every
   other seed checked is ruled out and never searched again, so later passes only re-check the shrinking
-  candidate list. Levels can be added at any time. A progress bar at the top of the timeline restarts at
+  candidate list. Switching timelines starts a fresh search if the previous search used events outside the
+  new timeline, so candidates excluded by another branch are not lost. Levels can be added at any time.
+  A progress bar at the top of the timeline restarts at
   0% with each pass and shows the share of that pass's candidates and seeds checked. When every seed has been checked, a
-  single candidate becomes the seed (with a "Seed found" popup); no candidate shows "No candidates found"
-  and pauses the search until an earlier level changes. Either result releases the in-memory caches. Changing any level, exam or setting that was
-  already searched clears the cache (even if the change is undone) and the search restarts at the next
-  push. Candidates that lead to the same next seed are treated as one, since they predict identically.
+  single candidate opens a "Seed found" popup. Confirm applies it even if other recorded timelines differ;
+  their mismatches remain visible for **Fix all timelines**. Cancel stops the search and keeps the
+  candidate for **Check Seed**. No candidate offers a retry with selected known-good level-ups;
+  the first five available on the focused timeline and its ancestors are selected initially. Exam results are excluded, but still affect timeline positions
+  and growth rates. The retry searches from the starting slot so the result can populate other branches.
+  Multiple matches retain the selected levels in the JSON while further level-ups
+  narrow the search; a unique match removes those search-only records. If a retry has no matches,
+  check that the character's stats match the game before retrying. **Retry Search** reopens the
+  selection after dismissing the notice or loading an `ERROR` save. Either final result releases the
+  in-memory caches. Changing previously searched inputs while a search is in progress or after an error
+  clears the cache; the next added level starts a fresh search. Once a seed is found, later corrections
+  retain it and any mismatches remain available for **Fix all timelines**. Candidates that lead to the
+  same next seed are treated as one.
 - **Growth map to Lv 99:** with a seed, every timeline, including new branches, is filled through Lv 99 with
   predicted level-ups. Predicted rows are saved with the map (an optional `predictedRows` list), shown with
-  lighter marks, and updated whenever an earlier level, class, mount or exam changes; editing a mark makes
-  the row recorded. Known level-ups that increase zero, one or two stats have a red flag beside their
+  lighter marks. Editing a predicted mark records it without clearing the seed.
+  Known level-ups that increase zero, one or two stats have a red flag beside their
   level as reroll candidates; the flag does not indicate whether the RNG internally rerolled. On mobile,
   level text is red for a reroll candidate, yellow for a prediction mismatch, and white otherwise;
   red takes priority when both apply, with mismatched stats highlighted separately.
 - **Character level preview:** select a mapped level in the collapsed character info to preview its stats
   growth rates, and class without changing the timeline. Only continuous recorded or predicted levels are selectable;
   clear the level field to return to the end of the timeline.
-  The Stats growth row uses the displayed level and focused branch, including without deterministic stats.
-- **Class floors:** in BETA, a red `!` beside a level indicates an eligible exam class can raise a base stat.
+  The Stats growth row uses the displayed level and focused branch.
+- **Class floors:** in Planner, a red `!` beside a level indicates an eligible exam class can raise a base stat.
   Open it and choose **See Classes** to compare the increases, calculated from personal stats before that
   level-up; select a class in the floating table to choose it for the exam.
 - **Exams:** selecting Pass or Fail in the exam dialog sets the chance to 100% or 1%, respectively.
@@ -419,7 +429,7 @@ the option enabled.
   the exam dialog (and for inline exam rates); the result can still be overridden.
 - **Timeline:** each level shows whether the recorded growth matches the prediction (✓), differs (!, with
   the differing stats outlined), or is a prediction (◇). Exams show predicted pass or fail. Predictions never
-  change recorded marks. Changing an earlier class, mount or exam recalculates every later prediction.
+  change recorded marks.
 - **RNG details:** tap a timeline badge or level text to see each attempt's rolls, discarded attempts, fallback
   picks, reroll count, seeds before and after, and effective growth rates. Seed RNG shows predicted
   rolls for all attempts and exams as whole percentages rounded down; a dash means no roll was used.

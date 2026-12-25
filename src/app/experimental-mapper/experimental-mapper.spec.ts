@@ -32,6 +32,7 @@ describe('Experimental Growth Mapper', () => {
       ],
     });
     const fixture = TestBed.createComponent(SeedMapperPageComponent);
+    fixture.componentInstance.betaView.set(experimental);
     state = TestBed.inject(SeedMapperStateService);
     state.reset();
     state.setUnit(unitId('Cai'));
@@ -63,6 +64,15 @@ describe('Experimental Growth Mapper', () => {
       if (result.finalGains[stat] > 0 && growth[stat] < 100) state.toggleStat(seed().id, seed().rows[rowIndex].id, stat);
     }
   };
+  const recordBranchFrom = (page: SeedMapperPageComponent, sectionId: number, secret: number, rowIndex: number) => {
+    const view = page.sectionViews().find((section) => section.section.id === sectionId)!;
+    const growth = page.rowGrowth(view, rowIndex)!;
+    const result = simulateLevelUp(advanceSeedBy(secret, page.slotOf(view, rowIndex)), growth,
+      page.deterministic.roomAt(view, rowIndex), page.deterministic.minimumAt(page.levelOf(view, rowIndex)), EXPERIMENTAL_RULES);
+    for (const stat of STAT_KEYS) {
+      if (result.finalGains[stat] > 0 && growth[stat] < 100) state.toggleStat(sectionId, view.section.rows[rowIndex].id, stat);
+    }
+  };
   /** Searches a small range on the main thread. */
   const smallSearch = (start: number, size: number): AutoSeedFinderOptions => ({
     space: { start, end: start + size }, runner: new SeedSearchRunner(null), scan: { sliceSize: 1 << 12 },
@@ -71,143 +81,429 @@ describe('Experimental Growth Mapper', () => {
     for (let wait = 0; wait < 2000 && finder.status() === 'searching'; wait++) await new Promise((resolve) => setTimeout(resolve, 2));
   };
 
-  it('offers deterministic stats in BETA and preserves the experimental URL', () => {
+  it('defaults to Planner and switches modes as a new map, preserving saved maps', () => {
     const { page, host } = render();
     expect(page.experimental).toBeTrue();
     expect(page.betaView()).toBeTrue();
-    expect(host.querySelector('.beta-toggle')).not.toBeNull();
+    expect(Array.from(host.querySelectorAll('.view-switch-button')).map((button) => button.textContent!.trim()))
+      .toEqual(['Planner', 'Mapper']);
+    expect(host.querySelector('.deterministic-toggle')).toBeNull();
     expect(host.querySelector('h1')!.textContent).toContain('Growth Planner');
-    expect(host.querySelector('app-experimental-panel')).toBeNull();
     expect(host.querySelector('app-character-info')).not.toBeNull();
-    expect(host.querySelector('app-seed-timeline')).not.toBeNull();
-    expect(host.textContent).not.toContain('Find seed');
     expect(host.querySelector('[aria-label="Seed setup"] [aria-label="Part 3 begins at level"]')).not.toBeNull();
-    TestBed.resetTestingModule();
-
-    const standard = render(false);
-    expect(standard.page.experimental).toBeFalse();
-    expect(standard.page.seedFinder.status()).toBe('idle');
-    expect(standard.page.betaView()).toBeFalse();
-    expect(standard.host.querySelector('.beta-toggle')).not.toBeNull();
-    expect(standard.host.querySelector('app-experimental-panel')).toBeNull();
-    expect(standard.host.querySelector('.rng-badge')).toBeNull();
+    const serializer = TestBed.inject(SeedSerializerService);
+    const storage = TestBed.inject(SeedSaveStorageService);
+    const saved = storage.create('Saved map', serializer.toDto(state.snapshot()));
+    page.requestMode(false);
+    expect(page.pending()?.kind).toBe('mode');
+    page.cancelPending();
+    expect(page.experimental).toBeTrue();
+    page.requestMode(false);
+    page.confirmPending();
+    expect(page.experimental).toBeFalse();
+    expect(state.seedMap().unitId).toBeNull();
+    expect(storage.get(saved.id)!.seed).toEqual(saved.seed);
+    page.requestMode(true);
+    expect(page.pending()).toBeNull();
+    expect(page.experimental).toBeTrue();
+    expect(page.seedFinder.status()).toBe('idle');
   });
 
-  it('does not search while unchecked, and asks to check existing mapping when enabled', () => {
-    const { fixture, page, host } = render(false, 1, smallSearch(SECRET, 1024));
-    page.betaView.set(true);
+  it('offers a found seed without populating it until confirmed, including after reload', async () => {
+    const { fixture, page, host } = render(true, 1, smallSearch(SECRET, 1));
     recordFrom(page, SECRET, 0);
     page.addLevel(page.sectionViews()[0]);
-    fixture.detectChanges();
-    expect(page.seedFinder.status()).toBe('idle');
-    expect(host.querySelector('h1')!.textContent).toContain('Growth Mapper');
-    page.setDeterministicEnabled(true);
-    fixture.detectChanges();
-    expect(page.needsSeedCheck()).toBeTrue();
-    expect(host.textContent).toContain('Check Seed');
-    expect(host.querySelector('h1')!.textContent).toContain('Growth Planner');
-    page.addLevel(page.sectionViews()[0]);
-    expect(page.seedFinder.status()).toBe('idle');
-    page.setDeterministicEnabled(false);
-    expect(page.seedFinder.status()).toBe('idle');
-  });
-
-  it('persists a saved-branch check and its no-match fallback without overwriting map edits', async () => {
-    const { fixture, page } = render(false, 5, smallSearch(SECRET + 1, 16));
-    for (let row = 0; row < 5; row++) recordFrom(page, SECRET, row);
-    const serializer = TestBed.inject(SeedSerializerService);
-    const storage = TestBed.inject(SeedSaveStorageService);
-    const saved = storage.create('Mapped', serializer.toDto(state.snapshot()));
-    page.betaView.set(true);
-    page.setDeterministicEnabled(true);
-    page.requestLoad(saved);
-    if (page.pending()) page.confirmPending();
-    fixture.detectChanges();
-    expect(page.needsSeedCheck()).toBeTrue();
-    page.checkSavedSeed();
-    expect(page.needsSeedCheck()).toBeFalse();
-    expect(storage.get(saved.id)!.seed.rng?.isChecked).toBeTrue();
-    await settle(page.seedFinder);
-    fixture.detectChanges();
-    expect(page.seedFinder.status()).toBe('none');
-    expect(storage.get(saved.id)!.seed.sections[0].seedSearchIgnoredRows).toEqual([0, 1, 2, 3, 4]);
-    const restored = migrateSave(JSON.parse(JSON.stringify(storage.get(saved.id)!)));
-    page.requestLoad(restored);
-    if (page.pending()) page.confirmPending();
-    fixture.detectChanges();
-    expect(page.needsSeedCheck()).toBeFalse();
-    expect(seed().rows.every((row) => row.seedSearchIgnoredLevel)).toBeTrue();
-    page.addLevel(page.sectionViews()[0]);
-    expect(page.seedFinder.status()).toBe('idle');
-    const branchId = state.addBranch(seed().id, seed().rows[0].id,
-      { classId: page.sectionViews()[0].classId!, chance: 0, passed: true, reclass: true })!;
-    const branch = page.sectionViews().find((view) => view.section.id === branchId)!;
-    const rates = page.rowGrowth(branch, 0)!;
-    const result = simulateLevelUp(advanceSeedBy(SECRET, page.slotOf(branch, 0)), rates,
-      page.deterministic.roomAt(branch, 0), page.deterministic.minimumAt(page.levelOf(branch, 0)), EXPERIMENTAL_RULES);
-    for (const stat of STAT_KEYS) {
-      if (result.finalGains[stat] > 0 && rates[stat] < 100) state.toggleStat(branchId, branch.section.rows[0].id, stat);
-    }
-    page.addLevel(page.sectionViews().find((view) => view.section.id === branchId)!);
-    expect(page.seedFinder.status()).not.toBe('idle');
-    expect(page.seedFinder.status()).not.toBe('invalid');
-    await settle(page.seedFinder);
-  });
-
-  it('checks only the focused saved branch and uses a unique match', async () => {
-    const { fixture, page } = render(false, 3, smallSearch(SECRET, 1));
-    for (let row = 0; row < 3; row++) recordFrom(page, SECRET, row);
-    state.addBranch(seed().id, seed().rows[0].id,
-      { classId: page.sectionViews()[0].classId!, chance: 0, passed: true, reclass: true });
-    const serializer = TestBed.inject(SeedSerializerService);
-    const storage = TestBed.inject(SeedSaveStorageService);
-    const saved = storage.create('Branches', serializer.toDto(state.snapshot()));
-    page.betaView.set(true);
-    page.setDeterministicEnabled(true);
-    page.requestLoad(saved);
-    if (page.pending()) page.confirmPending();
-    page.timelineFocusId.set(seed().id);
-    page.checkSavedSeed();
     await settle(page.seedFinder);
     fixture.detectChanges();
     expect(page.seedFinder.status()).toBe('found');
-    expect(storage.get(saved.id)!.seed.rng?.seed).toBe(SECRET);
+    expect(page.deterministic.settings().seed).toBeNull();
+    expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
+    expect(state.seedMap().seedPopulated).toBeFalse();
+    const buttons = host.querySelectorAll<HTMLButtonElement>('app-seed-notice-dialog .dialog-footer button');
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(page.needsSeedCheck()).toBeTrue();
+    const serializer = TestBed.inject(SeedSerializerService);
+    const saved = TestBed.inject(SeedSaveStorageService).create('Candidate', serializer.toDto(state.snapshot()));
+    page.requestLoad(migrateSave(JSON.parse(JSON.stringify(saved))));
+    if (page.pending()) page.confirmPending();
+    fixture.detectChanges();
+    expect(page.needsSeedCheck()).toBeTrue();
+    expect(page.seedFinder.status()).toBe('idle');
+    host.querySelector<HTMLButtonElement>('.check-seed')!.click();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-seed-notice-dialog .button--primary')!.click();
+    fixture.detectChanges();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(state.seedMap().seedPopulated).toBeTrue();
+    expect(page.endLevelOf(page.focusedTimeline()!)).toBe(99);
+    expect(page.needsSeedCheck()).toBeFalse();
   });
 
-  it('cancels a running search when deterministic stats are disabled', async () => {
+  it('updates a map saved during a search without marking an unchanged map dirty', async () => {
+    const { fixture, page } = render(true, 1, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    page.addLevel(page.sectionViews()[0]);
+    page.saveToList();
+    const save = page.selectedSave()!;
+    expect(save).not.toBeNull();
+    await settle(page.seedFinder);
+    fixture.detectChanges();
+    const stored = () => TestBed.inject(SeedSaveStorageService).get(save.id)!;
+    expect(stored().seed.seedFound).toBe(formatSeed(SECRET));
+    expect(stored().seed.seedPopulated).toBeFalse();
+    expect(page.changeCount()).toBe(0);
+    page.confirmFoundSeed();
+    fixture.detectChanges();
+    expect(stored().seed.seedPopulated).toBeTrue();
+    expect(page.changeCount()).toBe(0);
+    page.requestMode(false);
+    expect(page.pending()).toBeNull();
+    expect(page.betaView()).toBeFalse();
+  });
+
+  it('stops searching after Cancel and verifies later entries when the candidate is checked', async () => {
+    const { fixture, page } = render(true, 1, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    page.addLevel(page.sectionViews()[0]);
+    await settle(page.seedFinder);
+    page.seedFinder.dismissNotice();
+    recordFrom(page, SECRET, 1);
+    page.addLevel(page.sectionViews()[0]);
+    fixture.detectChanges();
+    expect(page.seedFinder.status()).toBe('found');
+    expect(page.needsSeedCheck()).toBeTrue();
+    page.checkSavedSeed();
+    page.confirmFoundSeed();
+    fixture.detectChanges();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+  });
+
+  it('does not invalidate a seed when unsearched blank branch levels become predictions', async () => {
+    const { fixture, page } = render(true, 1, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    const branch = state.addBranch(seed().id, seed().rows[0].id,
+      { classId: classId('Diviner'), chance: 0, passed: false })!;
+    state.addLevel(branch);
+    page.addLevel(page.sectionViews()[0]);
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('found');
+    page.confirmFoundSeed();
+    fixture.detectChanges();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(state.seedMap().seedPopulated).toBeTrue();
+  });
+
+  it('cancels a running search when a mode change is confirmed', () => {
     const { page } = render(true, 1, {
       space: { start: 0, end: 1 << 20 }, runner: new SeedSearchRunner(null), scan: { sliceSize: 1 },
     });
     recordFrom(page, SECRET, 0);
     page.addLevel(page.sectionViews()[0]);
     expect(page.seedFinder.status()).toBe('searching');
-    page.setDeterministicEnabled(false);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    page.requestMode(false);
+    page.cancelPending();
+    expect(page.seedFinder.status()).toBe('searching');
+    page.requestMode(false);
+    page.confirmPending();
     expect(page.seedFinder.status()).toBe('idle');
-    expect(page.deterministic.settings().seed).toBeNull();
+    expect(page.betaView()).toBeFalse();
   });
 
-  it('retains ambiguous saved-map candidates for subsequent levels', async () => {
-    const { page } = render(false, 1, smallSearch(SECRET - (1 << 15), 1 << 16));
-    recordFrom(page, SECRET, 0);
-    page.betaView.set(true);
-    page.setDeterministicEnabled(true);
-    page.checkSavedSeed();
-    await settle(page.seedFinder);
-    expect(page.seedFinder.status()).toBe('ambiguous');
-    expect(page.seedFinder.candidateCount()).toBeGreaterThanOrEqual(2);
-    expect(seed().rows[0].seedSearchIgnoredLevel).toBeUndefined();
-    page.addLevel(page.sectionViews()[0]);
-    recordFrom(page, SECRET, 1);
-    page.addLevel(page.sectionViews()[0]);
-    await settle(page.seedFinder);
-    expect(['ambiguous', 'found']).toContain(page.seedFinder.status());
-    expect(seed().rows[0].seedSearchIgnoredLevel).toBeUndefined();
+  it('preserves an old applied seed and saves automatically generated predictions without a switch warning', () => {
+    const { fixture, page } = render(true, 1, smallSearch(SECRET, 1));
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    const serializer = TestBed.inject(SeedSerializerService);
+    const dto = serializer.toDto(state.snapshot());
+    const { seedFound: _, seedPopulated: __, ...older } = dto;
+    const storage = TestBed.inject(SeedSaveStorageService);
+    const saved = storage.create('Old seeded map', older);
+    page.requestLoad(migrateSave(JSON.parse(JSON.stringify(saved))));
+    if (page.pending()) page.confirmPending();
+    fixture.detectChanges();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(state.seedMap().seedPopulated).toBeTrue();
+    expect(page.endLevelOf(page.focusedTimeline()!)).toBe(99);
+    expect(storage.get(saved.id)!.seed.sections[0].predictedRows!.length).toBeGreaterThan(0);
+    expect(page.changeCount()).toBe(0);
+    page.requestMode(false);
+    expect(page.pending()).toBeNull();
   });
 
   /** The finder's caches, read for tests. */
   const cacheOf = (finder: AutoSeedFinder) => finder as unknown as { candidates: Uint32Array[]; remaining: { start: number; end: number }[] };
   const cachedCount = (finder: AutoSeedFinder) => cacheOf(finder).candidates.reduce((sum, seeds) => sum + seeds.length, 0);
+
+  it('searches and offers shared level-ups whose local rows are blank', async () => {
+    const runner = new SeedSearchRunner(null);
+    const run = spyOn(runner, 'run').and.callThrough();
+    const { page } = render(true, 3, { ...smallSearch(SECRET, 1), runner });
+    for (let row = 0; row < 3; row++) recordFrom(page, SECRET, row);
+    const branchId = state.addBranch(seed().id, seed().rows[0].id, {
+      classId: page.sectionViews()[0].classId!, chance: 0, passed: true, reclass: true,
+    })!;
+    const branch = () => page.sectionViews().find((view) => view.section.id === branchId)!;
+    page.timelineFocusId.set(branchId);
+    expect(STAT_KEYS.every((stat) => branch().section.rows[0].marks[stat] === 0)).toBeTrue();
+    expect(page.deterministic.observedAt(branch(), 0).recorded).toBeTrue();
+    expect(page.seedFinder.retryLevels().map((level) => level.sectionId)).toEqual([seed().id, branchId]);
+    page.seedFinder.checkSaved(branch());
+    expect(run.calls.mostRecent().args[0].offsets).toEqual([0, 1]);
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('found');
+  });
+
+  it('includes an earlier added row when it shares a recorded level-up', async () => {
+    const runner = new SeedSearchRunner(null);
+    const run = spyOn(runner, 'run').and.callThrough();
+    const { page } = render(true, 3, { ...smallSearch(SECRET, 1), runner });
+    for (let row = 0; row < 3; row++) recordFrom(page, SECRET, row);
+    const branchId = state.addBranch(seed().id, seed().rows[0].id, {
+      classId: page.sectionViews()[0].classId!, chance: 0, passed: true, reclass: true,
+    })!;
+    page.timelineFocusId.set(branchId);
+    state.addLevel(branchId);
+    page.addLevel(page.sectionViews().find((view) => view.section.id === branchId)!);
+    expect(run.calls.mostRecent().args[0].offsets).toEqual([0, 1, 2]);
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('found');
+  });
+
+  it('uses a recorded branch level when an earlier timeline adds its blank shared row', async () => {
+    const runner = new SeedSearchRunner(null);
+    const run = spyOn(runner, 'run').and.callThrough();
+    const { page } = render(true, 1, { ...smallSearch(SECRET, 1), runner });
+    recordFrom(page, SECRET, 0);
+    const branchId = state.addBranch(seed().id, seed().rows[0].id, {
+      classId: page.sectionViews()[0].classId!, chance: 0, passed: true, reclass: true,
+    })!;
+    recordBranchFrom(page, branchId, SECRET, 0);
+    page.timelineFocusId.set(seed().id);
+    state.addLevel(seed().id);
+    page.addLevel(page.sectionViews()[0]);
+    const root = page.sectionViews()[0];
+    expect(page.rowOwner(root, 1).view.section.id).toBe(branchId);
+    expect(page.deterministic.observedAt(root, 1).recorded).toBeTrue();
+    expect(run.calls.mostRecent().args[0].offsets).toEqual([0, 1]);
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('found');
+  });
+
+  it('keeps cross-class inferred increases display-only during seed searches', () => {
+    const { page } = render(true, 3, smallSearch(SECRET, 1));
+    const branchId = state.addBranch(seed().id, seed().rows[0].id,
+      { classId: classId('Diviner'), chance: 100, passed: true })!;
+    const branch = page.sectionViews().find((view) => view.section.id === branchId)!;
+    for (const stat of ['str', 'def', 'spd'] as const) state.toggleStat(branchId, branch.section.rows[0].id, stat);
+    const root = page.sectionViews()[0];
+    const visible = page.effectiveRow(page.rowGrowth(root, 2), root.section.rows[2], page.slotOf(root, 2));
+    expect(visible.auto.str).toBeTrue();
+    expect(visible.auto.def).toBeTrue();
+    const observed = page.deterministic.observedAt(root, 2);
+    expect(observed.observed.str).toBeFalse();
+    expect(observed.observed.def).toBeFalse();
+    expect(observed.recorded).toBeFalse();
+  });
+
+  it('keeps a found candidate through corrections and applies it with conflicts visible', async () => {
+    const { fixture, page } = render(true, 1, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    page.addLevel(page.sectionViews()[0]);
+    await settle(page.seedFinder);
+    const view = page.sectionViews()[0];
+    const wrong = STAT_KEYS.find((stat) => view.growth[stat] > 0 && view.growth[stat] < 100
+      && view.section.rows[0].marks[stat] === 0)!;
+    state.toggleStat(seed().id, seed().rows[0].id, wrong);
+    fixture.detectChanges();
+    expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
+    expect(page.seedFinder.status()).toBe('found');
+    page.confirmFoundSeed();
+    fixture.detectChanges();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(page.deterministic.rowPrediction(page.sectionViews()[0], 0)!.conflicts).toContain(wrong);
+    page.fixMismatchedLevels();
+    fixture.detectChanges();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(page.deterministic.rowPrediction(page.sectionViews()[0], 0)!.conflicts).toEqual([]);
+  });
+
+  it('clears cached search work if an earlier entry changes while searching', () => {
+    const runner = new SeedSearchRunner(null);
+    const run = spyOn(runner, 'run').and.callThrough();
+    const space = { start: SECRET - 128, end: SECRET + (1 << 18) };
+    const { fixture, page } = render(true, 1, { space, runner, scan: { sliceSize: 1 } });
+    recordFrom(page, SECRET, 0);
+    page.addLevel(page.sectionViews()[0]);
+    expect(page.seedFinder.status()).toBe('searching');
+    state.toggleStat(seed().id, seed().rows[0].id, 'cha');
+    fixture.detectChanges();
+    expect(page.seedFinder.status()).toBe('stale');
+    expect(cacheOf(page.seedFinder).remaining).toEqual([space]);
+    recordFrom(page, SECRET, 1);
+    page.addLevel(page.sectionViews()[0]);
+    expect(run.calls.mostRecent().args[1]).toEqual({ ranges: [space], candidates: [] });
+  });
+
+  it('searches the main timeline after an invalid descendant without including the descendant', async () => {
+    const { page } = render(true, 2, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    const branchId = state.addBranch(seed().id, seed().rows[0].id,
+      { classId: classId('Diviner'), chance: 100, passed: true })!;
+    const branch = () => page.sectionViews().find((view) => view.section.id === branchId)!;
+    page.timelineFocusId.set(branchId);
+    state.toggleStat(branchId, branch().section.rows[0].id, 'str');
+    page.addLevel(branch());
+    expect(page.seedFinder.status()).toBe('invalid');
+    expect(state.seedMap().seedFound).toBe('ERROR');
+
+    page.timelineFocusId.set(seed().id);
+    recordFrom(page, SECRET, 1);
+    page.addLevel(page.sectionViews()[0]);
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('found');
+    expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
+  });
+
+  it('includes an ancestor when validating a later timeline', () => {
+    const { page } = render(true, 1, smallSearch(SECRET, 1));
+    state.toggleStat(seed().id, seed().rows[0].id, 'str');
+    const branchId = state.addBranch(seed().id, seed().rows[0].id,
+      { classId: classId('Diviner'), chance: 100, passed: true })!;
+    recordBranchFrom(page, branchId, SECRET, 0);
+    const branch = page.sectionViews().find((view) => view.section.id === branchId)!;
+    page.timelineFocusId.set(branchId);
+    page.addLevel(branch);
+    expect(page.seedFinder.status()).toBe('invalid');
+    expect(page.seedFinder.problem()).toContain(`Lv ${page.levelOf(page.sectionViews()[0], 0)} shows 1 stat increase`);
+  });
+
+  for (const reload of [false, true]) {
+    it(`searches the main timeline after ${reload ? 'loading' : 'finding'} no candidates on a descendant`, async () => {
+      const { fixture, page } = render(true, 2, smallSearch(SECRET, 1));
+      recordFrom(page, SECRET, 0);
+      const branchId = state.addBranch(seed().id, seed().rows[0].id,
+        { classId: classId('Diviner'), chance: 100, passed: true })!;
+      recordBranchFrom(page, branchId, SECRET, 0);
+      const branch = () => page.sectionViews().find((view) => view.section.id === branchId)!;
+      const growth = page.rowGrowth(branch(), 0)!;
+      const wrong = STAT_KEYS.find((stat) => growth[stat] > 0 && growth[stat] < 100
+        && branch().section.rows[0].marks[stat] === 0)!;
+      state.toggleStat(branchId, branch().section.rows[0].id, wrong);
+      page.timelineFocusId.set(branchId);
+      page.addLevel(branch());
+      await settle(page.seedFinder);
+      expect(page.seedFinder.status()).toBe('none');
+
+      if (reload) {
+        const saved = TestBed.inject(SeedSaveStorageService).create('Descendant error',
+          TestBed.inject(SeedSerializerService).toDto(state.snapshot()));
+        page.requestLoad(saved);
+        if (page.pending()) page.confirmPending();
+        fixture.detectChanges();
+      }
+      page.timelineFocusId.set(seed().id);
+      recordFrom(page, SECRET, 1);
+      page.addLevel(page.sectionViews()[0]);
+      await settle(page.seedFinder);
+      expect(page.seedFinder.status()).toBe('found');
+      expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
+    });
+  }
+
+  it('restarts the candidate scan when switching from a descendant to the main timeline', () => {
+    const runner = new SeedSearchRunner(null);
+    const run = spyOn(runner, 'run').and.callThrough();
+    const space = { start: SECRET - 128, end: SECRET + (1 << 16) };
+    const { page } = render(true, 2, { space, runner, scan: { sliceSize: 128 } });
+    recordFrom(page, SECRET, 0);
+    const branchId = state.addBranch(seed().id, seed().rows[0].id,
+      { classId: classId('Diviner'), chance: 100, passed: true })!;
+    recordBranchFrom(page, branchId, SECRET, 0);
+    page.timelineFocusId.set(branchId);
+    page.addLevel(page.sectionViews().find((view) => view.section.id === branchId)!);
+    expect(run.calls.mostRecent().args[0].offsets).toEqual([0, 2]);
+
+    page.timelineFocusId.set(seed().id);
+    recordFrom(page, SECRET, 1);
+    page.addLevel(page.sectionViews()[0]);
+    expect(run.calls.count()).toBe(2);
+    expect(run.calls.mostRecent().args[0].offsets).toEqual([0, 1]);
+    expect(run.calls.mostRecent().args[1]).toEqual({ ranges: [space], candidates: [] });
+  });
+
+  it('reuses cached candidates when a later timeline contains all previously searched events', async () => {
+    const runner = new SeedSearchRunner(null);
+    const run = spyOn(runner, 'run').and.callThrough();
+    const { page } = render(true, 1, {
+      space: { start: SECRET - (1 << 15), end: SECRET + (1 << 15) },
+      runner, scan: { sliceSize: 1 << 12 },
+    });
+    recordFrom(page, SECRET, 0);
+    page.addLevel(page.sectionViews()[0]);
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('ambiguous');
+    const cached = cachedCount(page.seedFinder);
+    const branchId = state.addBranch(seed().id, seed().rows[0].id,
+      { classId: classId('Diviner'), chance: 100, passed: true })!;
+    recordBranchFrom(page, branchId, SECRET, 0);
+    page.timelineFocusId.set(branchId);
+    page.addLevel(page.sectionViews().find((view) => view.section.id === branchId)!);
+    const work = run.calls.mostRecent().args[1];
+    expect(work.ranges).toEqual([]);
+    expect(work.candidates.reduce((sum, seeds) => sum + seeds.length, 0)).toBe(cached);
+    await settle(page.seedFinder);
+  });
+
+  it('limits selective retry and subsequent searches to the focused timeline and ancestors', () => {
+    const runner = new SeedSearchRunner(null);
+    const run = spyOn(runner, 'run').and.callThrough();
+    const { page } = render(true, 2, {
+      space: { start: SECRET - 128, end: SECRET + (1 << 16) }, runner, scan: { sliceSize: 128 },
+    });
+    recordFrom(page, SECRET, 0);
+    recordFrom(page, SECRET, 1);
+    const branchId = state.addBranch(seed().id, seed().rows[0].id,
+      { classId: classId('Diviner'), chance: 100, passed: true })!;
+    recordBranchFrom(page, branchId, SECRET, 0);
+    state.addLevel(branchId);
+    page.timelineFocusId.set(seed().id);
+    expect(page.seedFinder.retryLevels().map((level) => level.sectionId)).toEqual([seed().id, seed().id]);
+    page.timelineFocusId.set(branchId);
+    const selected = page.seedFinder.retryLevels();
+    expect(selected.map((level) => level.sectionId)).toEqual([seed().id, branchId]);
+    expect(page.seedFinder.retry(selected.map((level) => level.key))).toBeNull();
+    expect(run.calls.mostRecent().args[0].offsets).toEqual([0, 2]);
+
+    page.timelineFocusId.set(seed().id);
+    page.addLevel(page.sectionViews()[0]);
+    expect(run.calls.mostRecent().args[0].offsets).toEqual([0, 1]);
+    expect(page.sectionViews().find((view) => view.section.id === branchId)!.section.rows[0].seedSearchSelectedLevel).toBeTrue();
+  });
+
+  it('retains an applied seed when correcting entries on any timeline', async () => {
+    const { fixture, page } = render(true, 1, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    const branchId = state.addBranch(seed().id, seed().rows[0].id,
+      { classId: classId('Diviner'), chance: 100, passed: true })!;
+    recordBranchFrom(page, branchId, SECRET, 0);
+    page.timelineFocusId.set(seed().id);
+    page.addLevel(page.sectionViews()[0]);
+    await settle(page.seedFinder);
+    page.confirmFoundSeed();
+    fixture.detectChanges();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+
+    const row = () => page.sectionViews().find((view) => view.section.id === branchId)!.section.rows[0];
+    state.toggleStat(branchId, row().id, 'cha');
+    fixture.detectChanges();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    page.timelineFocusId.set(branchId);
+    fixture.detectChanges();
+    state.toggleStat(branchId, row().id, 'cha');
+    fixture.detectChanges();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(state.seedMap().seedPopulated).toBeTrue();
+  });
 
   it('exhausts ambiguous searches and reuses the candidates without rescanning ruled-out seeds', async () => {
     const runner = new SeedSearchRunner(null);
@@ -231,7 +527,8 @@ describe('Experimental Growth Mapper', () => {
       await settle(page.seedFinder);
     }
     expect(page.seedFinder.status()).toBe('found');
-    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(page.deterministic.settings().seed).toBeNull();
+    expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
     // Later passes only re-check the cached candidates, which shrink each time.
     const later = run.calls.all().slice(1).map((call) => call.args[1]);
     expect(later.length).toBeGreaterThan(0);
@@ -294,7 +591,8 @@ describe('Experimental Growth Mapper', () => {
       await settle(page.seedFinder);
     }
     expect(page.seedFinder.status()).toBe('found');
-    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(page.deterministic.settings().seed).toBeNull();
+    expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
     expect(cachedCount(page.seedFinder)).toBe(0);
   });
 
@@ -313,40 +611,423 @@ describe('Experimental Growth Mapper', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(page.seedFinder.status()).toBe('idle');
     expect(page.deterministic.settings().seed).toBeNull();
-    expect(page.needsSeedCheck()).toBeTrue();
+    expect(page.needsSeedCheck()).toBeFalse();
   });
 
-  it('does not save a check based on unsaved edits into the original map', () => {
-    const { fixture, page, host } = render(false, 1, smallSearch(SECRET, 1));
+  it('searches older uploaded maps and preserves the saved candidate after later edits', async () => {
+    const { fixture, page } = render(true, 1, smallSearch(SECRET, 1));
     recordFrom(page, SECRET, 0);
     const serializer = TestBed.inject(SeedSerializerService);
     const storage = TestBed.inject(SeedSaveStorageService);
-    const saved = storage.create('Original', serializer.toDto(state.snapshot()));
-    page.betaView.set(true);
-    page.setDeterministicEnabled(true);
-    page.requestLoad(saved);
+    const dto = serializer.toDto(state.snapshot());
+    const { seedFound: _, seedPopulated: __, ...older } = dto;
+    const saved = storage.create('Old map', older);
+    const file = new File([JSON.stringify(saved)], 'old.json', { type: 'application/json' });
+    const input = document.createElement('input');
+    input.type = 'file';
+    Object.defineProperty(input, 'files', { value: [file] });
+    input.addEventListener('change', (event) => page.onUpload(event));
+    input.dispatchEvent(new Event('change'));
     if (page.pending()) page.confirmPending();
-    state.toggleStat(seed().id, seed().rows[0].id, 'cha');
-    page.checkSavedSeed();
+    for (let wait = 0; wait < 200 && page.loadedSave()?.id !== saved.id; wait++) await new Promise((resolve) => setTimeout(resolve, 2));
+    await settle(page.seedFinder);
     fixture.detectChanges();
-    expect(storage.get(saved.id)!.seed.rng).toBeUndefined();
-    expect(host.textContent).toContain('Save or overwrite this map');
+    expect(page.seedFinder.status()).toBe('found');
+    expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
+    page.seedFinder.dismissNotice();
+    state.toggleStat(seed().id, seed().rows[0].id, 'cha');
+    fixture.detectChanges();
+    expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
+    expect(state.seedMap().seedPopulated).toBeFalse();
+    expect(page.needsSeedCheck()).toBeTrue();
+    expect(storage.get(saved.id)!.seed.seedFound).toBe(formatSeed(SECRET));
   });
 
-  it('does not persist an unsaved Part 3 setting while checking a loaded map', () => {
-    const { page } = render(false, 1, smallSearch(SECRET, 1));
+  it('stores no-match errors and restarts after searched data is corrected', async () => {
+    const { fixture, page, host } = render(true, 1, smallSearch(SECRET + 1, 1));
     recordFrom(page, SECRET, 0);
+    page.addLevel(page.sectionViews()[0]);
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('none');
+    expect(state.seedMap().seedFound).toBe('ERROR');
+    expect(state.seedMap().seedPopulated).toBeFalse();
+    expect(page.needsSeedCheck()).toBeFalse();
+    fixture.detectChanges();
+    expect(host.querySelector('.check-seed')).toBeNull();
+    const serializer = TestBed.inject(SeedSerializerService);
+    const restored = migrateSave({ version: 2, seed: serializer.toDto(state.snapshot()) });
+    expect(restored.seed.seedFound).toBe('ERROR');
+    state.toggleStat(seed().id, seed().rows[0].id, 'cha');
+    fixture.detectChanges();
+    expect(state.seedMap().seedFound).toBe('');
+    expect(page.seedFinder.status()).toBe('stale');
+    recordFrom(page, SECRET, 1);
+    page.addLevel(page.sectionViews()[0]);
+    expect(page.seedFinder.status()).toBe('searching');
+    await settle(page.seedFinder);
+  });
+
+  it('offers recorded levels with the first five checked and requires a selection', async () => {
+    const { fixture, page, host } = render(true, 7, smallSearch(SECRET, 1));
+    for (let row = 0; row < 6; row++) recordFrom(page, SECRET, row);
+    state.setSeedSearchState('ERROR', false);
+    page.seedFinder.showNoCandidates();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-seed-notice-dialog .button--primary')!.click();
+    fixture.detectChanges();
+    const boxes = Array.from(host.querySelectorAll<HTMLInputElement>('app-seed-retry-dialog input[type="checkbox"]'));
+    expect(boxes.length).toBe(6);
+    expect(boxes.map((box) => box.checked)).toEqual([true, true, true, true, true, false]);
+    boxes.slice(0, 5).forEach((box) => box.click());
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-seed-retry-dialog .button--primary')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('app-seed-retry-dialog [role="alert"]')!.textContent).toContain('Select at least one');
+    expect(state.seedMap().seedFound).toBe('ERROR');
+    boxes[5].click();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-seed-retry-dialog .button--primary')!.click();
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('found');
+  });
+
+  it('keeps selected rows after an unsuccessful retry and shows the character stats reminder', async () => {
+    const { fixture, page, host } = render(true, 2, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    const view = page.sectionViews()[0];
+    const changed = STAT_KEYS.find((stat) => view.growth[stat] > 0 && view.growth[stat] < 100
+      && !view.section.rows[0].marks[stat])!;
+    state.toggleStat(seed().id, seed().rows[0].id, changed);
+    const selected = page.seedFinder.retryLevels()[0];
+    expect(page.seedFinder.retry([selected.key])).toBeNull();
+    await settle(page.seedFinder);
+    fixture.detectChanges();
+    expect(page.seedFinder.status()).toBe('none');
+    expect(page.seedFinder.notice()?.kind).toBe('retry-none');
+    expect(host.querySelector('app-seed-notice-dialog')!.textContent).toContain("stats match your in-game character");
+    const dto = TestBed.inject(SeedSerializerService).toDto(state.snapshot());
+    expect(dto.sections[0].seedSearchSelectedRows).toEqual([0]);
+    expect(migrateSave({ version: 2, seed: dto }).seed.sections[0].seedSearchSelectedRows).toEqual([0]);
+    expect(() => migrateSave({ version: 2, seed: {
+      ...dto, sections: [{ ...dto.sections[0], seedSearchIgnoredRows: [0] }],
+    } })).toThrowError();
+    page.seedFinder.dismissNotice();
+    fixture.detectChanges();
+    expect(host.querySelector('.retry-seed')).not.toBeNull();
+  });
+
+  it('restores selective evidence after reload and narrows cached candidates with later levels', async () => {
+    const runner = new SeedSearchRunner(null);
+    const run = spyOn(runner, 'run').and.callThrough();
+    const { fixture, page } = render(true, 2, {
+      space: { start: SECRET - (1 << 15), end: SECRET + (1 << 15) },
+      runner, scan: { sliceSize: 1 << 12 },
+    });
+    recordFrom(page, SECRET, 0);
+    recordFrom(page, SECRET, 1);
+    const firstView = page.sectionViews()[0];
+    const wrong = STAT_KEYS.find((stat) => firstView.growth[stat] > 0 && firstView.growth[stat] < 100
+      && !firstView.section.rows[1].marks[stat])!;
+    state.toggleStat(seed().id, seed().rows[1].id, wrong);
+    state.addLevel(seed().id);
+    state.setSeedSearchState('ERROR', false);
     const serializer = TestBed.inject(SeedSerializerService);
     const storage = TestBed.inject(SeedSaveStorageService);
-    const saved = storage.create('Original', serializer.toDto(state.snapshot()));
-    page.betaView.set(true);
-    page.setDeterministicEnabled(true);
+    const saved = storage.create('Retry', serializer.toDto(state.snapshot()));
     page.requestLoad(saved);
     if (page.pending()) page.confirmPending();
-    page.updateDeterministicSettings({ part3Level: 20 });
+    fixture.detectChanges();
+
+    expect(page.seedFinder.retry([page.seedFinder.retryLevels()[0].key])).toBeNull();
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('ambiguous');
+    expect(page.seedFinder.notice()?.kind).toBe('ambiguous');
+    expect(storage.get(saved.id)!.seed.sections[0].seedSearchSelectedRows).toEqual([0]);
+    expect(storage.get(saved.id)!.seed.sections[0].seedSearchIgnoredRows).toEqual([1]);
+
+    page.requestLoad(migrateSave(JSON.parse(JSON.stringify(storage.get(saved.id)!))));
+    if (page.pending()) page.confirmPending();
+    fixture.detectChanges();
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('ambiguous');
+    expect(page.seedFinder.retryLevels().filter((level) => level.selected).map((level) => level.level))
+      .toEqual([page.levelOf(page.sectionViews()[0], 0)]);
+    page.seedFinder.dismissNotice();
+    const cached = cachedCount(page.seedFinder);
+    for (let row = 2; row < 9 && page.seedFinder.status() !== 'found'; row++) {
+      recordFrom(page, SECRET, row);
+      page.addLevel(page.sectionViews()[0]);
+      await settle(page.seedFinder);
+    }
+    expect(page.seedFinder.status()).toBe('found');
+    expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
+    expect(run.calls.all().some((call) => call.args[1].ranges.length === 0
+      && call.args[1].candidates.reduce((sum, seeds) => sum + seeds.length, 0) === cached)).toBeTrue();
+    const dto = serializer.toDto(state.snapshot());
+    expect(dto.sections[0].seedSearchSelectedRows).toBeUndefined();
+    expect(dto.sections[0].seedSearchIgnoredRows).toBeUndefined();
+    expect(page.seedFinder.notice()?.kind).toBe('found');
+    expect(page.seedFinder.confirmCandidate()).toBeTrue();
+  });
+
+  it('excludes exam outcomes from a retry while keeping their slot offsets', async () => {
+    const slot = 2;
+    const branchSeed = advanceSeedBy(SECRET, slot);
+    const { fixture, page } = render(true, 1, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    const branchId = state.addBranch(seed().id, seed().rows[0].id, {
+      classId: classId('Gladiator'), chance: 100, passed: false,
+    })!;
+    const branch = page.sectionViews().find((view) => view.section.id === branchId)!;
+    expect(page.slotOf(branch, 0)).toBe(slot);
+    const growth = page.rowGrowth(branch, 0)!;
+    const result = simulateLevelUp(branchSeed, growth, page.deterministic.roomAt(branch, 0),
+      page.deterministic.minimumAt(page.levelOf(branch, 0)), EXPERIMENTAL_RULES);
+    STAT_KEYS.forEach((stat) => {
+      if (result.finalGains[stat] > 0 && growth[stat] < 100) state.toggleStat(branchId, branch.section.rows[0].id, stat);
+    });
+    const level = page.seedFinder.retryLevels().find((entry) => entry.sectionId === branchId)!;
+    expect(page.seedFinder.retry([level.key])).toBeNull();
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('found');
+    expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
+    expect(page.deterministic.settings().slot).toBe(0);
+    expect(page.seedFinder.confirmCandidate()).toBeTrue();
+    fixture.detectChanges();
+    expect(page.deterministic.seedAt(slot)).toBe(branchSeed);
+    expect(page.sectionViews().every((view) => page.endLevelOf(view) === MAX_LEVEL)).toBeTrue();
+  });
+
+  it('removes selective search logs from an unchanged save when a seed is found', async () => {
+    const { fixture, page } = render(true, 2, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    recordFrom(page, SECRET, 1);
+    state.toggleStat(seed().id, seed().rows[1].id, 'cha');
+    state.setSeedSearchState('ERROR', false);
+    const serializer = TestBed.inject(SeedSerializerService);
+    const storage = TestBed.inject(SeedSaveStorageService);
+    const saved = storage.create('Retry candidate', serializer.toDto(state.snapshot()));
+    page.requestLoad(saved);
+    if (page.pending()) page.confirmPending();
+    fixture.detectChanges();
+    expect(page.seedFinder.retry([page.seedFinder.retryLevels()[0].key])).toBeNull();
+    expect(storage.get(saved.id)!.seed.sections[0].seedSearchSelectedRows).toEqual([0]);
+    await settle(page.seedFinder);
+    const result = storage.get(saved.id)!.seed;
+    expect(result.seedFound).toBe(formatSeed(SECRET));
+    expect(result.seedPopulated).toBeFalse();
+    expect(result.sections[0].seedSearchSelectedRows).toBeUndefined();
+    expect(result.sections[0].seedSearchIgnoredRows).toBeUndefined();
+    expect(page.seedFinder.notice()?.kind).toBe('found');
+    page.confirmFoundSeed();
+    fixture.detectChanges();
+    expect(storage.get(saved.id)!.seed.seedPopulated).toBeTrue();
+    expect(page.endLevelOf(page.sectionViews()[0])).toBe(MAX_LEVEL);
+  });
+
+  it('does not overwrite a saved map with retry results based on unsaved edits', async () => {
+    const { fixture, page } = render(true, 2, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    recordFrom(page, SECRET, 1);
+    state.setSeedSearchState('ERROR', false);
+    const serializer = TestBed.inject(SeedSerializerService);
+    const storage = TestBed.inject(SeedSaveStorageService);
+    const saved = storage.create('Unchanged save', serializer.toDto(state.snapshot()));
+    page.requestLoad(saved);
+    if (page.pending()) page.confirmPending();
+    fixture.detectChanges();
+    state.toggleStat(seed().id, seed().rows[1].id, 'cha');
+    const key = page.seedFinder.retryLevels()[0].key;
+    expect(page.seedFinder.retry([key])).toBeNull();
+    await settle(page.seedFinder);
+    expect(page.seedFinder.status()).toBe('found');
+    expect(storage.get(saved.id)!.seed).toEqual(saved.seed);
+  });
+
+  it('records invalid imported entries as ERROR without requiring a manual check', () => {
+    const { fixture, page, host } = render(true, 1, smallSearch(SECRET, 1));
+    state.toggleStat(seed().id, seed().rows[0].id, 'str');
+    state.addLevel(seed().id);
+    const serializer = TestBed.inject(SeedSerializerService);
+    const dto = serializer.toDto(state.snapshot());
+    const { seedFound: _, seedPopulated: __, ...older } = dto;
+    const storage = TestBed.inject(SeedSaveStorageService);
+    const saved = storage.create('Invalid old map', older);
+    page.requestLoad(saved);
+    if (page.pending()) page.confirmPending();
+    fixture.detectChanges();
+    expect(page.seedFinder.status()).toBe('invalid');
+    expect(state.seedMap().seedFound).toBe('ERROR');
+    expect(storage.get(saved.id)!.seed.seedFound).toBe('ERROR');
+    expect(page.changeCount()).toBe(0);
+    expect(host.querySelector('.check-seed')).toBeNull();
+  });
+
+  it('applies a declined candidate despite later mismatches and lets Fix all timelines repair them', async () => {
+    const { fixture, page } = render(true, 1, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    page.addLevel(page.sectionViews()[0]);
+    await settle(page.seedFinder);
+    page.seedFinder.dismissNotice();
+    recordFrom(page, SECRET, 1);
+    state.toggleStat(seed().id, seed().rows[1].id, 'cha');
+    fixture.detectChanges();
+    expect(page.needsSeedCheck()).toBeTrue();
     page.checkSavedSeed();
-    expect(storage.get(saved.id)!.seed.rng).toBeUndefined();
-    expect(page.seedCheckMessage()).toContain('Save or overwrite');
+    page.confirmFoundSeed();
+    fixture.detectChanges();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(state.seedMap().seedPopulated).toBeTrue();
+    expect(page.endLevelOf(page.sectionViews()[0])).toBe(MAX_LEVEL);
+    expect(page.deterministic.rowPrediction(page.sectionViews()[0], 1)!.conflicts).toContain('cha');
+    page.fixMismatchedLevels();
+    fixture.detectChanges();
+    expect(page.rngFixError()).toBeNull();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(page.deterministic.rowPrediction(page.sectionViews()[0], 1)!.conflicts).toEqual([]);
+  });
+
+  for (const reload of [false, true]) {
+    it(`applies a ${reload ? 'saved' : 'newly found'} seed when a later branch has conflicting levels and exams`, async () => {
+      const { fixture, page, host } = render(true, 1, smallSearch(SECRET, 1));
+      recordFrom(page, SECRET, 0);
+      const branchId = state.addBranch(seed().id, seed().rows[0].id, {
+        classId: classId('Diviner'), chance: 50, passed: !simulateExam(advanceSeedBy(SECRET, 1), 50).passed,
+      })!;
+      const branch = () => page.sectionViews()[1];
+      const view = branch();
+      const growth = page.rowGrowth(view, 0)!;
+      const room = page.deterministic.roomAt(view, 0);
+      const result = simulateLevelUp(advanceSeedBy(SECRET, page.slotOf(view, 0)), growth, room,
+        page.deterministic.minimumAt(page.levelOf(view, 0)), EXPERIMENTAL_RULES);
+      for (const stat of STAT_KEYS) {
+        if (result.finalGains[stat] > 0 && growth[stat] < 100) {
+          state.toggleStat(branchId, view.section.rows[0].id, stat);
+        }
+      }
+      const wrong = STAT_KEYS.find((stat) => result.finalGains[stat] === 0 && growth[stat] < 100 && room[stat] > 0)!;
+      expect(wrong).toBeDefined();
+      state.toggleStat(branchId, branch().section.rows[0].id, wrong);
+      const recorded = { ...branch().section.rows[0].marks };
+      page.addLevel(page.sectionViews()[0]);
+      await settle(page.seedFinder);
+      fixture.detectChanges();
+      expect(page.seedFinder.status()).toBe('found');
+
+      const storage = TestBed.inject(SeedSaveStorageService);
+      let savedId: string | null = null;
+      if (reload) {
+        const serializer = TestBed.inject(SeedSerializerService);
+        const saved = storage.create('Conflicting branch', serializer.toDto(state.snapshot()));
+        savedId = saved.id;
+        page.requestLoad(saved);
+        if (page.pending()) page.confirmPending();
+        fixture.detectChanges();
+        expect(page.needsSeedCheck()).toBeTrue();
+        page.checkSavedSeed();
+        fixture.detectChanges();
+      }
+
+      host.querySelector<HTMLButtonElement>('app-seed-notice-dialog .button--primary')!.click();
+      fixture.detectChanges();
+      expect(page.deterministic.settings().seed).toBe(SECRET);
+      expect(state.seedMap().seedPopulated).toBeTrue();
+      expect(page.sectionViews().every((section) => page.endLevelOf(section) === MAX_LEVEL)).toBeTrue();
+      expect(branch().section.rows[0].marks).toEqual(recorded);
+      expect(page.deterministic.rowPrediction(branch(), 0)!.conflicts).toContain(wrong);
+      expect(page.deterministic.branchExamPrediction(branch())!.conflict).toBeTrue();
+      if (savedId) {
+        expect(storage.get(savedId)!.seed.seedPopulated).toBeTrue();
+        expect(storage.get(savedId)!.seed.rng!.seed).toBe(SECRET);
+        expect(page.changeCount()).toBe(0);
+      }
+
+      page.fixMismatchedLevels();
+      fixture.detectChanges();
+      expect(page.rngFixError()).toBeNull();
+      expect(page.deterministic.settings().seed).toBe(SECRET);
+      expect(page.deterministic.rowPrediction(branch(), 0)!.conflicts).toEqual([]);
+      expect(page.deterministic.branchExamPrediction(branch())!.conflict).toBeTrue();
+      state.toggleStat(seed().id, seed().rows[0].id, 'cha');
+      fixture.detectChanges();
+      expect(page.deterministic.settings().seed).toBe(SECRET);
+      expect(state.seedMap().seedPopulated).toBeTrue();
+    });
+  }
+
+  for (const mode of ['new', 'candidate', 'applied'] as const) {
+    it(`keeps a ${mode} seed while filling an ancestor of a conflicting branch`, async () => {
+      const { fixture, page } = render(true, 2, smallSearch(SECRET, 1));
+      recordFrom(page, SECRET, 0);
+      const first = state.addBranch(seed().id, seed().rows[0].id, {
+        classId: classId('Diviner'), chance: 50, passed: simulateExam(advanceSeedBy(SECRET, 1), 50).passed,
+      })!;
+      const second = state.addBranch(seed().id, seed().rows[1].id, {
+        classId: classId('Soldier'), chance: 50, passed: false,
+      })!;
+      state.addBranch(seed().id, seed().rows[1].id, {
+        classId: classId('Diviner'), chance: 0, passed: false,
+      });
+      const branch = () => page.sectionViews()[1];
+      const badBranch = () => page.sectionViews()[2];
+      const growth = page.rowGrowth(branch(), 0)!;
+      const result = simulateLevelUp(advanceSeedBy(SECRET, page.slotOf(branch(), 0)), growth,
+        page.deterministic.roomAt(branch(), 0), page.deterministic.minimumAt(page.levelOf(branch(), 0)), EXPERIMENTAL_RULES);
+      for (const stat of STAT_KEYS) {
+        if (result.finalGains[stat] > 0 && growth[stat] < 100) state.toggleStat(first, branch().section.rows[0].id, stat);
+      }
+      const badGrowth = page.rowGrowth(badBranch(), 0)!;
+      const badResult = simulateLevelUp(advanceSeedBy(SECRET, page.slotOf(badBranch(), 0)), badGrowth,
+        page.deterministic.roomAt(badBranch(), 0), page.deterministic.minimumAt(page.levelOf(badBranch(), 0)), EXPERIMENTAL_RULES);
+      for (const stat of STAT_KEYS) {
+        if (badResult.finalGains[stat] > 0 && badGrowth[stat] < 100) state.toggleStat(second, badBranch().section.rows[0].id, stat);
+      }
+      const wrong = STAT_KEYS.find((stat) => badGrowth[stat] > 0 && badGrowth[stat] < 100)!;
+      state.toggleStat(second, badBranch().section.rows[0].id, wrong);
+      page.addLevel(branch());
+      await settle(page.seedFinder);
+      expect(page.seedFinder.status()).toBe('found');
+      let savedId: string | null = null;
+      if (mode !== 'new') {
+        const dto = TestBed.inject(SeedSerializerService).toDto(state.snapshot());
+        const saved = TestBed.inject(SeedSaveStorageService).create('Conflicting ancestor', mode === 'applied'
+          ? { ...dto, rng: { ...dto.rng!, seed: SECRET }, seedFound: formatSeed(SECRET), seedPopulated: true }
+          : dto);
+        savedId = saved.id;
+        page.requestLoad(saved);
+        if (page.pending()) page.confirmPending();
+        fixture.detectChanges();
+        if (mode === 'candidate') page.checkSavedSeed();
+      }
+      if (mode !== 'applied') page.confirmFoundSeed();
+      fixture.detectChanges();
+      fixture.detectChanges();
+      expect(page.deterministic.settings().seed).toBe(SECRET);
+      expect(page.sectionViews().every((view) => page.endLevelOf(view) === MAX_LEVEL)).toBeTrue();
+      expect(badBranch().section.rows[0].predicted).not.toBeTrue();
+      expect(page.deterministic.rowPrediction(badBranch(), 0)!.conflicts).toContain(wrong);
+      if (savedId) expect(TestBed.inject(SeedSaveStorageService).get(savedId)!.seed.seedPopulated).toBeTrue();
+      page.fixMismatchedLevels();
+      fixture.detectChanges();
+      expect(page.deterministic.settings().seed).toBe(SECRET);
+      expect(page.deterministic.rowPrediction(badBranch(), 0)!.conflicts).toEqual([]);
+    });
+  }
+
+  it('retains an applied seed when Part 3 settings change', async () => {
+    const { fixture, page } = render(true, 1, smallSearch(SECRET, 1));
+    recordFrom(page, SECRET, 0);
+    page.addLevel(page.sectionViews()[0]);
+    await settle(page.seedFinder);
+    page.confirmFoundSeed();
+    fixture.detectChanges();
+    expect(state.seedMap().seedPopulated).toBeTrue();
+    page.updateDeterministicSettings({ part3Level: 20 });
+    fixture.detectChanges();
+    expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
+    expect(state.seedMap().seedPopulated).toBeTrue();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(page.endLevelOf(page.sectionViews()[0])).toBe(99);
   });
 
   it('fills every timeline to Lv 99 from a known seed, flags rerolls and never changes recorded marks', () => {
@@ -713,7 +1394,7 @@ describe('Experimental Growth Mapper', () => {
     page.updateDeterministicSettings({ part3Level: 21 });
     expect(groupsAt().map((group) => group.label)).not.toContain('Master');
     expect(groupsAt().map((group) => group.label)).not.toContain('Divine');
-    page.setDeterministicEnabled(false);
+    page.betaView.set(false);
     expect(groupsAt().map((group) => group.label)).toContain('Divine');
     expect(groupsAt().map((group) => group.label)).not.toContain('Master');
     state.setStatsLevel(39);
@@ -753,7 +1434,7 @@ describe('Experimental Growth Mapper', () => {
     state.setUnit(unitId('Cai'));
     state.setClass(seed().id, classId('Noble/Commoner'));
     state.setStatsLevel(1);
-    page.setDeterministicEnabled(false);
+    page.betaView.set(false);
     expect(names()).toContain('Dancer');
   });
 
@@ -963,17 +1644,33 @@ describe('Experimental Growth Mapper', () => {
     const serializer = TestBed.inject(SeedSerializerService);
     const dto = serializer.toDto(state.snapshot());
     expect(dto.sections[0].predictedRows).toEqual(predicted);
+    expect(dto.seedFound).toBe(formatSeed(SECRET));
+    expect(dto.seedPopulated).toBeTrue();
     const loaded = migrateSave(JSON.parse(JSON.stringify({ version: 2, seed: dto })));
     state.reset();
     expect(state.seedMap().rng).toBeUndefined();
     state.restore(serializer.fromDto(loaded.seed), null);
     expect(state.seedMap().rng).toEqual({ seed: SECRET, slot: 2, part3Level: 30, source: 'search' });
     expect(seed().rows.flatMap((row, index) => (row.predicted ? [index] : []))).toEqual(predicted);
-    const { rng: _, ...older } = dto;
+    const { rng: _, seedFound: __, seedPopulated: ___, ...older } = dto;
     const olderSections = older.sections.map(({ predictedRows: __, ...section }) => section);
     const migrated = migrateSave({ version: 2, seed: { ...older, sections: olderSections } }).seed;
     expect(migrated.rng).toBeUndefined();
+    expect(migrated.seedFound).toBe('');
+    expect(migrated.seedPopulated).toBeFalse();
     expect(migrated.sections[0].predictedRows).toBeUndefined();
+    const { seedFound: _found, seedPopulated: _populated, ...oldSeeded } = dto;
+    const migratedSeeded = migrateSave({ version: 2, seed: oldSeeded }).seed;
+    expect(migratedSeeded.seedFound).toBe(formatSeed(SECRET));
+    expect(migratedSeeded.seedPopulated).toBeTrue();
+    for (const fields of [
+      { seedFound: 'not-a-seed', seedPopulated: false },
+      { seedFound: 'ERROR', seedPopulated: true },
+      { seedFound: formatSeed(SECRET + 1), seedPopulated: true },
+      { seedFound: '', seedPopulated: false },
+    ]) {
+      expect(() => migrateSave({ version: 2, seed: { ...dto, ...fields } })).toThrowError(/seed search state/);
+    }
     for (const rng of [{ ...dto.rng, seed: -1 }, { ...dto.rng, seed: 2 ** 32 }, { ...dto.rng, source: 'guess' }, { ...dto.rng, part3Level: 0 }]) {
       expect(() => migrateSave({ version: 2, seed: { ...dto, rng } })).toThrowError();
     }
@@ -1002,16 +1699,17 @@ describe('Experimental Growth Mapper', () => {
     expect(sawProgress).toBeTrue();
     expect(finder.status()).toBe('found');
     expect(finder.progress()).toBe(1);
-    expect(state.seedMap().rng).toEqual(jasmine.objectContaining({ seed: SECRET, slot: 0, source: 'search' }));
+    expect(state.seedMap().rng).toEqual(jasmine.objectContaining({ seed: null, slot: 0, source: 'search' }));
     fixture.detectChanges();
-    expect(page.endLevelOf(page.sectionViews()[0])).toBe(MAX_LEVEL);
-    expect(host.querySelectorAll('.rng-badge--conflict').length).toBe(0);
     const notice = host.querySelector<HTMLElement>('app-seed-notice-dialog')!;
     expect(notice.textContent).toContain('Seed found');
     expect(notice.textContent).toContain(formatSeed(SECRET));
     notice.querySelector<HTMLButtonElement>('.button--primary')!.click();
     fixture.detectChanges();
     expect(host.querySelector('app-seed-notice-dialog')).toBeNull();
+    expect(state.seedMap().rng!.seed).toBe(SECRET);
+    expect(page.endLevelOf(page.sectionViews()[0])).toBe(MAX_LEVEL);
+    expect(host.querySelectorAll('.rng-badge--conflict').length).toBe(0);
   });
 
   it('validates entries, reports no candidates, and clears its cache when an earlier level changes', async () => {

@@ -84,6 +84,14 @@ describe('GrowthListComponent tag column', () => {
 
     expect(host.querySelector('.list-tag')).toBeNull();
   });
+
+  it('keeps the footer available while the list is empty', () => {
+    fixture.componentRef.setInput('groups', []);
+    fixture.detectChanges();
+
+    expect(host.querySelector('.empty')).toBeTruthy();
+    expect(host.querySelector('app-site-footer footer')).toBeTruthy();
+  });
 });
 
 describe('GrowthListComponent stat list layout', () => {

@@ -1,10 +1,10 @@
 import { InjectionToken, signal, untracked } from '@angular/core';
-import { advanceSeed, EXPERIMENTAL_RULES } from '../models/deterministic-growth';
-import { STAT_KEYS } from '../models/growth.models';
+import { advanceSeed, EXPERIMENTAL_RULES, formatSeed, parseSeed } from '../models/deterministic-growth';
+import { STAT_KEYS, StatKey } from '../models/growth.models';
 import { compileSearch, ExamObservation, LevelObservation, SEED_SPACE_31, SeedObservation } from '../models/seed-search';
 import type { SectionView, SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
-import type { IgnoredSeedEvent } from '../services/seed-mapper-state.service';
 import { SeedRange, SeedScanOptions, SeedSearchRunner } from '../seed-search/seed-search-runner';
+import type { SeedSearchLevelRef } from '../services/seed-mapper-state.service';
 import type { DeterministicTimeline, TimelineEvent } from './deterministic-timeline';
 
 /**
@@ -18,9 +18,17 @@ import type { DeterministicTimeline, TimelineEvent } from './deterministic-timel
 export type SeedFinderStatus = 'idle' | 'invalid' | 'searching' | 'ambiguous' | 'found' | 'none' | 'stale';
 
 export interface SeedFinderNotice {
-  kind: 'found' | 'none';
+  kind: 'found' | 'none' | 'retry-none' | 'ambiguous';
   seed?: number;
-  freshSearch?: boolean;
+}
+
+export interface SeedRetryLevel extends SeedSearchLevelRef {
+  key: string;
+  timeline: string;
+  level: number;
+  slot: number;
+  observed: Record<StatKey, boolean>;
+  selected: boolean;
 }
 
 /** An observation before its offset from the search's first event is known. */
@@ -50,8 +58,9 @@ export const SEED_FINDER_OPTIONS = new InjectionToken<AutoSeedFinderOptions>('SE
  * pass starts, interrupting any pass still running: the cached candidates are re-checked against the new data,
  * then the seeds not yet scanned are checked. Matches are cached as candidates; every other seed checked is
  * ruled out and never searched again.
- * When every seed has been checked, a single candidate becomes the seed; none pauses the search until an
- * earlier level changes. Changing any level already searched clears the cache, even if the change is reverted.
+ * When every seed has been checked, a single candidate is offered for confirmation; none pauses the search until
+ * the user retries with selected levels or changes an earlier level. Changing searched data clears the cache
+ * until a seed has been found.
  */
 export class AutoSeedFinder {
   readonly status = signal<SeedFinderStatus>('idle');
@@ -62,7 +71,6 @@ export class AutoSeedFinder {
   /** Why the last search did not run. */
   readonly problem = signal<string | null>(null);
   readonly notice = signal<SeedFinderNotice | null>(null);
-  readonly freshSearch = signal(false);
 
   /** Event keys searched so far, with the signature each had when last searched. */
   private readonly committed = signal<ReadonlyMap<string, string>>(new Map());
@@ -76,7 +84,9 @@ export class AutoSeedFinder {
   private candidates: Uint32Array[] = [];
   private groups: { seed: number; next: number; count: number }[] = [];
   private suspended = false;
-  private savedCheckEvents: IgnoredSeedEvent[] | null = null;
+  private inputs = '';
+  private retryNoticePending = false;
+  private activeTimelineId: number | null = null;
 
   constructor(
     private readonly timeline: DeterministicTimeline,
@@ -93,18 +103,36 @@ export class AutoSeedFinder {
    * entered; it is left out until the next push.
    */
   push(view: SectionView, pendingRowId: number | null): void {
-    if (this.timeline.settings().seed !== null) return;
-    this.freshSearch.set(false);
+    if (this.timeline.settings().seed !== null || parseSeed(this.mapper.seedMap().seedFound) !== null) return;
+    if (this.activeTimelineId !== null && this.activeTimelineId !== view.section.id) {
+      const available = new Set(this.timeline.eventsOf(view).map(eventKey));
+      const previous = this.committed();
+      const excluded = [...previous.keys()].some((key) => !available.has(key));
+      if (excluded || (this.mapper.seedMap().seedFound === 'ERROR' && previous.size === 0)) {
+        this.reset();
+        if (this.mapper.seedMap().seedFound === 'ERROR') {
+          this.mapper.setSeedSearchState('', false);
+          this.mapper.persistCheckedSeed();
+        }
+      }
+    }
+    this.activeTimelineId = view.section.id;
     untracked(() => this.check());
+    if (this.timeline.settings().seed !== null || this.mapper.seedMap().seedFound !== '') return;
+    const selective = this.hasSelection();
     const keys = new Set(this.committed().keys());
     for (const event of this.timeline.eventsOf(view)) {
       const row = event.rowIndex >= 0 ? event.view.section.rows[event.rowIndex] : null;
-      if ((event.kind === 'level' && (row?.predicted || row?.id === pendingRowId || row?.seedSearchIgnoredLevel))
-        || (event.kind === 'exam' && (row ? row.seedSearchIgnoredExam : event.view.section.seedSearchIgnoredBranchExam))) continue;
+      if (selective && (event.kind === 'exam' || row?.seedSearchIgnoredLevel)) continue;
+      if (event.kind === 'level') {
+        const observed = this.timeline.observedAt(event.view, event.rowIndex);
+        if (observed.predicted || row?.id === pendingRowId) continue;
+      }
       keys.add(eventKey(event));
     }
     const entries = this.collect(keys);
     this.committed.set(new Map([...entries].map(([key, entry]) => [key, entry.signature])));
+    this.inputs = this.inputSignature();
     this.stale.set(false);
     if (this.suspended) return;
     this.pause();
@@ -112,7 +140,13 @@ export class AutoSeedFinder {
     this.problem.set(problem);
     if (problem) {
       this.status.set('invalid');
+      this.mapper.setSeedSearchState('ERROR', false);
+      this.mapper.persistCheckedSeed();
       return;
+    }
+    if (selective) {
+      this.mapper.addSeedSearchLevels(this.levelRefs(keys));
+      this.mapper.persistCheckedSeed();
     }
     this.search([...entries.values()]);
   }
@@ -120,14 +154,101 @@ export class AutoSeedFinder {
   /** Checks the focused branch and its ancestors, retaining candidates for later additions. */
   checkSaved(view: SectionView): void {
     this.reset();
-    const allEvents = this.mapper.sectionViews().flatMap((section) => this.timeline.eventsOf(section));
-    this.savedCheckEvents = allEvents.map((event) => ({
-      sectionId: event.view.section.id,
-      rowId: event.rowIndex < 0 ? null : event.view.section.rows[event.rowIndex].id,
-      kind: event.kind,
-    }));
-    this.push(view, null);
-    if (this.status() === 'invalid' || this.status() === 'idle') this.savedCheckEvents = null;
+    const last = view.section.rows.at(-1);
+    const observed = last ? this.timeline.observedAt(view, view.section.rows.length - 1) : null;
+    const pending = last && !observed?.predicted && !observed?.recorded
+      && STAT_KEYS.every((stat) => last.marks[stat] === 0) ? last.id : null;
+    this.push(view, pending);
+  }
+
+  /** Track failed saved searches so editing their observations can restart the search. */
+  track(includeEmpty = false): void {
+    const view = this.mapper.sectionViews().find((section) => section.section.id === this.activeTimelineId)
+      ?? this.mapper.focusedTimeline();
+    if (!view) return;
+    this.activeTimelineId = view.section.id;
+    const selective = this.hasSelection();
+    const events = this.timeline.eventsOf(view);
+    const available = new Set(events.map(eventKey));
+    const keys = new Set([...this.committed().keys()].filter((key) =>
+      available.has(key) && (!selective || key.startsWith('L:')),
+    ));
+    for (const event of events) {
+      if (event.kind !== 'level') {
+        if (!selective) keys.add(eventKey(event));
+        continue;
+      }
+      const row = event.view.section.rows[event.rowIndex];
+      if (selective && row.seedSearchIgnoredLevel) continue;
+      const last = event.rowIndex === event.view.section.rows.length - 1;
+      const observed = this.timeline.observedAt(event.view, event.rowIndex);
+      if (!observed.predicted && (row.seedSearchSelectedLevel || observed.recorded || (includeEmpty && !last))) {
+        keys.add(eventKey(event));
+      }
+    }
+    const entries = this.collect(keys);
+    this.committed.set(new Map([...entries].map(([key, entry]) => [key, entry.signature])));
+    this.inputs = this.inputSignature();
+  }
+
+  /** Apply a found candidate, retaining any recorded conflicts for timeline repair. */
+  confirmCandidate(): boolean {
+    const seed = parseSeed(this.mapper.seedMap().seedFound);
+    if (seed === null) return false;
+    this.mapper.updateDeterministicSettings({ seed, source: 'search' });
+    this.mapper.persistCheckedSeed();
+    this.notice.set(null);
+    return true;
+  }
+
+  /** Recorded levels available for a selective retry, excluding a blank pending final row. */
+  retryLevels(): SeedRetryLevel[] {
+    const levels: SeedRetryLevel[] = [];
+    const focused = this.mapper.focusedTimeline();
+    if (!focused) return levels;
+    for (const event of this.timeline.eventsOf(focused)) {
+      if (event.kind !== 'level') continue;
+      const { view, rowIndex: index } = event;
+      const row = view.section.rows[index];
+      const key = eventKey(event);
+      const observed = this.timeline.observedAt(view, index);
+      const pending = index === view.section.rows.length - 1
+        && !this.committed().has(key) && !row.seedSearchSelectedLevel && !row.seedSearchIgnoredLevel && !observed.recorded
+        && STAT_KEYS.every((stat) => row.marks[stat] === 0);
+      if (observed.predicted || pending) continue;
+      levels.push({
+        key, sectionId: view.section.id, rowId: row.id, timeline: view.title,
+        level: this.mapper.levelOf(view, index), slot: this.mapper.slotOf(view, index),
+        observed: observed.observed,
+        selected: row.seedSearchSelectedLevel === true,
+      });
+    }
+    return levels.sort((a, b) => a.slot - b.slot);
+  }
+
+  /** Start a fresh scan using only the selected level-ups as evidence. */
+  retry(keys: readonly string[]): string | null {
+    const levels = this.retryLevels();
+    const selected = new Set(keys);
+    if (!selected.size) return 'Select at least one level-up.';
+    if (selected.size !== keys.length || keys.some((key) => !levels.some((level) => level.key === key))) {
+      return 'The available levels changed. Close this dialog and select them again.';
+    }
+    const entries = [...this.collect(selected).values()];
+    const problem = validate(entries);
+    if (problem) return problem;
+    if (!entries.some((entry) => entry.observation)) return 'The selected levels do not have growth data to search.';
+
+    this.reset();
+    this.activeTimelineId = this.mapper.focusedTimeline()?.section.id ?? null;
+    this.mapper.setSeedSearchState('', false);
+    this.mapper.setSeedSearchSelection(levels, levels.filter((level) => selected.has(level.key)));
+    this.committed.set(new Map([...this.collect(selected)].map(([key, entry]) => [key, entry.signature])));
+    this.inputs = this.inputSignature();
+    this.retryNoticePending = true;
+    this.mapper.persistCheckedSeed();
+    this.search(entries);
+    return null;
   }
 
   reset(): void {
@@ -139,19 +260,25 @@ export class AutoSeedFinder {
     this.candidates = [];
     this.groups = [];
     this.suspended = false;
-    this.savedCheckEvents = null;
+    this.inputs = '';
+    this.retryNoticePending = false;
+    this.activeTimelineId = null;
     this.status.set('idle');
     this.progress.set(0);
     this.candidateCount.set(0);
     this.problem.set(null);
     this.notice.set(null);
-    this.freshSearch.set(false);
   }
 
   /** Clears the cache when anything already searched has changed. Run from an effect so it follows the map. */
   check(): void {
+    if (this.timeline.settings().seed !== null || parseSeed(this.mapper.seedMap().seedFound) !== null) return;
     const committed = this.committed();
-    if (this.stale() || committed.size === 0) return;
+    if (this.stale() || (committed.size === 0 && !this.inputs)) return;
+    if (this.inputSignature() !== this.inputs) {
+      untracked(() => this.invalidate());
+      return;
+    }
     const entries = this.collect(new Set(committed.keys()));
     for (const [key, signature] of committed) {
       if (entries.get(key)?.signature !== signature) {
@@ -165,6 +292,15 @@ export class AutoSeedFinder {
     this.notice.set(null);
   }
 
+  showCandidate(): void {
+    const seed = parseSeed(this.mapper.seedMap().seedFound);
+    if (seed !== null && !this.mapper.seedMap().seedPopulated) this.notice.set({ kind: 'found', seed });
+  }
+
+  showNoCandidates(): void {
+    this.notice.set({ kind: this.hasSelection() ? 'retry-none' : 'none' });
+  }
+
   dispose(): void {
     this.pause();
   }
@@ -172,17 +308,35 @@ export class AutoSeedFinder {
   private invalidate(): void {
     this.pause();
     this.mapper.discardCheckedSeed();
+    this.stale.set(true);
+    this.mapper.clearSeedSearchState();
+    this.mapper.clearSeedSearchSelection();
     this.base = null;
     this.remaining = [{ ...this.space }];
     this.candidates = [];
     this.groups = [];
     this.suspended = false;
-    this.savedCheckEvents = null;
-    this.stale.set(true);
+    this.inputs = '';
     this.status.set('stale');
     this.progress.set(0);
     this.candidateCount.set(0);
     this.problem.set(null);
+    this.notice.set(null);
+  }
+
+  private inputSignature(): string {
+    const map = this.mapper.seedMap();
+    return JSON.stringify([map.unitId, map.statsLevel, map.startStats, this.timeline.settings().part3Level]);
+  }
+
+  private hasSelection(): boolean {
+    return this.mapper.seedMap().sections.some((section) => section.rows.some((row) => row.seedSearchSelectedLevel));
+  }
+
+  private levelRefs(keys: ReadonlySet<string>): SeedSearchLevelRef[] {
+    return this.mapper.seedMap().sections.flatMap((section) => section.rows.flatMap((row) =>
+      keys.has(`L:${section.id}:${row.id}`) ? [{ sectionId: section.id, rowId: row.id }] : [],
+    ));
   }
 
   private pause(): void {
@@ -198,7 +352,7 @@ export class AutoSeedFinder {
       this.status.set('idle');
       return;
     }
-    const base = Math.min(...observed.map((entry) => entry.slot));
+    const base = this.hasSelection() ? 0 : Math.min(...observed.map((entry) => entry.slot));
     if (base !== this.base) {
       this.base = base;
       this.remaining = [{ ...this.space }];
@@ -220,17 +374,19 @@ export class AutoSeedFinder {
         this.candidates.push(seeds);
         for (const seed of seeds) this.recordCandidate(seed);
         this.candidateCount.set(this.groups.length);
-        if (this.groups.length >= 2) this.savedCheckEvents = null;
       },
       progress: (done, total) => this.progress.set(total > 0 ? done / total : 1),
       finished: (left) => {
+        untracked(() => this.check());
+        if (this.stale()) return;
         this.remaining = left.ranges;
         this.candidates.push(...left.candidates);
         this.progress.set(1);
         this.candidateCount.set(this.groups.length);
         if (this.groups.length >= 2) {
-          this.savedCheckEvents = null;
           this.status.set('ambiguous');
+          if (this.retryNoticePending) this.notice.set({ kind: 'ambiguous' });
+          this.retryNoticePending = false;
         } else {
           this.conclude();
         }
@@ -252,24 +408,20 @@ export class AutoSeedFinder {
     // The search is over either way, so release the caches; a later search starts from the full seed space.
     this.releaseCache();
     if (!group) {
-      const ignored = this.savedCheckEvents;
-      if (ignored !== null) {
-        this.mapper.ignoreSavedSeedEvents(ignored);
-        this.committed.set(new Map());
-        this.savedCheckEvents = null;
-        this.freshSearch.set(true);
-        this.mapper.persistCheckedSeed();
-      } else {
-        this.suspended = true;
-      }
+      this.suspended = true;
       this.status.set('none');
-      this.notice.set({ kind: 'none', ...(ignored === null ? {} : { freshSearch: true }) });
+      this.mapper.setSeedSearchState('ERROR', false);
+      this.mapper.persistCheckedSeed();
+      this.notice.set({ kind: this.hasSelection() ? 'retry-none' : 'none' });
+      this.retryNoticePending = false;
       return;
     }
     // Equivalent candidates share every seed after the first event, so anchor there.
     const anchor = group.count === 1 ? { seed: group.seed, slot: base } : { seed: group.next, slot: base + 1 };
+    this.mapper.clearSeedSearchSelection();
+    this.retryNoticePending = false;
     this.status.set('found');
-    this.mapper.updateDeterministicSettings({ ...anchor, source: 'search' });
+    this.mapper.setSeedSearchCandidate(formatSeed(anchor.seed), anchor.slot);
     this.mapper.persistCheckedSeed();
     this.notice.set({ kind: 'found', seed: anchor.seed });
   }
@@ -290,14 +442,16 @@ export class AutoSeedFinder {
       const exam = view.section.exam;
       const branchKey = `B:${view.section.id}`;
       if (exam && view.exam && !exam.reclass && keys.has(branchKey)) {
-        entries.set(branchKey, examEntry(view.exam.slot, exam.chance, exam.passed));
+        entries.set(branchKey, examEntry(view.exam.slot, exam.chance, exam.passed, exam.classId, exam.keepClass));
       }
       view.section.rows.forEach((row, rowIndex) => {
         const examKey = `E:${view.section.id}:${row.id}`;
         const levelKey = `L:${view.section.id}:${row.id}`;
         if (!keys.has(examKey) && !keys.has(levelKey)) return;
         const slot = mapper.slotOf(view, rowIndex);
-        if (row.exam && keys.has(examKey)) entries.set(examKey, examEntry(slot - 1, row.exam.chance, row.exam.passed));
+        if (row.exam && keys.has(examKey)) {
+          entries.set(examKey, examEntry(slot - 1, row.exam.chance, row.exam.passed, row.exam.classId, row.exam.keepClass));
+        }
         if (keys.has(levelKey)) entries.set(levelKey, this.levelEntry(view, rowIndex, slot));
       });
     }
@@ -316,7 +470,9 @@ export class AutoSeedFinder {
     const eligible = STAT_KEYS.filter((stat) => rates[stat] > 0 && room[stat] > 0).length;
     return {
       slot,
-      signature: ['L', slot, level, STAT_KEYS.map((stat) => `${rates[stat]}/${room[stat]}/${observed[stat] ? 1 : 0}`).join(','), minimum].join('|'),
+      signature: ['L', slot, level, this.mapper.rowClassId(view, rowIndex),
+        this.mapper.rowMount(view, rowIndex).mount?.id, this.mapper.rowMount(view, rowIndex).level,
+        STAT_KEYS.map((stat) => `${rates[stat]}/${room[stat]}/${observed[stat] ? 1 : 0}`).join(','), minimum].join('|'),
       observation: { kind: 'level', rates, room, minimum, known },
       check: { level, shown, required: Math.min(minimum, eligible) },
     };
@@ -330,10 +486,10 @@ function eventKey(event: TimelineEvent): string {
 }
 
 /** Exams at 0% or 100% always fail or pass, so they say nothing about the seed. */
-function examEntry(slot: number, chance: number, passed: boolean): FinderEntry {
+function examEntry(slot: number, chance: number, passed: boolean, classId: number | null, keepClass?: boolean): FinderEntry {
   return {
     slot,
-    signature: ['E', slot, chance, passed ? 1 : 0].join('|'),
+    signature: ['E', slot, chance, passed ? 1 : 0, classId, keepClass === true].join('|'),
     observation: chance > 0 && chance < 100 ? { kind: 'exam', chance, passed } : null,
   };
 }

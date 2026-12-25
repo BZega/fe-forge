@@ -28,6 +28,7 @@ describe('SeedMapperPageComponent starting stats', () => {
       providers: [provideRouter([])],
     });
     component = TestBed.createComponent(SeedMapperPageComponent).componentInstance;
+    component.betaView.set(false);
     state = TestBed.inject(SeedMapperStateService);
     state.reset();
     STAT_KEYS.forEach((stat, index) => state.setStartStat(stat, 10 + index));
@@ -555,7 +556,7 @@ describe('SeedMapperPageComponent starting stats', () => {
     fixture.componentInstance.betaView.set(true);
     fixture.detectChanges();
     const page: HTMLElement = fixture.nativeElement;
-    expect(page.querySelector('.seeds .page-header-title h1')?.textContent).toContain('Growth Mapper');
+    expect(page.querySelector('.seeds .page-header-title h1')?.textContent).toContain('Growth Planner');
     expect(page.querySelector('.seeds .page-header-title app-help-dialog')).not.toBeNull();
     expect(page.querySelector('.page-header .page-header-title')).toBeNull();
     expect(page.querySelector('.page-header .timeline-actions')).toBeNull();
@@ -627,6 +628,11 @@ describe('SeedMapperPageComponent starting stats', () => {
       } else {
         expect(getComputedStyle(titleRow).display).toBe('flex');
         expect(getComputedStyle(controls).display).toBe('flex');
+        const part3 = titleRow.querySelector<HTMLElement>('.part3-level')!.getBoundingClientRect();
+        const titleRect = title.getBoundingClientRect();
+        expect(Math.abs(titleRect.top + titleRect.height / 2 - part3.top - part3.height / 2))
+          .toBeLessThan(1);
+        expect(part3.left).toBeGreaterThanOrEqual(titleRect.right);
         expect(title.getBoundingClientRect().bottom).toBeLessThanOrEqual(modes.getBoundingClientRect().top);
         if (source === 'saved') {
           const save = controls.querySelector<HTMLElement>('.save-selector')!.getBoundingClientRect();

@@ -273,6 +273,135 @@ describe('AppComponent', () => {
   });
 });
 
+describe('shared footer', () => {
+  let fixture: ReturnType<typeof TestBed.createComponent<AppComponent>>;
+  let router: Router;
+  let previousTiers: string | null;
+
+  const navigate = async (url: string) => {
+    await router.navigateByUrl(url);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AppComponent],
+      providers: [provideRouter(routes)],
+    }).compileComponents();
+    previousTiers = localStorage.getItem('fe-forge.hidden-spoiler-tiers');
+    TestBed.inject(SpoilerService).setAllHidden(false);
+    router = TestBed.inject(Router);
+    fixture = TestBed.createComponent(AppComponent);
+    fixture.nativeElement.style.height = '300px';
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    if (previousTiers === null) {
+      localStorage.removeItem('fe-forge.hidden-spoiler-tiers');
+    } else {
+      localStorage.setItem('fe-forge.hidden-spoiler-tiers', previousTiers);
+    }
+  });
+
+  it('shows one disclaimer and support link across normal and internally scrolling routes', async () => {
+    for (const url of ['/', '/calculator', '/growth-mapper', '/growth-mapper/experimental',
+      '/characters', '/classes', '/mounts', '/battalions', '/classes/1', '/battle-simulator/summon']) {
+      await navigate(url);
+      const footers = fixture.nativeElement.querySelectorAll('app-site-footer footer') as NodeListOf<HTMLElement>;
+      expect(footers.length).withContext(url).toBe(1);
+      const footer = footers[0];
+      expect(footer.textContent).withContext(url)
+        .toContain('FE Forge is a fan-made project and is not affiliated with Nintendo or Intelligent Systems.');
+      const link = footer.querySelector('a')!;
+      expect(link.textContent!.trim()).toBe('Support the Developer');
+      expect(link.href).toBe('https://ko-fi.com/feforge');
+      expect(link.target).toBe('_blank');
+      expect(link.rel).toContain('noopener');
+      expect(link.rel).toContain('noreferrer');
+      expect(getComputedStyle(footer).position).toBe('static');
+    }
+  });
+
+  for (const [url, selector] of [
+    ['/', 'main'],
+    ['/growth-mapper', '.seeds'],
+    ['/characters', 'app-growth-list .scroller'],
+  ]) {
+    it(`places the footer at the scrollable bottom of ${url}`, async () => {
+      await navigate(url);
+      const scroller = fixture.nativeElement.querySelector(selector) as HTMLElement;
+      const footer = scroller.querySelector('app-site-footer') as HTMLElement;
+      expect(footer).toBeTruthy();
+      expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+      expect(footer.getBoundingClientRect().top).toBeGreaterThanOrEqual(scroller.getBoundingClientRect().bottom - 1);
+      scroller.scrollTop = scroller.scrollHeight;
+      expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(scroller.getBoundingClientRect().bottom + 1);
+      if (url === '/characters') {
+        const table = scroller.querySelector('table')!;
+        expect(footer.closest('table')).toBeNull();
+        expect(footer.getBoundingClientRect().top).toBeGreaterThan(table.getBoundingClientRect().bottom);
+        expect(footer.getBoundingClientRect().width).toBeCloseTo(
+          fixture.nativeElement.querySelector('main').getBoundingClientRect().width, 0,
+        );
+      }
+    });
+  }
+
+  it('spans the page at the bottom in both Planner and Mapper modes', async () => {
+    await navigate('/growth-mapper');
+    const main = fixture.nativeElement.querySelector('main') as HTMLElement;
+    const scroller = main.querySelector('.seeds') as HTMLElement;
+
+    for (const mode of ['Planner', 'Mapper']) {
+      const tab = Array.from(main.querySelectorAll<HTMLButtonElement>('.view-switch-button'))
+        .find((button) => button.textContent!.trim() === mode)!;
+      tab.click();
+      fixture.detectChanges();
+      scroller.scrollTop = 0;
+      const footer = scroller.querySelector('app-site-footer') as HTMLElement;
+      const pageBounds = main.getBoundingClientRect();
+      const footerBounds = footer.getBoundingClientRect();
+      expect(footerBounds.left).withContext(mode).toBeCloseTo(pageBounds.left, 0);
+      expect(footerBounds.right).withContext(mode).toBeCloseTo(pageBounds.right, 0);
+      expect(footerBounds.top).withContext(mode).toBeGreaterThanOrEqual(scroller.getBoundingClientRect().bottom - 1);
+      scroller.scrollTop = scroller.scrollHeight;
+      expect(footer.getBoundingClientRect().bottom).withContext(mode)
+        .toBeLessThanOrEqual(scroller.getBoundingClientRect().bottom + 1);
+      expect(footer.getBoundingClientRect().bottom).withContext(mode)
+        .toBeGreaterThanOrEqual(scroller.getBoundingClientRect().bottom - 1);
+    }
+  });
+
+  it('keeps the footer compact around its content', async () => {
+    await navigate('/');
+    const footer = fixture.nativeElement.querySelector('app-site-footer footer') as HTMLElement;
+    const text = footer.querySelector('span')!.getBoundingClientRect();
+    const link = footer.querySelector('a')!.getBoundingClientRect();
+    const contentHeight = Math.max(text.bottom, link.bottom) - Math.min(text.top, link.top);
+    expect(footer.getBoundingClientRect().height - contentHeight).toBeLessThan(28);
+  });
+
+  it('keeps the support link on the same line as the end of the disclaimer on mobile', async () => {
+    await navigate('/');
+    const footer = fixture.nativeElement.querySelector('app-site-footer footer') as HTMLElement;
+    const ending = footer.querySelector('.footer-end')!;
+    const link = ending.querySelector('a')!;
+    const word = document.createRange();
+    word.selectNodeContents(ending.firstChild!);
+
+    for (const width of [240, 280, 320, 375]) {
+      footer.style.width = `${width}px`;
+      expect(link.getBoundingClientRect().top).withContext(`width ${width}`)
+        .toBeCloseTo(word.getBoundingClientRect().top, 0);
+      expect(footer.scrollWidth).withContext(`width ${width}`).toBe(footer.clientWidth);
+    }
+  });
+});
+
 describe('AppComponent mobile field visibility', () => {
   const viewport = Object.assign(new EventTarget(), {
     height: 844, width: 390, offsetTop: 0, offsetLeft: 0,

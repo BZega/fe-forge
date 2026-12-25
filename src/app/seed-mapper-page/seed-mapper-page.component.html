@@ -1,11 +1,13 @@
 <ng-template #pageTitle>
   <div class="page-header-title">
     <h1>{{ experimental ? 'Growth Planner' : 'Growth Mapper' }}</h1>
-    <app-help-dialog heading="Growth Mapper" [paragraphs]="experimental ? experimentalHelp.concat(helpText) : helpText" />
-    <button type="button" class="ghost-button beta-toggle"
-      [attr.aria-pressed]="betaView()" (click)="toggleBetaView()">
-      {{ betaView() ? 'Exit BETA' : 'BETA view' }}
-    </button>
+    <app-help-dialog [heading]="experimental ? 'Growth Planner' : 'Growth Mapper'" [paragraphs]="experimental ? experimentalHelp.concat(helpText) : helpText" />
+    <div class="view-switch" role="tablist" aria-label="Growth map mode">
+      <button type="button" role="tab" class="view-switch-button" [class.view-switch-button--active]="betaView()"
+        [attr.aria-selected]="betaView()" (click)="requestMode(true)">Planner</button>
+      <button type="button" role="tab" class="view-switch-button" [class.view-switch-button--active]="!betaView()"
+        [attr.aria-selected]="!betaView()" (click)="requestMode(false)">Mapper</button>
+    </div>
   </div>
 </ng-template>
 
@@ -54,11 +56,6 @@
           <h2>{{ setupSource() === 'saved' ? 'Saved Selection' : setupSource() === 'manual' ? 'Manual Selection' : 'Recruited Selection' }}</h2>
           @if (betaView()) {
             <div class="setup-deterministic">
-              <label class="setup-select deterministic-toggle">
-                <input type="checkbox" [checked]="deterministicEnabled()"
-                  (change)="setDeterministicEnabled($any($event.target).checked)" />
-                <span>Deterministic Stats</span>
-              </label>
               @if (experimental) {
                 <label class="setup-select part3-level">
                   <span>Part 3 Lv</span>
@@ -67,6 +64,8 @@
                 </label>
                 @if (needsSeedCheck()) {
                   <button type="button" class="ghost-button check-seed" (click)="checkSavedSeed()">Check Seed</button>
+                } @else if (seedMap().seedFound === 'ERROR') {
+                  <button type="button" class="ghost-button retry-seed" (click)="openSeedRetry()">Retry Search</button>
                 }
               }
             </div>
@@ -163,9 +162,6 @@
       @if (experimental && seedMap().unitId !== null && seedFinderStatus(); as finderMessage) {
         <p class="setup-notice" role="status">{{ finderMessage }}</p>
       }
-      @if (experimental && seedCheckMessage(); as message) {
-        <p class="setup-notice" role="status">{{ message }}</p>
-      }
       @if (setupSource() === 'recruited' && recruitmentNotice()) {
         <p class="setup-notice" role="status">{{ recruitmentNotice() }}</p>
       }
@@ -256,6 +252,7 @@
       </div>
     </section>
   }
+  <app-site-footer />
 </div>
 
 @if (deletingMultiple()) {
@@ -410,7 +407,13 @@
 }
 
 @if (experimental && seedFinder.notice(); as notice) {
-  <app-seed-notice-dialog [notice]="notice" (closed)="seedFinder.dismissNotice()" />
+  <app-seed-notice-dialog [notice]="notice" (closed)="seedFinder.dismissNotice()" (confirmed)="confirmFoundSeed()"
+    (retryRequested)="openSeedRetry()" />
+}
+
+@if (experimental && retryingSeed()) {
+  <app-seed-retry-dialog [levels]="seedFinder.retryLevels()" [error]="seedRetryError()"
+    (closed)="retryingSeed.set(false)" (confirmed)="retrySeed($event)" />
 }
 
 @if (sheetMountOpen() && focusedTimeline(); as focus) {
