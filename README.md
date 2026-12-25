@@ -323,7 +323,8 @@ Charioteer doubles its selected mount's growth and stat bonuses before the +10
 stat bonus limit is applied.
 A Riding-icon button beside each mounted timeline level opens Mount and Bond Level
 controls, including on exam/reclass branches. Changes apply to that level's growth
-and all subsequent levels until changed again, without altering earlier levels.
+and all subsequent levels until changed again. On an exam level, the selected mount
+also appears in the preceding level's character preview alongside the exam result.
 Use **Use previous mount** to remove a level's override. Mount changes persist with
 the map and are included in projected history; starting Mount and Bond controls
 are compactly grouped with the other selection controls. On desktop, the selection
@@ -420,7 +421,10 @@ seeds. The older `/growth-mapper/experimental` URL also opens Planner.
 - **Character level preview:** select a mapped level in the collapsed character info to preview its stats
   growth rates, and class without changing the timeline. Only continuous recorded or predicted levels are selectable;
   clear the level field to return to the end of the timeline.
-  The Stats growth row uses the displayed level and focused branch.
+  The Stats growth row uses the displayed level and focused branch. An exam replacing the next level-up
+  is reflected at the current level, including its class, floor bonuses, and mount, before the next level's gains.
+  Opening the mount editor from the character info edits that previewed level; changes to a shared ancestor
+  also affect timelines that inherit it.
 - **Class floors:** in Planner, a red `!` beside a level indicates an eligible exam class can raise a base stat.
   Open it and choose **See Classes** to compare the increases, calculated from personal stats before that
   level-up; select a class in the floating table to choose it for the exam.

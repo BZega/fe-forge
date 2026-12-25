@@ -38,10 +38,10 @@
         }
         <strong class="summary-class-name">{{ profile.className }}</strong>
         <button type="button" class="companion companion-button"
-          [disabled]="!m.currentClass(focus)"
+          [disabled]="!m.currentClass(preview)"
           [attr.aria-label]="profile.companion.label + ': ' + profile.companion.value"
           [title]="profile.companion.label + ': ' + profile.companion.value + (profile.companion.title ? ' — ' + profile.companion.title : '')"
-          (click)="m.openSheetCompanion(focus)">
+          (click)="m.openSheetCompanion(preview)">
           @if (profile.companion.icon; as icon) {
             <img class="summary-companion-icon" [src]="icon" [alt]="profile.companion.label" [title]="profile.companion.value" />
           } @else {

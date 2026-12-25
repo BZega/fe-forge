@@ -416,14 +416,15 @@
     (closed)="retryingSeed.set(false)" (confirmed)="retrySeed($event)" />
 }
 
-@if (sheetMountOpen() && focusedTimeline(); as focus) {
-  @let last = focus.section.rows.length - 1;
-  @let mount = rowMount(focus, last);
+@if (sheetMountContext(); as editor) {
+  @let mount = rowMount(editor.view, editor.rowIndex);
   @if (mount.mount; as currentMount) {
-    <app-mount-dialog [level]="endLevelOf(focus)" [mounts]="mountItems(rowClassId(focus, last), currentMount.id)"
+    <app-mount-dialog [level]="editor.level" [mounts]="mountItems(rowClassId(editor.view, editor.rowIndex), currentMount.id)"
       [mountId]="currentMount.id" [bondLevels]="bondLevelsOf(currentMount)" [bondLevel]="mount.level"
-      (mountChange)="onRowMountChange(focus, last, $event)" (bondLevelChange)="onRowMountLevelChange(focus, last, $event)"
-      (closed)="sheetMountOpen.set(false)" />
+      [context]="editor.shared ? 'Changes also affect timelines that share this level.' : null"
+      (mountChange)="onSheetMountChange(editor.view, editor.rowIndex, $event)"
+      (bondLevelChange)="onSheetMountLevelChange(editor.view, editor.rowIndex, $event)"
+      (closed)="sheetMountTarget.set(null)" />
   }
 }
 

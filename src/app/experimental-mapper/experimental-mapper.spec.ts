@@ -1,11 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import unitClassData from '../data/unit-classes.json';
 import unitData from '../data/units.json';
 import { advanceSeed, advanceSeedBy, EXPERIMENTAL_RULES, formatSeed, RNG_STAT_ORDER, rollPercent, simulateExam, simulateLevelUp } from '../models/deterministic-growth';
-import { STAT_KEYS, Unit, UnitClass } from '../models/growth.models';
+import { mountBonusAt, STAT_KEYS, Unit, UnitClass } from '../models/growth.models';
 import { migrateSave } from '../models/seed-save';
 import { SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
+import { SearchableSelectComponent } from '../searchable-select/searchable-select.component';
 import { SeedSearchRunner } from '../seed-search/seed-search-runner';
 import { MAX_LEVEL, SeedMapperStateService } from '../services/seed-mapper-state.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
@@ -1308,7 +1310,7 @@ describe('Experimental Growth Mapper', () => {
 
     page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
     fixture.detectChanges();
-    state.setInlineExam(seed().id, seed().rows[1].id, { classId: classId('Gladiator'), chance: 100, passed: true });
+    state.setInlineExam(seed().id, seed().rows[2].id, { classId: classId('Gladiator'), chance: 100, passed: true });
     fixture.detectChanges();
     expect(page.summaryMappedLevels(page.sectionViews()[0]).length).toBe(99);
     const rowsBefore = JSON.stringify(seed().rows);
@@ -1326,6 +1328,157 @@ describe('Experimental Growth Mapper', () => {
     expect(JSON.stringify(seed().rows)).toBe(rowsBefore);
     choose('');
     expect(selector().value).toBe('99');
+  });
+
+  it('previews an inline exam and its mount before the level-up without including that level-up', () => {
+    const { fixture, page, host } = render(true, 1);
+    state.setStatsLevel(8);
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 2));
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+
+    const atNineBefore = page.summaryMappedLevels(page.sectionViews()[0]).find((entry) => entry.level === 9)!.view;
+    const baseBefore = page.endStatsOf(atNineBefore).map((stat) => stat.baseValue!);
+    const rider = classes.find((unitClass) => unitClass.name === 'Ornius Rider')!;
+    state.setInlineExam(seed().id, seed().rows[1].id, { classId: rider.id, chance: 100, passed: true });
+    fixture.detectChanges();
+    const mount = page.mountsForClass(rider.id).find((candidate) => candidate.name === 'Wild Ornius')!;
+    state.setRowMount(seed().id, seed().rows[1].id, mount.id, 3);
+    fixture.detectChanges();
+    const rowsBefore = JSON.stringify(seed().rows);
+
+    const selector = host.querySelector<HTMLInputElement>('[aria-label="Preview character level"]')!;
+    const choose = (level: number) => {
+      selector.value = String(level);
+      selector.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    const displayedBase = () => Array.from(host.querySelectorAll<HTMLTableCellElement>('.summary-base td'))
+      .map((cell) => Number(cell.textContent!.trim()));
+
+    choose(8);
+    expect(host.querySelector('.summary-class-name')!.textContent).not.toContain('Ornius Rider');
+    choose(9);
+    expect(host.querySelector('.summary-class-name')!.textContent).toContain('Ornius Rider');
+    expect(host.querySelector('.summary-companion-name')!.textContent).toContain('Wild Ornius');
+    expect(host.querySelector('.summary-companion-name')!.textContent).toContain('Bond 3');
+    const afterExam = displayedBase();
+    STAT_KEYS.forEach((stat, index) =>
+      expect(afterExam[index]).withContext(stat).toBe(Math.max(baseBefore[index], rider.classFloorStats[stat])));
+    const preview = page.summaryMappedLevels(page.sectionViews()[0]).find((entry) => entry.level === 9)!.view;
+    const mountBonuses = mountBonusAt(mount, 3);
+    expect(STAT_KEYS.some((stat) => mountBonuses[stat] > 0)).toBeTrue();
+    STAT_KEYS.forEach((stat, index) =>
+      expect(page.endStatsOf(preview)[index].mountBonus).withContext(stat).toBe(mountBonuses[stat]));
+    expect(Array.from(host.querySelectorAll<HTMLTableCellElement>('.summary-growth td'))
+      .map((cell) => cell.firstChild!.textContent!.trim()))
+      .toEqual(STAT_KEYS.map((stat) => `${page.rowGrowth(page.sectionViews()[0], 1)![stat]}%`));
+    expect(host.textContent).toContain('Exam at Lv 9: Ornius Rider');
+
+    const levelTenGains = page.deterministic.rowPrediction(page.sectionViews()[0], 1)!.result.finalGains;
+    choose(10);
+    STAT_KEYS.forEach((stat, index) =>
+      expect(displayedBase()[index] - afterExam[index]).withContext(stat).toBe(levelTenGains[stat]));
+    expect(JSON.stringify(seed().rows)).toBe(rowsBefore);
+
+    choose(9);
+    host.querySelector<HTMLButtonElement>('.summary-identity .companion-button')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('#mount-dialog-title')!.textContent).toContain('Lv 9');
+    const white = page.mountsForClass(rider.id).find((candidate) => candidate.name === 'White Ornius')!;
+    const picker = fixture.debugElement.queryAll(By.directive(SearchableSelectComponent))
+      .find((element) => element.nativeElement.closest('app-mount-dialog'))!.componentInstance as SearchableSelectComponent;
+    picker.valueChange.emit(white.id);
+    fixture.detectChanges();
+    expect(seed().rows[1].mount?.mountId).toBe(white.id);
+    expect(seed().rows.at(-1)!.mount).toBeUndefined();
+    expect(host.querySelector('.summary-companion-name')!.textContent).toContain('White Ornius');
+    const bond = host.querySelector<HTMLSelectElement>('app-mount-dialog select[aria-label="Bond Level"]')!;
+    bond.value = '2';
+    bond.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(seed().rows[1].mount?.mountLevel).toBe(2);
+  });
+
+  it('edits mounts at the selected starting and shared ancestor levels', () => {
+    const { fixture, page, host } = render(true, 1);
+    const riderId = classId('Ornius Rider');
+    state.addAvailableClass(riderId);
+    state.setClass(seed().id, riderId);
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    const wild = page.mountsForClass(riderId).find((candidate) => candidate.name === 'Wild Ornius')!;
+    const white = page.mountsForClass(riderId).find((candidate) => candidate.name === 'White Ornius')!;
+    const choose = (level: number) => {
+      const selector = host.querySelector<HTMLInputElement>('[aria-label="Preview character level"]')!;
+      selector.value = String(level);
+      selector.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    const setMount = (mountId: number) => {
+      host.querySelector<HTMLButtonElement>('.summary-identity .companion-button')!.click();
+      fixture.detectChanges();
+      const picker = fixture.debugElement.queryAll(By.directive(SearchableSelectComponent))
+        .find((element) => element.nativeElement.closest('app-mount-dialog'))!.componentInstance as SearchableSelectComponent;
+      picker.valueChange.emit(mountId);
+      fixture.detectChanges();
+    };
+    choose(1);
+    setMount(wild.id);
+    expect(host.querySelector('#mount-dialog-title')!.textContent).toContain('Lv 1');
+    expect(seed().mountId).toBe(wild.id);
+    expect(seed().rows[0].mount).toBeUndefined();
+    page.sheetMountTarget.set(null);
+
+    const branchId = state.addBranch(seed().id, seed().rows[1].id,
+      { classId: classId('Gladiator'), chance: 100, passed: true })!;
+    page.timelineFocusId.set(branchId);
+    fixture.detectChanges();
+    choose(2);
+    setMount(white.id);
+    expect(host.querySelector('#mount-dialog-title')!.textContent).toContain('Lv 2');
+    expect(host.querySelector('app-mount-dialog')!.textContent).toContain('timelines that share this level');
+    expect(seed().rows[0].mount?.mountId).toBe(white.id);
+    expect(state.seedMap().sections.find((section) => section.id === branchId)!.rows[0].mount).toBeUndefined();
+    expect(host.querySelector('.summary-companion-name')!.textContent).toContain('White Ornius');
+  });
+
+  it('previews a branch exam at the preceding level and keeps the old class when it fails', () => {
+    const { fixture, page, host } = render(true, 1);
+    state.setStatsLevel(8);
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    const branchId = state.addBranch(seed().id, seed().rows[0].id,
+      { classId: classId('Ornius Rider'), chance: 50, passed: true })!;
+    page.timelineFocusId.set(branchId);
+    fixture.detectChanges();
+    const branchRow = state.seedMap().sections.find((section) => section.id === branchId)!.rows[0];
+    const mount = page.mountsForClass(classId('Ornius Rider')).find((candidate) => candidate.name === 'Wild Ornius')!;
+    state.setRowMount(branchId, branchRow.id, mount.id, 3);
+    fixture.detectChanges();
+    const selector = host.querySelector<HTMLInputElement>('[aria-label="Preview character level"]')!;
+    selector.value = '9';
+    selector.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(host.querySelector('.summary-class-name')!.textContent).toContain('Ornius Rider');
+    expect(host.querySelector('.summary-companion-name')!.textContent).toContain('Wild Ornius');
+    expect(host.querySelector('.summary-companion-name')!.textContent).toContain('Bond 3');
+    expect(host.textContent).toContain('At Lv 9; uses the Lv 10 roll');
+    host.querySelector<HTMLButtonElement>('.summary-identity .companion-button')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('#mount-dialog-title')!.textContent).toContain('Lv 9');
+    const white = page.mountsForClass(classId('Ornius Rider')).find((candidate) => candidate.name === 'White Ornius')!;
+    const picker = fixture.debugElement.queryAll(By.directive(SearchableSelectComponent))
+      .find((element) => element.nativeElement.closest('app-mount-dialog'))!.componentInstance as SearchableSelectComponent;
+    picker.valueChange.emit(white.id);
+    fixture.detectChanges();
+    expect(state.seedMap().sections.find((section) => section.id === branchId)!.rows[0].mount?.mountId).toBe(white.id);
+    expect(host.querySelector('.summary-companion-name')!.textContent).toContain('White Ornius');
+    page.sheetMountTarget.set(null);
+
+    state.updateExam(branchId, { classId: classId('Ornius Rider'), chance: 50, passed: false });
+    fixture.detectChanges();
+    expect(host.querySelector('.summary-class-name')!.textContent).not.toContain('Ornius Rider');
   });
 
   it('previews an ancestor level on the selected branch', () => {

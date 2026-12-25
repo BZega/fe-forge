@@ -16,6 +16,7 @@ export class MountDialogComponent {
   readonly bondLevels = input<readonly MountBondLevel[]>([]);
   readonly bondLevel = input<number | null>(null);
   readonly canClear = input(false);
+  readonly context = input<string | null>(null);
 
   readonly mountChange = output<number | null>();
   readonly bondLevelChange = output<string>();

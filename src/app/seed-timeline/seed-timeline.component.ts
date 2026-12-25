@@ -242,7 +242,7 @@ export class SeedTimelineComponent {
   readonly timelines = computed<TimelineOption[]>(() =>
     this.views().map((view) => ({
       id: view.section.id,
-      label: view.section.exam ? `→ ${this.branchLabel(view)} Lv ${view.firstLevel}` : 'Seed',
+      label: view.section.exam ? `→ ${this.branchLabel(view)} Lv ${this.mapper().startLevelOf(view)}` : 'Seed',
     })),
   );
 
@@ -288,7 +288,7 @@ export class SeedTimelineComponent {
     let note: string | null = null;
 
     if (row.exam) {
-      note = `${row.exam.passed ? 'Exam' : 'Skip'}: ${mapper.className(row.exam.classId)}`;
+      note = `${row.exam.passed ? 'Exam' : 'Skip'} at Lv ${mapper.levelOf(view, rowIndex) - 1}: ${mapper.className(row.exam.classId)}`;
     } else if (row.reclassTo !== undefined) {
       note = `Reclass: ${mapper.className(row.reclassTo)}`;
     }
@@ -392,8 +392,8 @@ export class SeedTimelineComponent {
                 exam.keepClass ? ` · stayed in ${mapper.className(next.classId)}` : ''
               }`,
           detail: exam.reclass
-            ? `From Lv ${next.firstLevel}; no roll used`
-            : `Uses the Lv ${next.firstLevel} roll; Lv ${next.firstLevel} comes from the roll after it`,
+            ? `At Lv ${mapper.startLevelOf(next)}; no roll used`
+            : `At Lv ${mapper.startLevelOf(next)}; uses the Lv ${next.firstLevel} roll; Lv ${next.firstLevel} comes from the roll after it`,
           examPrediction: mapper.experimental ? mapper.deterministic.branchExamPrediction(next) : null,
         });
       } else if (rows.length > 0 && this.childrenAt(view, rows.at(-1)!.id).length > 0) {

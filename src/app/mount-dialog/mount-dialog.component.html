@@ -39,6 +39,9 @@
   </div>
 
   <p class="mount-hint">Applies to this level and later levels until changed again.</p>
+  @if (context(); as message) {
+    <p class="mount-hint">{{ message }}</p>
+  }
 
   <footer class="dialog-footer">
     @if (canClear()) {

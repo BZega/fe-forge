@@ -88,6 +88,8 @@ export interface SectionView {
   reclass: boolean;
   firstSlot: number;
   firstLevel: number;
+  previewExamRowIndex?: number;
+  previewMountRowIndex?: number;
 }
 
 export interface EffectiveRow {
@@ -331,7 +333,15 @@ export class SeedMapperPageComponent {
   readonly summaryTab = signal<SummaryTab>('table');
   readonly sheetGrowth = signal(false);
   readonly sheetPicker = signal<'abilities' | 'arts' | null>(null);
-  readonly sheetMountOpen = signal(false);
+  readonly sheetMountTarget = signal<{ sectionId: number; rowId: number | null; level: number } | null>(null);
+  readonly sheetMountContext = computed(() => {
+    const target = this.sheetMountTarget();
+    const view = target && this.sectionViews().find((candidate) => candidate.section.id === target.sectionId);
+    if (!target || !view) return null;
+    const rowIndex = target.rowId === null ? -1 : view.section.rows.findIndex((row) => row.id === target.rowId);
+    if (target.rowId !== null && rowIndex < 0) return null;
+    return { view, rowIndex, level: target.level, shared: view.section.id !== this.focusedTimeline()?.section.id };
+  });
   readonly abilityIconUrl = abilityIconUrl;
   readonly blazeIconUrl = blazeIconUrl;
   readonly bloodmarkIconUrl = bloodmarkIconUrl;
@@ -1051,6 +1061,9 @@ export class SeedMapperPageComponent {
   }
 
   rowClassId(view: SectionView, rowIndex: number): number | null {
+    if (view.previewExamRowIndex !== undefined && rowIndex === view.section.rows.length - 1) {
+      rowIndex = view.previewExamRowIndex;
+    }
     return this.rowClasses().get(view.section.id)?.[rowIndex]?.classId ?? view.classId;
   }
 
@@ -1084,6 +1097,9 @@ export class SeedMapperPageComponent {
   }
 
   rowMount(view: SectionView, rowIndex: number): { mount: Mount | null; level: number | null } {
+    if (rowIndex === view.section.rows.length - 1) {
+      rowIndex = view.previewExamRowIndex ?? view.previewMountRowIndex ?? rowIndex;
+    }
     const row = this.rowClasses().get(view.section.id)?.[rowIndex];
     return row ? { mount: row.mount, level: row.mountLevel } : { mount: view.mount, level: view.mountLevel };
   }
@@ -1794,10 +1810,26 @@ export class SeedMapperPageComponent {
   openSheetCompanion(view: SectionView): void {
     const unitClass = this.currentClass(view);
     if (unitClass && isMountedClass(unitClass.name)) {
-      if (this.rowMount(view, view.section.rows.length - 1).mount) this.sheetMountOpen.set(true);
+      const last = view.section.rows.length - 1;
+      if (this.rowMount(view, last).mount) {
+        const rowIndex = view.previewExamRowIndex ?? view.previewMountRowIndex ?? last;
+        const source = this.sectionViews().find((candidate) => candidate.section.id === view.section.id);
+        const rowId = rowIndex < 0 ? null : source?.section.rows[rowIndex]?.id;
+        if (rowId !== undefined) this.sheetMountTarget.set({ sectionId: view.section.id, rowId, level: this.endLevelOf(view) });
+      }
       return;
     }
     this.battalionSectionId.set(view.section.id);
+  }
+
+  onSheetMountChange(view: SectionView, rowIndex: number, mountId: number | null): void {
+    if (rowIndex < 0) this.onMountChange(view, mountId);
+    else this.onRowMountChange(view, rowIndex, mountId);
+  }
+
+  onSheetMountLevelChange(view: SectionView, rowIndex: number, level: string): void {
+    if (rowIndex < 0) this.onMountLevelChange(view, level);
+    else this.onRowMountLevelChange(view, rowIndex, level);
   }
 
   sheetArtCards(): AbilityCardEntry[] {
@@ -2405,7 +2437,11 @@ export class SeedMapperPageComponent {
 
     const classId = this.rowClassId(view, rows.length - 1);
     const { mount, level } = this.rowMount(view, rows.length - 1);
-    const end = this.progress().get(view.section.id)?.after[rows.length - 1] ?? start;
+    let end = this.progress().get(view.section.id)?.after[rows.length - 1] ?? start;
+    if (view.previewExamRowIndex !== undefined) {
+      const boost = this.inlineBoostOf(view, view.previewExamRowIndex);
+      end = { gains: this.capGains(sumGrowth(end.gains, boost)), floorBoosts: sumGrowth(end.floorBoosts, boost) };
+    }
 
     return this.totals(end.gains, end.floorBoosts, classId, classId === null ? null : ridden(mount, level), view.section, this.endLevelOf(view));
   }
@@ -2426,9 +2462,17 @@ export class SeedMapperPageComponent {
       const slice = (count: number): SectionView => ({
         ...part, section: { ...part.section, rows: part.section.rows.slice(0, count) },
       });
-      mapped.set(this.startLevelOf(part), slice(0));
+      const first = part.section.rows[0];
+      const start = slice(0);
+      if (part.exam && until >= 0 && first?.mount && rowSwitchesTo(first) === null) {
+        start.previewMountRowIndex = 0;
+      }
+      mapped.set(this.startLevelOf(part), start);
       for (let index = 0; index <= until; index++) {
         const row = part.section.rows[index];
+        if (row?.exam) {
+          mapped.set(this.levelOf(part, index) - 1, { ...slice(index), previewExamRowIndex: index });
+        }
         if (!row || (!row.predicted && !this.statKeys.some((stat) => row.marks[stat] > 0))) {
           complete = false;
           break;

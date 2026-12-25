@@ -1067,7 +1067,7 @@ describe('SeedTimelineComponent', () => {
     expect(options[0]).toBe('Current');
     expect(options[1]).toBe('Seed');
     expect(options[2]).toContain('Diviner ✓ Lv');
-    expect(options[3]).toBe(`→ Gladiator ✗ Lv ${secondView.firstLevel}`);
+    expect(options[3]).toBe(`→ Gladiator ✗ Lv ${secondView.firstLevel - 1}`);
     expect(options[4]).toContain('↻ Hunter Lv');
   });
 
