@@ -230,7 +230,8 @@ In Planner on desktop, the selected timeline's summary stays sticky while scroll
 Timeline controls also stick below it, including the timeline selector, **Seed RNG**,
 **Exam / Reclass**, **Stat Booster**, and Projected Stats.
 At mobile widths (720px and below), the Timeline utilities are grouped under
-**Actions** beside the timeline selector. Choosing an action, tapping outside, or pressing Escape closes it;
+**Actions** beside the timeline selector. Save and New appear first, with Remove branch
+separated at the bottom when available. Choosing an action, tapping outside, or pressing Escape closes it;
 disabled actions retain their usual restrictions. Desktop buttons are unchanged.
 The collapsed summary is modeled on the in-game status screen. The unit card shows
 the unit name with its Bloodmark icons (tap or hover for details), the current class
@@ -318,8 +319,8 @@ growth bonuses, such as Mu's +20%, retaining their base/bonus hover breakdown.
 Growth Mapper growth rows likewise highlight positive mount and personal growth
 modifiers, with Base Value / Class / Assigned / Modifier percentage tooltips for each row's
 current class and mount. Class growth alone does not trigger a gold indicator.
-Class growth gates apply after gaining stats at Lv 35/45 for Charioteer and
-Lv 45 for Elephant Rider: the new growth starts at Lv 36/46 and Lv 46, respectively.
+Class growth gates apply to the level-up reaching Lv 35/45 for Charioteer and
+Lv 45 for Elephant Rider.
 Charioteer doubles its selected mount's growth and stat bonuses before the +10
 stat bonus limit is applied.
 A Riding-icon button beside each mounted timeline level opens Mount and Bond Level

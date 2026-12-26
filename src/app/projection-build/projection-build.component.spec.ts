@@ -81,6 +81,22 @@ describe('ProjectionBuildComponent', () => {
     return { fixture, build: fixture.componentInstance, host: fixture.nativeElement as HTMLElement, result: () => result };
   };
 
+  it('applies class growth gates to the level-up that reaches them', () => {
+    for (const name of ['Charioteer', 'Elephant Rider']) {
+      const unitClass = byName(name);
+      for (const level of [34, 35, 44, 45]) {
+        const start = manualStart('Cai', level - 1, toGrowth({ str: 20 }));
+        start.steps = [{ fromLevel: level - 1, unitClass, mount: null, bondLevel: null }];
+        const { build } = open(start, { level });
+        build.view.set('base');
+        const expected = Math.max(20, unitClass.classFloorStats.str)
+          + levelUpGrowth(start.unit, unitClass, level, null, null).str / 100;
+        expect(build.rows().find((row) => row.stat === 'str')!.summary.mean)
+          .withContext(`${name} Lv ${level}`).toBeCloseTo(expected, 10);
+      }
+    }
+  });
+
   it('switches between stat boosters in Base and the stat increase menu in In-game', () => {
     const { fixture, host } = open(chapterStart('Cai'));
     const toolbar = host.querySelector('.view-bar')!;

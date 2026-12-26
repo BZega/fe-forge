@@ -650,12 +650,30 @@ describe('ProjectionDialogComponent', () => {
       const growth =
         level < 20
           ? sumGrowth(toGrowth(unit), toGrowth(noble))
-          : levelUpGrowth(unit, charioteer, level, mount, bond);
+          : levelUpGrowth(unit, charioteer, level + 1, mount, bond);
       expected += growth.mag / 100;
     }
     expected += charioteer.bonusStats.mag + Math.min(MAX_EXTRA_BONUS, 2 * mountBonusAt(mount, bond).mag + blazeBonusOf('Cai').mag);
 
     expect(dialog.projection().find((row) => row.stat === 'mag')!.total).toBeCloseTo(expected, 10);
     expect(dialog.endMount()!.name).toBe(mount.name);
+  });
+
+  it('uses the new Charioteer growth for the level-ups reaching each gate', () => {
+    const { dialog, plan, unit } = open('Cai');
+    const charioteer = byName('Charioteer');
+    const entry = reclass(plan, 20, 'Charioteer');
+    const mount = plan.mountOf(entry);
+    const bond = plan.bondLevelOf(entry);
+    dialog.submit();
+    dialog.view.set('base');
+    const strengthAt = (level: number) => {
+      dialog.endLevel.set(level);
+      return dialog.projection().find((row) => row.stat === 'str')!.total;
+    };
+    for (const level of [34, 35, 44, 45]) {
+      expect(strengthAt(level) - strengthAt(level - 1)).withContext(`Lv ${level}`)
+        .toBeCloseTo(levelUpGrowth(unit, charioteer, level, mount, bond).str / 100, 10);
+    }
   });
 });

@@ -1087,7 +1087,7 @@ export class SeedMapperPageComponent {
     const unitClass = this.classes().find((unitClass) => unitClass.id === this.rowClassId(view, rowIndex));
     const config = unitClass && CLASS_LEVEL_CONFIGS[unitClass.name];
     const level = this.levelOf(view, rowIndex) + (nextLevel ? 1 : 0);
-    const levelBonus = toGrowth(config ? config.bonuses[classLevelGate(config, level - 1)] : null);
+    const levelBonus = toGrowth(config ? config.bonuses[classLevelGate(config, level)] : null);
     const growth = displayedGrowth === undefined ? (nextLevel ? this.endGrowth(view) : this.rowGrowth(view, rowIndex)) : displayedGrowth;
     const mount = this.rowMount(view, rowIndex);
     const mountGrowth = mountGrowthAt(mount.mount, mount.level);
@@ -4043,7 +4043,7 @@ export class SeedMapperPageComponent {
 
     const boostedUnit = unit && this.api.withGrowthBonus(unit);
     return boostedUnit && unitClass
-      ? levelUpGrowth(boostedUnit, unitClass, level - 1, mount, mountLevel)
+      ? levelUpGrowth(boostedUnit, unitClass, level, mount, mountLevel)
       : sumGrowth(toGrowth(boostedUnit), toGrowth(unitClass), mountGrowthAt(mount, mountLevel));
   }
 

@@ -265,7 +265,7 @@ export class ProjectionBuildComponent {
       growthAt: (at) => {
         const step = stepAtLevel(steps, at);
 
-        return step ? levelUpGrowth(start.unit, step.unitClass, at, step.mount, step.bondLevel) : null;
+        return step ? levelUpGrowth(start.unit, step.unitClass, at + 1, step.mount, step.bondLevel) : null;
       },
       floorsAt: (at) => reclassFloors.get(at) ?? null,
       minimumAt: (at) => (options.minimum ? (at < options.partOneEndLevel ? 2 : 1) : 0),

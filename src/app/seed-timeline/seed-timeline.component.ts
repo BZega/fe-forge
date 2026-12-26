@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, effect, ElementRef, HostListener, input, model, signal, untracked, viewChild } from '@angular/core';
 import { GrowthRates, isEquippedMount, Mount, STAT_KEYS, STAT_LABELS, StatKey } from '../models/growth.models';
 import type { SectionView, SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
@@ -73,7 +74,7 @@ interface TimelineOption {
 
 @Component({
   selector: 'app-seed-timeline',
-  imports: [MountDialogComponent, StatIncreaseMenuComponent, StatTooltipComponent],
+  imports: [MountDialogComponent, NgTemplateOutlet, StatIncreaseMenuComponent, StatTooltipComponent],
   templateUrl: './seed-timeline.component.html',
   styleUrls: ['../styles/stat-popover.scss', './seed-timeline.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

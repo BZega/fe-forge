@@ -325,6 +325,78 @@ describe('SeedTimelineComponent', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('orders and separates mobile save, new and branch actions without changing desktop order', () => {
+    const { fixture, page, host } = render();
+    const menu = () => host.querySelector<HTMLElement>('.timeline-actions')!;
+    const children = () => Array.from(menu().children).filter((child) =>
+      child.matches('button, app-stat-increase-menu, .timeline-actions-divider'));
+    const labels = () => children().map((child) =>
+      child.matches('.timeline-actions-divider') ? 'divider' : child.textContent!.replace(/\s+/g, ' ').trim());
+    const branchId = state.addBranch(seed().id, seed().rows[0].id,
+      { classId: classId('Gladiator'), chance: 100, passed: true })!;
+    page.timelineFocusId.set(branchId);
+    for (const planner of [true, false]) {
+      page.betaView.set(planner);
+      page.mobileLayout.set(false);
+      fixture.detectChanges();
+      expect(labels().slice(-3)).toEqual([`+ New ${planner ? 'Plan' : 'Map'}`, `Save ${planner ? 'Plan' : 'Map'}`, 'Remove branch']);
+      expect(host.querySelectorAll('.timeline-actions-divider').length).toBe(0);
+
+      page.mobileLayout.set(true);
+      fixture.detectChanges();
+      expect(labels().slice(0, 3)).toEqual([`Save ${planner ? 'Plan' : 'Map'}`, `+ New ${planner ? 'Plan' : 'Map'}`, 'divider']);
+      expect(labels().slice(-2)).toEqual(['divider', 'Remove branch']);
+      expect(host.querySelectorAll('.timeline-actions-divider[aria-hidden="true"]').length).toBe(2);
+      expect(host.querySelector('.remove-branch-icon[aria-hidden="true"]')).not.toBeNull();
+    }
+
+    page.timelineFocusId.set(seed().id);
+    fixture.detectChanges();
+    expect(host.querySelectorAll('.timeline-actions-divider').length).toBe(1);
+    expect(host.querySelector('.remove-branch')).toBeNull();
+  });
+
+  it('shows the mobile dividers and trash icon within the Actions menu', () => {
+    const { fixture, page, host } = render();
+    state.addBranch(seed().id, seed().rows[0].id,
+      { classId: classId('Gladiator'), chance: 100, passed: true });
+    page.mobileLayout.set(true);
+    fixture.detectChanges();
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:390px;height:900px;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      const menu = host.querySelector<HTMLElement>('.timeline-actions')!.cloneNode(true) as HTMLElement;
+      menu.classList.add('timeline-actions--open');
+      menu.style.maxHeight = '800px';
+      menu.style.setProperty('--panel-border', '#2a4a4c');
+      doc.body.appendChild(menu);
+      const dividers = Array.from(menu.querySelectorAll<HTMLElement>('.timeline-actions-divider'));
+      const icon = menu.querySelector<SVGElement>('.remove-branch-icon')!;
+      const remove = menu.querySelector<HTMLButtonElement>('.remove-branch')!;
+      expect(dividers.length).toBe(2);
+      expect(dividers.every((divider) => divider.getBoundingClientRect().width > 0
+        && getComputedStyle(divider).borderTopWidth === '1px')).toBeTrue();
+      expect(dividers[1].getBoundingClientRect().bottom).toBeLessThanOrEqual(remove.getBoundingClientRect().top);
+      expect(icon.getBoundingClientRect().width).toBeGreaterThan(0);
+      expect(icon.getBoundingClientRect().left).toBeGreaterThanOrEqual(remove.getBoundingClientRect().left);
+      expect(icon.getBoundingClientRect().right).toBeLessThan(remove.getBoundingClientRect().right);
+      for (const width of [390, 1000]) {
+        frame.style.width = `${width}px`;
+        const style = getComputedStyle(remove);
+        expect(style.color).toBe('rgb(255, 141, 141)');
+        expect(style.backgroundColor).toBe('rgba(255, 141, 141, 0.18)');
+        remove.disabled = true;
+        expect(getComputedStyle(remove).opacity).toBe('0.35');
+        remove.disabled = false;
+      }
+    } finally {
+      frame.remove();
+    }
+  });
+
   it('preserves disabled actions and opens stat boosters from Planner Actions', () => {
     const { fixture, page, host } = render();
     const trigger = host.querySelector<HTMLButtonElement>('.timeline-actions-trigger')!;
@@ -1282,9 +1354,11 @@ describe('SeedTimelineComponent', () => {
     expect(host.querySelector('.tgrid-growth .stat-bonus')).toBeNull();
   });
 
-  for (const name of ['Charioteer', 'Elephant Rider']) {
-    it(`applies ${name} gates after the level reaching 35 and 45, including timeline breakdowns`, () => {
-      const { fixture, page, host } = render();
+  for (const [name, planner] of [
+    ['Charioteer', true], ['Charioteer', false], ['Elephant Rider', true], ['Elephant Rider', false],
+  ] as const) {
+    it(`applies ${name} gates at levels 35 and 45 in ${planner ? 'Planner' : 'Mapper'}, including timeline breakdowns`, () => {
+      const { fixture, page, host } = render(planner);
       const id = classId(name);
       state.addAvailableClass(id);
       state.setStatsLevel(33);
@@ -1300,7 +1374,7 @@ describe('SeedTimelineComponent', () => {
       const config = CLASS_LEVEL_CONFIGS[name];
       const base = at(34);
       for (const level of [34, 35, 36, 44, 45, 46]) {
-        const bonus = toGrowth(config.bonuses[level > 45 ? 45 : level > 35 ? 35 : config.levels[0]]);
+        const bonus = toGrowth(config.bonuses[level >= 45 ? 45 : level >= 35 ? 35 : config.levels[0]]);
         expect(at(level)).withContext(`Lv ${level}`).toEqual(sumGrowth(base, bonus));
         const details = page.rowGrowthDetails(view, level - view.firstLevel);
         const unitClass = classes.find((candidate) => candidate.id === id)!;
@@ -1314,7 +1388,7 @@ describe('SeedTimelineComponent', () => {
       expect(growthRows.slice(1).map((growth) => {
         const next = items[items.indexOf(growth) + 1];
         return next.kind === 'level' ? next.level : null;
-      })).toEqual(name === 'Charioteer' ? [36, 46] : [46]);
+      })).toEqual(name === 'Charioteer' ? [35, 45] : [45]);
       expect(host.querySelectorAll('.tgrid-band--growth').length).toBe(growthRows.length);
     });
   }
@@ -1328,11 +1402,12 @@ describe('SeedTimelineComponent', () => {
     const view = page.sectionViews()[0];
     expect(page.endLevelOf(view)).toBe(35);
     const expected = page.rowGrowth(view, view.section.rows.length - 1)!;
-    expect(expected).not.toEqual(page.endGrowth(view)!);
+    expect(expected).toEqual(page.endGrowth(view)!);
     const values = host.querySelectorAll<HTMLElement>('.summary-table tbody tr:first-child td');
     STAT_KEYS.forEach((stat, index) => expect(values[index].firstChild!.textContent!.trim()).toBe(`${expected[stat]}%`));
     const classGrowth = classes.find((candidate) => candidate.id === classId('Charioteer'))!.hp;
-    expect(values[0].querySelector('app-stat-tooltip')!.textContent).toContain(`Class +${classGrowth}%`);
+    const levelBonus = toGrowth(CLASS_LEVEL_CONFIGS['Charioteer'].bonuses[35]);
+    expect(values[0].querySelector('app-stat-tooltip')!.textContent).toContain(`Class +${classGrowth + levelBonus.hp}%`);
     expect(host.querySelector('.tgrid-band--growth')).not.toBeNull();
   });
 
@@ -1589,7 +1664,7 @@ describe('SeedTimelineComponent', () => {
     expect(getComputedStyle(host.querySelector('.page-header')!).position).toBe('relative');
   });
 
-  it('uses the pre-level-up level for class gates on branches and inline class changes', () => {
+  it('uses the reached level for class gates on branches and inline class changes', () => {
     const { fixture, page } = render();
     state.setStatsLevel(33);
     const id = state.addBranch(seed().id, seed().rows[0].id, {
@@ -1606,12 +1681,12 @@ describe('SeedTimelineComponent', () => {
     };
     fixture.detectChanges();
     expect(view().firstLevel).toBe(35);
-    expect(page.rowGrowth(view(), 0)).toEqual(classGrowth('Charioteer'));
+    expect(page.rowGrowth(view(), 0)).toEqual(sumGrowth(classGrowth('Charioteer'), toGrowth(CLASS_LEVEL_CONFIGS['Charioteer'].bonuses[35])));
     expect(page.rowGrowth(view(), 1)).toEqual(sumGrowth(classGrowth('Charioteer'), toGrowth(CLASS_LEVEL_CONFIGS['Charioteer'].bonuses[35])));
     state.setReclass(id, view().section.rows[10].id, classId('Elephant Rider'));
     fixture.detectChanges();
     expect(page.levelOf(view(), 10)).toBe(45);
-    expect(page.rowGrowth(view(), 10)).toEqual(classGrowth('Elephant Rider'));
+    expect(page.rowGrowth(view(), 10)).toEqual(sumGrowth(classGrowth('Elephant Rider'), toGrowth(CLASS_LEVEL_CONFIGS['Elephant Rider'].bonuses[45])));
     expect(page.rowGrowth(view(), 11)).toEqual(sumGrowth(classGrowth('Elephant Rider'), toGrowth(CLASS_LEVEL_CONFIGS['Elephant Rider'].bonuses[45])));
   });
 
@@ -1646,7 +1721,7 @@ describe('SeedTimelineComponent', () => {
       toGrowth(config.bonuses[45]),
     );
     expect(page.rowGrowth(view(), 0)).toEqual(base);
-    expect(page.rowGrowth(view(), 1)).toEqual(mountOnly);
+    expect(page.rowGrowth(view(), 1)).toEqual(expected);
     expect(page.rowGrowth(view(), 2)).toEqual(expected);
     for (const stat of STAT_KEYS) {
       const modifier = mountGrowthAt(mount, level)[stat] * 2;

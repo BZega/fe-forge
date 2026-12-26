@@ -3,6 +3,7 @@ import { GrowthDataService } from '../services/growth-data.service';
 import { advanceProgression, createProgression, DEFAULT_PROGRESSION_CONFIG, classWeight, classChangeProbability, eligibleClasses, expectedTier, growthAlignment, masteryAffinity, movementAffinity, levelProgression, promotionProbability, promotionWindow, progressionChangeProbability, ProgressionContext, rollArchetype, seededRandom, tierIndex, tierSelectionWeight, weightedRandom } from './class-progression';
 import { SkillKey, Unit, UnitClass, toGrowth } from './growth.models';
 import { DistributionSummary } from './stat-distribution';
+import { levelUpGrowth } from './recruitment.models';
 
 describe('weighted class progression', () => {
   const api = new GrowthDataService();
@@ -192,6 +193,20 @@ describe('weighted class progression', () => {
 
   const contextFor = (classes: UnitClass[]): ProgressionContext => ({ classes, mounts: [],
     canUseClass: () => true, unlockLevel: () => 1, mountTypeOfClass: () => 'None', growthUnit: (candidate) => candidate });
+
+  it('uses the reached level for Charioteer and Elephant Rider growth gates', async () => {
+    const classes = await firstValueFrom(api.getClasses());
+    for (const name of ['Charioteer', 'Elephant Rider']) {
+      const unitClass = classes.find((candidate) => candidate.name === name)!;
+      const context = contextFor([unitClass]);
+      for (const level of [34, 35, 44, 45]) {
+        const start = createProgression(unit, 2, context, DEFAULT_PROGRESSION_CONFIG,
+          { level: level - 1, unitClass, stats: toGrowth(null), allowClassChanges: false });
+        expect(levelProgression(unit, start, context)!.growth)
+          .withContext(`${name} Lv ${level}`).toEqual(levelUpGrowth(unit, unitClass, level, null, null));
+      }
+    }
+  });
 
   it('uses standardized stat fit for opportunists rather than raw stat magnitudes', () => {
     const neutral = { ...unit, skillPreference: { ...unit.skillPreference, sword: 'neutral' as const, blackMagic: 'neutral' as const } };

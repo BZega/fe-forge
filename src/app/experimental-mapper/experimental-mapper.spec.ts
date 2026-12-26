@@ -5,12 +5,14 @@ import unitClassData from '../data/unit-classes.json';
 import unitData from '../data/units.json';
 import { advanceSeed, advanceSeedBy, EXPERIMENTAL_RULES, formatSeed, RNG_STAT_ORDER, rollPercent, simulateExam, simulateLevelUp } from '../models/deterministic-growth';
 import { mountBonusAt, STAT_KEYS, Unit, UnitClass } from '../models/growth.models';
+import { levelUpGrowth } from '../models/recruitment.models';
 import { migrateSave } from '../models/seed-save';
 import { SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
 import { SearchableSelectComponent } from '../searchable-select/searchable-select.component';
 import { SeedSearchRunner } from '../seed-search/seed-search-runner';
 import { MAX_LEVEL, SeedMapperStateService } from '../services/seed-mapper-state.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
+import { GrowthDataService } from '../services/growth-data.service';
 import { SeedSaveStorageService } from '../services/seed-save-storage.service';
 import { SpoilerService } from '../services/spoiler.service';
 import { AutoSeedFinder, AutoSeedFinderOptions, SEED_FINDER_OPTIONS } from './auto-seed-finder';
@@ -1043,6 +1045,34 @@ describe('Experimental Growth Mapper', () => {
     expect(state.seedMap().seedPopulated).toBeTrue();
     expect(page.deterministic.settings().seed).toBe(SECRET);
     expect(page.endLevelOf(page.sectionViews()[0])).toBe(99);
+  });
+
+  it('uses the reached-level class growth gates for seed predictions and selected previews', () => {
+    const { fixture, page, host } = render(true, 1);
+    state.setStatsLevel(33);
+    const id = classId('Charioteer');
+    state.addAvailableClass(id);
+    state.setClass(seed().id, id);
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    const view = page.sectionViews()[0];
+    const unitClass = classes.find((candidate) => candidate.id === id)!;
+    const api = TestBed.inject(GrowthDataService);
+    const unit = api.withGrowthBonus(api.unitById(unitId('Cai'))!);
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="Preview character level"]')!;
+    for (const level of [34, 35, 44, 45]) {
+      const index = level - view.firstLevel;
+      const mount = page.rowMount(view, index);
+      const growth = levelUpGrowth(unit, unitClass, level, mount.mount, mount.level);
+      expect(page.deterministic.rowPrediction(view, index)!.result.effectiveGrowthRates)
+        .withContext(`prediction Lv ${level}`).toEqual(growth);
+      input.value = String(level);
+      input.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      const cells = host.querySelectorAll<HTMLElement>('.summary-table tbody tr:first-child td');
+      STAT_KEYS.forEach((stat, statIndex) =>
+        expect(cells[statIndex].firstChild!.textContent!.trim()).withContext(`preview Lv ${level} ${stat}`).toBe(`${growth[stat]}%`));
+    }
   });
 
   it('lets the Exam / Reclass action choose a level after a seed is populated', () => {

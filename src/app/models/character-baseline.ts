@@ -57,7 +57,7 @@ export function baselineDistributions(unit: Unit, level: number, classes: readon
   return projectDistributions(start, 1, level, {
     growthAt: (at) => {
       const step = stepAtLevel(steps, at)!;
-      return levelUpGrowth(unit, step.unitClass, at, step.mount, step.bondLevel);
+      return levelUpGrowth(unit, step.unitClass, at + 1, step.mount, step.bondLevel);
     },
     floorsAt: (at) => floors.get(at) ?? null,
   });

@@ -622,8 +622,14 @@ button.tgrid-level {
   }
 }
 
-.ghost-button--danger:hover:not(:disabled) {
+.ghost-button--danger {
   background: rgb(255 141 141 / 18%);
+  border-color: #ff8d8d;
+  color: #ff8d8d;
+}
+
+.ghost-button--danger:hover:not(:disabled) {
+  background: rgb(255 141 141 / 28%);
   border-color: #ff8d8d;
   color: #ff8d8d;
 }
@@ -648,6 +654,10 @@ button.tgrid-level {
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+}
+
+.remove-branch-icon {
+  display: none;
 }
 
 @media (max-width: 720px) {
@@ -730,6 +740,28 @@ button.tgrid-level {
       text-align: left;
       white-space: normal;
     }
+  }
+
+  .timeline-actions-divider {
+    margin: 0.3rem 0.5rem;
+    border-top: 1px solid var(--panel-border);
+  }
+
+  .timeline-actions > .remove-branch {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .remove-branch-icon {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .tgrid {

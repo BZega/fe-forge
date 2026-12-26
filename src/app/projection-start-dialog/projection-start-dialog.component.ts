@@ -323,7 +323,7 @@ export class ProjectionStartDialogComponent implements OnInit {
       }
 
       if (step) {
-        const growth = levelUpGrowth(from.unit, step.unitClass, at, step.mount, step.bondLevel);
+        const growth = levelUpGrowth(from.unit, step.unitClass, at + 1, step.mount, step.bondLevel);
         this.statKeys.forEach((stat) => {
           const rate = growth[stat];
           stats[stat] += rate > 100 ? 2 : rate > 0 ? 1 : 0;

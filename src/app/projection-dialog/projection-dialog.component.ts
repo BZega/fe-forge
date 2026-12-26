@@ -180,7 +180,7 @@ export class ProjectionDialogComponent implements OnInit {
     const projected = projectStats(from.stats, from.level, end, (level) => {
       const step = stepAtLevel(steps, level);
 
-      return step ? levelUpGrowth(unit, step.unitClass, level, step.mount, step.bondLevel) : null;
+      return step ? levelUpGrowth(unit, step.unitClass, level + 1, step.mount, step.bondLevel) : null;
     }, (level) => {
       const entries = this.boosterHistory().filter((entry) => entry.level === level);
       return entries.reduce((stats, entry) => {

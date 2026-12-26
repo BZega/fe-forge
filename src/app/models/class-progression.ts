@@ -383,7 +383,7 @@ export function levelProgression(unit: Unit, previous: ProgressionState, context
   const growthRandom = seededRandom(previous.growthRng);
   const progressionRandom = seededRandom(previous.progressionRng);
   const growthUnit = context.growthUnit(unit);
-  const growth = current ? levelUpGrowth(growthUnit, current, previous.level, currentMount, previous.bondLevel ?? config.bondLevel) : toGrowth(growthUnit);
+  const growth = current ? levelUpGrowth(growthUnit, current, level, currentMount, previous.bondLevel ?? config.bondLevel) : toGrowth(growthUnit);
   const chances = levelUpChances(growth);
   const stats = { ...previous.stats };
   const distributions = { ...previous.distributions };

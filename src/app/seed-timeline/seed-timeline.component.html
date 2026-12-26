@@ -23,6 +23,21 @@
         <div id="timeline-actions" class="timeline-actions" [class.timeline-actions--open]="actionsOpen()"
           [class.timeline-actions--above]="actionsAbove()" [style.--actions-max-height]="actionsMaxHeight() + 'px'"
           (click)="onActionClick($event)">
+          <ng-template #newAction>
+            <button type="button" class="ghost-button" [disabled]="!mapperRef.canReset()"
+              (click)="mapperRef.requestReset()"><span aria-hidden="true">+</span> {{ mapperRef.betaView() ? 'New Plan' : 'New Map' }}</button>
+          </ng-template>
+          <ng-template #saveAction>
+            <button type="button" class="ghost-button save-action" (click)="mapperRef.openSaveDialog()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l3 3v15H4V3h1zm3 0v6h8V3M8 21v-8h8v8" /></svg>
+              {{ mapperRef.betaView() ? 'Save Plan' : 'Save Map' }}
+            </button>
+          </ng-template>
+          @if (mapperRef.mobileLayout()) {
+            <ng-container [ngTemplateOutlet]="saveAction" />
+            <ng-container [ngTemplateOutlet]="newAction" />
+            <div class="timeline-actions-divider" aria-hidden="true"></div>
+          }
           @if (mapperRef.betaView()) {
             <button type="button" class="ghost-button"
               [disabled]="!mapperRef.canOpenRng()"
@@ -53,20 +68,22 @@
           >
             Projected Stats
           </button>
-          <button type="button" class="ghost-button" [disabled]="!mapperRef.canReset()"
-            (click)="mapperRef.requestReset()"><span aria-hidden="true">+</span> {{ mapperRef.betaView() ? 'New Plan' : 'New Map' }}</button>
-          <button type="button" class="ghost-button save-action" (click)="mapperRef.openSaveDialog()">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l3 3v15H4V3h1zm3 0v6h8V3M8 21v-8h8v8" /></svg>
-            {{ mapperRef.betaView() ? 'Save Plan' : 'Save Map' }}
-          </button>
+          @if (!mapperRef.mobileLayout()) {
+            <ng-container [ngTemplateOutlet]="newAction" />
+            <ng-container [ngTemplateOutlet]="saveAction" />
+          }
           @if (focus.section.exam) {
+            @if (mapperRef.mobileLayout()) {
+              <div class="timeline-actions-divider" aria-hidden="true"></div>
+            }
             <button
               type="button"
-              class="ghost-button ghost-button--danger"
+              class="ghost-button ghost-button--danger remove-branch"
               [disabled]="!mapperRef.canRemoveSection(focus)"
               [title]="mapperRef.canRemoveSection(focus) ? 'Remove this branch' : 'Remove the branches taken from it first'"
               (click)="removeBranch(focus)"
             >
+              <svg class="remove-branch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg>
               Remove branch
             </button>
           }
