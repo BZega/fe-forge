@@ -261,7 +261,9 @@
       </div>
     </section>
   }
-  <app-site-footer />
+  @if (!mobileLayout()) {
+    <app-site-footer />
+  }
 </div>
 
 @if (deletingMultiple()) {

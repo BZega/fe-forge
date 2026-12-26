@@ -9,6 +9,7 @@ import { SpoilerNoticeComponent } from './spoiler-notice/spoiler-notice.componen
 import { SpoilerCatalogService } from './services/spoiler-catalog.service';
 import { installTooltipDismissal } from './tooltip-dismissal';
 import { SiteFooterComponent } from './site-footer/site-footer.component';
+import { MobileLayoutService } from './services/mobile-layout.service';
 
 const TEXT_FIELD = 'input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select';
 const KEYBOARD_KEY = 'fe-forge:keyboard-inset';
@@ -36,7 +37,11 @@ export class AppComponent {
     filter((event): event is NavigationEnd => event instanceof NavigationEnd),
     map((event) => ({ id: event.id, data: this.currentRouteData() })),
   ), { initialValue: { id: 0, data: this.currentRouteData() } });
-  readonly footerInContent = computed(() => this.visit().data['footerInContent'] === true);
+  readonly mobileLayout = inject(MobileLayoutService).mobile;
+  readonly footerInContent = computed(() => {
+    const placement = this.visit().data['footerInContent'];
+    return placement === true || (placement === 'desktop' && !this.mobileLayout());
+  });
   private readonly hasMissingSpoilerData = computed(() => {
     const source = this.visit().data['spoilerData'];
     const hidden = (items: readonly { name: string; rank?: string }[]) =>

@@ -10,7 +10,7 @@ export const routes: Routes = [
   },
   {
     path: 'growth-mapper',
-    data: { spoilerData: 'builds', footerInContent: true },
+    data: { spoilerData: 'builds', footerInContent: 'desktop' },
     title: 'Growth Planner',
     loadComponent: () =>
       import('./seed-mapper-page/seed-mapper-page.component').then(
@@ -20,7 +20,7 @@ export const routes: Routes = [
   {
     // Keep the former experimental URL working.
     path: 'growth-mapper/experimental',
-    data: { spoilerData: 'builds', experimental: true, footerInContent: true },
+    data: { spoilerData: 'builds', experimental: true, footerInContent: 'desktop' },
     title: 'Growth Planner',
     loadComponent: () =>
       import('./seed-mapper-page/seed-mapper-page.component').then(

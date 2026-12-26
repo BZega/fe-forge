@@ -53,6 +53,7 @@ import { BoosterCounts, BoosterEntry, boosterStats } from '../models/stat-booste
 import { boosterUsage } from '../services/seed-mapper-state.service';
 import { SiteFooterComponent } from '../site-footer/site-footer.component';
 import { SavePlanChoice, SavePlanDialogComponent } from '../save-plan-dialog/save-plan-dialog.component';
+import { MobileLayoutService } from '../services/mobile-layout.service';
 
 interface PendingAction {
   kind: 'load' | 'upload' | 'overwrite' | 'delete' | 'reset' | 'mode' | 'delete-multiple' | 'cancel-delete-multiple' | 'setup-source' | 'recruitment' | 'unit';
@@ -359,7 +360,7 @@ export class SeedMapperPageComponent {
   readonly isAttackMagic = isAttackMagic;
   readonly betaView = signal(true);
   /** Matches the 720px mobile breakpoint, where only the collapsed (tabbed) summary is offered, without Expand/Collapse. */
-  readonly mobileLayout = signal(false);
+  readonly mobileLayout = inject(MobileLayoutService).mobile;
   /**
    * On mobile the tabbed summary is too tall to pin, so it scrolls away and the timeline's own sticky
    * header and stat columns take over the top of the screen.
@@ -863,15 +864,8 @@ export class SeedMapperPageComponent {
       if (this.experimental) this.seedFinder.check();
     });
     this.destroyRef.onDestroy(() => this.seedFinder.dispose());
-    afterNextRender(() => {
-      const mobile = matchMedia('(max-width: 720px)');
-      const update = () => {
-        this.mobileLayout.set(mobile.matches);
-        if (mobile.matches) this.sheetExpanded.set(false);
-      };
-      update();
-      mobile.addEventListener('change', update);
-      this.destroyRef.onDestroy(() => mobile.removeEventListener('change', update));
+    effect(() => {
+      if (this.mobileLayout() && this.sheetExpanded()) this.sheetExpanded.set(false);
     });
     afterRenderEffect((onCleanup) => {
       const header = this.header()?.nativeElement;

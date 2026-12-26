@@ -376,6 +376,52 @@ describe('shared footer', () => {
     }
   });
 
+  for (const url of ['/growth-mapper', '/growth-mapper/experimental']) {
+    it(`places the ${url} mobile footer outside the planner content`, async () => {
+      await navigate(url);
+      fixture.componentInstance.mobileLayout.set(true);
+      fixture.detectChanges();
+      const main = fixture.nativeElement.querySelector('main') as HTMLElement;
+      const planner = main.querySelector('app-seed-mapper-page')!;
+      for (const mode of ['Planner', 'Mapper']) {
+        const tab = Array.from(main.querySelectorAll<HTMLButtonElement>('.view-switch-button'))
+          .find((button) => button.textContent!.trim() === mode)!;
+        tab.click();
+        fixture.detectChanges();
+        const footer = main.querySelector<HTMLElement>(':scope > app-site-footer')!;
+        expect(footer).withContext(mode).toBeTruthy();
+        expect(planner.querySelector('app-site-footer')).withContext(mode).toBeNull();
+        expect(main.querySelectorAll('app-site-footer').length).withContext(mode).toBe(1);
+        expect(planner.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      }
+
+      const frame = document.createElement('iframe');
+      frame.style.cssText = 'position:fixed;left:0;top:0;width:390px;height:900px;border:0;visibility:hidden';
+      document.body.appendChild(frame);
+      try {
+        const doc = frame.contentDocument!;
+        document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+        doc.body.appendChild(fixture.nativeElement.cloneNode(true));
+        const mobileMain = doc.querySelector<HTMLElement>('main')!;
+        const footer = mobileMain.querySelector<HTMLElement>(':scope > app-site-footer')!;
+        expect(mobileMain.scrollHeight).toBeGreaterThan(mobileMain.clientHeight);
+        mobileMain.scrollTop = mobileMain.scrollHeight;
+        const bounds = mobileMain.getBoundingClientRect();
+        expect(footer.getBoundingClientRect().left).toBeCloseTo(bounds.left, 0);
+        expect(footer.getBoundingClientRect().right).toBeCloseTo(bounds.right, 0);
+        expect(footer.getBoundingClientRect().bottom).toBeCloseTo(bounds.bottom, 0);
+      } finally {
+        frame.remove();
+      }
+
+      fixture.componentInstance.mobileLayout.set(false);
+      fixture.detectChanges();
+      expect(main.querySelector(':scope > app-site-footer')).toBeNull();
+      expect(planner.querySelector('.seeds > app-site-footer')).not.toBeNull();
+      expect(main.querySelectorAll('app-site-footer').length).toBe(1);
+    });
+  }
+
   it('keeps the footer compact around its content', async () => {
     await navigate('/');
     const footer = fixture.nativeElement.querySelector('app-site-footer footer') as HTMLElement;
