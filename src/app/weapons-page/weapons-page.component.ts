@@ -47,13 +47,17 @@ export class WeaponsPageComponent {
         (content): content is HTMLElement => content instanceof HTMLElement,
       );
       const measure = () => {
-        this.host.nativeElement.style.removeProperty('--catalog-detail-row-height');
+        const host = this.host.nativeElement;
+        // Keep natural-size measurements from shortening the scroll container.
+        host.style.minHeight = `${host.getBoundingClientRect().height}px`;
+        host.style.removeProperty('--catalog-detail-row-height');
         const rows = contents.flatMap((content) => Array.from(content.querySelectorAll<HTMLElement>('.equipment-columns dl > div')));
         const rowHeight = Math.ceil(Math.max(0, ...rows.map((row) => row.getBoundingClientRect().height)));
-        this.host.nativeElement.style.setProperty('--catalog-detail-row-height', `${rowHeight}px`);
-        this.host.nativeElement.style.setProperty('--catalog-card-height', 'auto');
+        host.style.setProperty('--catalog-detail-row-height', `${rowHeight}px`);
+        host.style.setProperty('--catalog-card-height', 'auto');
         const height = Math.ceil(Math.max(0, ...contents.map((content) => content.getBoundingClientRect().height)));
-        this.host.nativeElement.style.setProperty('--catalog-card-height', `${height + 2}px`);
+        host.style.setProperty('--catalog-card-height', `${height + 2}px`);
+        host.style.removeProperty('min-height');
       };
       const observer = new ResizeObserver(measure);
       contents.forEach((content) => content.querySelectorAll('.picker-item-name, .picker-item-description, .equipment-columns')

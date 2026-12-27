@@ -96,18 +96,25 @@ describe('RecruitmentDataService', () => {
   });
 
   it('shows a weapon with its rank, uses and stats, leaving out columns no weapon has', () => {
-    const troy = service.forUnit('Troy');
-    const weapons = troy?.routes.flatMap((route) => route.chapters).flatMap((chapter) => chapter.inventory)
-      .find((group) => group.label === 'Weapons');
-
-    if (!weapons) {
-      pending("Troy's file has no weapons to check against");
-      return;
-    }
+    const weapons = service.forUnit('Troy')!.routes.flatMap((route) => route.chapters)
+      .flatMap((chapter) => chapter.inventory).find((group) => group.label === 'Weapons')!;
 
     expect(weapons.columns).toContain('Rank');
+    expect(weapons.columns).toContain('Uses');
     expect(weapons.columns).toContain('Mt');
-    expect(weapons.entries[0].values['Rank']).toMatch(/^\w+ [A-Z+]+$/);
+    expect(weapons.columns).not.toContain('Effective');
+    expect(weapons.entries[0].values['Rank']).toBe('Gauntlet A');
+    expect(weapons.entries[0].values['Uses']).toBe('5/5');
+  });
+
+  it('displays every weapon requirement when a recruitment weapon needs multiple skills', () => {
+    const weapons = service.forUnit('Centurio')!.routes.flatMap((route) => route.chapters)
+      .flatMap((chapter) => chapter.inventory).find((group) =>
+        group.entries.some((entry) => entry.name === 'Bardiche+2'))!;
+
+    expect(weapons.columns).toContain('Rank');
+    expect(weapons.entries.find((entry) => entry.name === 'Bardiche+2')!.values['Rank'])
+      .toBe('Spear D, Axe D');
   });
 
   it("converts Cai's Wooden Spear directly from recruitment data into an item card model", () => {
@@ -122,11 +129,11 @@ describe('RecruitmentDataService', () => {
     expect(inventory.find((group) => group.label === 'Combat Arts')!.entries[0].item).toBeUndefined();
   });
 
-  it('adapts singular Skill, magic Uses, white magic power and non-combat items without inventing stats', () => {
+  it('adapts recruitment Skills, catalog weapon types, magic Uses and non-combat items without inventing stats', () => {
     const entries = (name: string) => service.forUnit(name)!.routes.flatMap((route) => route.chapters)
       .flatMap((chapter) => chapter.inventory).flatMap((group) => group.entries);
     const gauntlets = entries('Mu').find((entry) => entry.name === 'Wooden Gauntlets')!.item!;
-    expect(gauntlets.WeaponType).toBe('Gauntlet');
+    expect(gauntlets.WeaponType).toBe('Gauntlets');
     expect(gauntlets.Skills).toEqual([{ SkillType: 'Gauntlet', SkillRank: 'E' }]);
     const heal = entries('Mu').find((entry) => entry.name === 'Heal')!.item!;
     expect(heal.WeaponType).toBe('White Magic');

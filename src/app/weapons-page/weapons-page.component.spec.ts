@@ -135,6 +135,43 @@ describe('WeaponsPageComponent', () => {
     }
   });
 
+  it('keeps the scroll position and focused accessory dropdown when upgrading near the bottom', async () => {
+    const amulet = ITEMS.find((item) => item.Name === 'Dragonscale Amulet')!;
+    const charm = ITEMS.find((item) => item.Name === 'Dragonscale Charm')!;
+    const items: Item[] = [
+      ...Array.from({ length: 30 }, (_, index) => ({
+        ...ITEMS[0], Name: `Example ${index}`,
+        Description: index === 0 ? 'A much longer description. '.repeat(30) : 'Short description.',
+      })),
+      amulet, charm,
+    ];
+    const { fixture, host } = open(items);
+    const scroller = document.createElement('div');
+    scroller.style.cssText = 'height: 400px; overflow-y: auto; width: 360px;';
+    scroller.appendChild(host);
+    document.body.appendChild(scroller);
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
+    try {
+      fixture.detectChanges();
+      await settle();
+      const select = host.querySelector<HTMLSelectElement>('[aria-label="Upgrade Dragonscale Amulet"]')!;
+      scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight;
+      select.focus({ preventScroll: true });
+      const scrollTop = scroller.scrollTop;
+      const top = select.getBoundingClientRect().top;
+      select.value = charm.Name;
+      select.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      await settle();
+      expect(select.value).toBe(charm.Name);
+      expect(document.activeElement).toBe(select);
+      expect(Math.abs(scroller.scrollTop - scrollTop)).toBeLessThanOrEqual(1);
+      expect(Math.abs(select.getBoundingClientRect().top - top)).toBeLessThanOrEqual(1);
+    } finally {
+      scroller.remove();
+    }
+  });
+
   it('is available through Resources and a lazy-loaded route', async () => {
     expect(RESOURCE_LINKS.some((link) => link.path === '/weapons')).toBeTrue();
     const route = routes.find((route) => route.path === 'weapons')!;

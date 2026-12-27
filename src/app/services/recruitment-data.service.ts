@@ -28,7 +28,7 @@ const INVENTORY_LAYOUT: readonly {
     key: 'Weapons',
     label: 'Weapons',
     columns: [
-      ['Rank', (row) => skillRank(row['Skill'])],
+      ['Rank', (row) => skillRank(row['Skills'] ?? row['Skill'])],
       ['Uses', (row) => row['Durability']],
       ['Mt', (row) => row['Mt']],
       ['Hit', (row) => row['Hit']],
@@ -262,6 +262,10 @@ function toAbilities(value: unknown): { name: string; description: string }[] {
 }
 
 function skillRank(skill: unknown): string {
+  if (Array.isArray(skill)) {
+    return skill.map(skillRank).filter(Boolean).join(', ');
+  }
+
   const value = skill as { SkillType?: string; SkillRank?: string } | null;
 
   return value?.SkillType ? `${value.SkillType} ${displaySkillRank(value.SkillRank ?? '')}`.trim() : '';

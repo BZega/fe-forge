@@ -280,6 +280,7 @@ of the timeline; Level includes applied level gains and stat boosters, while
 class-floor increases remain in Base. Starting stats remain editable in Seed setup.
 In Mapper mode, **Add levels** opens a draft for the selected timeline with one level ready to mark.
 Choose a count from 1 to `99 - current level` to enter multiple level-ups together.
+Invalid counts show the accepted range and disable confirmation.
 Tap the stats that rose, then confirm the batch; Cancel, closing, or Escape discards
 the draft. Shared-roll observations update together only after confirmation.
 The original **+ Lv** button remains below the timeline for immediate single-level
@@ -371,6 +372,8 @@ HP/Str/Mag/Spd/Dex/Def/Res/Lck/Cha bonuses use `BonusStats`, while effects on al
 or during specific combats do not modify the unit's base stats.
 The upgrade control sits directly after the base name: a down arrow for the base
 item, or a subtly outlined `+X` suffix with a highlighted border on focus.
+On Weapons & Equipment, changing versions preserves the scroll position while
+the catalog remeasures its equal-height cards.
 
 Items with no combat values or skill requirements (such as Vulnerary) show only
 their description when expanded, instead of an all-placeholder combat table.
@@ -617,6 +620,8 @@ Just drop a new file in the folder: `npm start`, `build`, `test` and `watch` run
 `tools/build-recruitment-index.js` first, which regenerates
 `src/app/data/recruitment.ts` to import every file. `RecruitmentDataService`
 reads them, separately from `GrowthDataService`.
+Inventory rank columns display all requirements from `Skills` arrays and also
+accept the legacy singular `Skill` field.
 
 Some numbers are worked out rather than taken from the files:
 

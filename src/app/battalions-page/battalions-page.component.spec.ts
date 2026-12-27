@@ -86,7 +86,8 @@ describe('BattalionsPageComponent', () => {
 
     expect(skill('Fenghuang Squad')).toBe('Line of Lances+');
     expect(description('Warden Troop')).toContain('inflicts Foil on foe');
-    expect(description('Shadow Mages')).toContain('Heals 70% and inflicts Poison on allies in an AoE ring around them.');
+    expect(skill('Shadow Mages')).toBe('Scattering Ice');
+    expect(description('Shadow Mages')).toBe('Magical area attack on spaces in range.');
     expect(description('Resonance Healers')).toBe('Restores some HP to allies in range.');
     expect(description('Shen Yang Squad')).toBe('Restores a lot of HP to allies in range.');
   });

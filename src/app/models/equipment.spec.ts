@@ -86,7 +86,7 @@ describe('equipment', () => {
         expect(itemBoosts(item(name))).toEqual(toGrowth(null));
       }
       expect(item('Da Mina Sword+3').Description).toContain('Hit/Crit+10 when attacking with a combat art');
-      expect(item('Whirlwind Blade+3').Avo).toBe(10);
+      expect(Number(item('Whirlwind Blade+3').Avo)).toBe(10);
       expect(Number(item('Angela+3').Curse)).toBe(2);
     });
 
@@ -142,15 +142,15 @@ describe('equipment', () => {
     }
 
     it('moves standalone Avoid into Avo while keeping conditional Avoid in the description', () => {
-      expect(item('Guandao+3').Avo).toBe(10);
+      expect(Number(item('Guandao+3').Avo)).toBe(10);
       expect(item('Guandao+3').Description).not.toContain('Avo');
-      expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map((level) => item(`Wooden Gauntlets+${level}`).Avo))
+      expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map((level) => Number(item(`Wooden Gauntlets+${level}`).Avo)))
         .toEqual([5, 7, 7, 9, 9, 11, 11, 13, 15]);
-      expect(item('Tempest Bow+3').Avo).toBe(10);
+      expect(Number(item('Tempest Bow+3').Avo)).toBe(10);
       expect(item('Tempest Bow+3').Description).toContain('If unit attacks first, grants Avo+10 during combat.');
-      expect(item('Javelin+3').Avo).toBe(0);
+      expect(Number(item('Javelin+3').Avo)).toBe(0);
       expect(item('Javelin+3').Description).toContain('Grants Avo+10 during combat against a foe 2+ spaces away.');
-      expect(item('Qiankun Circles+3').Avo).toBe(0);
+      expect(Number(item('Qiankun Circles+3').Avo)).toBe(0);
       expect(item('Qiankun Circles+3').Description).toContain('Hit/Crit/Avo+10 during combat');
     });
 
@@ -168,10 +168,10 @@ describe('equipment', () => {
     it('retains Curse numbers and combat art access even when an effect references that art', () => {
       expect(item('Muen+3').Curse).toBe('2');
       expect(item("Ursa's Right Claw").Curse).toBe('1');
-      expect(item('Muen+3').Description).toContain('Allows use of the Black Roar combat art.');
-      expect(item('Muen+3').Description).toContain('Hit+20 to Black Roar combat art.');
-      expect(item('Ji+3').Description).toContain('Allows use of the Windweave combat art.');
-      expect(item('Shining Spear+5').Description).toContain('Allows use of the Sol combat art.');
+      expect(item('Muen+3').Description).toContain('Allows use of the Black Roar combat art with Hit+20.');
+      expect(item('Ji+3').Description).toContain('Allows use of the Windweave combat art with Hit+10.');
+      expect(item('Shining Spear+5').Description)
+        .toContain('Allows use of the Sol combat art, upgraded to recover HP equal to all damage dealt.');
       expect(item('Grasitha+3').Description).toBe("A Hero's Relic. Allows Esmeralda use of the Leave No Dust combat art.");
     });
 
@@ -186,25 +186,27 @@ describe('equipment', () => {
       }
     });
 
-    it('maps magic types and healing power to the existing item schema', () => {
+    it('preserves magic types, healing power and supplied skill requirements', () => {
+      expect(item('Heal').WeaponType).toBe('White Magic');
       expect(item('Heal').Mt).toBe('--');
       expect(item('Heal').Pwr).toBe(10);
       expect(item('Fortify').Pwr).toBe(20);
       expect(item('Nosferatu').Mt).toBe(1);
-      expect(item('Heal').Skills).toEqual([{ SkillType: 'White Magic', SkillRank: 'D' }]);
-      expect(item('Banshee Θ').Skills).toEqual([{ SkillType: 'Black Magic', SkillRank: 'B*' }]);
-      expect(item('Windfire Rings+3').Skills).toEqual([
+      expect(item('Heal').Skills).toEqual([{ SkillType: '', SkillRank: '--' }]);
+      expect(item('Banshee Θ').WeaponType).toBe('Black Magic');
+      expect(item('Banshee Θ').Skills).toEqual([{ SkillType: '', SkillRank: '--' }]);
+      expect(item('Windfire Rings+3').Skills).toEqual(jasmine.arrayWithExactContents([
         { SkillType: 'Gauntlets', SkillRank: 'B' }, { SkillType: 'Sword', SkillRank: 'D' },
-      ]);
+      ]));
     });
 
-    it('inherits stats instead of guessing at unaligned or missing source values', () => {
+    it('preserves supplied upgrade stats and named prototype forms', () => {
       expect(item("Lulu's Spear+1").Wt).toBe(item("Lulu's Spear").Wt);
-      expect(item('Chosen Lance+2').Durability).toBe('20/20');
-      expect(item('Prototype VII (DLC)+2').Wt).toBe(item('Prototype VII (DLC)').Wt);
-      expect(item('Prototype VII (DLC)+2').Durability).toBe('5/5');
+      expect(item('Chosen Lance+2').Durability).toBe('30/30');
+      expect(item('Prototype VII: ||').Wt).toBe(item('Prototype VII').Wt);
+      expect(item('Prototype VII: ||').Durability).toBe('10/10');
       expect(item('Salamander+1').Mt).toBe(2);
-      expect(item('Salamander+4').Hit).toBe(80);
+      expect(item('Salamander+4').Hit).toBe(85);
       expect(item('Resistant Gauntlets+1').Mt).toBe(12);
       expect(itemBoosts(item('Resistant Gauntlets+1')).res).toBe(4);
     });
