@@ -17,6 +17,28 @@ const writeIfChanged = (name, value) => {
 const units = readJson('units.json');
 const classes = readJson('unit-classes.json');
 const mounts = readJson('mounts.json');
+const abilityIconDirectory = path.join(__dirname, '..', 'public', 'icons', 'abilities');
+const abilityIcons = {};
+for (const filename of fs.readdirSync(abilityIconDirectory).sort()) {
+  if (filename === 'missing.svg') continue;
+  const match = /^([a-z0-9]+(?:_[a-z0-9]+)*)\.(?:png|webp|svg|jpe?g|gif)$/.exec(filename);
+  if (!match) throw new Error(`Invalid ability artwork filename: ${filename}`);
+  if (abilityIcons[match[1]]) throw new Error(`Duplicate ability artwork: ${match[1]}`);
+  abilityIcons[match[1]] = `icons/abilities/${filename}`;
+}
+const personalLevelAbilities = fs.readdirSync(path.join(DATA_DIR, 'recruitment'))
+  .filter((name) => name.endsWith('.json'))
+  .sort((a, b) => a.localeCompare(b))
+  .map((name) => readJson(path.join('recruitment', name)))
+  .filter((unit) => unit.LevelUpPersonalAbilities?.length)
+  .map((unit) => ({
+    name: unit.UnitId,
+    abilities: unit.LevelUpPersonalAbilities
+      .map(({ Name, Description, LevelAcquired }) => ({
+        name: Name, description: Description, level: LevelAcquired,
+      }))
+      .sort((a, b) => a.level - b.level),
+  }));
 
 const unitStats = units.map(({
   id, name, origin, gender, canUseMounts,
@@ -42,6 +64,8 @@ const spoilerCatalog = {
 writeIfChanged('unit-stats.json', unitStats);
 writeIfChanged('unit-skill-abilities.json', unitSkillAbilities);
 writeIfChanged('spoiler-catalog.json', spoilerCatalog);
+writeIfChanged('personal-level-abilities.json', personalLevelAbilities);
+writeIfChanged('ability-icons.json', abilityIcons);
 
 console.log(
   `Data indexes: unit-stats=${unitStats.length} unit-skill-abilities=${unitSkillAbilities.length} spoiler-catalog=(units=${spoilerCatalog.units.length}, classes=${spoilerCatalog.classes.length}, mounts=${spoilerCatalog.mounts.length})`,

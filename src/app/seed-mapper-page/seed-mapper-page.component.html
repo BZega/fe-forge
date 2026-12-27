@@ -426,11 +426,29 @@
 
 @if (sheetPicker(); as kind) {
   <app-picker-dialog [title]="kind === 'arts' ? 'Combat Arts' : 'Abilities'" [groups]="sheetPickerGroups()"
+    [tabs]="sheetPickerTabs()" allTab="ALL" [tabTemplate]="sheetPickerTabSymbol"
+    [itemTemplate]="kind === 'arts' ? combatArtPickerCard : null"
     [selected]="sheetPickerSelected()" [max]="kind === 'arts' ? combatArtLimit(focusedTimeline() ? currentClass(focusedTimeline()!) : null) : 5"
-    context="Selections apply to the entire mapped character. Skill abilities use their highest unlocked version. Combat-art upgrades are permanent after confirming and do not require a higher skill rank."
-    (upgradeRequested)="upgradeSheetArt($event.item, $event.picker)"
+    context="Selections apply to the entire mapped character. Only unlocked options are shown. Personal abilities and support arts advance with level and skill progression. Weapon-art shop upgrades use the version dropdown and are permanent after confirming."
     (confirmed)="confirmSheetPicker($event)" (closed)="closeSheetPicker()" />
 }
+
+<ng-template #sheetPickerTabSymbol let-tab let-selected="selected">
+  @if (sheetPickerTabIcon(tab, selected); as icon) {
+    <img class="sheet-picker-tab-icon" [src]="icon" alt="" />
+  } @else {
+    {{ tab }}
+  }
+</ng-template>
+
+<ng-template #combatArtPickerCard let-entry let-picker="picker">
+  <div class="combat-art-picker-entry" [class.combat-art-picker-entry--selected]="picker.isPicked(entry)">
+    <input type="checkbox" [attr.aria-label]="'Equip ' + entry.name" [checked]="picker.isPicked(entry)"
+      [disabled]="picker.isDisabled(entry)" (change)="picker.toggle(entry)" />
+    <app-ability-card [ability]="sheetArtCard(entry)" [variants]="sheetArtVariants(entry)"
+      (variantChange)="changeSheetArtVariant(entry, $event, picker)" />
+  </div>
+</ng-template>
 
 @if (rngDetails(); as details) {
   <app-rng-details-dialog [details]="details" [error]="rngFixError()" (fixAll)="fixMismatchedLevels()"

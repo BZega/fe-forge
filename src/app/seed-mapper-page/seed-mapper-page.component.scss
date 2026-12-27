@@ -847,3 +847,13 @@
     width: 100%;
   }
 }
+:host .combat-art-picker-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+:host .combat-art-picker-entry > input { margin-top: 1rem; accent-color: var(--accent); }
+:host .combat-art-picker-entry app-ability-card { flex: 1; min-width: 0; }
+:host .combat-art-picker-entry--selected { border-left: 2px solid var(--accent); padding-left: 0.4rem; }
+:host .sheet-picker-tab-icon { display: block; width: 1.5rem; height: 1.5rem; object-fit: contain; }

@@ -732,6 +732,12 @@ describe('SeedTimelineComponent', () => {
     const mark = summary.querySelector<HTMLElement>('.summary-name-row .summary-bloodmark')!;
     expect(mark.querySelector('.stat-tooltip-heading')!.textContent!.trim()).toBe(page.sheetUnit()!.bloodmarks[0].name);
     expect(mark.querySelector('.sheet-description--stats')).toBeNull();
+    const tooltip = mark.querySelector<HTMLElement>('app-stat-tooltip')!;
+    mark.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
+    expect(document.activeElement).toBe(mark);
+    expect(getComputedStyle(tooltip).visibility).toBe('visible');
+    mark.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(getComputedStyle(tooltip).visibility).toBe('hidden');
     expect(labels('.summary-identity-combat dt')).toEqual(['Atk', 'Hit', 'Prt', 'Rsl']);
     expect(labels('.summary-table-combat dt')).toEqual(['AS', 'Avo', 'Crit', 'Ddg', 'Rng', 'Rating']);
     expect(page.summaryTabs().map((tab) => tab.label))
@@ -1482,7 +1488,7 @@ describe('SeedTimelineComponent', () => {
         doc.body.replaceChildren(host.cloneNode(true));
         for (const width of [320, 390]) {
           frame.style.width = `${width}px`;
-          const tooltips = Array.from(doc.querySelectorAll<HTMLElement>('.tgrid app-stat-tooltip, .summary-stat app-stat-tooltip'));
+          const tooltips = Array.from(doc.querySelectorAll<HTMLElement>('.tgrid app-stat-tooltip, .summary-stat app-stat-tooltip, .summary-bloodmark app-stat-tooltip'));
           expect(tooltips.length).toBeGreaterThan(0);
           for (const tooltip of tooltips) {
             const rect = tooltip.getBoundingClientRect();
@@ -2489,11 +2495,10 @@ describe('SeedTimelineComponent', () => {
     state.setSkillRank('sword', 'E');
     page.sheetPicker.set('abilities');
     fixture.detectChanges();
-    const selected = page.sheetPickerGroups().flatMap((group) => group.items).find((item) => item.name === 'Swordfaire')!;
-    expect(selected.locked).toBe('Requires Sword rank S+.');
+    expect(page.sheetPickerGroups().flatMap((group) => group.items).some((item) => item.name === 'Swordfaire')).toBeFalse();
     const masteries = (sectionId: number) => {
       page.timelineFocusId.set(sectionId);
-      return page.sheetPickerGroups().find((group) => group.label === 'Class masteries')!.items.map((item) => item.name);
+      return page.sheetPickerGroups().find((group) => group.label === 'Class & Personal')!.items.map((item) => item.name);
     };
     const gladiatorMasteries = classes.find((unitClass) => unitClass.name === 'Gladiator')!.masterAbilities
       .map((id) => (classAbilityData as { id: number; name: string; isCombatArt: boolean }[]).find((ability) => ability.id === id)!)
@@ -2701,9 +2706,25 @@ describe('SeedTimelineComponent', () => {
       return fixture.debugElement.query(By.directive(PickerDialogComponent)).componentInstance as PickerDialogComponent;
     };
     let picker = open();
-    const upgrade = () => host.querySelector<HTMLButtonElement>('[aria-label="Upgrade Wrath Strike to Wrath Strike+"]')!;
+    const tabs = Array.from(host.querySelectorAll<HTMLElement>('.picker-tab'));
+    expect(tabs.find((tab) => tab.getAttribute('aria-label') === 'ALL')!.textContent!.trim()).toBe('ALL');
+    expect(tabs.filter((tab) => tab.getAttribute('aria-label') !== 'ALL')
+      .every((tab) => tab.textContent!.trim() === '' && !!tab.querySelector('img'))).toBeTrue();
+    expect(tabs.some((tab) => tab.getAttribute('aria-label') === 'Swords')).toBeTrue();
+    const details = host.querySelector<HTMLDetailsElement>('.combat-art-picker-entry .ability-card-details')!;
+    expect(details.open).toBeFalse();
+    details.querySelector<HTMLElement>('summary')!.click();
+    expect(details.open).toBeTrue();
+    expect(details.querySelector('.ability-card-stats')!.textContent).toContain('Hit+10');
+    details.querySelector<HTMLElement>('summary')!.click();
+    expect(details.open).toBeFalse();
+    const upgrade = () => host.querySelector<HTMLSelectElement>('[aria-label="Version of Wrath Strike"]')!;
     expect(upgrade()).not.toBeNull();
-    upgrade().click();
+    const chooseUpgrade = () => {
+      upgrade().value = 'Wrath Strike+';
+      upgrade().dispatchEvent(new Event('change'));
+    };
+    chooseUpgrade();
     fixture.detectChanges();
     expect(picker.picked()).toEqual(['Wrath Strike+']);
     expect(page.sheetPickerGroups().flatMap((group) => group.items).some((entry) => entry.name === 'Wrath Strike')).toBeFalse();
@@ -2711,7 +2732,7 @@ describe('SeedTimelineComponent', () => {
     fixture.detectChanges();
     expect(state.seedMap().loadout?.combatArtUpgrades).toBeUndefined();
     picker = open();
-    upgrade().click();
+    chooseUpgrade();
     fixture.detectChanges();
     picker.confirm();
     fixture.detectChanges();
@@ -2729,5 +2750,83 @@ describe('SeedTimelineComponent', () => {
     picker = open();
     expect(picker.groups().flatMap((group) => group.items).some((entry) => entry.name === 'Wrath Strike+')).toBeTrue();
     expect(upgrade()).toBeNull();
+  });
+
+  it('groups known abilities by type, always offers base mastery, and advances selected personal skills by level', () => {
+    const { fixture, page, host } = render();
+    state.setUnit(unitId('Mu'));
+    state.setStatsLevel(16);
+    state.setCharacterLoadout(seed().id, { abilities: [] });
+    page.sheetPicker.set('abilities');
+    fixture.detectChanges();
+    const options = () => page.sheetPickerGroups().flatMap((group) => group.items).map((item) => item.name);
+    expect(options()).not.toContain("Warrior's Blood");
+    expect(page.endLevelOf(page.sectionViews()[0])).toBe(19);
+    expect(options()).toContain('Combat Basics');
+    state.setStatsLevel(17);
+    fixture.detectChanges();
+    expect(page.endLevelOf(page.sectionViews()[0])).toBe(20);
+    expect(options()).toContain("Warrior's Blood");
+    expect(options()).not.toContain("Warrior's Blood+");
+    page.confirmSheetPicker(["Warrior's Blood"]);
+    state.setStatsLevel(32);
+    page.sheetPicker.set('abilities');
+    fixture.detectChanges();
+    expect(page.endLevelOf(page.sectionViews()[0])).toBe(35);
+    expect(options()).not.toContain("Warrior's Blood");
+    expect(options()).toContain("Warrior's Blood+");
+    expect(page.sheetPickerSelected()).toEqual(["Warrior's Blood+"]);
+    expect(page.abilityNames(page.sectionViews()[0])).toEqual(["Warrior's Blood+"]);
+    state.setSkillRank('sword', 'D+');
+    fixture.detectChanges();
+    expect(page.sheetPickerTabs()).toContain('Sword');
+    expect(page.sheetPickerTabs()).toContain('Class & Personal');
+    expect(page.sheetPickerTabs()).not.toContain('Personal');
+    expect(page.sheetPickerTabs()).not.toContain('Class masteries');
+    const tabs = Array.from(host.querySelectorAll<HTMLElement>('.picker-tab'));
+    expect(tabs.find((tab) => tab.getAttribute('aria-label') === 'ALL')!.textContent!.trim()).toBe('ALL');
+    const combined = tabs.find((tab) => tab.getAttribute('aria-label') === 'Class & Personal')!;
+    expect(combined.querySelector('img')!.getAttribute('src')).toBe('icons/equipment/shield.png');
+    combined.click();
+    fixture.detectChanges();
+    const picker = fixture.debugElement.query(By.directive(PickerDialogComponent)).componentInstance as PickerDialogComponent;
+    expect(picker.filtered().flatMap((group) => group.items.map((item) => item.name)))
+      .toEqual(['Combat Basics', "Warrior's Blood+"]);
+    expect(page.sheetPickerGroups().flatMap((group) => group.items).every((item) => !item.locked)).toBeTrue();
+    expect(() => page.confirmSheetPicker(['Unlearnable skill'])).toThrowError(/Only unlocked/);
+    const serializer = TestBed.inject(SeedSerializerService);
+    const saved = migrateSave(JSON.parse(JSON.stringify({ version: 2, seed: serializer.toDto(state.snapshot()) })));
+    state.restore(serializer.fromDto(saved.seed), null);
+    fixture.detectChanges();
+    expect(page.abilityNames(page.sectionViews()[0])).toEqual(["Warrior's Blood+"]);
+  });
+
+  it('advances support combat arts through ranks without shop controls and shows full art details', () => {
+    const { fixture, page, host } = render();
+    state.setUnit(unitId('Bonaventure'));
+    state.setSkillRank('authority', 'D');
+    state.setCharacterLoadout(seed().id, { combatArts: ['Lend Strength'] });
+    page.sheetPicker.set('arts');
+    fixture.detectChanges();
+    expect(page.sheetArts().some((art) => art.name === 'Lend Strength')).toBeTrue();
+    expect(host.querySelector('.combat-art-picker-entry app-ability-card .ability-card-description')).not.toBeNull();
+    expect(host.querySelector('.combat-art-picker-entry .ability-variant')).toBeNull();
+    expect(page.sheetPickerTabs()).toContain('Authority');
+    state.setSkillRank('authority', 'B');
+    fixture.detectChanges();
+    expect(page.sheetArts().some((art) => art.name === 'Lend Strength+')).toBeTrue();
+    expect(page.sheetCombatArts().map((art) => art.name)).toEqual(['Lend Strength+']);
+    expect(page.sheetPickerSelected()).toEqual(['Lend Strength+']);
+    state.setSkillRank('authority', 'A');
+    fixture.detectChanges();
+    expect(page.sheetCombatArts().map((art) => art.name)).toEqual(['Lend Strength++']);
+    expect(host.querySelector('.combat-art-picker-entry .ability-variant')).toBeNull();
+    page.confirmSheetPicker(['Lend Strength++']);
+    expect(state.seedMap().loadout?.combatArtUpgrades).toBeUndefined();
+    const serializer = TestBed.inject(SeedSerializerService);
+    const saved = migrateSave(JSON.parse(JSON.stringify({ version: 2, seed: serializer.toDto(state.snapshot()) })));
+    state.restore(serializer.fromDto(saved.seed), null);
+    fixture.detectChanges();
+    expect(page.sheetCombatArts().map((art) => art.name)).toEqual(['Lend Strength++']);
   });
 });

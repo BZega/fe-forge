@@ -39,11 +39,11 @@ import { BattalionDialogComponent } from '../battalion-dialog/battalion-dialog.c
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { DeleteSavesDialogComponent } from '../delete-saves-dialog/delete-saves-dialog.component';
 import { EquipmentSlot, equippedItems, equipmentSlot, equipmentWeapon, isAttackMagic, isUniversalSpell, itemBonusDescription, itemBoosts, Item, ITEMS, MAX_INVENTORY_ITEMS } from '../models/equipment';
-import { abilityIconUrl, battalionIconUrl, blazeIconUrl, bloodmarkIconUrl, classIcons, equipmentIconUrl, mountIconUrl, portraitUrl, skillIconUrl } from '../icon-links';
-import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classAbilitiesFor, combatArtLimit, itemRankRequirement, itemSkill, LearnedMagic, learnedMagic, learnedOptions, skillEntryAvailable, upgradeSkillAbilities } from '../models/battle-loadout';
+import { abilityIconUrl, battalionIconUrl, blazeIconUrl, bloodmarkIconUrl, classIcons, combatArtIconUrl, equipmentIconUrl, mountIconUrl, portraitUrl, skillIconUrl } from '../icon-links';
+import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classAbilitiesFor, combatArtLimit, isWeaponCombatArt, itemRankRequirement, itemSkill, LearnedMagic, learnedMagic, learnedOptions, skillEntryAvailable, upgradePersonalAbilities, upgradeSkillAbilities } from '../models/battle-loadout';
 import { abilityFamily } from '../models/ability-family';
 import { RecruitmentDataService } from '../services/recruitment-data.service';
-import type { AbilityCardEntry } from '../ability-card/ability-card.component';
+import { AbilityCardComponent, AbilityCardEntry } from '../ability-card/ability-card.component';
 import { MountDialogComponent } from '../mount-dialog/mount-dialog.component';
 import combatArtData from '../data/combat-arts.json';
 import { CompactBreakdown, SHEET_ATTACK_DESCRIPTIONS, SHEET_BASIC_DESCRIPTIONS, SHEET_COMBAT_DESCRIPTIONS, SHEET_GROWTH_DESCRIPTIONS, SHEET_IDENTITY_DESCRIPTIONS, buildBreakdown, compactBreakdown, growthBreakdown, hasStatBonus, statBreakdown } from '../models/stat-display';
@@ -235,6 +235,7 @@ export interface AbilityPoolEntry {
   description: string;
   kind: 'skill' | 'mastery' | 'character';
   locked?: string;
+  category?: string;
 }
 
 export interface MapperSheetStat {
@@ -262,6 +263,7 @@ export const STATUS_DISMISS_MS = 6000;
 @Component({
   selector: 'app-seed-mapper-page',
   imports: [
+    AbilityCardComponent,
     DatePipe,
     BattalionDialogComponent,
     CharacterDetailComponent,
@@ -1145,7 +1147,8 @@ export class SeedMapperPageComponent {
 
   abilityNames(view: SectionView): readonly string[] {
     const names = this.seedMap().loadout?.abilities ?? view.section.abilities;
-    return this.seedMap().skillRanks ? upgradeSkillAbilities(this.unitName(), names, this.skillRanks()) : names;
+    const ranked = this.seedMap().skillRanks ? upgradeSkillAbilities(this.unitName(), names, this.skillRanks()) : names;
+    return upgradePersonalAbilities(this.unitName(), ranked, this.endLevelOf(view));
   }
 
   spellNames(): readonly string[] {
@@ -1514,10 +1517,13 @@ export class SeedMapperPageComponent {
     for (const art of learnedOptions(this.unitName(), this.endLevelOf(view), this.sheetClasses(), 'arts', this.skillRanks())) {
       const family = abilityFamily(art.name);
       const previous = families.get(family.key);
-      if (!previous || family.order < abilityFamily(previous.name).order) families.set(family.key, art);
+      if (!previous || (isWeaponCombatArt(art.name)
+        ? family.order < abilityFamily(previous.name).order
+        : family.order > abilityFamily(previous.name).order)) families.set(family.key, art);
     }
     return [...families.values()].map((art) => {
       const family = abilityFamily(art.name);
+      if (!isWeaponCombatArt(art.name)) return art;
       const upgraded = (combatArtData as AbilityCardEntry[]).filter((entry) =>
         upgrades.includes(entry.name) && abilityFamily(entry.name).key === family.key)
         .reduce((current, entry) => abilityFamily(entry.name).order > abilityFamily(current.name).order ? entry : current, art);
@@ -1525,17 +1531,6 @@ export class SeedMapperPageComponent {
     });
   });
   readonly artUpgradeDraft = signal<string[]>([]);
-
-  nextArtUpgrade(name: string): string | null {
-    return combatArtData.find((art) => art.name === `${name}+`)?.name ?? null;
-  }
-
-  upgradeSheetArt(entry: PickerItem, picker: PickerDialogComponent): void {
-    const name = this.nextArtUpgrade(entry.name);
-    if (!name || entry.locked) throw new Error('This combat art cannot be upgraded.');
-    this.artUpgradeDraft.update((names) => [...names, name]);
-    picker.picked.update((names) => names.map((current) => current === entry.id ? name : current));
-  }
 
   closeSheetPicker(): void {
     this.sheetPicker.set(null);
@@ -1556,31 +1551,47 @@ export class SeedMapperPageComponent {
     const view = this.focusedTimeline();
     if (!view) return [];
     if (this.sheetPicker() === 'arts') {
-      const arts = this.sheetArts().map((art) => ({ id: art.name, name: art.name, description: art.description }));
-      const unavailable = (this.seedMap().loadout?.combatArts ?? []).filter((name) =>
-        !arts.some((art) => abilityFamily(art.name).key === abilityFamily(name).key))
-        .map((name) => ({ id: name, name, description: 'Not available at the current skill rank or level.',
-          locked: 'Requires a higher skill rank or level.' }));
-      return [{ label: 'Combat Arts', items: arts.map((art) => ({ ...art, upgrade: this.nextArtUpgrade(art.name) ?? undefined })) },
-        { label: 'Unavailable selections', items: unavailable }];
+      const groups = new Map<string, PickerItem[]>();
+      for (const art of this.sheetArts()) {
+        const category = art.category ?? 'Other';
+        const items = groups.get(category) ?? [];
+        items.push({ id: art.name, name: art.name, description: art.description,
+          family: abilityFamily(art.name).key });
+        groups.set(category, items);
+      }
+      return [...new Set(combatArtData.map((art) => art.category))]
+        .filter((label) => groups.has(label))
+        .map((label) => ({ label, tab: label, items: groups.get(label)! }));
     }
     const pool = this.abilityPool(view.section);
-    const items = (kind: AbilityPoolEntry['kind']) => [...pool.values()].filter((entry) => entry.kind === kind)
-      .map((entry) => ({ id: entry.name, name: entry.name, description: entry.description, locked: entry.locked }));
-    const unavailable = this.abilityNames(view).filter((name) => !pool.has(name))
-      .map((name) => ({ id: name, name, description: 'This character cannot learn this ability.',
-        locked: 'Not in this character\'s skill tree, character abilities, or mastered classes.' }));
-    return [
-      { label: 'Skill abilities', items: items('skill') },
-      { label: 'Class masteries', items: items('mastery') },
-      { label: 'Character abilities', items: items('character') },
-      { label: 'Unavailable selections', items: unavailable },
-    ];
+    const groups = new Map<string, PickerItem[]>();
+    for (const entry of pool.values()) {
+      if (entry.locked) continue;
+      const category = entry.category ?? 'Class & Personal';
+      const items = groups.get(category) ?? [];
+      items.push({ id: entry.name, name: entry.name, description: entry.description,
+        family: abilityFamily(entry.name).key });
+      groups.set(category, items);
+    }
+    return [...SKILL_KEYS.map((skill) => SKILL_LABELS[skill]), 'Class & Personal']
+      .filter((label) => groups.has(label))
+      .map((label) => ({ label, tab: label, items: groups.get(label)! }));
   });
+  readonly sheetPickerTabs = computed(() => ['ALL', ...this.sheetPickerGroups().map((group) => group.label)]);
+
+  sheetPickerTabIcon(tab: string, selected: boolean): string | null {
+    if (tab === 'Class & Personal') return 'icons/equipment/shield.png';
+    if (this.sheetPicker() === 'arts') return combatArtIconUrl(tab);
+    const skill = SKILL_KEYS.find((skill) => SKILL_LABELS[skill] === tab);
+    return skill ? skillIconUrl(skill, selected ? 'good' : 'neutral') : null;
+  }
+
   readonly sheetPickerSelected = computed(() => {
     const view = this.focusedTimeline();
     if (!view) return [];
-    return this.sheetPicker() === 'arts' ? this.seedMap().loadout?.combatArts ?? [] : [...this.abilityNames(view)];
+    const names = this.sheetPicker() === 'arts' ? this.sheetCombatArts().map((art) => art.name) : this.abilityNames(view);
+    const available = new Set(this.sheetPickerGroups().flatMap((group) => group.items.map((item) => item.id)));
+    return names.filter((name) => available.has(name));
   });
 
   abilityPool(section: SeedSection): Map<string, AbilityPoolEntry> {
@@ -1588,18 +1599,19 @@ export class SeedMapperPageComponent {
     const classIds = availableClassIds(map, section, []);
     const start = map.sections[0]?.classId;
     if (start != null) classIds.add(start);
+    const base = this.classes().find((unitClass) => unitClass.name === ALWAYS_AVAILABLE_CLASS);
+    if (base) classIds.add(base.id);
     const ranks = this.skillRanks();
     const pool = new Map<string, AbilityPoolEntry>();
-    for (const option of learnedOptions(this.unitName(), Infinity, this.classes().filter((unitClass) => classIds.has(unitClass.id)), 'abilities')) {
+    const view = this.sectionViews().find((candidate) => candidate.section.id === section.id);
+    for (const option of learnedOptions(this.unitName(), view ? this.endLevelOf(view) : map.statsLevel,
+      this.classes().filter((unitClass) => classIds.has(unitClass.id)), 'abilities')) {
       const { skill, rank } = option;
-      pool.set(option.name, { name: option.name, description: option.description, kind: skill ? 'skill' : 'mastery',
+      pool.set(option.name, { name: option.name, description: option.description,
+        kind: option.category === 'Personal' ? 'character' : skill ? 'skill' : 'mastery',
+        ...(skill ? { category: SKILL_LABELS[skill] } : {}),
         ...(skill && rank && !meetsSkillRank(ranks[skill] ?? 'E', rank)
           ? { locked: `Requires ${SKILL_LABELS[skill]} rank ${rank}.` } : {}) });
-    }
-    for (const ability of this.unitAbilities()) {
-      if (ability.characters && !ability.upgradeOf && !pool.has(ability.name)) {
-        pool.set(ability.name, { name: ability.name, description: ability.description, kind: 'character' });
-      }
     }
     const families = new Map<string, AbilityPoolEntry>();
     const selected = map.loadout?.abilities ?? section.abilities;
@@ -1620,12 +1632,37 @@ export class SeedMapperPageComponent {
 
   confirmSheetPicker(names: string[]): void {
     const view = this.focusedTimeline();
+    const known = new Set(this.sheetPickerGroups().flatMap((group) => group.items.map((item) => item.id)));
+    if (names.some((name) => !known.has(name))) throw new Error('Only unlocked abilities and combat arts can be selected.');
     if (view) this.state.setCharacterLoadout(view.section.id,
       this.sheetPicker() === 'arts' ? { combatArts: names,
         combatArtUpgrades: [...new Set([...(this.seedMap().loadout?.combatArtUpgrades ?? []),
           ...(this.seedMap().loadout?.combatArts ?? []).filter((name) => abilityFamily(name).order > 0),
-          ...this.artUpgradeDraft()])] } : { abilities: names });
+          ...this.artUpgradeDraft()].filter(isWeaponCombatArt))] } : { abilities: names });
     this.closeSheetPicker();
+  }
+
+  sheetArtCard(entry: PickerItem): AbilityCardEntry {
+    const art = combatArtData.find((art) => art.name === entry.name);
+    if (!art) throw new Error(`Unknown combat art: ${entry.name}`);
+    return art;
+  }
+
+  sheetArtVariants(entry: PickerItem): AbilityCardEntry[] {
+    if (!isWeaponCombatArt(entry.name)) return [];
+    const family = abilityFamily(entry.name);
+    return combatArtData.filter((art) => abilityFamily(art.name).key === family.key
+      && abilityFamily(art.name).order >= family.order)
+      .sort((a, b) => abilityFamily(a.name).order - abilityFamily(b.name).order);
+  }
+
+  changeSheetArtVariant(entry: PickerItem, name: string, picker: PickerDialogComponent): void {
+    if (name === entry.name) return;
+    if (!this.sheetArtVariants(entry).some((art) => art.name === name)) {
+      throw new Error('This combat art cannot be upgraded to the selected version.');
+    }
+    this.artUpgradeDraft.update((names) => [...names, name]);
+    picker.picked.update((names) => names.map((current) => current === entry.id ? name : current));
   }
 
   sheetItemIcon(item: Item): string | null {
@@ -1851,7 +1888,8 @@ export class SeedMapperPageComponent {
   sheetCombatArts(): AbilityCardEntry[] {
     const catalog = combatArtData as AbilityCardEntry[];
     return (this.seedMap().loadout?.combatArts ?? []).map((name, id) => {
-      const art = catalog.find((entry) => entry.name === name);
+      const learned = this.sheetArts().find((entry) => abilityFamily(entry.name).key === abilityFamily(name).key);
+      const art = catalog.find((entry) => entry.name === (learned?.name ?? name));
       return art ? { ...art, id } : { id, name, description: 'Unavailable at the current level.', isCombatArt: true };
     });
   }

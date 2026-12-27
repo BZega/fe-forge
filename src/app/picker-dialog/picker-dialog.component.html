@@ -95,11 +95,6 @@
               }
             </span>
           </label>
-          @if (item.upgrade) {
-            <button type="button" class="button picker-upgrade" [disabled]="!!item.locked"
-              [attr.aria-label]="'Upgrade ' + item.name + ' to ' + item.upgrade"
-              (click)="upgradeRequested.emit({ item: item, picker: this })">Upgrade to {{ item.upgrade }}</button>
-          }
           </div>
         }
       }

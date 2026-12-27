@@ -19,6 +19,17 @@ with the reference pages.
 | Calculator | Stacks unit + class + mount growths; compare any two calculators side by side, using **Change** in the comparison to switch either build's unit, class (and its level), mount or bond level |
 | Projected Stats | Projects a unit's stats to any level across a planned class path, with each stat's average, spread and histogram; compare two builds side by side |
 
+The planner's ability and combat-art pickers group unlocked options in icon tabs,
+with category names available as tooltips and accessible labels. **ALL** uses its
+text label; class mastery and personal skills share one shield tab. Combat-art cards
+expand on demand to show their descriptions and stats.
+Noble/Commoner mastery is always selectable. Personal level-up abilities are indexed
+from recruitment files into `src/app/data/personal-level-abilities.json` by
+`tools/build-data-indexes.js`; edit recruitment data rather than the generated index.
+Selected personal abilities and support combat arts advance automatically with level
+and skill progression. Weapon combat arts use their card's version dropdown for
+permanent shop upgrades, saved only when the picker is confirmed.
+
 ### Battle Simulator Progression
 
 Summons use the shared engine in `src/app/models/class-progression.ts`. All balancing
@@ -340,7 +351,7 @@ with a gold outline while that level's picker is open.
 Usable skills use a gold border, retaining the normal green panel background and
 the boon/bane icon colors.
 
-Inventory category tabs use linked skill icons (Heavy Armor for Equipment), with
+Inventory category tabs use local skill icons (Heavy Armor for Equipment), with
 the selected type named above the list. **ALL** is the first and default tab,
 showing every category together under its own heading without a redundant ALL
 heading; search applies across the full catalog in this tab.
@@ -493,6 +504,28 @@ To build without deploying, run `npx ng build --configuration production`.
 
 The build output is a plain static site; any host works as long as unknown paths
 fall back to `index.html`.
+
+### Local image assets
+
+Portraits and skill icons are bundled in `public/icons/portraits` and
+`public/icons/skills`. `src/app/data/icon-links.json` contains their local paths;
+the original Fire Emblem Wiki URLs are preserved in `tools/image-sources.json`.
+To restore missing assets and regenerate the path catalog, run:
+
+```sh
+node tools/download-image-assets.js
+```
+
+This requires `curl`, validates image formats, and reuses existing assets. Normal
+builds and startup never download these images.
+
+Ability icons use local artwork from `public/icons/abilities`, or the local
+`missing.svg` placeholder when no artwork exists. Add files named after the ability
+in lowercase, replacing punctuation and spaces with underscores: for example,
+`combat_basics.webp` or `warrior_s_blood.png`. PNG, WebP, SVG, JPEG and GIF are
+supported; use only one file per ability. `tools/build-data-indexes.js` generates
+`src/app/data/ability-icons.json` automatically before startup, builds and tests.
+No ability images are requested from external sites.
 
 ## Mobile behaviour
 

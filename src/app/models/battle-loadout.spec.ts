@@ -1,12 +1,28 @@
 import { firstValueFrom } from 'rxjs';
 import { GrowthDataService } from '../services/growth-data.service';
 import { personalBonusesAt } from './bonuses';
-import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classHistory, combatArtLimit, learnedMagic, learnedOptions, skillEntryAvailable, statTotals, upgradeSkillAbilities } from './battle-loadout';
+import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classHistory, combatArtLimit, learnedMagic, learnedOptions, personalAbilitiesAt, skillEntryAvailable, statTotals, upgradePersonalAbilities, upgradeSkillAbilities } from './battle-loadout';
 import { ITEMS } from './equipment';
 import { toGrowth } from './growth.models';
 
 describe('battle loadout rules', () => {
   const api = new GrowthDataService();
+
+  it('unlocks and advances personal abilities at their recruitment levels without adding unselected skills', () => {
+    expect(personalAbilitiesAt('Mu', 19)).toEqual([]);
+    expect(personalAbilitiesAt('Mu', 20).map((ability) => ability.name)).toEqual(["Warrior's Blood"]);
+    expect(personalAbilitiesAt('Mu', 34).map((ability) => ability.name)).toEqual(["Warrior's Blood"]);
+    expect(personalAbilitiesAt('Mu', 35).map((ability) => ability.name)).toEqual(["Warrior's Blood+"]);
+    expect(learnedOptions('Mu', 35, [], 'abilities', {}).map((ability) => ability.name)).toEqual(["Warrior's Blood+"]);
+    expect(upgradePersonalAbilities('Mu', ["Warrior's Blood"], 35)).toEqual(["Warrior's Blood+"]);
+    expect(upgradePersonalAbilities('Mu', [], 35)).toEqual([]);
+    expect(personalAbilitiesAt('Eshmel', 44)).toEqual([]);
+    expect(personalAbilitiesAt('Eshmel', 45).map((ability) => ability.name)).toEqual(['Scorching Sun']);
+    expect(personalAbilitiesAt('Eshmel', 60).map((ability) => ability.name)).toEqual(['Scorching Sun+']);
+    expect(personalAbilitiesAt('Cai', 35).map((ability) => ability.name)).toEqual(['Flamekeeper']);
+    expect(skillEntryAvailable('Mu', "Warrior's Blood", 19, {})).toBeFalse();
+    expect(skillEntryAvailable('Mu', "Warrior's Blood", 20, {})).toBeTrue();
+  });
 
   it('advances equipped skill ability families without adding new ones or downgrading retained selections', () => {
     expect(upgradeSkillAbilities('Alexandra', ['Swords Lv. 1', 'Swords Lv. 2', 'Build'], { sword: 'B+' }))

@@ -21,6 +21,7 @@
         <span class="summary-bloodmarks">
           @for (mark of m.summaryBloodmarks(); track mark.name; let i = $index) {
             <button type="button" class="summary-bloodmark stat-with-popover" [attr.aria-label]="'Bloodmark: ' + mark.name"
+              (pointerdown)="$event.pointerType !== 'mouse' && $any($event.currentTarget).focus()"
               [attr.aria-describedby]="'summary-bloodmark-' + i" (keydown.escape)="$any($event.currentTarget).blur()">
               @if (mark.icon) {
                 <img [src]="mark.icon" alt="" (error)="$any($event.target).hidden = true" />

@@ -12,7 +12,6 @@ export interface PickerItem {
   family?: string;
   locked?: string;
   usesWeapon?: boolean;
-  upgrade?: string;
 }
 
 export interface PickerGroup {
@@ -45,7 +44,6 @@ export class PickerDialogComponent implements OnInit {
 
   readonly confirmed = output<string[]>();
   readonly closed = output<void>();
-  readonly upgradeRequested = output<{ item: PickerItem; picker: PickerDialogComponent }>();
 
   readonly picked = signal<string[]>([]);
   readonly query = signal('');

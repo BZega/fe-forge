@@ -3,6 +3,7 @@ import unitSkillData from '../data/unit-skill-abilities.json';
 import combatArts from '../data/combat-arts.json';
 import skillAbilities from '../data/skill-abilities.json';
 import classAbilities from '../data/class-abilities.json';
+import personalLevelAbilities from '../data/personal-level-abilities.json';
 import { abilityFamily } from './ability-family';
 import { Item, equippedItems, equipmentSlot, isAttackMagic, isUniversalSpell, ITEMS } from './equipment';
 import { capBaseStats, characterKey, ClassAbility, GrowthRates, meetsSkillRank, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillRanks, STAT_KEYS, sumGrowth, UnitClass } from './growth.models';
@@ -20,6 +21,32 @@ const artCatalog = combatArts as { name: string; description: string; category: 
 const normalize = (name: string) => name.replace(/[’‘]/g, "'").replace(/Ζ/g, 'Z').toLowerCase();
 const byName = <T extends { name: string }>(entries: readonly T[], name: string) =>
   entries.find((entry) => normalize(entry.name) === normalize(name));
+
+function personalLearnset(unitName: string) {
+  const unit = personalLevelAbilities.find((entry) => entry.name === unitName)
+    ?? personalLevelAbilities.find((entry) => characterKey(entry.name) === characterKey(unitName));
+  return unit?.abilities ?? [];
+}
+
+export function personalAbilitiesAt(unitName: string, level: number): LearnedOption[] {
+  const families = new Map<string, LearnedOption>();
+  for (const ability of personalLearnset(unitName)) {
+    if (ability.level <= level) {
+      families.set(abilityFamily(ability.name).key, { ...ability, category: 'Personal' });
+    }
+  }
+  return [...families.values()];
+}
+
+export function upgradePersonalAbilities(unitName: string, names: readonly string[], level: number): string[] {
+  const available = personalAbilitiesAt(unitName, level);
+  return [...new Set(names.map((name) => available.find((ability) =>
+    abilityFamily(ability.name).key === abilityFamily(name).key)?.name ?? name))];
+}
+
+export function isWeaponCombatArt(name: string): boolean {
+  return ['Swords', 'Spears', 'Axes', 'Bows', 'Gauntlets'].includes(byName(artCatalog, name)?.category ?? '');
+}
 
 function skillEntries(unitName: string, ranked: boolean): { skill: SkillKey; entry: LearnedEntry }[] {
   const units = ranked ? skillUnits : allUnits;
@@ -39,6 +66,8 @@ export function characterLearnset(unitName: string, level: number, ranks?: Skill
 }
 
 export function skillEntryAvailable(unitName: string, name: string, level: number, ranks: SkillRanks): boolean {
+  const personal = personalLearnset(unitName).filter((entry) => normalize(entry.name) === normalize(name));
+  if (personal.length) return personal.some((entry) => entry.level <= level);
   const matches = ({ entry }: { entry: LearnedEntry }) => normalize(entry.name) === normalize(name);
   return !skillEntries(unitName, true).some(matches)
     || characterLearnset(unitName, level, ranks).some(matches);
@@ -89,11 +118,14 @@ export function learnedOptions(unitName: string, level: number, classes: readonl
         ...(arts ? { category: (definition as { category?: string } | undefined)?.category ?? 'Class' } : {}) });
     }
   }
+  if (!arts) {
+    for (const ability of personalAbilitiesAt(unitName, level)) result.set(normalize(ability.name), ability);
+  }
   return [...result.values()].sort((first, second) => first.name.localeCompare(second.name));
 }
 
 export function upgradeSkillAbilities(unitName: string, names: readonly string[], ranks: SkillRanks): string[] {
-  const available = learnedOptions(unitName, Infinity, [], 'abilities', ranks);
+  const available = learnedOptions(unitName, Infinity, [], 'abilities', ranks).filter((option) => option.category !== 'Personal');
   return [...new Set(names.map((name) => {
     const family = abilityFamily(name);
     return available.filter((option) => abilityFamily(option.name).key === family.key)
@@ -148,7 +180,8 @@ export function statTotals(base: GrowthRates, bonus: GrowthRates): GrowthRates {
 
 export function battleAbilityDescriptions(names: readonly string[]): { description: string; allowAttack: boolean }[] {
   return names.flatMap((name) => {
-    const ability = byName(skillCatalog, name) ?? byName(classDefinitions, name);
+    const ability = byName(skillCatalog, name) ?? byName(classDefinitions, name)
+      ?? byName(personalLevelAbilities.flatMap((unit) => unit.abilities), name);
     return ability ? [{ description: ability.description,
       allowAttack: /^(?:Swordfaire|Spearfaire|Axefaire|Bowfaire|Fistfaire|Black-Magic Mastery|White-Magic Mastery)$/i.test(ability.name) }] : [];
   });

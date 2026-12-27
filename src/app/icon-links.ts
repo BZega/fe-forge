@@ -1,4 +1,5 @@
 import data from './data/icon-links.json';
+import abilityIconData from './data/ability-icons.json';
 import { MountType, SkillKey, SkillPreference } from './models/growth.models';
 import type { Item } from './models/equipment';
 
@@ -7,6 +8,8 @@ const LINKS: {
   classSprites?: Record<string, string | null>;
   skills: Record<SkillKey, Record<SkillPreference, string | null>>;
 } = data;
+const ABILITY_ICONS: Readonly<Record<string, string>> = abilityIconData;
+export const MISSING_ABILITY_ICON = 'icons/abilities/missing.svg';
 
 export function portraitUrl(name: string): string | null {
   return LINKS.characters[name] ?? null;
@@ -49,7 +52,7 @@ export function abilityIconUrl(name: string): string {
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '');
 
-  return `https://eoddb.com/fefw/img/abilities/${slug}.webp?v=3`;
+  return ABILITY_ICONS[slug] ?? MISSING_ABILITY_ICON;
 }
 
 const BLOODMARK_ICONS: Record<string, string> = {

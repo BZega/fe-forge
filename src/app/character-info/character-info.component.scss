@@ -49,6 +49,7 @@
 .summary-identity .summary-hp app-stat-tooltip,
 .summary-identity .summary-bloodmark app-stat-tooltip { top: 100%; bottom: auto; }
 .summary-name-row {
+  position: relative;
   grid-area: name;
   display: flex;
   align-items: center;
@@ -62,10 +63,10 @@
 }
 .summary-unit-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .summary-bloodmarks { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; margin-left: auto; }
-.summary-bloodmark { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.summary-bloodmark { position: static; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .summary-bloodmark img { width: 100%; height: 100%; object-fit: contain; }
 .summary-bloodmark:focus app-stat-tooltip { visibility: visible; }
-.summary-bloodmark app-stat-tooltip { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; letter-spacing: normal; }
+.summary-bloodmark app-stat-tooltip { right: 0; left: auto; max-width: 100%; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; letter-spacing: normal; }
 .summary-class-row {
   grid-area: class;
   display: flex;

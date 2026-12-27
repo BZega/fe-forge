@@ -5,6 +5,7 @@ import unitClassData from '../data/unit-classes.json';
 import { CLASS_LEVEL_CONFIGS, CLASS_RANK_ORDER, growthTotal, STAT_KEYS, sumGrowth, toGrowth, UnitClass } from '../models/growth.models';
 import { SpoilerService } from '../services/spoiler.service';
 import { ClassPageComponent } from './class-page.component';
+import { MISSING_ABILITY_ICON } from '../icon-links';
 
 const ordered = CLASS_RANK_ORDER.flatMap((rank) =>
   (unitClassData as UnitClass[]).filter((unitClass) => unitClass.rank === rank),
@@ -16,7 +17,7 @@ describe('ClassPageComponent class switcher keyboard', () => {
     TestBed.flushEffects();
   });
 
-  const open = (id: number) => {
+  const open = (id: number | string) => {
     TestBed.configureTestingModule({
       imports: [ClassPageComponent],
       providers: [
@@ -41,6 +42,15 @@ describe('ClassPageComponent class switcher keyboard', () => {
   };
 
   const second = ordered[1];
+
+  it('loads a local missing-art placeholder for abilities without artwork', async () => {
+    const page = open('gladiator');
+    const image = page.host.querySelector<HTMLImageElement>('.ability-icon')!;
+    expect(image.getAttribute('src')).toBe(MISSING_ABILITY_ICON);
+    await expectAsync(image.decode()).toBeResolved();
+    expect(image.naturalWidth).toBeGreaterThan(0);
+    expect(image.hidden).toBeFalse();
+  });
 
   for (const name of ['Charioteer', 'Elephant Rider']) {
     it(`shows ${name} growth rates for each level gate`, () => {
