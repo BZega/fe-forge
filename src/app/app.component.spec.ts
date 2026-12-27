@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
@@ -7,7 +7,8 @@ import { SpoilerService } from './services/spoiler.service';
 import { SpoilerCatalogEntry, SpoilerCatalogService } from './services/spoiler-catalog.service';
 import { of } from 'rxjs';
 
-@Component({ template: '<p>Page content</p>' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager,
+ template: '<p>Page content</p>' })
 class NoticeTestPage {}
 
 describe('AppComponent spoiler reminders', () => {

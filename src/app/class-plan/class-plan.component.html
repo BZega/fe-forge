@@ -58,10 +58,10 @@
         <select
           class="plan-select"
           aria-label="Mount"
-          [value]="mount?.id"
+          [value]="$safeNavigationMigration(mount?.id)"
           (change)="setMount(entry.id, $any($event.target).value)"
         >
-          @for (option of mountChoices(resolved, mount?.id); track option.id) {
+          @for (option of mountChoices(resolved, $safeNavigationMigration(mount?.id)); track option.id) {
             <option [value]="option.id" [selected]="option.id === mount?.id">{{ option.name }}</option>
           }
         </select>
@@ -99,10 +99,10 @@
           <select
             class="plan-select"
             aria-label="Mount from this level"
-            [value]="changeMount?.id"
+            [value]="$safeNavigationMigration(changeMount?.id)"
             (change)="setChangeMount(entry.id, change.id, $any($event.target).value)"
           >
-            @for (option of mountChoices(resolved, changeMount?.id); track option.id) {
+            @for (option of mountChoices(resolved, $safeNavigationMigration(changeMount?.id)); track option.id) {
               <option [value]="option.id" [selected]="option.id === changeMount?.id">{{ option.name }}</option>
             }
           </select>

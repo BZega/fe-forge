@@ -184,7 +184,7 @@
                 }
                 @case ('unique') {
                   @if (info?.blaze; as blaze) {
-                    @let blazeIcon = blazeIconUrl(blaze.type?.name);
+                    @let blazeIcon = blazeIconUrl($safeNavigationMigration(blaze.type?.name));
                     @if (blaze.type; as type) {
                       <div class="sheet-heading"><h4 id="blaze-type-title">Blaze Type</h4></div>
                       <ng-container *ngTemplateOutlet="featureRow; context: { $implicit: type, icon: blazeIcon }" />

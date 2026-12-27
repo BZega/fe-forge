@@ -135,7 +135,7 @@
               <div class="setup-select setup-mount">
                 <span>Mount</span>
                 <app-searchable-select class="compact" label="Mount"
-                  [items]="mountItems(seedView.classId, seedView.mount?.id)" [clearable]="false"
+                  [items]="mountItems(seedView.classId, $safeNavigationMigration(seedView.mount?.id))" [clearable]="false"
                   [value]="seedView.mount?.id ?? null" (valueChange)="onMountChange(seedView, $event)" />
               </div>
               @if (bondLevelsOf(seedView.mount).length > 0) {

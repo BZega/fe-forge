@@ -330,7 +330,7 @@
     <app-mount-dialog
       [id]="level.key + '-mount'"
       [level]="level.level"
-      [mounts]="mapperRef.mountItems(mapperRef.rowClassId(level.view, level.rowIndex), level.mount?.id)"
+      [mounts]="mapperRef.mountItems(mapperRef.rowClassId(level.view, level.rowIndex), $safeNavigationMigration(level.mount?.id))"
       [mountId]="level.mount!.id"
       [bondLevels]="mapperRef.bondLevelsOf(level.mount)"
       [bondLevel]="level.bondLevel"

@@ -246,7 +246,7 @@
               }
               @case ('blaze') {
                 @if (recruitment?.blaze; as blaze) {
-                  @let blazeIcon = m.blazeIconUrl(blaze.type?.name);
+                  @let blazeIcon = m.blazeIconUrl($safeNavigationMigration(blaze.type?.name));
                   <div class="summary-tab-head"><h4>Blaze</h4></div>
                   <div class="summary-tab-list" [style.--rows]="rows([blaze.type, blaze.ability, blaze.manage, blaze.source].filter(isPresent).length)">
                     @if (blaze.type; as type) {
