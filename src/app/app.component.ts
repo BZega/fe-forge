@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, DestroyRef, ElementRef, HostListener, inject, Injector, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, HostListener, inject, Injector, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Data, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
@@ -22,6 +22,7 @@ const isEditing = () => document.activeElement?.matches(TEXT_FIELD) ?? false;
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, SuggestionDialogComponent, SpoilerNoticeComponent, SiteFooterComponent],
   templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
@@ -353,7 +354,7 @@ export class AppComponent {
     const shortfall = target - (scroller.scrollHeight - scroller.clientHeight);
 
     if (shortfall > 0) {
-      if (scroller.matches('main')) {
+      if (this.isMainScroller(scroller)) {
         this.setScrollExtra(this.cssPixels('--scroll-extra') + shortfall);
       } else {
         const extra = parseFloat(scroller.style.getPropertyValue('--keyboard-dialog-extra')) || 0;
@@ -362,6 +363,10 @@ export class AppComponent {
     }
 
     scroller.scrollTo({ top: target, behavior });
+  }
+
+  private isMainScroller(scroller: HTMLElement): boolean {
+    return scroller.matches('main');
   }
 
   private scrollerFor(field: HTMLElement): HTMLElement | null {

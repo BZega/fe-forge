@@ -16,7 +16,7 @@
     @if (chapterPicker()) {
       <label class="field">
         <span class="field-label">Starting chapter</span>
-        <select class="plan-select" [value]="chapter()?.chapter" (change)="chapterNumber.set(+$any($event.target).value)">
+        <select class="plan-select" [value]="$safeNavigationMigration(chapter()?.chapter)" (change)="chapterNumber.set(+$any($event.target).value)">
           @for (option of chapters(); track option.chapter) {
             <option [value]="option.chapter" [selected]="option.chapter === chapter()?.chapter">
               Chapter {{ option.chapter }} · Lv {{ option.level }} {{ classLabel(option.className, unit()) }}

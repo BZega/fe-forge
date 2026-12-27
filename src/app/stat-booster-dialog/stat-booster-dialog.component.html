@@ -7,10 +7,10 @@
     </div>
     <button type="button" class="dialog-close" aria-label="Close stat boosters" (click)="closed.emit()">&times;</button>
   </header>
-  @if (current()?.level !== undefined) {
+  @if ($safeNavigationMigration(current()?.level) !== undefined) {
     <label class="booster-level">Use at level:
       <input #level type="number" inputmode="numeric" step="1" [min]="minLevel()" [max]="maxLevel()"
-        aria-label="Booster level" [value]="current()?.level" (change)="setLevel(level)" />
+        aria-label="Booster level" [value]="$safeNavigationMigration(current()?.level)" (change)="setLevel(level)" />
     </label>
   } @else {
     <p>{{ current()?.label }}</p>

@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SearchableSelectComponent, SelectItem } from './searchable-select.component';
 
 @Component({
   imports: [SearchableSelectComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<app-searchable-select label="Unit" [keyboard]="false" [items]="items" />`,
 })
 class HostComponent {

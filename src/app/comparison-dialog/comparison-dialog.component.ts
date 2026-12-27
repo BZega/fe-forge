@@ -54,7 +54,7 @@ export class ComparisonDialogComponent {
   );
 
   @HostListener('document:keydown.escape', ['$event'])
-  onEscape(event: KeyboardEvent): void {
+  onEscape(event: Event): void {
     if (event.defaultPrevented) {
       return;
     }
