@@ -15,6 +15,8 @@ const prerenderPaths = [
   'mounts',
   'battalions',
   'weapons',
+  'abilities',
+  'combat-arts',
 ];
 
 export const serverRoutes: ServerRoute[] = [

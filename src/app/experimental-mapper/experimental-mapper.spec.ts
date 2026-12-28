@@ -1499,7 +1499,7 @@ describe('Experimental Growth Mapper', () => {
     expect(host.querySelector('.summary-companion-name')!.textContent).toContain('Bond 3');
     const afterExam = displayedBase();
     STAT_KEYS.forEach((stat, index) =>
-      expect(afterExam[index]).withContext(stat).toBe(Math.max(baseBefore[index], rider.classFloorStats[stat])));
+      expect(afterExam[index]).withContext(stat).toBe(baseBefore[index]));
     const preview = page.summaryMappedLevels(page.sectionViews()[0]).find((entry) => entry.level === 9)!.view;
     const mountBonuses = mountBonusAt(mount, 3);
     expect(STAT_KEYS.some((stat) => mountBonuses[stat] > 0)).toBeTrue();
@@ -1715,7 +1715,7 @@ describe('Experimental Growth Mapper', () => {
     state.setStatsLevel(1);
     page.updateDeterministicSettings({ part3Level: null });
     expect(names()).toContain('Dancer');
-    expect(suggestions()).toContain('Dancer');
+    expect(suggestions()).not.toContain('Dancer');
     state.setStatsLevel(98);
     expect(names()).toContain('Dancer');
 
@@ -1755,7 +1755,8 @@ describe('Experimental Growth Mapper', () => {
     fixture.detectChanges();
     const suggestions = (row: number) => page.floorSuggestionsAt(page.sectionViews()[0], row);
     const defNames = (row: number) => suggestions(row).filter((entry) => entry.boosts.def > 0).map((entry) => entry.name);
-    for (const name of ['Gladiator', 'Hunter', 'Soldier', 'Ornius Rider']) expect(defNames(0)).toContain(name);
+    for (const name of ['Gladiator', 'Hunter', 'Soldier']) expect(defNames(0)).toContain(name);
+    expect(defNames(0)).not.toContain('Ornius Rider');
     expect(defNames(2)).toContain('Soldier');
     expect(defNames(2)).not.toContain('Gladiator');
     expect(defNames(2)).not.toContain('Hunter');

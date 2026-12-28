@@ -443,6 +443,11 @@ seeds. The older `/growth-mapper/experimental` URL also opens Planner.
   Opening the mount editor from the character info edits that previewed level; changes to a shared ancestor
   also affect timelines that inherit it.
 - **Class floors:** in Planner, a red `!` beside a level indicates an eligible exam class can raise a base stat.
+  Successful exams grant permanent floor increases even without **Change class now**;
+  the active class and its growth rates remain unchanged until a class switch.
+  Cai → Ornius Rider, Dietrich → Gladiator, Leda → Hunter/Dancer, and
+  Theodora → Soldier do not grant class floors or appear as floor-increase suggestions.
+  Failed exams and reclasses do not grant floors.
   Open it and choose **See Classes** to compare the increases, calculated from personal stats before that
   level-up; select a class in the floating table to choose it for the exam.
 - **Exams:** selecting Pass or Fail in the exam dialog sets the chance to 100% or 1%, respectively.
@@ -630,6 +635,23 @@ Some numbers are worked out rather than taken from the files:
   Bond Lv 3 when the class has that mount type.
 - **Mov** is 4 plus the class's Mov bonus.
 - **Bld** is Str / 5, rounded up (Str 1-5 is 1, 6-10 is 2, and so on).
+
+## SEO and crawling
+
+Public tools and resource pages, plus character/class detail pages, are
+prerendered so crawlers receive content without running JavaScript. Each page
+has its own title, description, canonical URL and Open Graph/Twitter metadata.
+Legacy numeric detail URLs and the experimental planner URL point to their
+canonical equivalents; query parameters and fragments are excluded.
+
+`public/robots.txt` allows crawling and advertises `https://feforge.app/sitemap.xml`.
+`tools/build-sitemap.js` generates the sitemap from canonical public routes and
+the current character/class datasets. Run `node tools/build-sitemap.js` when
+checking a build directly with `ng build`; `npm run build` regenerates it
+automatically before building and deploying. When adding a public page, update
+the sitemap generator and `src/app/app.routes.server.ts` together. Hidden
+Battle Simulator routes and legacy aliases are intentionally not in the sitemap.
+No artificial modification dates are emitted.
 
 ## Saves
 

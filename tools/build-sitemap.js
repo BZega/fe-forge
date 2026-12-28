@@ -3,7 +3,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const site = 'https://feforge.app';
-const units = require(path.join(root, 'src/app/data/units.json'));
+const units = require(path.join(root, 'src/app/data/unit-stats.json'));
 const classes = require(path.join(root, 'src/app/data/unit-classes.json'));
 
 const slug = (value) => value
@@ -26,6 +26,8 @@ const paths = [...new Set([
   '/mounts',
   '/battalions',
   '/weapons',
+  '/abilities',
+  '/combat-arts',
   ...units.map((unit) => `/characters/${slug(unit.name)}`),
   ...classes.map((unitClass) => `/classes/${slug(unitClass.name)}`),
 ])];

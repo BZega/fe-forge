@@ -6,6 +6,7 @@ import { ExamLevelDialogComponent } from '../exam-level-dialog/exam-level-dialog
 import { PickerDialogComponent, PickerGroup, PickerItem } from '../picker-dialog/picker-dialog.component';
 import { classUnlockLevel, snapRank } from '../class-plan/class-plan.component';
 import { isGuaranteedExamClass } from '../models/class-levels';
+import { canReceiveClassFloor } from '../models/character-restrictions';
 import { PlanStep } from '../class-plan/class-plan.component';
 import { ProjectionDialogComponent } from '../projection-dialog/projection-dialog.component';
 import { ProjectionActual } from '../projection-start-dialog/projection-start-dialog.component';
@@ -33,7 +34,7 @@ import { GrowthDataService } from '../services/growth-data.service';
 import { SeedSaveStorageService } from '../services/seed-save-storage.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
 import { SpoilerService } from '../services/spoiler.service';
-import { ALWAYS_AVAILABLE_CLASS, availableClassIds, effectiveClassId, ExamDraft, InlineExam, MAX_LEVEL, MIN_LEVEL, rowSwitchesTo, SeedComparator, SeedMapperStateService, SeedMarkUpdate, SeedRow, SeedSearchLevelRef, SeedSection, switchesClass } from '../services/seed-mapper-state.service';
+import { ALWAYS_AVAILABLE_CLASS, availableClassIds, effectiveClassId, ExamDraft, InlineExam, MAX_LEVEL, MIN_LEVEL, rowSwitchesTo, SeedComparator, SeedMapperStateService, SeedMarkUpdate, SeedRow, SeedSearchLevelRef, SeedSection } from '../services/seed-mapper-state.service';
 import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.component';
 import { BattalionDialogComponent } from '../battalion-dialog/battalion-dialog.component';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
@@ -2284,7 +2285,7 @@ export class SeedMapperPageComponent {
         const parentView = views.find((candidate) => candidate.section.id === exam.parentId);
         const until = parentView?.section.rows.findIndex((row) => row.id === exam.afterRowId) ?? -1;
         const carried = (until >= 0 ? parent?.after[until] : undefined) ?? parent?.start ?? NO_START;
-        const examBoost = switchesClass(exam) && !exam.reclass ? this.floorBoost(exam.classId, carried.gains) : ZERO_GROWTH;
+        const examBoost = exam.passed && !exam.reclass ? this.floorBoost(exam.classId, carried.gains) : ZERO_GROWTH;
 
         start = {
           gains: this.capGains(sumGrowth(carried.gains, examBoost)),
@@ -2304,7 +2305,7 @@ export class SeedMapperPageComponent {
       const boosts: GrowthRates[] = [];
 
       view.section.rows.forEach((row, rowIndex) => {
-        const boost = row.exam && switchesClass(row.exam) ? this.floorBoost(row.exam.classId, gains) : ZERO_GROWTH;
+        const boost = row.exam?.passed ? this.floorBoost(row.exam.classId, gains) : ZERO_GROWTH;
         const { marks } = this.effectiveRow(this.rowGrowth(view, rowIndex), row, this.slotOf(view, rowIndex));
 
         gains = this.capGains(sumGrowth(gains, boost, toGrowth(marks),
@@ -2324,7 +2325,7 @@ export class SeedMapperPageComponent {
     const unitClass = this.classes().find((c) => c.id === classId);
     const boost = { ...ZERO_GROWTH };
 
-    if (!unitClass) {
+    if (!unitClass || !canReceiveClassFloor(this.unitName(), unitClass.name)) {
       return boost;
     }
 

@@ -1680,6 +1680,56 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(end[str].value).toBe(eternal.classFloorStats.str + eternal.bonusStats.str - noble.bonusStats.str);
     });
 
+    it('applies passed exam floors without switching class, and retains them after a later failed exam', () => {
+      state.addExamLevel(seedId(), { classId: eternal.id, chance: 100, passed: true, keepClass: true });
+      const boost = eternal.classFloorStats.str - (10 + str);
+      expect(component.rowClassId(seed(), 1)).toBe(noble.id);
+      expect(component.inlineBoostOf(seed(), 1).str).toBe(boost);
+      expect(component.endStatsOf(seed())[str].value).toBe(eternal.classFloorStats.str);
+      state.addExamLevel(seedId(), { classId: hunter().id, chance: 0, passed: false });
+      expect(component.inlineBoostOf(seed(), 2).str).toBe(0);
+      expect(component.endStatsOf(seed())[str].floorBoost).toBe(boost);
+      expect(component.endStatsOf(seed())[str].value).toBe(eternal.classFloorStats.str);
+    });
+
+    it('applies branch exam floors while preserving the current class, but not for a reclass', () => {
+      state.addLevel(seedId());
+      const branchId = state.addBranch(seedId(), rows()[0].id, {
+        classId: eternal.id, chance: 100, passed: true, keepClass: true,
+      })!;
+      const branch = component.sectionViews().find((view) => view.section.id === branchId)!;
+      expect(component.examBoostOf(branch).str).toBe(eternal.classFloorStats.str - (10 + str));
+      expect(branch.classId).toBe(noble.id);
+      expect(component.startStatsOf(branch)[str].value).toBe(eternal.classFloorStats.str);
+      const reclassId = state.addBranch(seedId(), rows()[0].id, {
+        classId: eternal.id, chance: 100, passed: true, reclass: true,
+      })!;
+      const reclass = component.sectionViews().find((view) => view.section.id === reclassId)!;
+      expect(component.examBoostOf(reclass)).toEqual(toGrowth(null));
+    });
+
+    for (const [unitName, className] of [
+      ['Cai', 'Ornius Rider'], ['Dietrich', 'Gladiator'], ['Leda', 'Hunter'],
+      ['Theodora', 'Soldier'], ['Leda', 'Dancer'],
+    ]) {
+      it(`excludes ${unitName}'s ${className} floors for inline and branch exams without blocking other exams`, () => {
+        state.setUnit(unitId(unitName));
+        STAT_KEYS.forEach((stat) => state.setStartStat(stat, 0));
+        const excluded = classes.find((unitClass) => unitClass.name === className)!;
+        state.addExamLevel(seedId(), { classId: excluded.id, chance: 100, passed: true, keepClass: true });
+        expect(component.inlineBoostOf(seed(), 1)).toEqual(toGrowth(null));
+        expect(component.rowClassId(seed(), 1)).toBe(noble.id);
+        const branchId = state.addBranch(seedId(), rows()[0].id, {
+          classId: excluded.id, chance: 100, passed: true,
+        })!;
+        const branch = component.sectionViews().find((view) => view.section.id === branchId)!;
+        expect(component.examBoostOf(branch)).toEqual(toGrowth(null));
+        expect(branch.classId).toBe(excluded.id);
+        state.addExamLevel(seedId(), { classId: eternal.id, chance: 100, passed: true, keepClass: true });
+        expect(component.inlineBoostOf(seed(), 2).str).toBe(eternal.classFloorStats.str);
+      });
+    }
+
     it('keeps the class and adds no boost when failed, but still counts as a Str roll', () => {
       state.addExamLevel(seedId(), { classId: eternal.id, chance: 40, passed: false });
 
