@@ -23,6 +23,7 @@ import { SeoService } from '../services/seo.service';
 import { SpoilerService } from '../services/spoiler.service';
 import { SkillGridComponent } from '../skill-grid/skill-grid.component';
 import { SkillMatrixComponent } from '../skill-matrix/skill-matrix.component';
+import { SwipeDirective } from '../swipe.directive';
 
 export type CharacterView = 'recruitment' | 'skills';
 export type SheetPage = 'stats' | 'arts' | 'unique';
@@ -62,7 +63,7 @@ const COMBAT_ARTS = new Map((combatArtData as AbilityCardEntry[]).map((art) => [
 
 @Component({
   selector: 'app-character-page',
-  imports: [AbilityCardComponent, ItemCardComponent, NgTemplateOutlet, ProjectionDialogComponent, RouterLink, SkillGridComponent, SkillMatrixComponent, StatTooltipComponent],
+  imports: [AbilityCardComponent, ItemCardComponent, NgTemplateOutlet, ProjectionDialogComponent, RouterLink, SkillGridComponent, SkillMatrixComponent, StatTooltipComponent, SwipeDirective],
   templateUrl: './character-page.component.html',
   styleUrls: ['../styles/detail-cards.scss', '../styles/character-sheet.scss', '../styles/game-sheet.scss', '../styles/stat-popover.scss', './character-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -436,6 +437,12 @@ export class CharacterPageComponent {
 
   selectView(view: CharacterView): void {
     this.view.set(view);
+  }
+
+  stepCharacter(direction: -1 | 1): void {
+    const adjacent = this.adjacentUnits();
+    const unit = direction < 0 ? adjacent.previous : adjacent.next;
+    if (unit) void this.router.navigate(['/characters', routeSlug(unit.name)]);
   }
 
   selectRoute(key: string): void {

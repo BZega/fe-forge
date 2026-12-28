@@ -112,6 +112,20 @@ describe('ProjectionDialogComponent', () => {
       expect(dialog.projection().find((row) => row.stat === 'str')!.total).toBe(chapter.stats.str);
     });
   };
+  it('shows results and actual stats when the starting level is already 99', () => {
+    const joining = { ...chapter, level: 99 };
+    const { fixture, dialog, host } = open('Cai', joining);
+    fixture.componentRef.setInput('actuals', [{ level: 99, stats: joining.stats, inGame: false }]);
+    dialog.view.set('base');
+    dialog.submit();
+    fixture.detectChanges();
+    expect(dialog.startLevel()).toBe(99);
+    expect(dialog.endLevel()).toBe(99);
+    expect(dialog.projection().length).toBe(STAT_KEYS.length);
+    expect(dialog.projection().map((row) => row.actual)).toEqual(STAT_KEYS.map((stat) => joining.stats[stat]));
+    expect(host.querySelector('.results')).not.toBeNull();
+  });
+
   it('transfers a complete projection when save to Projected Stats is checked', () => {
     const { fixture, dialog, plan } = open('Cai');
     const actuals = [

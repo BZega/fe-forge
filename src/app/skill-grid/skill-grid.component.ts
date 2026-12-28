@@ -15,12 +15,12 @@ function visibleBounds(element: HTMLElement): { left: number; top: number; right
     if (!clipsX && !clipsY) continue;
     const rect = node.getBoundingClientRect();
     if (clipsX) {
-      bounds.left = Math.max(bounds.left, rect.left);
-      bounds.right = Math.min(bounds.right, rect.right);
+      bounds.left = Math.max(bounds.left, rect.left + node.clientLeft);
+      bounds.right = Math.min(bounds.right, rect.left + node.clientLeft + node.clientWidth);
     }
     if (clipsY) {
-      bounds.top = Math.max(bounds.top, rect.top);
-      bounds.bottom = Math.min(bounds.bottom, rect.bottom);
+      bounds.top = Math.max(bounds.top, rect.top + node.clientTop);
+      bounds.bottom = Math.min(bounds.bottom, rect.top + node.clientTop + node.clientHeight);
     }
   }
   return bounds;
@@ -110,13 +110,13 @@ export class SkillGridComponent {
       if (!this.openSkill()) return;
       const menu = this.host.nativeElement.querySelector<HTMLElement>('.skill-rank-menu');
       if (!menu) return;
-      menu.style.removeProperty('--menu-shift');
       menu.classList.remove('skill-rank-menu--above');
       const bounds = visibleBounds(menu);
       const rect = menu.getBoundingClientRect();
-      const shift = Math.max(bounds.left + MENU_MARGIN - rect.left, Math.min(0, bounds.right - MENU_MARGIN - rect.right));
-      menu.style.setProperty('--menu-shift', `${shift}px`);
       const anchor = menu.parentElement!.getBoundingClientRect();
+      const left = Math.max(bounds.left + MENU_MARGIN,
+        Math.min(anchor.left + (anchor.width - rect.width) / 2, bounds.right - MENU_MARGIN - rect.width));
+      menu.style.setProperty('--menu-left', `${left - anchor.left}px`);
       const gap = rect.top - anchor.bottom;
       if (rect.bottom > bounds.bottom - MENU_MARGIN && anchor.top - gap - rect.height >= bounds.top + MENU_MARGIN) {
         menu.classList.add('skill-rank-menu--above');

@@ -366,7 +366,6 @@ export class AutoSeedFinder {
     this.progress.set(0);
     this.groups = [];
     this.candidateCount.set(0);
-    // Survivors and new matches are cached as they arrive; anything left unchecked comes back through pause().
     const work = { ranges: this.remaining, candidates: this.candidates };
     this.candidates = [];
     this.runner.run(compiled, work, {
@@ -405,7 +404,6 @@ export class AutoSeedFinder {
   private conclude(): void {
     const [group] = this.groups;
     const base = this.base!;
-    // The search is over either way, so release the caches; a later search starts from the full seed space.
     this.releaseCache();
     if (!group) {
       this.suspended = true;
@@ -416,7 +414,6 @@ export class AutoSeedFinder {
       this.retryNoticePending = false;
       return;
     }
-    // Equivalent candidates share every seed after the first event, so anchor there.
     const anchor = group.count === 1 ? { seed: group.seed, slot: base } : { seed: group.next, slot: base + 1 };
     this.mapper.clearSeedSearchSelection();
     this.retryNoticePending = false;
@@ -426,7 +423,6 @@ export class AutoSeedFinder {
     this.notice.set({ kind: 'found', seed: anchor.seed });
   }
 
-  /** Drops the candidate cache and the record of scanned seeds. */
   private releaseCache(): void {
     this.base = null;
     this.remaining = [{ ...this.space }];
@@ -434,7 +430,6 @@ export class AutoSeedFinder {
     this.groups = [];
   }
 
-  /** Entries for the given event keys, from every timeline of the map. */
   private collect(keys: ReadonlySet<string>): Map<string, FinderEntry> {
     const entries = new Map<string, FinderEntry>();
     const mapper = this.mapper;
@@ -485,7 +480,6 @@ function eventKey(event: TimelineEvent): string {
   return `${event.kind === 'exam' ? 'E' : 'L'}:${event.view.section.id}:${rowId}`;
 }
 
-/** Exams at 0% or 100% always fail or pass, so they say nothing about the seed. */
 function examEntry(slot: number, chance: number, passed: boolean, classId: number | null, keepClass?: boolean): FinderEntry {
   return {
     slot,
@@ -494,7 +488,6 @@ function examEntry(slot: number, chance: number, passed: boolean, classId: numbe
   };
 }
 
-/** Level-ups before Part 3 must show the minimum number of increases (fewer only when stats are capped). */
 function validate(entries: readonly FinderEntry[]): string | null {
   const failing = entries
     .flatMap((entry) => (entry.check && entry.check.shown < entry.check.required ? [entry.check] : []))

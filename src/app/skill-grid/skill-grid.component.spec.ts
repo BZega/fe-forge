@@ -43,7 +43,7 @@ describe('SkillGridComponent', () => {
 
   it('pushes rank menus inside a clipping container at its edges and opens them upward when there is no room below', () => {
     const container = document.createElement('div');
-    container.style.cssText = 'position:fixed;left:40px;top:40px;width:420px;height:150px;clip-path:inset(0);overflow:visible';
+    container.style.cssText = 'position:fixed;left:40px;top:40px;width:420px;height:150px;clip-path:inset(0);overflow:auto';
     document.body.appendChild(container);
     try {
       const fixture = TestBed.createComponent(SkillGridComponent);
@@ -67,6 +67,7 @@ describe('SkillGridComponent', () => {
         expect(menu.right).withContext(`skill ${index}`).toBeLessThanOrEqual(bounds.right);
         expect(menu.top).withContext(`skill ${index}`).toBeGreaterThanOrEqual(bounds.top);
         expect(menu.bottom).withContext(`skill ${index}`).toBeLessThanOrEqual(bounds.bottom);
+        expect(container.scrollWidth).withContext(`skill ${index} scroll width`).toBe(container.clientWidth);
         triggers[index].click();
         fixture.detectChanges();
       }

@@ -12,7 +12,6 @@ import { CompactBreakdown } from '../models/stat-display';
     }
   `,
   styles: [`
-    /* Descriptions wrap at a fixed text width; the stat line stays on one row and sets the tooltip width. */
     :host {
       position: absolute;
       top: 100%;

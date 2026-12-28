@@ -170,6 +170,11 @@ items such as Cai's Wooden Spear do not need a catalog entry. Combat arts keep
 their own display. Missing/non-applicable combat stats remain `--`, and white
 magic retains its Pwr value.
 
+Equipped weapons described as "Treated as a magical attack" use Mag and show
+**Mys**, including Levin Sword, Breidablik, Salamander, Zerberus and their upgrades.
+Their weapon skill requirements remain unchanged; ordinary weapons still use Str
+and show **Phys**.
+
 Item cards display compact effectiveness symbols: orange for Effective and red
 for Effective+. Assets in `public/icons/effective` use `effective_<target>.png`
 and `extra_effective_<target>.png` names. They are left-aligned
@@ -240,6 +245,16 @@ also confirms before replacing a map edited after its recruitment data was appli
 In Planner on desktop, the selected timeline's summary stays sticky while scrolling. The
 Timeline controls also stick below it, including the timeline selector, **Seed RNG**,
 **Exam / Reclass**, **Stat Booster**, and Projected Stats.
+Projected Stats remains available when a timeline reaches Lv 99, including
+seed-filled timelines. At Lv 99 it opens the full Projected Stats page with the
+currently viewed branch's class/mount path, actual stats at every mapped level,
+abilities, equipment and battalion. Earlier timelines still open the planning
+dialog. The transferred build can be saved from the Projected Stats page.
+On mobile (720px and below), swipe left for the next character or class on their
+detail pages, or right for the previous one. In the planner's character-info
+card, swipes cycle through its tabs instead. Vertical scrolling, controls and
+horizontal scroll areas retain their normal touch behavior; existing navigation
+buttons remain available.
 At mobile widths (720px and below), the Timeline utilities are grouped under
 **Actions** beside the timeline selector. Save and New appear first, with Remove branch
 separated at the bottom when available. Choosing an action, tapping outside, or pressing Escape closes it;

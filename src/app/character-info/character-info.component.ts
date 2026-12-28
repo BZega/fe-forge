@@ -7,6 +7,7 @@ import { STAT_KEYS, STAT_LABELS } from '../models/growth.models';
 import type { SectionView, SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
 import { SkillGridComponent } from '../skill-grid/skill-grid.component';
 import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
+import { SwipeDirective } from '../swipe.directive';
 
 export interface SummaryTotal {
   value: number | null;
@@ -30,7 +31,7 @@ export interface SummaryBloodmark {
  */
 @Component({
   selector: 'app-character-info',
-  imports: [AbilityCardComponent, ItemCardComponent, NgTemplateOutlet, SkillGridComponent, StatTooltipComponent],
+  imports: [AbilityCardComponent, ItemCardComponent, NgTemplateOutlet, SkillGridComponent, StatTooltipComponent, SwipeDirective],
   templateUrl: './character-info.component.html',
   styleUrls: ['../styles/character-sheet.scss', '../styles/game-sheet.scss', '../styles/stat-popover.scss', './character-info.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

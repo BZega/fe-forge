@@ -192,7 +192,8 @@ export function battleCombatStats(stats: GrowthRates, equipment: readonly string
   const items = equippedItems(equipment);
   const weapon = items.find((item) => equipmentSlot(item) === 'Weapon');
   const type = weapon?.WeaponType.toLowerCase() ?? '';
-  const mystical = type === 'black magic' || type === 'white magic' || /^levin sword(?:\+\d+)?$/i.test(weapon?.Name ?? '');
+  const mystical = type === 'black magic' || type === 'white magic'
+    || /\btreated as a magic(?:al)? attack\b/i.test(weapon?.Description ?? '');
   const bonuses = { bld: 0, prt: 0, rsl: 0, shld: 0, hit: 0, avo: 0, ddg: 0, crit: 0, atk: 0, as: 0 };
   for (const ability of abilities) {
     let description = ability.description.trim();

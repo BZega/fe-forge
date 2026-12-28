@@ -16,7 +16,6 @@
   }
 }
 
-/* Touch screens keep :hover after a tap, so only real hover pointers open tooltips on hover. */
 @media (hover: hover) {
   .stat-with-popover:hover app-stat-tooltip {
     visibility: visible;
@@ -28,7 +27,6 @@
   left: auto;
 }
 
-/* Bld sits in the right half of a narrow card, so its tooltip starts at the Mov/Bld row instead. */
 .identity-block .fact-pair:has(> .stat-with-popover--right) {
   position: relative;
 }

@@ -11,7 +11,7 @@
 @let activeTab = m.activeSummaryTab();
 @let tableOnly = m.timelineTableOnly();
 @let mobile = m.mobileLayout();
-<section class="mapper-summary" aria-label="Selected timeline summary">
+<section class="mapper-summary" aria-label="Selected timeline summary" appSwipe (swiped)="stepTab($event)">
   <div class="summary-identity-column" [class.summary-identity-column--hidden]="tableOnly"
     [attr.inert]="tableOnly ? '' : null" [attr.aria-hidden]="tableOnly ? 'true' : null">
     <!-- Laid out like the in-game status card: facts on the left, Lv/Mov/Bld beside them, portrait on the right. -->

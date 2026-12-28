@@ -1,6 +1,7 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { afterNextRender, afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, NgZone, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { BranchMode, ExamDialogComponent, FloorSuggestion } from '../exam-dialog/exam-dialog.component';
 import { ExamLevelDialogComponent } from '../exam-level-dialog/exam-level-dialog.component';
 import { PickerDialogComponent, PickerGroup, PickerItem } from '../picker-dialog/picker-dialog.component';
@@ -9,7 +10,8 @@ import { isGuaranteedExamClass } from '../models/class-levels';
 import { canReceiveClassFloor } from '../models/character-restrictions';
 import { PlanStep } from '../class-plan/class-plan.component';
 import { ProjectionDialogComponent } from '../projection-dialog/projection-dialog.component';
-import { ProjectionActual } from '../projection-start-dialog/projection-start-dialog.component';
+import { DEFAULT_PROJECTION_OPTIONS, ProjectionActual, ProjectionStart } from '../projection-start-dialog/projection-start-dialog.component';
+import { ProjectionSaveStorageService } from '../services/projection-save-storage.service';
 import { BASE_MOVE, buildFromStrength, classLevelGate, levelUpGrowth, RecruitmentChapter, SIGNATURE_MOUNTS } from '../models/recruitment.models';
 import { Battalion, BATTALION_TYPE_ORDER, CLASS_LEVEL_CONFIGS, MAX_BASE_STATS, meetsSkillRank } from '../models/growth.models';
 import { isMountedClass } from '../models/bonuses';
@@ -50,7 +52,7 @@ import combatArtData from '../data/combat-arts.json';
 import { CompactBreakdown, SHEET_ATTACK_DESCRIPTIONS, SHEET_BASIC_DESCRIPTIONS, SHEET_COMBAT_DESCRIPTIONS, SHEET_GROWTH_DESCRIPTIONS, SHEET_IDENTITY_DESCRIPTIONS, buildBreakdown, compactBreakdown, growthBreakdown, hasStatBonus, statBreakdown } from '../models/stat-display';
 import { LevelEntryDialogComponent, LevelEntryRow } from '../level-entry-dialog/level-entry-dialog.component';
 import { StatBoosterDialogComponent } from '../stat-booster-dialog/stat-booster-dialog.component';
-import { BoosterCounts, BoosterEntry, boosterStats } from '../models/stat-boosters';
+import { BoosterCounts, BoosterEntry, boosterStats, sumBoosters } from '../models/stat-boosters';
 import { boosterUsage } from '../services/seed-mapper-state.service';
 import { SiteFooterComponent } from '../site-footer/site-footer.component';
 import { SavePlanChoice, SavePlanDialogComponent } from '../save-plan-dialog/save-plan-dialog.component';
@@ -3464,8 +3466,11 @@ export class SeedMapperPageComponent {
   canProject(view: SectionView): boolean {
     const stats = this.seedMap().startStats;
 
-    return this.isComplete(view) && this.statKeys.every((stat) => stats[stat] !== null) && this.endLevelOf(view) < MAX_LEVEL;
+    return this.isComplete(view) && this.statKeys.every((stat) => stats[stat] !== null);
   }
+
+  private readonly projectionStorage = inject(ProjectionSaveStorageService);
+  private readonly router = inject(Router);
 
   projectionHint(view: SectionView): string {
     if (!this.isComplete(view)) {
@@ -3476,7 +3481,10 @@ export class SeedMapperPageComponent {
       return 'Enter every starting stat first';
     }
 
-    return `Project ${view.title}'s stats from Lv ${this.seedMap().statsLevel}, comparing every mapped level, and plan reclasses after Lv ${this.endLevelOf(view)}`;
+    const comparison = `Project ${view.title}'s stats from Lv ${this.seedMap().statsLevel}, comparing every mapped level`;
+    return this.endLevelOf(view) < MAX_LEVEL
+      ? `${comparison}, and plan reclasses after Lv ${this.endLevelOf(view)}`
+      : `Open ${view.title}'s completed build in Projected Stats`;
   }
 
   openProjection(view: SectionView): void {
@@ -3542,7 +3550,7 @@ export class SeedMapperPageComponent {
       }
     }
 
-    this.projection.set({
+    const projected = {
       usedBoosters: boosterUsage(this.seedMap().sections, view.section),
       boosterHistory: boosterHistory.filter((entry) => entry.level > startLevel),
       unit,
@@ -3558,7 +3566,55 @@ export class SeedMapperPageComponent {
       equipment: this.activeEquipment(view).map((item) => item.Name),
       battalion: this.battalionOf(view),
       weapon: equipmentWeapon(this.activeEquipment(view).map((item) => item.Name)),
-    });
+    };
+    if (this.endLevelOf(view) === MAX_LEVEL) {
+      const start: ProjectionStart = {
+        transactionId: this.projectionStorage.transactionIdForTransfer(),
+        source: 'manual',
+        unit: projected.unit,
+        name: `${projected.unit.name} · ${view.title}`,
+        level: projected.history.start.level,
+        className: projected.history.start.className,
+        stats: { ...projected.history.start.stats },
+        chapters: [],
+        routeKey: null,
+        chapterNumber: null,
+        baseStats: false,
+        inGameStats: false,
+        boosters: sumBoosters(...boosterHistory.map((entry) => entry.counts)),
+        actual: projected.actuals.at(-1) ?? null,
+        actuals: projected.actuals,
+        abilities: projected.abilities,
+        equipment: projected.equipment,
+        battalion: projected.battalion,
+        weapon: projected.weapon,
+        plan: projected.history.steps.map((step, index) => ({
+          id: index + 1,
+          classId: step.unitClass.id,
+          fromLevel: step.fromLevel,
+          mountId: step.mount?.id ?? null,
+          bondLevel: step.bondLevel,
+        })),
+        steps: projected.history.steps,
+        options: { ...DEFAULT_PROJECTION_OPTIONS, level: MAX_LEVEL },
+      };
+      this.projectionStorage.transfer(start);
+      this.projection.set(null);
+      const navigationFailed = () => {
+        this.projectionStorage.pendingTransfers.update((transfers) =>
+          transfers.filter((transfer) => transfer.transactionId !== start.transactionId),
+        );
+        this.status.set('Could not open Projected Stats. Try again.');
+      };
+      void this.router.navigate(['/projected-stats']).then((navigated) => {
+        if (!navigated) navigationFailed();
+      }).catch((error: unknown) => {
+        console.error('Could not open Projected Stats.', error);
+        navigationFailed();
+      });
+    } else {
+      this.projection.set(projected);
+    }
   }
 
   private pathTo(view: SectionView): { part: SectionView; until: number }[] {

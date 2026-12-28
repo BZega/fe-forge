@@ -168,7 +168,7 @@ button.skill-rank {
 .skill-rank-menu {
   position: absolute;
   top: calc(100% + 0.35rem);
-  left: 50%;
+  left: var(--menu-left, 0px);
   z-index: 40;
   display: grid;
   grid-template-columns: repeat(4, 1.4rem);
@@ -178,7 +178,6 @@ button.skill-rank {
   border-radius: 6px;
   background: #102629;
   box-shadow: 0 12px 28px rgb(0 0 0 / 55%);
-  transform: translateX(calc(-50% + var(--menu-shift, 0px)));
 }
 
 .skill-rank-menu--above {

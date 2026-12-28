@@ -3,7 +3,7 @@
 <a class="back" routerLink="/classes">&larr; All classes</a>
 
 @if (current) {
-  <article class="profile">
+  <article class="profile" appSwipe [swipeDisabled]="switcherOpen()" (swiped)="stepClass($event)">
     <!-- Profile header -->
     <header class="hero">
       <div class="class-portraits">

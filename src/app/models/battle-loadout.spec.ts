@@ -139,17 +139,31 @@ describe('battle loadout rules', () => {
     expect(personal.attack).toBe(base.attack);
   });
 
-  it('uses magic and Levin Sword might and mystical hit while ignoring situational bonuses', () => {
+  it('uses Mag and mystical hit for spells and magical weapons, including upgraded firearms', () => {
     const stats = { hp: 30, str: 20, mag: 15, spd: 12, dex: 11, def: 10, res: 8, lck: 6, cha: 7 };
-    for (const name of ['Fire', 'Seraphim', 'Levin Sword+1']) {
+    for (const name of ['Fire', 'Seraphim', 'Levin Sword', 'Levin Sword+3',
+      'Breidablik', 'Breidablik+3', 'Salamander', 'Salamander+5', 'Zerberus', 'Zerberus+3']) {
       const weapon = ITEMS.find((item) => item.Name === name)!;
       const result = battleCombatStats(stats, [name], [{ description: 'If foe attacks first, grants Prt+7 during combat.' }], null, 4);
-      expect(result.mystical).toBeTrue();
-      expect(result.attack).toBe(stats.mag + Number(weapon.Mt));
-      expect(result.hit).toBe(Number(weapon.Hit) + 8);
+      expect(result.mystical).withContext(name).toBeTrue();
+      expect(result.attack).withContext(name).toBe(stats.mag + Number(weapon.Mt));
+      expect(result.hit).withContext(name).toBe(Number(weapon.Hit) + 8);
       expect(result.crit).toBe(Number(weapon.Crit) + 8);
       expect(result.prt).toBe(stats.def);
     }
+  });
+
+  it('keeps ordinary gauntlets physical and does not treat defensive magic-attack effects as weapons', () => {
+    const stats = toGrowth({ str: 20, mag: 15, dex: 11, lck: 6 });
+    const weapon = ITEMS.find((item) => item.Name === 'Iron Gauntlets')!;
+    const result = battleCombatStats(stats, ['Iron Gauntlets', 'Anguish Shield', 'Spirit Gem'], [], null, 4);
+    expect(result.mystical).toBeFalse();
+    expect(result.attack).toBe(stats.str + Number(weapon.Mt));
+    expect(result.hit).toBe(stats.dex + Number(weapon.Hit));
+    const unarmed = battleCombatStats(stats, ['Anguish Shield', 'Spirit Gem'], [], null, 4);
+    expect(unarmed.mystical).toBeFalse();
+    expect(unarmed.armed).toBeFalse();
+    expect(unarmed.attack).toBeNull();
   });
 
   it('applies passive shared protection, resistance, avoid and dodge bonuses', () => {

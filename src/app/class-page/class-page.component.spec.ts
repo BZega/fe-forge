@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import unitClassData from '../data/unit-classes.json';
@@ -6,6 +7,8 @@ import { CLASS_LEVEL_CONFIGS, CLASS_RANK_ORDER, growthTotal, STAT_KEYS, sumGrowt
 import { SpoilerService } from '../services/spoiler.service';
 import { ClassPageComponent } from './class-page.component';
 import { MISSING_ABILITY_ICON } from '../icon-links';
+import { SwipeDirective } from '../swipe.directive';
+import { routeSlug } from '../models/route-slug';
 
 const ordered = CLASS_RANK_ORDER.flatMap((rank) =>
   (unitClassData as UnitClass[]).filter((unitClass) => unitClass.rank === rank),
@@ -42,6 +45,22 @@ describe('ClassPageComponent class switcher keyboard', () => {
   };
 
   const second = ordered[1];
+
+  it('uses swipes to navigate adjacent classes without changing the stat tab or wrapping at the ends', () => {
+    const page = open(second.id);
+    const { previous, next } = page.component.adjacentClasses();
+    const swipe = page.fixture.debugElement.query(By.directive(SwipeDirective)).injector.get(SwipeDirective);
+    swipe.swiped.emit(1);
+    expect(page.navigate).toHaveBeenCalledWith(['/classes', routeSlug(next!.name)]);
+    swipe.swiped.emit(-1);
+    expect(page.navigate).toHaveBeenCalledWith(['/classes', routeSlug(previous!.name)]);
+    expect(page.component.statTab()).toBe('bonus');
+    page.navigate.calls.reset();
+    spyOn(page.component, 'adjacentClasses').and.returnValue({ previous: null, next: null });
+    swipe.swiped.emit(1);
+    swipe.swiped.emit(-1);
+    expect(page.navigate).not.toHaveBeenCalled();
+  });
 
   it('loads a local missing-art placeholder for abilities without artwork', async () => {
     const page = open('gladiator');

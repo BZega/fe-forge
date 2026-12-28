@@ -1,6 +1,6 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, flushMicrotasks, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import unitClassData from '../data/unit-classes.json';
 import unitData from '../data/units.json';
 import { MAX_BASE_STATS, STAT_KEYS, toGrowth, Unit, UnitClass } from '../models/growth.models';
@@ -10,6 +10,9 @@ import { boosterUsage, SeedMapperStateService } from '../services/seed-mapper-st
 import { SeedSerializerService } from '../services/seed-serializer.service';
 import { SeedMapperPageComponent, STATUS_DISMISS_MS } from './seed-mapper-page.component';
 import { SearchableSelectComponent } from '../searchable-select/searchable-select.component';
+import { ProjectionSaveStorageService } from '../services/projection-save-storage.service';
+import { ProjectedStatsPageComponent } from '../projected-stats-page/projected-stats-page.component';
+import { ProjectionBuildComponent } from '../projection-build/projection-build.component';
 
 const classes = unitClassData as UnitClass[];
 const unitId = (name: string) => (unitData as Pick<Unit, 'id' | 'name'>[]).find((unit) => unit.name === name)!.id;
@@ -1291,6 +1294,72 @@ describe('SeedMapperPageComponent starting stats', () => {
     expect(projected.history.start.stats).toEqual(jasmine.objectContaining({ str: state.seedMap().startStats.str! }));
     expect(projected.start.level).toBe(start + rows);
   });
+
+  it('opens Projected Stats at Lv 99 while still requiring all starting stats', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    component.onUnitChange(unitId('Cai'));
+    state.setStatsLevel(98);
+    const view = () => component.sectionViews()[0];
+    expect(component.endLevelOf(view())).toBe(99);
+    expect(component.canProject(view())).toBeTrue();
+    expect(component.projectionHint(view())).toContain('completed build');
+    component.openProjection(view());
+    expect(component.projection()).toBeNull();
+    const transferred = TestBed.inject(ProjectionSaveStorageService).pendingTransfers()[0];
+    expect(transferred.options.level).toBe(99);
+    expect(transferred.actuals!.at(-1)!.level).toBe(99);
+    expect(navigate).toHaveBeenCalledWith(['/projected-stats']);
+    state.setStartStat('str', null);
+    expect(component.canProject(view())).toBeFalse();
+    expect(component.projectionHint(view())).toBe('Enter every starting stat first');
+  });
+
+  it('transfers only the focused completed branch and displays it as a full Projected Stats build', () => {
+    spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    component.onUnitChange(unitId('Cai'));
+    state.setStatsLevel(97);
+    const parent = component.sectionViews()[0];
+    state.addLevel(parent.section.id);
+    const branchId = state.addBranch(parent.section.id, parent.section.rows[0].id, {
+      classId: gladiator.id, chance: 100, passed: true,
+    })!;
+    state.toggleStat(parent.section.id, state.seedMap().sections[0].rows[1].id, 'str');
+    const branch = component.sectionViews().find((view) => view.section.id === branchId)!;
+    state.toggleStat(branchId, branch.section.rows[0].id, 'mag');
+    state.setEquipment(branchId, ['Wooden Sword']);
+    component.openProjection(component.sectionViews().find((view) => view.section.id === branchId)!);
+    const storage = TestBed.inject(ProjectionSaveStorageService);
+    const transferred = storage.pendingTransfers()[0];
+    expect(transferred.actuals!.map((actual) => actual.level)).toEqual([98, 99]);
+    expect(transferred.actual!.stats.str).toBe(state.seedMap().startStats.str);
+    expect(transferred.actual!.stats.mag).toBe(state.seedMap().startStats.mag! + 1);
+    expect(transferred.steps.at(-1)!.unitClass.name).toBe('Gladiator');
+    expect(transferred.equipment).toEqual(['Wooden Sword']);
+    expect(transferred.name).toContain(branch.title);
+    const fixture = TestBed.createComponent(ProjectedStatsPageComponent);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    const build = fixture.debugElement.query(By.directive(ProjectionBuildComponent)).componentInstance as ProjectionBuildComponent;
+    expect(storage.pendingTransfers()).toEqual([]);
+    expect(page.builds().length).toBe(1);
+    expect(build.level()).toBe(99);
+    expect(build.start()!.actuals).toEqual(transferred.actuals);
+    expect(build.rows().find((row) => row.stat === 'mag')!.actual).not.toBeNull();
+  });
+
+  it('reports cancelled navigation and removes the unconsumed transfer before retrying', fakeAsync(() => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(false);
+    component.onUnitChange(unitId('Cai'));
+    state.setStatsLevel(98);
+    component.openProjection(component.sectionViews()[0]);
+    flushMicrotasks();
+    expect(component.status()).toContain('Could not open Projected Stats');
+    expect(TestBed.inject(ProjectionSaveStorageService).pendingTransfers()).toEqual([]);
+    navigate.and.resolveTo(true);
+    component.openProjection(component.sectionViews()[0]);
+    flushMicrotasks();
+    expect(TestBed.inject(ProjectionSaveStorageService).pendingTransfers().length).toBe(1);
+  }));
 
   it('carries equipped abilities into a new exam and keeps them through save and load', () => {
     const seedId = state.seedMap().sections[0].id;

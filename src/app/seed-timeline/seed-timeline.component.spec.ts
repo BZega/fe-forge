@@ -17,6 +17,7 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
 import { migrateSave } from '../models/seed-save';
 import { ITEMS } from '../models/equipment';
 import { MAX_LEVEL } from '../services/seed-mapper-state.service';
+import { SwipeDirective } from '../swipe.directive';
 
 const classes = unitClassData as UnitClass[];
 const classId = (name: string) => classes.find((unitClass) => unitClass.name === name)!.id;
@@ -2238,6 +2239,20 @@ describe('SeedTimelineComponent', () => {
     host.remove();
   });
 
+  it('swipes through planner character-info tabs while leaving the focused timeline unchanged', () => {
+    const { fixture, page } = render();
+    const swipe = fixture.debugElement.query(By.directive(SwipeDirective)).injector.get(SwipeDirective);
+    const focused = page.focusedTimeline()!.section.id;
+    expect(page.activeSummaryTab()).toBe('table');
+    swipe.swiped.emit(1);
+    expect(page.activeSummaryTab()).toBe('inventory');
+    swipe.swiped.emit(-1);
+    expect(page.activeSummaryTab()).toBe('table');
+    swipe.swiped.emit(-1);
+    expect(page.activeSummaryTab()).toBe(page.summaryTabs().at(-1)!.key);
+    expect(page.focusedTimeline()!.section.id).toBe(focused);
+  });
+
   it('switches the attack label and tooltip with the equipped weapon type', () => {
     const { fixture, page, host } = render();
     STAT_KEYS.forEach((stat) => state.setStartStat(stat, 20));
@@ -2264,6 +2279,11 @@ describe('SeedTimelineComponent', () => {
     check(['Wooden Sword'], 'Phys');
     check(['Fire'], 'Mys');
     check(['Levin Sword'], 'Mys');
+    state.setSkillRank('gauntlet', 'S+');
+    for (const name of ['Breidablik', 'Breidablik+3', 'Salamander', 'Salamander+5', 'Zerberus', 'Zerberus+3']) {
+      check([name], 'Mys');
+    }
+    check(['Iron Gauntlets'], 'Phys');
     check(['Wooden Sword'], 'Phys');
     state.setSkillRank('sword', 'E');
     check(['Levin Sword'], 'Atk');

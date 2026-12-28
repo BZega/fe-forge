@@ -1,5 +1,4 @@
 :host { display: block; flex: 1 0 100%; min-width: 0; }
-/* Open detail popovers float above the timeline too; scrolling closes them before the timeline slides over. */
 :host:has(details[open]) { position: relative; z-index: 31; }
 
 .mapper-summary {
@@ -12,7 +11,6 @@
   border-radius: 8px;
   background: var(--panel);
   font-variant-numeric: tabular-nums;
-  /* Only the top is clipped (as the stacked card slides away), so detail popovers can overflow the other edges. */
   clip-path: inset(var(--mapper-identity-offset, 0px) -100vw -100vh -100vw);
 }
 .mapper-summary::before {
@@ -26,8 +24,6 @@
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 // --- Unit card -------------------------------------------------------------------------------
-// In-game layout: name and Bloodmarks, class and companion, then a large HP with the battalion or
-// mount below it, Lv/Mov/Bld beside them, and the portrait on the right. Phys/Hit/Prt/Rsl run underneath.
 
 .summary-identity-column { display: grid; align-content: start; gap: 0.35rem; min-width: 0; }
 .summary-identity-column--hidden { visibility: hidden; }
@@ -166,10 +162,9 @@
 // --- Tabs ------------------------------------------------------------------------------------
 
 .summary-table-reveal { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
-/* Every tab shares one grid cell, so the card keeps the tallest tab's height and the cycler never moves. */
 .summary-tab-stack { display: grid; min-width: 0; }
 .summary-table-panel, .summary-tab { grid-area: 1 / 1; min-width: 0; }
-.summary-tab--hidden { visibility: hidden; }
+.summary-tab--hidden { visibility: hidden; overflow: clip; }
 .summary-tab-head {
   display: flex;
   align-items: center;
@@ -189,7 +184,6 @@
   .heading-action, .column-label { margin: 0 0 0 auto; }
   .heading-action + .column-label { margin-left: 0.5rem; }
 
-  // The in-game "Optimize" pill: a circled plus and the action name.
   .heading-action {
     display: inline-flex;
     align-items: center;
@@ -259,7 +253,6 @@
 .summary-modifier td.positive { color: var(--accent); }
 .summary-modifier td.negative { color: #ff8d8d; }
 .summary-current td { background: #1b3639; font-size: 0.85rem; font-weight: 700; }
-/* AS, Avo, Crit, Ddg, Rng and Rating share one compact row under the table. */
 .summary-table-combat { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 0.7rem; }
 .summary-table-combat div { padding: 0.2rem 0; }
 .summary-stat {
@@ -294,9 +287,14 @@
   .summary-table-combat div { flex-direction: column; align-items: center; gap: 0; font-size: 0.72rem; }
   .summary-table-combat dt { font-size: 0.64rem; }
 }
-/* Mobile keeps the stacked card and tabs, with the same card arrangement at a smaller scale. */
 @media (max-width: 720px) {
   .mapper-summary { gap: 0.6rem; padding: 0.75rem 0.75rem 0.5rem; }
+  .summary-identity { position: relative; }
+  .summary-mov, .summary-bld { position: static; }
+  .summary-mov app-stat-tooltip, .summary-bld app-stat-tooltip { left: 0; right: auto; max-width: 100%; }
+  .summary-identity-combat { position: relative; }
+  .summary-identity-combat .stat-with-popover { position: static; }
+  .summary-identity-combat app-stat-tooltip { left: 0; right: auto; max-width: 100%; }
   .summary-identity-column { max-width: none; }
   .summary-identity { grid-template-columns: minmax(0, 1.5fr) minmax(4.25rem, 1fr) minmax(5.5rem, 1.3fr); column-gap: 0.6rem; font-size: 0.82rem; }
   .summary-name-row { font-size: 1.05rem; }

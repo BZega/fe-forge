@@ -700,7 +700,6 @@
     top: calc(-1 * var(--mapper-legacy-header-height, 0px) - 8px);
   }
 
-  /* The tabbed summary is too tall to pin on phones; it scrolls away and the timeline's sticky rows take over. */
   :host(.beta-view.summary-scrolls) .page-header:not(.page-header--expanded) {
     position: relative;
     top: auto;

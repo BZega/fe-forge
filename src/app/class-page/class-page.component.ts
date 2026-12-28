@@ -13,12 +13,13 @@ import { SHEET_BASIC_DESCRIPTIONS, SHEET_IDENTITY_DESCRIPTIONS, compactBreakdown
 import { SkillGridComponent } from '../skill-grid/skill-grid.component';
 import { routeSlug } from '../models/route-slug';
 import { SeoService } from '../services/seo.service';
+import { SwipeDirective } from '../swipe.directive';
 
 type StatTab = 'bonus' | 'base';
 
 @Component({
   selector: 'app-class-page',
-  imports: [NgTemplateOutlet, RouterLink, SkillGridComponent, StatRowsComponent],
+  imports: [NgTemplateOutlet, RouterLink, SkillGridComponent, StatRowsComponent, SwipeDirective],
   templateUrl: './class-page.component.html',
   styleUrl: './class-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -291,6 +292,12 @@ export class ClassPageComponent {
       next: index >= 0 && index < list.length - 1 ? list[index + 1] : null,
     };
   });
+
+  stepClass(direction: -1 | 1): void {
+    const adjacent = this.adjacentClasses();
+    const unitClass = direction < 0 ? adjacent.previous : adjacent.next;
+    if (unitClass) void this.router.navigate(['/classes', routeSlug(unitClass.name)]);
+  }
 
   @HostListener('document:keydown', ['$event'])
   onArrowKey(event: KeyboardEvent): void {

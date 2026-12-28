@@ -22,7 +22,7 @@
 </header>
 
 @if (current) {
-  <section class="game-frame" [attr.data-view]="view()">
+  <section class="game-frame" [attr.data-view]="view()" appSwipe [swipeDisabled]="projectionOpen()" (swiped)="stepCharacter($event)">
     <header class="frame-title">
       @if (view() === 'recruitment' && activeRoute()) {
         <button type="button" class="frame-step" aria-label="Previous chapter" title="Previous chapter (←)"

@@ -18,7 +18,6 @@ export const routes: Routes = [
       ),
   },
   {
-    // Keep the former experimental URL working.
     path: 'growth-mapper/experimental',
     data: { spoilerData: 'builds', experimental: true, footerInContent: 'desktop' },
     title: 'Growth Planner',

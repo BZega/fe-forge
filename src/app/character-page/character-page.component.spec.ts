@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { firstValueFrom, of } from 'rxjs';
 import unitClassData from '../data/unit-classes.json';
@@ -15,6 +16,7 @@ import { CharacterPageComponent } from './character-page.component';
 import { skillSpellDescription } from '../skill-matrix/skill-matrix.component';
 import { skillIconUrl } from '../icon-links';
 import { SkillMatrixComponent } from '../skill-matrix/skill-matrix.component';
+import { SwipeDirective } from '../swipe.directive';
 
 const units = unitData as Omit<Unit, 'skillPreference'>[];
 const classes = unitClassData as UnitClass[];
@@ -95,6 +97,25 @@ describe('CharacterPageComponent recruitment', () => {
       ],
     });
     remount();
+  });
+
+  it('uses swipes to navigate to adjacent characters, not chapters or sheet panels', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const page = fixture.componentInstance;
+    const { previous, next } = page.adjacentUnits();
+    const swipe = fixture.debugElement.query(By.directive(SwipeDirective)).injector.get(SwipeDirective);
+    const chapter = page.chapter();
+    swipe.swiped.emit(1);
+    expect(navigate).toHaveBeenCalledWith(['/characters', routeSlug(next!.name)]);
+    swipe.swiped.emit(-1);
+    expect(navigate).toHaveBeenCalledWith(['/characters', routeSlug(previous!.name)]);
+    expect(page.page()).toBe('stats');
+    expect(page.chapter()).toBe(chapter);
+    navigate.calls.reset();
+    spyOn(page, 'adjacentUnits').and.returnValue({ previous: null, next: null });
+    swipe.swiped.emit(1);
+    swipe.swiped.emit(-1);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('opens on the recruitment sheet and switches to learned skills from the header', async () => {
