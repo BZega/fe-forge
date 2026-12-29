@@ -1636,18 +1636,20 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(component.rowClassId(seed(), 0)).toBe(hunter().id);
     });
 
-    it('preserves a first-row reclass when changing the starting class', () => {
+    it('isolates a starting class change from a later first-row reclass', () => {
       state.setStatsLevel(5);
       state.setReclass(seedId(), rows()[0].id, noble.id);
       component.openSheetClass(hunter(), seed());
       component.confirmSheetClass({ mode: 'reclass', level: 4 });
 
-      expect(seed().section.classId).toBe(hunter().id);
+      const fork = component.focusedTimeline()!;
+      expect(seed().section.classId).toBe(gladiator.id);
       expect(rows()[0].reclassTo).toBe(noble.id);
-      expect(component.rowClassId(seed(), 0)).toBe(noble.id);
+      expect(fork.section.rows[0].reclassTo).toBeUndefined();
+      expect(component.rowClassId(fork, 0)).toBe(hunter().id);
     });
 
-    it('preserves an immediate branch when changing the starting class on a branch', () => {
+    it('isolates a starting class change from an immediate branch', () => {
       state.setStatsLevel(5);
       const branchId = state.addBranch(seedId(), null, reclassDraft(noble.id))!;
       const branch = component.sectionViews().find((entry) => entry.section.id === branchId)!;
@@ -1655,11 +1657,11 @@ describe('SeedMapperPageComponent starting stats', () => {
       component.confirmSheetClass({ mode: 'reclass', level: 4 });
 
       const fork = component.sectionViews().find((entry) => entry.section.id === component.timelineFocusId())!;
-      const forkParent = component.sectionViews().find((entry) => entry.section.id === fork.section.exam?.parentId)!;
       expect(seed().section.classId).toBe(gladiator.id);
-      expect(forkParent.section.exam?.classId).toBe(hunter().id);
-      expect(fork.section.exam?.classId).toBe(noble.id);
-      expect(component.rowClassId(fork, 0)).toBe(noble.id);
+      expect(fork.section.exam?.parentId).toBe(seedId());
+      expect(fork.section.exam?.classId).toBe(hunter().id);
+      expect(component.rowClassId(fork, 0)).toBe(hunter().id);
+      expect(state.seedMap().sections.find((section) => section.id === branchId)!.exam?.classId).toBe(noble.id);
     });
 
     it('records a class-grid exam at the chosen level and changes the next level', () => {
@@ -1675,13 +1677,15 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(component.availableClasses(seed()).map((entry) => entry.id)).toContain(hunter().id);
     });
 
-    it('forks an earlier class change while preserving later events on the selected branch', () => {
+    it('forks an earlier class change without copying later events on the selected branch', () => {
       state.addLevel(seedId());
       state.addLevel(seedId());
       const originalRows = rows().map((row) => ({ ...row, marks: { ...row.marks } }));
       const branchId = state.addBranch(seedId(), rows()[2].id, {
         classId: noble.id, chance: 100, passed: true, reclass: true,
       })!;
+      expect(state.setBoosters(seedId(), [{ rowId: rows()[2].id, counts: { str: 2 } }])).toBeNull();
+      expect(state.setBoosters(branchId, [{ rowId: null, counts: { str: 1 } }])).toBeNull();
       const originalBranch = state.seedMap().sections.find((section) => section.id === branchId)!;
       state.toggleStat(branchId, originalBranch.rows[0].id, 'dex');
       const branch = component.sectionViews().find((entry) => entry.section.id === branchId)!;
@@ -1689,13 +1693,39 @@ describe('SeedMapperPageComponent starting stats', () => {
       component.openSheetClass(hunter(), branch);
       component.confirmSheetClass({ mode: 'reclass', level: 2 });
       const fork = component.sectionViews().find((entry) => entry.section.id === component.timelineFocusId())!;
-      const forkParent = component.sectionViews().find((entry) => entry.section.id === fork.section.exam?.parentId)!;
       expect(rows()).toEqual(originalRows);
-      expect(forkParent.section.exam?.classId).toBe(hunter().id);
-      expect(component.rowClassId(forkParent, 0)).toBe(hunter().id);
-      expect(fork.section.exam?.classId).toBe(noble.id);
-      expect(fork.section.rows[0].marks.dex).toBe(1);
+      expect(fork.section.exam?.parentId).toBe(seedId());
+      expect(fork.section.exam?.classId).toBe(hunter().id);
+      expect(component.rowClassId(fork, 0)).toBe(hunter().id);
+      expect(fork.section.rows.at(-1)!.marks.dex).toBe(1);
+      expect(fork.section.boosters!.length).toBe(1);
+      expect(fork.section.boosters![0].rowId).toBe(fork.section.rows[1].id);
+      expect(fork.section.boosters![0].counts.str).toBe(3);
       expect(state.seedMap().sections.find((section) => section.id === branchId)!.rows[0].marks.dex).toBe(1);
+
+      const serializer = TestBed.inject(SeedSerializerService);
+      state.restore(serializer.fromDto(serializer.toDto(state.snapshot())), null);
+      const restored = state.seedMap().sections.find((section) => section.exam?.classId === hunter().id)!;
+      expect(restored.exam?.parentId).toBe(state.seedMap().sections[0].id);
+      expect(restored.rows.every((row) => !row.exam && row.reclassTo === undefined)).toBeTrue();
+      expect(restored.boosters![0].counts.str).toBe(3);
+    });
+
+    it('forks before a later inline exam without changing the original timeline', () => {
+      state.addLevel(seedId());
+      state.addLevel(seedId());
+      state.setInlineExam(seedId(), rows()[2].id, { classId: noble.id, chance: 60, passed: true });
+      const originalRows = structuredClone(rows());
+
+      component.openSheetClass(hunter(), seed());
+      component.confirmSheetClass({ mode: 'reclass', level: 1 });
+
+      const fork = component.focusedTimeline()!;
+      expect(rows()).toEqual(originalRows);
+      expect(fork.section.exam?.parentId).toBe(seedId());
+      expect(fork.section.exam?.classId).toBe(hunter().id);
+      expect(fork.section.rows.length).toBe(originalRows.length);
+      expect(fork.section.rows.every((row) => !row.exam && row.reclassTo === undefined)).toBeTrue();
     });
 
     it('switches class from the + level on, inside the same section, without skipping a level', () => {

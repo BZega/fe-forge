@@ -447,7 +447,8 @@ describe('shared footer', () => {
         const bounds = mobileMain.getBoundingClientRect();
         expect(footer.getBoundingClientRect().left).toBeCloseTo(bounds.left, 0);
         expect(footer.getBoundingClientRect().right).toBeCloseTo(bounds.right, 0);
-        expect(footer.getBoundingClientRect().bottom).toBeCloseTo(bounds.bottom, 0);
+        // Scroll offsets can round to a device pixel at fractional zoom.
+        expect(Math.abs(footer.getBoundingClientRect().bottom - bounds.bottom)).toBeLessThanOrEqual(1);
       } finally {
         frame.remove();
       }

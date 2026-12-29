@@ -1550,8 +1550,8 @@ describe('SeedTimelineComponent', () => {
     fixture.detectChanges();
 
     const button = toggleButton(host, 'Exam / Reclass')!;
-    expect(button.disabled).toBeTrue();
-    expect(button.title).toBe(`There is no level after Lv ${MAX_LEVEL}`);
+    expect(button.disabled).toBeFalse();
+    expect(button.title).toBe('Choose a level on this timeline for an exam or reclass');
 
     const select = host.querySelector<HTMLSelectElement>('.timeline-select')!;
     select.value = String(seed().id);

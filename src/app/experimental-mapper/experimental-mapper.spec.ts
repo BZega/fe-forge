@@ -1294,7 +1294,7 @@ describe('Experimental Growth Mapper', () => {
     });
   }
 
-  it('recalculates recorded levels in later sections of a seeded class-list fork', () => {
+  it('recalculates later levels without copying the original branch event', () => {
     const { fixture, page } = render(true, 5);
     for (let index = 0; index < 5; index++) recordFrom(page, SECRET, index);
     const originalBranchId = state.addBranch(seed().id, seed().rows[2].id,
@@ -1312,17 +1312,122 @@ describe('Experimental Growth Mapper', () => {
     fixture.detectChanges();
 
     const branch = page.focusedTimeline()!;
-    const parent = page.sectionViews().find((view) => view.section.id === branch.section.exam?.parentId)!;
-    expect(branch.section.exam?.classId).toBe(classId('Hunter'));
-    expect(parent.section.exam?.classId).toBe(classId('Gladiator'));
+    expect(branch.section.exam?.classId).toBe(classId('Gladiator'));
+    expect(branch.section.exam?.parentId).toBe(seed().id);
     expect(state.seedMap().sections.find((section) => section.id === originalBranchId)!.rows[0].marks).toEqual(originalMarks);
-    for (const view of [parent, branch]) {
-      view.section.rows.forEach((row, index) => {
-        expect(row.predicted).toBeTrue();
-        expect(page.deterministic.rowPrediction(view, index)?.conflicts)
-          .withContext(`level ${page.levelOf(view, index)}`).toEqual([]);
-      });
-    }
+    branch.section.rows.forEach((row, index) => {
+      expect(row.predicted).toBeTrue();
+      expect(page.deterministic.rowPrediction(branch, index)?.conflicts)
+        .withContext(`level ${page.levelOf(branch, index)}`).toEqual([]);
+    });
+  });
+
+  for (const mode of ['exam', 'reclass'] as const) {
+    it(`isolates an earlier seeded class-list ${mode} from later exams and reclasses`, () => {
+      const { fixture, page } = render(true, 5);
+      state.setInlineExam(seed().id, seed().rows[3].id,
+        { classId: classId('Hunter'), chance: 50, passed: true });
+      const originalId = state.addBranch(seed().id, seed().rows[3].id,
+        { classId: classId('Soldier'), chance: 75, passed: true })!;
+      state.addLevel(originalId);
+      const original = state.seedMap().sections.find((section) => section.id === originalId)!;
+      state.setReclass(originalId, original.rows[0].id, classId('Hunter'));
+      state.addAvailableClass(classId('Gladiator'));
+      page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+      page.timelineFocusId.set(originalId);
+      fixture.detectChanges();
+      const before = structuredClone(state.seedMap().sections);
+
+      page.openSheetClass(classes.find((item) => item.name === 'Gladiator')!, page.focusedTimeline()!);
+      page.confirmSheetClass({ mode, level: 1 });
+      if (mode === 'exam') {
+        expect(page.examDialog()?.sheetClassAction?.level).toBe(1);
+        page.onExamConfirmed({ classId: classId('Gladiator'), chance: 100, passed: true });
+      }
+      fixture.detectChanges();
+
+      const fork = page.focusedTimeline()!;
+      expect(state.seedMap().sections.slice(0, before.length)).toEqual(before);
+      expect(fork.section.exam?.parentId).toBe(seed().id);
+      expect(fork.section.exam?.classId).toBe(classId('Gladiator'));
+      expect(fork.section.rows.every((row) => !row.exam && row.reclassTo === undefined)).toBeTrue();
+      for (let index = 0; index < Math.min(fork.section.rows.length, 8); index++) {
+        expect(page.slotOf(fork, index)).toBe(index + (mode === 'exam' ? 1 : 0));
+        expect(page.deterministic.rowPrediction(fork, index)!.conflicts).toEqual([]);
+      }
+
+      const laterId = state.addBranch(fork.section.id, fork.section.rows[2].id,
+        { classId: classId('Hunter'), chance: 60, passed: true })!;
+      const later = page.sectionViews().find((view) => view.section.id === laterId)!;
+      expect(later.exam!.slot).toBe(page.slotOf(fork, 2) + 1);
+      expect(page.slotOf(later, 0)).toBe(later.exam!.slot + 1);
+      expect(page.deterministic.branchExamPrediction(later)!.result.seedBefore)
+        .toBe(advanceSeedBy(SECRET, later.exam!.slot));
+    });
+  }
+
+  for (const mode of ['exam', 'reclass'] as const) {
+    it(`isolates an earlier ${mode} selected from the Lv 99 Exam / Reclass action`, () => {
+      const { fixture, page, host } = render();
+      state.addAvailableClass(classId('Gladiator'));
+      page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+      fixture.detectChanges();
+      const originalId = state.addBranch(seed().id, seed().rows[7].id,
+        { classId: classId('Soldier'), chance: 100, passed: true })!;
+      page.timelineFocusId.set(originalId);
+      fixture.detectChanges();
+      expect(page.endLevelOf(page.focusedTimeline()!)).toBe(MAX_LEVEL);
+      const before = structuredClone(state.seedMap().sections);
+
+      const action = Array.from(host.querySelectorAll<HTMLButtonElement>('.timeline-actions button'))
+        .find((button) => button.textContent!.includes('Exam / Reclass'))!;
+      action.click();
+      fixture.detectChanges();
+      const input = host.querySelector<HTMLInputElement>('app-exam-level-dialog input')!;
+      input.value = '5';
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      host.querySelector<HTMLButtonElement>('app-exam-level-dialog button[type="submit"]')!.click();
+      fixture.detectChanges();
+      page.onExamConfirmed({ classId: classId('Gladiator'), chance: 100, passed: true, reclass: mode === 'reclass' });
+      fixture.detectChanges();
+
+      const fork = page.focusedTimeline()!;
+      expect(state.seedMap().sections.slice(0, before.length)).toEqual(before);
+      expect(fork.section.exam?.parentId).toBe(seed().id);
+      expect(fork.section.exam?.classId).toBe(classId('Gladiator'));
+      expect(page.endLevelOf(fork)).toBe(MAX_LEVEL);
+      expect(fork.section.rows.every((row) => !row.exam && row.reclassTo === undefined)).toBeTrue();
+      expect(page.slotOf(fork, 0)).toBe(mode === 'exam' ? 4 : 3);
+      expect(page.deterministic.rowPrediction(fork, 0)!.conflicts).toEqual([]);
+    });
+  }
+
+  it('offers the level picker at Lv 99 without a seed and keeps later exams on the original timeline', () => {
+    const { fixture, page, host } = render(false, 2);
+    state.setStatsLevel(97);
+    state.addAvailableClass(classId('Gladiator'));
+    state.setInlineExam(seed().id, seed().rows[1].id,
+      { classId: classId('Hunter'), chance: 50, passed: true });
+    fixture.detectChanges();
+    const originalRows = structuredClone(seed().rows);
+    const action = Array.from(host.querySelectorAll<HTMLButtonElement>('.page-header-actions button'))
+      .find((button) => button.textContent!.includes('Exam / Reclass'))!;
+    expect(action.disabled).toBeFalse();
+    action.click();
+    fixture.detectChanges();
+    const input = host.querySelector<HTMLInputElement>('app-exam-level-dialog input')!;
+    input.value = '98';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-exam-level-dialog button[type="submit"]')!.click();
+    fixture.detectChanges();
+    page.onExamConfirmed({ classId: classId('Gladiator'), chance: 100, passed: true, reclass: true });
+    fixture.detectChanges();
+    const fork = page.focusedTimeline()!;
+    expect(seed().rows).toEqual(originalRows);
+    expect(page.endLevelOf(fork)).toBe(MAX_LEVEL);
+    expect(fork.section.rows.every((row) => !row.exam && row.reclassTo === undefined)).toBeTrue();
   });
 
   it('keeps the original starting class when a seeded plan reclasses before its base level', () => {
@@ -1504,9 +1609,9 @@ describe('Experimental Growth Mapper', () => {
     page.openRng();
     fixture.detectChanges();
     const dialog = host.querySelector('app-seed-rng-dialog')!;
-    expect(dialog.textContent).toContain('Predicted rolls are shown as whole percentages');
-    expect(dialog.textContent).toContain('Estimated ranges');
-    for (const cell of Array.from(dialog.querySelectorAll('.roll'))) {
+    const cells = Array.from(dialog.querySelectorAll('.roll'));
+    expect(cells.map((cell) => cell.textContent!.trim())).toEqual(rows.flatMap((row) => row.rolls.map((roll) => roll.text)));
+    for (const cell of cells) {
       expect(cell.textContent!.trim()).toMatch(/^(—|\?|\d{1,3}%|[≤>]\d+%|\d+-\d+%|x)$/);
     }
   });

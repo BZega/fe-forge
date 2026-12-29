@@ -194,6 +194,7 @@ interface ExamDialogState {
   reclassRowId: number | null;
   inline: boolean;
   branch?: boolean;
+  branchSourceId?: number;
   sheetClassAction?: { sectionId: number; level: number };
 }
 
@@ -1666,7 +1667,8 @@ export class SeedMapperPageComponent {
     if (!position || this.sheetClassConflict(view, level)) return false;
     const root = this.sectionViews()[0];
     if (!this.seedLocked() && level < baseLevel && draft.reclass && view.section.id === root.section.id
-      && !this.seedMap().sections.some((entry) => entry.exam?.parentId === root.section.id)) {
+      && !this.seedMap().sections.some((entry) => entry.exam?.parentId === root.section.id)
+      && !root.section.rows.some((row) => row.exam || row.reclassTo !== undefined)) {
       this.state.setClass(root.section.id, draft.classId);
       return true;
     }
@@ -1681,11 +1683,13 @@ export class SeedMapperPageComponent {
     const updated = this.sheetClassPosition(updatedView, level);
     if (!updated) return false;
     const cut = updated.afterRowId === null ? -1 : updated.part.section.rows.findIndex((row) => row.id === updated.afterRowId);
-    const shared = this.seedLocked() || updated.part.section.id !== updatedView.section.id || this.seedMap().sections.some((entry) => {
-      if (entry.exam?.parentId !== updated.part.section.id) return false;
-      const index = entry.exam.afterRowId === null ? -1 : updated.part.section.rows.findIndex((row) => row.id === entry.exam!.afterRowId);
-      return index >= cut;
-    });
+    const shared = this.seedLocked() || updated.part.section.id !== updatedView.section.id
+      || updated.part.section.rows.slice(cut + 1).some((row) => row.exam || row.reclassTo !== undefined)
+      || this.seedMap().sections.some((entry) => {
+        if (entry.exam?.parentId !== updated.part.section.id) return false;
+        const index = entry.exam.afterRowId === null ? -1 : updated.part.section.rows.findIndex((row) => row.id === entry.exam!.afterRowId);
+        return index >= cut;
+      });
     if (shared || level < baseLevel) {
       const id = this.state.forkClassChange(
         updatedView.section.id, updated.part.section.id, updated.afterRowId, draft, level < baseLevel, this.seedLocked(),
@@ -2159,7 +2163,7 @@ export class SeedMapperPageComponent {
   }
 
   canAppendExam(view: SectionView | null): boolean {
-    return view !== null && (this.hasFoundSeed()
+    return view !== null && (this.hasFoundSeed() || this.endLevelOf(view) >= MAX_LEVEL
       ? this.canTakeExam(view) && this.pathTo(view).some(({ until }) => until >= 0)
       : this.canTakeExamAt(view, this.endLevelOf(view)));
   }
@@ -2169,7 +2173,7 @@ export class SeedMapperPageComponent {
       return 'Pick a unit and class first';
     }
 
-    if (this.hasFoundSeed()) {
+    if (this.hasFoundSeed() || this.endLevelOf(view) >= MAX_LEVEL) {
       return 'Choose a level on this timeline for an exam or reclass';
     }
 
@@ -3305,7 +3309,7 @@ export class SeedMapperPageComponent {
 
   openAppendExam(view: SectionView | null): void {
     if (view && this.canAppendExam(view)) {
-      if (this.hasFoundSeed()) {
+      if (this.hasFoundSeed() || this.endLevelOf(view) >= MAX_LEVEL) {
         this.examLevelError.set(null);
         this.examLevelSectionId.set(view.section.id);
       } else {
@@ -3323,7 +3327,7 @@ export class SeedMapperPageComponent {
       return;
     }
     this.examLevelSectionId.set(null);
-    this.openBranchAt(part.part, level - part.part.firstLevel);
+    this.openBranchAt(part.part, level - part.part.firstLevel, view.section.id);
   }
 
   openExamAt(view: SectionView, rowIndex: number): void {
@@ -3341,7 +3345,7 @@ export class SeedMapperPageComponent {
   readonly createdBranchId = signal<number | null>(null);
   readonly timelineResetVersion = signal(0);
 
-  openBranchAt(view: SectionView, rowIndex: number): void {
+  openBranchAt(view: SectionView, rowIndex: number, branchSourceId?: number): void {
     if (!this.canTakeExam(view)) {
       return;
     }
@@ -3368,6 +3372,7 @@ export class SeedMapperPageComponent {
       reclassRowId: null,
       inline: false,
       branch: true,
+      branchSourceId,
     });
   }
 
@@ -3499,8 +3504,17 @@ export class SeedMapperPageComponent {
     }
 
     if (dialog.branch) {
-      const branchId = this.state.addBranch(dialog.parentId, dialog.afterRowId, draft);
-
+      const branchId = dialog.branchSourceId === undefined
+        ? this.state.addBranch(dialog.parentId, dialog.afterRowId, draft)
+        : this.state.forkClassChange(dialog.branchSourceId, dialog.parentId, dialog.afterRowId, draft, true, this.seedLocked());
+      if (branchId === null) {
+        this.status.set('The branch could not be created. Choose a level on the current timeline and try again.');
+        return;
+      }
+      if (dialog.branchSourceId !== undefined) {
+        this.timelineFocusId.set(branchId);
+        this.pushLevels(branchId, null);
+      }
       this.createdBranchId.set(branchId);
       return;
     }
