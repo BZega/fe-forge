@@ -8,9 +8,10 @@
   flex-direction: column;
   gap: 0.9rem;
   padding: 0 1.1rem 1.2rem;
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
+  background: var(--frame-fill);
+  border: 1px solid var(--gold-line);
   border-radius: 10px;
+  box-shadow: var(--frame-shadow);
 }
 
 .timeline-bar {
@@ -71,8 +72,8 @@
   flex: 1 1 0;
   min-width: 0;
   max-width: 100%;
-  background: #142c30;
-  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  border: 1px solid var(--gold-line);
   border-radius: 6px;
   color: inherit;
   font-size: 0.88rem;
@@ -141,8 +142,8 @@
 .tgrid-head {
   display: grid;
   place-items: center;
-  background: #1b3639;
-  color: var(--accent);
+  background: var(--heading-fill);
+  color: var(--metal-bright);
   border-radius: 4px;
   font-size: 0.66rem;
   font-weight: 700;
@@ -213,7 +214,7 @@ button.tgrid-level {
   &:focus-visible,
   &--selected {
     border-color: var(--accent);
-    background: #1b3639;
+    background: var(--surface-raised);
   }
 
   &:disabled {
@@ -288,7 +289,8 @@ button.tgrid-level {
   margin-bottom: 0.25rem;
   padding: 0.35rem 0.5rem;
   border-radius: 6px;
-  background: #1b3639;
+  background: var(--surface-fill);
+  box-shadow: inset 0 -1px var(--divider);
 }
 
 .tgrid-branch-label {
@@ -308,31 +310,38 @@ button.tgrid-level {
 }
 
 .cell {
-  background: #142c30;
-  border: 1px solid var(--panel-border);
+  position: relative;
+  background: var(--row-rule);
+  border: 1px solid transparent;
   border-radius: 4px;
-  color: var(--text);
+  color: var(--muted);
   cursor: pointer;
+  font-family: var(--font-sheet);
   font-size: 0.9rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   padding: 0.35rem 0;
 
-  &:hover:not(:disabled) {
-    border-color: var(--accent);
+  &:hover:not(:disabled):not(.cell--locked) {
+    background-color: var(--metal-soft);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  &:active:not(:disabled):not(.cell--locked) {
+    background-color: var(--gold-soft);
   }
 }
 
-.cell--on {
-  background: #1d6f3a;
-  border-color: #2f9e4f;
-  color: #e8fff0;
+.cell--auto {
+  border-bottom: 1px dashed var(--metal);
 }
 
-.cell--auto {
-  background: rgb(29 111 58 / 45%);
-  border-style: dashed;
-  border-color: #2f9e4f;
-  color: #b8f0c8;
+.tgrid-label:has(+ .cell) {
+  background: var(--row-rule);
 }
 
 .cell--locked {
@@ -374,10 +383,6 @@ button.tgrid-level {
   }
 }
 
-.cell {
-  position: relative;
-}
-
 .cell[data-predicted]::after {
   content: attr(data-predicted);
   position: absolute;
@@ -389,24 +394,22 @@ button.tgrid-level {
   opacity: 0.85;
 }
 
-.cell[data-predicted] {
-  border-style: dashed;
-  border-color: rgb(240 192 74 / 70%);
+.cell[data-predicted],
+.cell--predicted {
+  border-bottom: 1px dotted var(--accent);
+}
+
+.cell--predicted {
+  font-style: italic;
 }
 
 .cell--conflict {
-  border-color: #ff8d8d;
-  background: #9c2b2b;
+  border-color: var(--red);
+  background-color: #9c2b2b;
   color: #fff;
-  box-shadow: inset 0 0 0 1px #ff8d8d;
-}
+  box-shadow: inset 0 0 0 1px var(--red);
 
-// Predicted from the seed: lighter than recorded marks.
-.cell--predicted.cell--on,
-.cell--predicted.cell--auto {
-  background: rgb(29 111 58 / 40%);
-  border-style: dotted;
-  color: #cfeedd;
+  .cell-value.stat-bonus { color: #fff !important; }
 }
 
 .reroll-flag {
@@ -428,7 +431,7 @@ button.tgrid-level {
   overflow: hidden;
   border: 1px solid var(--panel-border);
   border-radius: 999px;
-  background: #142c30;
+  background: var(--input-bg);
 
   &::before {
     content: '';
@@ -503,8 +506,8 @@ button.tgrid-level {
 .tgrid-growth {
   display: grid;
   place-items: center;
-  background: #1f5fa9;
-  color: #ffffff;
+  background: linear-gradient(rgb(31 95 169 / 42%), rgb(31 95 169 / 24%)), var(--row-rule);
+  color: #d7e9ff;
   border-radius: 4px;
   font-weight: 700;
   font-size: 0.75rem;
@@ -512,13 +515,14 @@ button.tgrid-level {
 
   &.negative {
     background: #9c2b2b;
+    color: #fff;
   }
 }
 
 .tgrid-total {
   display: grid;
   place-items: center;
-  background: #1b3639;
+  background: var(--surface-raised);
   border-radius: 4px;
   font-weight: 700;
   font-size: 0.85rem;
@@ -592,19 +596,19 @@ button.tgrid-level {
   padding: 0.3rem 0;
   border: 1px solid var(--panel-border);
   border-radius: 4px;
-  background: #142c30;
-  color: rgb(236 228 204 / 60%);
+  background: var(--input-bg);
+  color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
 
   &.positive { color: var(--accent); }
   &.negative { color: #ff8d8d; }
-  &--current { background: #1b3639; color: var(--text); font-size: 0.85rem; font-weight: 700; }
+  &--current { background: var(--surface-raised); color: var(--text); font-size: 0.85rem; font-weight: 700; }
 }
 
 .ghost-button {
-  background: transparent;
-  border: 1px solid var(--panel-border);
+  background: var(--surface-fill);
+  border: 1px solid var(--gold-line);
   border-radius: 6px;
   color: inherit;
   cursor: pointer;
@@ -612,7 +616,13 @@ button.tgrid-level {
   padding: 0.4rem 0.9rem;
 
   &:hover:not(:disabled) {
-    background: rgb(255 255 255 / 10%);
+    background: var(--gold-soft);
+    border-color: var(--accent);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
   }
 
   &:disabled {
@@ -718,10 +728,10 @@ button.tgrid-level {
     overscroll-behavior: contain;
     padding: 0.25rem;
     gap: 0.15rem;
-    border: 1px solid var(--accent);
+    border: 1px solid var(--gold-line);
     border-radius: 8px;
-    background: #0f2225;
-    box-shadow: 0 14px 30px rgb(0 0 0 / 55%);
+    background: var(--popover-bg);
+    box-shadow: var(--popover-shadow);
 
     &--open {
       display: grid;

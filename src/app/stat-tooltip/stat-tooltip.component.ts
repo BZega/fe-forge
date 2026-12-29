@@ -25,8 +25,8 @@ import { CompactBreakdown } from '../models/stat-display';
       padding: 0.6rem 0.75rem;
       border: 1px solid var(--gold-line);
       border-radius: 6px;
-      background: #102629;
-      box-shadow: 0 12px 28px rgb(0 0 0 / 55%);
+      background: var(--popover-bg);
+      box-shadow: var(--popover-shadow);
       visibility: hidden;
       white-space: normal;
       pointer-events: none;
@@ -54,7 +54,7 @@ import { CompactBreakdown } from '../models/stat-display';
       font-variant-numeric: tabular-nums;
     }
     .stat-tooltip-pair { white-space: nowrap; }
-    .stat-tooltip-heading { margin-bottom: 0.25rem; color: var(--accent); font-size: 0.82rem; font-weight: 700; }
+    .stat-tooltip-heading { margin-bottom: 0.25rem; color: var(--metal-bright); font-family: var(--font-sheet); font-size: 0.82rem; font-weight: 700; }
     .stat-tooltip-value { margin-left: 0.3rem; font-size: 0.92rem; font-weight: 600; }
     .stat-popover-bonus { color: var(--accent); }
   `],

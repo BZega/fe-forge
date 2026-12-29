@@ -48,6 +48,7 @@ button.skill-rank {
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .skill-grid--game {
@@ -176,8 +177,8 @@ button.skill-rank {
   padding: 0.5rem;
   border: 1px solid var(--gold-line);
   border-radius: 6px;
-  background: #102629;
-  box-shadow: 0 12px 28px rgb(0 0 0 / 55%);
+  background: var(--popover-bg);
+  box-shadow: var(--popover-shadow);
 }
 
 .skill-rank-menu--above {
@@ -193,11 +194,11 @@ button.skill-rank {
 .skill-rank-option--current {
   border-color: var(--accent);
   background: var(--accent);
-  color: #102124;
+  color: var(--text-on-accent);
 
   &:hover,
   &:focus-visible {
-    color: #102124;
+    color: var(--text-on-accent);
   }
 }
 
@@ -217,7 +218,7 @@ button.skill-rank {
   left: 50%;
   padding: 0.3rem 0.6rem;
   border-radius: 6px;
-  background: #0f131b;
+  background: var(--popover-bg);
   color: var(--text);
   font-size: 0.78rem;
   white-space: nowrap;

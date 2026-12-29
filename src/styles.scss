@@ -1,12 +1,101 @@
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4/source-serif-4-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: optional;
+  ascent-override: 106.25%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4/source-serif-4-latin-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: optional;
+  ascent-override: 106.25%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Serif Fallback';
+  src: local('Georgia');
+  font-weight: 400 500;
+  ascent-override: 106.25%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Serif Fallback';
+  src: local('Georgia Bold');
+  font-weight: 600 700;
+  ascent-override: 106.25%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
 :root {
-  --bg: #0b1a1c;
-  --page-gradient: radial-gradient(120% 80% at 50% 0%, #133034 0%, transparent 70%);
-  --panel: #11262a;
-  --panel-border: #2a4a4c;
-  --text: #ece4cc;
+  --bg: #081315;
+  --page-gradient: radial-gradient(110% 100% at 30% 0%, #173035 0%, transparent 75%);
+  --panel: #071b1e;
+  --surface: #0b1e21;
+  --surface-raised: #193034;
+  --input-bg: #0b2023;
+  --popover-bg: #10272a;
+  --slot-bg: #0b1212;
+  --panel-border: #48504a;
+  --hairline: rgb(185 172 137 / 24%);
+  --text: #eee3c5;
+  --text-secondary: #c2b696;
+  --muted: #a49b85;
+  --text-on-accent: #102124;
+
+  // Decorative metal never substitutes for the established result and selection colors.
+  --metal: #aa9971;
+  --metal-bright: #d2c49e;
+  --gold-line: rgb(185 172 137 / 48%);
+  --metal-soft: rgb(185 172 137 / 5%);
+  --divider: rgb(185 172 137 / 37%);
   --accent: #f0c04a;
-  --gold-line: rgb(240 192 74 / 35%);
-  --font-display: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --gold-soft: rgb(240 192 74 / 14%);
+  --stat-rise-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M6 0 12 8H0Z' fill='%23d7a833'/%3E%3Cpath d='M6 5 12 13H0Z' fill='%23f0c04a'/%3E%3C/svg%3E");
+  --green: #7ee08a;
+  --green-soft: rgb(126 224 138 / 12%);
+  --red: #ff8d8d;
+  --red-soft: rgb(255 141 141 / 12%);
+  --panel-fill: linear-gradient(115deg, #11292b, var(--panel) 42%, #061719);
+  --surface-fill: linear-gradient(110deg, rgb(185 172 137 / 5%), transparent 80%), var(--surface);
+  --heading-fill: linear-gradient(90deg, rgb(185 172 137 / 3%), transparent 75%);
+  --frame-shadow: inset 0 0 0 3px rgb(3 12 16 / 65%), inset 0 0 0 4px rgb(185 172 137 / 22%), inset 0 0 28px rgb(185 172 137 / 3%), 0 8px 26px rgb(0 0 0 / 28%);
+  --popover-shadow: inset 0 1px 0 rgb(211 196 164 / 10%), 0 12px 28px rgb(0 0 0 / 55%);
+  --section-rule:
+    repeating-linear-gradient(123deg, transparent 0 4px, rgb(7 27 30 / 85%) 4px 5px, transparent 5px 9px) left bottom / 100% 3px no-repeat,
+    repeating-linear-gradient(16deg, rgb(210 196 158 / 80%) 0 1px, rgb(170 153 113 / 28%) 1px 3px, transparent 3px 4px) left bottom / 100% 3px no-repeat;
+  --row-rule:
+    linear-gradient(90deg, rgb(185 172 137 / 45%), rgb(185 172 137 / 30%) 60%, rgb(185 172 137 / 40%)) left bottom / 100% 1px no-repeat;
+  --frame-corners:
+    linear-gradient(135deg, transparent 47%, rgb(185 172 137 / 40%) 49% 51%, transparent 53%) left top / 1.4rem 1.4rem no-repeat,
+    linear-gradient(225deg, transparent 47%, rgb(185 172 137 / 40%) 49% 51%, transparent 53%) right top / 1.4rem 1.4rem no-repeat,
+    linear-gradient(45deg, transparent 47%, rgb(185 172 137 / 40%) 49% 51%, transparent 53%) left bottom / 1.4rem 1.4rem no-repeat,
+    linear-gradient(315deg, transparent 47%, rgb(185 172 137 / 40%) 49% 51%, transparent 53%) right bottom / 1.4rem 1.4rem no-repeat;
+  --sheet-ornament:
+    radial-gradient(circle at 30% 67%, transparent 0 18rem, rgb(185 172 137 / 10%) calc(18rem + 1px) calc(18rem + 2px), transparent calc(18rem + 3px) 18.3rem, rgb(185 172 137 / 7%) calc(18.3rem + 1px) calc(18.3rem + 2px), transparent calc(18.3rem + 3px) 23rem, rgb(185 172 137 / 7%) calc(23rem + 1px) calc(23rem + 2px), transparent calc(23rem + 3px)),
+    repeating-linear-gradient(139deg, transparent 0 87px, rgb(185 172 137 / 7%) 88px 89px, transparent 90px 94px, rgb(185 172 137 / 4%) 95px 96px, transparent 97px 180px),
+    repeating-linear-gradient(43deg, transparent 0 131px, rgb(185 172 137 / 5%) 132px 133px, transparent 134px 139px, rgb(185 172 137 / 3%) 140px 141px, transparent 142px 265px),
+    linear-gradient(158deg, transparent 0 38%, rgb(185 172 137 / 5%) 38.05% 38.15%, transparent 38.2% 59%, rgb(185 172 137 / 5%) 59.05% 59.15%, transparent 59.2%);
+  --frame-fill: var(--frame-corners), var(--sheet-ornament), var(--panel-fill);
+  --portrait-ornament:
+    radial-gradient(ellipse at 50% 45%, transparent 0 42%, rgb(185 172 137 / 16%) 42.5% 43%, transparent 43.5% 48%, rgb(185 172 137 / 12%) 48.5% 49%, transparent 49.5%),
+    repeating-conic-gradient(from 15deg at 50% 45%, transparent 0deg 29deg, rgb(185 172 137 / 8%) 29.5deg 30deg);
+  --font-ui: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sheet: 'Source Serif 4', 'Source Serif Fallback', Georgia, serif;
+  --font-display: var(--font-sheet);
+  --font-brand: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --font-hp: var(--font-brand);
   color-scheme: dark;
 }
 
@@ -21,16 +110,48 @@ optgroup {
   color: var(--accent) !important;
 
   &::after {
-    content: '\2191';
+    content: '';
     position: absolute;
     left: calc(100% + 0.2em);
-    top: 0.1em;
+    top: 0.2em;
+    width: 0.65em;
+    height: 0.85em;
+    background: var(--stat-rise-icon) center / contain no-repeat;
+    filter: drop-shadow(0 0 2px rgb(240 192 74 / 45%));
     font-size: 0.7em;
     pointer-events: none;
   }
 
   &--down::after {
-    content: '\2193';
+    transform: rotate(180deg);
+  }
+
+  &--gain {
+    display: inline-block;
+    margin-inline-end: 0.65em;
+    font-weight: 700;
+    font-variant-numeric: lining-nums tabular-nums;
+
+    .gain-sign { font-size: 0.8em; }
+
+    &::after {
+      left: calc(100% + 0.1em);
+      top: 0.3em;
+      width: 0.5em;
+      height: 0.8em;
+      font-size: inherit;
+    }
+
+    @media (max-width: 720px) {
+      margin-inline-end: 0.5em;
+      font-size: clamp(0.85em, 3vw, 1em);
+
+      &::after {
+        left: calc(100% + 0.05em);
+        width: 0.45em;
+        height: 0.85em;
+      }
+    }
   }
 }
 
@@ -60,7 +181,14 @@ body {
     var(--page-gradient),
     var(--bg);
   color: var(--text);
-  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sheet);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 @media (pointer: coarse) {

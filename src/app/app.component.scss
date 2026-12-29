@@ -35,7 +35,7 @@ main {
   align-items: center;
   gap: 1.5rem;
   padding: 0.75rem 1.5rem;
-  background: linear-gradient(180deg, var(--panel) 0%, var(--bg) 100%);
+  background: linear-gradient(180deg, var(--surface-raised) 0%, var(--bg) 100%);
   border-bottom: 1px solid var(--gold-line);
   z-index: 20;
 }
@@ -48,8 +48,8 @@ main {
 }
 
 .topnav-brand {
-  color: var(--accent);
-  font-family: var(--font-display);
+  color: var(--metal-bright);
+  font-family: var(--font-brand);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -190,10 +190,10 @@ main {
   margin: 0;
   padding: 0.5rem;
   list-style: none;
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
+  background: var(--popover-bg);
+  border: 1px solid var(--gold-line);
   border-radius: 8px;
-  box-shadow: 0 12px 24px rgb(0 0 0 / 45%);
+  box-shadow: var(--popover-shadow);
 
   &.is-open {
     display: flex;
@@ -281,10 +281,10 @@ main {
   gap: 0.15rem;
   min-width: 12rem;
   padding: 0.5rem;
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
+  background: var(--popover-bg);
+  border: 1px solid var(--gold-line);
   border-radius: 8px;
-  box-shadow: 0 12px 24px rgb(0 0 0 / 45%);
+  box-shadow: var(--popover-shadow);
 
   .spoiler-toggle {
     width: 100%;

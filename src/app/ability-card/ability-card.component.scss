@@ -10,7 +10,7 @@
   flex-direction: column;
   min-width: 0;
   padding: 0.25rem 0.65rem;
-  background: var(--panel);
+  background: var(--panel-fill);
   border: 1px solid var(--panel-border);
   border-radius: 6px;
 }
@@ -97,6 +97,8 @@
 }
 
 .ability-heading-name {
+  font-family: var(--font-sheet);
+  font-size: var(--sheet-name-size, inherit);
   display: flex;
   flex: 1;
   align-items: center;
@@ -107,10 +109,10 @@
 .ability-cost {
   flex: none;
   margin-right: 0.5em;
-  font-size: 0.8rem;
-  font-weight: 400;
+  font-size: var(--sheet-value-size, 0.8rem);
+  font-weight: var(--sheet-value-weight, 400);
   white-space: nowrap;
-  opacity: 0.75;
+  opacity: var(--sheet-value-opacity, 0.75);
 }
 
 .ability-rank {
@@ -161,7 +163,7 @@
   appearance: none;
   width: 2.2em;
   padding: 0.05rem 0.1rem;
-  border: 1px solid rgb(255 255 255 / 18%);
+  border: 1px solid var(--gold-line);
   border-radius: 3px;
   color: inherit;
   background: transparent;
@@ -176,8 +178,8 @@
   }
 
   option {
-    color: #eee;
-    background: #222;
+    color: var(--text);
+    background: var(--popover-bg);
   }
 }
 
@@ -222,5 +224,7 @@
   dd {
     margin: 0;
     text-align: right;
+    font-family: var(--font-sheet);
+    font-variant-numeric: tabular-nums;
   }
 }

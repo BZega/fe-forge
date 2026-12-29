@@ -5,6 +5,33 @@ Everything runs in the browser; there is no backend and no network access at run
 
 Live at [feforge.app](https://feforge.app).
 
+## Visual theme
+
+Shared color, surface, frame, and font tokens live in `src/styles.scss`.
+Decorative bronze (`--metal`, `--gold-line`) is separate from functional gold
+(`--accent`); preserve the green, red, blue, and gold stat and verification states.
+Shared sheet and card treatments live in `src/app/styles/`. Component styles
+inherit these tokens, including opaque popover backgrounds for readable menus.
+
+The application shares locally hosted Source Serif 4 for reading text, controls,
+headings, and statistics, with normal and italic faces distributed under the SIL Open Font License in
+`public/fonts/source-serif-4/OFL.txt`. Cinzel branding and italic HP stacks remain
+available separately through `--font-brand` and `--font-hp`. The optional font
+display policy avoids a late font swap, metric-adjusted local Georgia faces preserve
+fallback line heights, and tabular numerals keep values aligned.
+Reference-style sheet proportions, larger typography, and compact rows apply only
+above the existing 900px breakpoint. Mobile keeps its existing sheet arrangement,
+sizes, swipe navigation, and sticky-header behavior. Metallic rules and geometric
+frames use CSS backgrounds, not clipping or decorative overlays over controls.
+
+Timeline gains use signed gold values and the shared layered-triangle indicator;
+zero results stay visible. Dashed underlines identify automatic gains, dotted
+underlines and italic values identify seed predictions, and conflicts retain their
+red outlines/fills and RNG badges. Locked results keep their disabled behavior.
+These styles preserve the timeline's grid, cell sizes, sticky measurements, and
+stored numeric values. Projected Stats tables and controls share the theme;
+distribution charts and the Growth Calculator's spreadsheet styling are unchanged.
+
 ## Pages
 
 The home page introduces each tool, has an About the Developer section, and links to

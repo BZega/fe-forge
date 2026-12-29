@@ -27,7 +27,7 @@
 
 .mount-select {
   width: 100%;
-  background: #142c30;
+  background: var(--input-bg);
   border: 1px solid var(--panel-border);
   border-radius: 6px;
   color: inherit;

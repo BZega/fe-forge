@@ -19,10 +19,10 @@
   width: min(460px, 100%);
   max-height: 80vh;
   overflow-y: auto;
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
+  background: var(--panel-fill);
+  border: 1px solid var(--gold-line);
   border-radius: 12px;
-  box-shadow: 0 18px 50px rgb(0 0 0 / 55%);
+  box-shadow: var(--frame-shadow), 0 18px 50px rgb(0 0 0 / 55%);
   padding: 1.25rem 1.5rem 1.5rem;
 }
 
@@ -91,8 +91,8 @@
   padding: 0.75rem;
   border: 1px solid var(--gold-line);
   border-radius: 6px;
-  background: #102629;
-  box-shadow: 0 12px 28px rgb(0 0 0 / 55%);
+  background: var(--popover-bg);
+  box-shadow: var(--popover-shadow);
 }
 
 .floor-header {
@@ -161,7 +161,7 @@
 .chance {
   display: flex;
   align-items: center;
-  background: #142c30;
+  background: var(--input-bg);
   border: 1px solid var(--panel-border);
   border-radius: 6px;
   padding: 0 0.5rem;
@@ -213,7 +213,7 @@
 
 .outcome-option,
 .mode-option {
-  background: #142c30;
+  background: var(--input-bg);
   border: 1px solid var(--panel-border);
   border-radius: 6px;
   color: inherit;

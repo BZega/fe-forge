@@ -7,10 +7,12 @@
   overflow: hidden;
   border: 1px solid var(--panel-border);
   border-radius: 8px;
-  background: var(--panel);
+  background: var(--panel-fill);
+  box-shadow: var(--frame-shadow);
 }
 
 .roster-header {
+  background: var(--heading-fill);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -139,7 +141,7 @@
   padding: 0.5rem 0.55rem;
   border: 1px solid var(--panel-border);
   border-radius: 5px;
-  background: rgb(255 255 255 / 2%);
+  background: var(--surface-fill);
 }
 
 .roster-entry--summoned {
@@ -164,6 +166,7 @@
   strong {
     font-size: 0.8rem;
     font-weight: 600;
+    font-family: var(--font-sheet);
   }
 }
 

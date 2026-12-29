@@ -7,10 +7,12 @@
   overflow: hidden;
   border: 1px solid var(--panel-border);
   border-radius: 8px;
-  background: var(--panel);
+  background: var(--panel-fill);
+  box-shadow: var(--frame-shadow);
 }
 
 .storefront-header {
+  background: var(--heading-fill);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -127,6 +129,7 @@
   h3 {
     margin: 0;
     font-size: 1.1rem;
+    font-family: var(--font-sheet);
   }
 }
 
@@ -174,6 +177,7 @@
     font-size: 0.9rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    font-family: var(--font-sheet);
   }
 }
 
@@ -215,7 +219,7 @@
   padding: 0.7rem;
   border: 1px solid var(--panel-border);
   border-radius: 6px;
-  background: rgb(255 255 255 / 2%);
+  background: var(--surface-fill);
 }
 
 .slot-card-header {

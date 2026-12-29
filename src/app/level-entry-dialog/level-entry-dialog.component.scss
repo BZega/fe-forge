@@ -14,7 +14,7 @@
 
   input {
     width: 4.5rem;
-    background: #142c30;
+    background: var(--input-bg);
     border: 1px solid var(--panel-border);
     border-radius: 6px;
     color: inherit;
@@ -49,7 +49,7 @@
   min-height: 2.5rem;
   border: 1px solid var(--panel-border);
   border-radius: 5px;
-  background: #102427;
+  background: var(--surface);
   color: inherit;
   font: inherit;
   cursor: pointer;

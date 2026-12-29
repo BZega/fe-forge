@@ -220,7 +220,7 @@
               [attr.aria-label]="statLabels[stat] + ' at Lv ' + level.level"
               (click)="toggle(level, stat)"
             >
-              {{ level.marks[stat] }}
+              <span class="cell-value" [class.stat-bonus]="level.marks[stat] > 0" [class.stat-bonus--gain]="level.marks[stat] > 0">@if (level.marks[stat] > 0) {<span class="gain-sign">+</span>}{{ level.marks[stat] }}</span>
             </button>
           }
 

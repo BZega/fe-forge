@@ -249,29 +249,78 @@ describe('SeedTimelineComponent', () => {
     );
 
   it('guarantees 100%+ growth while respecting remaining base-stat room', () => {
-    const { fixture, page } = render();
+    const { fixture, page, host } = render();
     const timeline = fixture.debugElement.query(By.directive(SeedTimelineComponent)).componentInstance as SeedTimelineComponent;
     const growth = { ...ZERO_GROWTH, str: 110 };
     spyOn(page, 'rowGrowth').and.returnValue(growth);
     const row = () => timeline.asLevel(timeline.items().find((item) => item.kind === 'level')!)!;
+    const cell = () => host.querySelector<HTMLButtonElement>('.cell[aria-label="Str at Lv 2"]')!;
 
     state.setStartStat('str', 90);
     fixture.detectChanges();
     expect(row().marks.str).toBe(1);
+    expect(cell().textContent!.trim()).toBe('+1');
     expect(page.isStatLockedAt(page.sectionViews()[0], 0, 'str')).toBeFalse();
     page.setSharedMark(page.sectionViews()[0], 0, 'str', 2);
     fixture.detectChanges();
     expect(row().marks.str).toBe(2);
+    expect(cell().textContent!.trim()).toBe('+2');
 
     state.setStartStat('str', 98);
     fixture.detectChanges();
     expect(row().marks.str).toBe(1);
+    expect(cell().disabled).toBeTrue();
     expect(page.isStatLockedAt(page.sectionViews()[0], 0, 'str')).toBeTrue();
 
     state.setStartStat('str', 99);
     fixture.detectChanges();
     expect(row().marks.str).toBe(0);
+    expect(cell().textContent!.trim()).toBe('0');
+    expect(cell().querySelector('.stat-bonus')).toBeNull();
     expect(page.isStatCappedAt(page.sectionViews()[0], 0, 'str')).toBeTrue();
+  });
+
+  it('keeps signed gains and layered indicators inside all nine cells at existing viewport sizes', () => {
+    const { fixture, page, host } = render();
+    const growth = { ...ZERO_GROWTH };
+    STAT_KEYS.forEach((stat) => {
+      growth[stat] = 110;
+      state.setStartStat(stat, 20);
+    });
+    spyOn(page, 'rowGrowth').and.returnValue(growth);
+    STAT_KEYS.forEach((stat) => page.setSharedMark(page.sectionViews()[0], 0, stat, 2));
+    fixture.detectChanges();
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;height:900px;border:0;visibility:hidden;pointer-events:none';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      const styles = doc.createElement('style');
+      styles.textContent = Array.from(document.styleSheets, (sheet) =>
+        Array.from(sheet.cssRules, (rule) => rule.cssText).join('\n')).join('\n');
+      doc.head.appendChild(styles);
+      doc.body.replaceChildren(host.cloneNode(true));
+      for (const width of [320, 390, 720, 1280]) {
+        frame.style.width = `${width}px`;
+        const cells = Array.from(doc.querySelectorAll<HTMLButtonElement>('.cell')).slice(0, STAT_KEYS.length);
+        expect(cells.length).toBe(STAT_KEYS.length);
+        for (const cell of cells) {
+          const value = cell.querySelector<HTMLElement>('.cell-value')!;
+          const box = cell.getBoundingClientRect();
+          const text = value.getBoundingClientRect();
+          const indicator = frame.contentWindow!.getComputedStyle(value, '::after');
+          const right = text.left + parseFloat(indicator.left) + parseFloat(indicator.width);
+          const context = `${width}px ${cell.getAttribute('aria-label')} (${text.width}px value, ${indicator.left} offset, ${indicator.width} icon)`;
+          expect(value.textContent).withContext(context).toBe('+2');
+          expect(text.left).withContext(context).toBeGreaterThanOrEqual(box.left);
+          expect(right).withContext(context).toBeLessThanOrEqual(box.right);
+          expect(box.right).withContext(context).toBeLessThanOrEqual(width);
+          expect(Math.abs(box.top - cells[0].getBoundingClientRect().top)).withContext(context).toBeLessThan(1);
+        }
+      }
+    } finally {
+      frame.remove();
+    }
   });
 
   it('locks an exact 100% growth stat at one', () => {
@@ -1489,7 +1538,7 @@ describe('SeedTimelineComponent', () => {
         doc.body.replaceChildren(host.cloneNode(true));
         for (const width of [320, 390]) {
           frame.style.width = `${width}px`;
-          const tooltips = Array.from(doc.querySelectorAll<HTMLElement>('.tgrid app-stat-tooltip, .summary-stat app-stat-tooltip, .summary-bloodmark app-stat-tooltip'));
+          const tooltips = Array.from(doc.querySelectorAll<HTMLElement>('.tgrid app-stat-tooltip, .summary-stat app-stat-tooltip, .summary-bloodmark app-stat-tooltip, .summary-table-combat app-stat-tooltip'));
           expect(tooltips.length).toBeGreaterThan(0);
           for (const tooltip of tooltips) {
             const rect = tooltip.getBoundingClientRect();
@@ -2337,7 +2386,7 @@ describe('SeedTimelineComponent', () => {
     expect(host.querySelector('#summary-tooltip-bld .sheet-description--stats')!.textContent).toBe('Base Value 2 Assigned +1');
     expect(value('summary-tooltip-bld').classList.contains('stat-bonus')).toBeTrue();
     expect(getComputedStyle(value('summary-tooltip-bld')).color).toBe('rgb(240, 192, 74)');
-    expect(getComputedStyle(value('summary-tooltip-bld'), '::after').content).toContain('↑');
+    expect(getComputedStyle(value('summary-tooltip-bld'), '::after').backgroundImage).not.toBe('none');
 
     page.sheetExpanded.set(true);
     fixture.detectChanges();
@@ -2363,7 +2412,7 @@ describe('SeedTimelineComponent', () => {
     expect(host.querySelector('#summary-tooltip-mov .sheet-description--stats')!.textContent).toBe('Base Value 4 Class +1 Modifier +1');
     expect(value('summary-tooltip-mov').classList.contains('stat-bonus')).toBeTrue();
     expect(getComputedStyle(value('summary-tooltip-mov')).color).toBe('rgb(240, 192, 74)');
-    expect(getComputedStyle(value('summary-tooltip-mov'), '::after').content).toContain('↑');
+    expect(getComputedStyle(value('summary-tooltip-mov'), '::after').backgroundImage).not.toBe('none');
 
     page.sheetExpanded.set(true);
     fixture.detectChanges();
@@ -2424,7 +2473,7 @@ describe('SeedTimelineComponent', () => {
       .toBe('Base Value 1 Class -5 Minimum 0');
   });
 
-  it('marks modified totals gold with an up arrow and a capped breakdown', () => {
+  it('marks modified totals gold with a layered triangle and a capped breakdown', () => {
     const { fixture, page, host } = render();
     STAT_KEYS.forEach((stat) => state.setStartStat(stat, 20));
     state.addAvailableClass(classId('The Blade'));
@@ -2441,7 +2490,7 @@ describe('SeedTimelineComponent', () => {
     expect(timelineTip.textContent).toContain('Base Value 20 Modifier +10');
     expect(timelineTip.textContent).not.toContain('level ups');
     expect(getComputedStyle(speed).color).toBe('rgb(240, 192, 74)');
-    expect(getComputedStyle(speed, '::after').content).toContain('↑');
+    expect(getComputedStyle(speed, '::after').backgroundImage).not.toBe('none');
     expect(getComputedStyle(speed, '::after').position).toBe('absolute');
     // The arrow hugs the value inside its own boxed cell instead of spilling past the cell edge.
     const arrowEdge = speed.getBoundingClientRect().right + parseFloat(getComputedStyle(speed, '::after').fontSize);
