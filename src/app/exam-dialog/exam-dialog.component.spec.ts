@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ExamDraft } from '../services/seed-mapper-state.service';
 import { ExamDialogComponent } from './exam-dialog.component';
 import { toGrowth } from '../models/growth.models';
+import { simulateExam } from '../models/deterministic-growth';
 
 describe('ExamDialogComponent reclass mode', () => {
   let fixture: ComponentFixture<ExamDialogComponent>;
@@ -56,6 +57,24 @@ describe('ExamDialogComponent reclass mode', () => {
     expect(dialog.classId()).toBeNull();
   });
 
+  it('disables reclass when no classes are available and enables it when options exist', () => {
+    open({ reclassGroups: [{ label: 'Base', items: [] }], context: 'Exam context' });
+    const reclass = () => host().querySelectorAll<HTMLButtonElement>('.mode-option')[1];
+    expect(reclass().disabled).toBeTrue();
+    reclass().click();
+    dialog.setMode('reclass');
+    expect(dialog.reclassing()).toBeFalse();
+    expect(host().querySelector('.dialog-context')!.textContent).toContain('Exam context');
+
+    fixture.componentRef.setInput('reclassGroups', reclassGroups);
+    fixture.detectChanges();
+    expect(reclass().disabled).toBeFalse();
+    reclass().click();
+    fixture.detectChanges();
+    expect(dialog.reclassing()).toBeTrue();
+    expect(host().querySelector('.dialog-context')).toBeNull();
+  });
+
   it('forces the result only when the known Str roll settles it, and leaves both open otherwise', () => {
     open({ strBounds: { lower: 55, upper: null } });
     dialog.classId.set(9);
@@ -105,6 +124,28 @@ describe('ExamDialogComponent reclass mode', () => {
     const fail = host().querySelector<HTMLButtonElement>('.outcome-option--fail')!;
     expect(fail.disabled).toBeTrue();
     expect(host().querySelector('.hint--locked')!.textContent).toContain('fail at 1%');
+  });
+
+  it('uses the seed exam roll instead of Strength bounds and updates the predicted result with the chance', () => {
+    const predict = (chance: number) => ({ ...simulateExam(1, chance), roll: 429_999, passed: chance > 42 });
+    open({ predictExam: predict, strBounds: { lower: 80, upper: null } });
+    dialog.classId.set(9);
+    fixture.detectChanges();
+    expect(host().querySelector('.known')!.textContent).toContain('42%');
+    expect(host().textContent).not.toContain('Known Str roll');
+    expect(dialog.outcome()).toBeNull();
+    expect(dialog.passUnavailable()).toBeFalse();
+
+    dialog.setChance('43');
+    fixture.detectChanges();
+    expect(host().querySelector('.known')!.textContent).toContain('Pass');
+    expect(dialog.outcome()).toBeTrue();
+    dialog.setChance('42');
+    fixture.detectChanges();
+    expect(host().querySelector('.known')!.textContent).toContain('Fail');
+    expect(dialog.outcome()).toBeFalse();
+    dialog.confirm();
+    expect(confirmed!.passed).toBeFalse();
   });
 
   it('automatically passes Dancer and Divine exams selected from the class list or floor table', () => {

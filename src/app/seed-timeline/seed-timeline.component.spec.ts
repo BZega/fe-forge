@@ -183,6 +183,8 @@ describe('Seed timeline branches', () => {
 
     page.openBranchAt(seedView(), 11);
     expect(page.examDialog()!.level).toBe(13);
+    expect(page.examDialog()!.title).toBe('Branch for Lv 13 Growth');
+    expect(page.examDialog()!.context).toBe('');
     expect(ranks()).not.toContain('Speciality');
 
     for (let index = 0; index < 4; index++) {
@@ -191,6 +193,7 @@ describe('Seed timeline branches', () => {
 
     page.openBranchAt(seedView(), 14);
     expect(page.examDialog()!.level).toBe(16);
+    expect(page.examDialog()!.title).toBe('Branch for Lv 16 Growth');
     expect(ranks()).toContain('Speciality');
   });
 
@@ -1601,12 +1604,17 @@ describe('SeedTimelineComponent', () => {
     expect(host.querySelector('.seed-group')).toBeNull();
 
     const chips = () => Array.from(host.querySelectorAll<HTMLButtonElement>('.tgrid-fork .chip'));
-    expect(chips().map((chip) => chip.textContent!.trim())).toEqual(['No branch', 'Diviner ✓', 'Gladiator ✓']);
+    expect(chips().map((chip) => chip.firstChild!.textContent!.trim())).toEqual(['No branch', 'Diviner ✓', 'Gladiator ✓']);
 
+    chips()[1].click();
+    fixture.detectChanges();
+    const timeline = fixture.debugElement.query(By.directive(SeedTimelineComponent)).componentInstance as SeedTimelineComponent;
+    expect(timeline.focused()!.title).toBe('Exam 1');
+    chips()[2].click();
+    fixture.detectChanges();
     chips()[2].click();
     fixture.detectChanges();
 
-    const timeline = fixture.debugElement.query(By.directive(SeedTimelineComponent)).componentInstance as SeedTimelineComponent;
     const levels = timeline.items().flatMap((item) => (item.kind === 'level' ? [item] : []));
 
     expect(timeline.focused()!.title).toBe('Exam 2');
@@ -1614,7 +1622,23 @@ describe('SeedTimelineComponent', () => {
       [2, false],
       [3, true],
     ]);
-    expect(host.querySelector('.tgrid-branch-label')!.textContent).toContain('Gladiator exam passed');
+    const info = host.querySelector<HTMLButtonElement>('.tgrid-fork .chip--event')!;
+    const tooltip = info.querySelector<HTMLElement>('app-stat-tooltip')!;
+    expect(tooltip.textContent).toContain('Gladiator exam passed');
+    expect(tooltip.textContent).toContain('uses the Lv 3 roll');
+    expect(tooltip.textContent).not.toContain('Predicted');
+    expect(host.querySelector('.tgrid-fork .tgrid-event')).toBeNull();
+    expect(host.querySelector('.rng-exam')).toBeNull();
+    expect(info.getAttribute('aria-expanded')).toBe('true');
+    expect(getComputedStyle(tooltip).visibility).toBe('visible');
+    info.click();
+    fixture.detectChanges();
+    expect(getComputedStyle(tooltip).visibility).toBe('hidden');
+    info.click();
+    fixture.detectChanges();
+    info.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(info.getAttribute('aria-expanded')).toBe('false');
 
     const strCells = Array.from(host.querySelectorAll<HTMLButtonElement>('.tgrid .cell')).filter((cell) =>
       cell.getAttribute('aria-label')!.startsWith('Str'),

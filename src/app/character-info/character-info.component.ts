@@ -79,7 +79,6 @@ export class CharacterInfoComponent {
     }
   }
 
-  /** Rows a two-column, column-first list needs so its left column fills first. */
   rows(count: number): number {
     return Math.max(1, Math.ceil(count / 2));
   }

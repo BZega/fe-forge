@@ -178,7 +178,6 @@ interface PickerConfig {
 interface ExamDialogState {
   title: string;
   context: string;
-  reclassContext: string;
   classGroups: SelectItemGroup[];
   floorSuggestions: FloorSuggestion[];
   reclassGroups: SelectItemGroup[];
@@ -988,7 +987,6 @@ export class SeedMapperPageComponent {
 
     effect((onCleanup) => {
       if (this.status() === null) return;
-      // Outside the zone so a pending dismissal never delays app stability or prerendering.
       const timer = this.zone.runOutsideAngular(() => setTimeout(() => this.status.set(null), STATUS_DISMISS_MS));
       onCleanup(() => clearTimeout(timer));
     });
@@ -1619,7 +1617,6 @@ export class SeedMapperPageComponent {
     this.examDialog.set({
       title: `${dialog.unitClass.name} exam at Lv ${level}`,
       context: `The exam is taken at Lv ${level}; class growths begin at Lv ${level + 1}.`,
-      reclassContext: '',
       classGroups: [{ label: dialog.unitClass.rank, items: [dialog.unitClass] }],
       floorSuggestions: [],
       reclassGroups: [],
@@ -1690,7 +1687,9 @@ export class SeedMapperPageComponent {
       return index >= cut;
     });
     if (shared || level < baseLevel) {
-      const id = this.state.forkClassChange(updatedView.section.id, updated.part.section.id, updated.afterRowId, draft, level < baseLevel);
+      const id = this.state.forkClassChange(
+        updatedView.section.id, updated.part.section.id, updated.afterRowId, draft, level < baseLevel, this.seedLocked(),
+      );
       if (id === null) return false;
       this.timelineFocusId.set(id);
       this.createdBranchId.set(id);
@@ -3352,9 +3351,8 @@ export class SeedMapperPageComponent {
     const taken = this.branchClassIds(view, row?.id ?? null);
 
     this.examDialog.set({
-      title: `Branch at Lv ${from.level + 1}`,
-      context: describeExam(view.title, from),
-      reclassContext: `Switches class from the Lv ${from.level + 1} level up on, as a branch of ${view.title}. No roll is used.`,
+      title: `Branch for Lv ${from.level + 1} Growth`,
+      context: '',
       classGroups: this.examClassGroups(view, from.level + 1, taken),
       floorSuggestions: this.floorSuggestionsAt(view, rowIndex),
       reclassGroups: this.reclassOptions(view, rowIndex, taken),
@@ -3437,7 +3435,6 @@ export class SeedMapperPageComponent {
     this.examDialog.set({
       title: 'Exam or reclass',
       context: inline ? describeInlineExam(view.title, from.level + 1) : describeExam(view.title, from),
-      reclassContext: describeReclass(view.title, from.level + 1),
       classGroups: this.examClassGroups(view, from.level + 1),
       floorSuggestions: [],
       reclassGroups: this.reclassOptions(view, rowIndex),
@@ -3466,7 +3463,6 @@ export class SeedMapperPageComponent {
     this.examDialog.set({
       title: `Edit ${view.title}`,
       context: describeExam(parent.title, view.exam),
-      reclassContext: '',
       classGroups: this.examClassGroups(parent, view.exam.level + 1, new Set(), exam.classId),
       floorSuggestions: [],
       reclassGroups: [],
@@ -4431,10 +4427,6 @@ function describeExam(sectionTitle: string, from: RowPosition): string {
   const skipped = from.level + 1;
 
   return `Taken in ${sectionTitle} in place of the Lv ${skipped} level up, so it uses that roll. Lv ${skipped} then comes from the roll after it.`;
-}
-
-function describeReclass(sectionTitle: string, level: number): string {
-  return `Switches class in ${sectionTitle} from the Lv ${level} level up on. No roll is used and no level is skipped.`;
 }
 
 function describeInlineExam(sectionTitle: string, level: number): string {

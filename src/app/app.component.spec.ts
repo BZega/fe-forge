@@ -272,6 +272,43 @@ describe('AppComponent', () => {
     expect(fixture.componentInstance.menuOpen()).toBeFalse();
     expect(compiled.querySelector('.topnav-backdrop')).toBeNull();
   });
+
+  it('fits the navigation at tablet widths and scrolls the expanded menu on short screens', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.componentInstance.toggleMenu();
+    fixture.componentInstance.toggleResources();
+    fixture.detectChanges();
+
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:768px;height:350px;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      const globalStyles = doc.createElement('style');
+      globalStyles.textContent = '* { box-sizing: border-box; }';
+      doc.head.appendChild(globalStyles);
+      doc.body.style.margin = '0';
+      doc.body.appendChild(fixture.nativeElement.cloneNode(true));
+      const nav = doc.querySelector<HTMLElement>('.topnav')!;
+      const toggle = doc.querySelector<HTMLElement>('.topnav-toggle')!;
+      const menu = doc.querySelector<HTMLElement>('.topnav-links')!;
+      const backdrop = doc.querySelector<HTMLElement>('.topnav-backdrop')!;
+      expect(getComputedStyle(toggle).display).not.toBe('none');
+      expect(getComputedStyle(backdrop).display).toBe('block');
+      expect(nav.scrollWidth).toBeLessThanOrEqual(nav.clientWidth);
+      expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+      menu.scrollTop = menu.scrollHeight;
+      expect(menu.lastElementChild!.getBoundingClientRect().bottom).toBeLessThanOrEqual(350);
+
+      frame.style.width = '901px';
+      expect(getComputedStyle(toggle).display).toBe('none');
+      expect(getComputedStyle(backdrop).display).toBe('none');
+      expect(nav.scrollWidth).toBeLessThanOrEqual(nav.clientWidth);
+    } finally {
+      frame.remove();
+    }
+  });
 });
 
 describe('shared footer', () => {

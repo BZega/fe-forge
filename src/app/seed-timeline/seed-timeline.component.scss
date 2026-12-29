@@ -251,13 +251,13 @@ button.tgrid-level {
 }
 
 .tgrid-fork,
-.tgrid-branch,
 .tgrid-note,
 .tgrid-caption {
   grid-column: 1 / -1;
 }
 
 .tgrid-fork {
+  position: relative;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -267,6 +267,15 @@ button.tgrid-level {
   border-left: 3px solid var(--accent);
   background: rgb(240 192 74 / 6%);
   border-radius: 0 6px 6px 0;
+}
+
+.tgrid-fork .chip--event {
+  position: static;
+}
+
+.tgrid-fork .chip--event app-stat-tooltip {
+  left: 0;
+  max-width: calc(100vw - 2rem);
 }
 
 .tgrid-fork-level {
@@ -300,32 +309,43 @@ button.tgrid-level {
   font-weight: 600;
 }
 
-.tgrid-branch {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.6rem;
-  margin-bottom: 0.25rem;
-  padding: 0.35rem 0.5rem;
-  border-radius: 6px;
-  background: var(--surface-fill);
-  box-shadow: inset 0 -1px var(--divider);
-}
-
-.tgrid-branch-label {
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.tgrid-branch-detail,
-.tgrid-note {
+.tgrid-note-text {
   font-size: 0.7rem;
   opacity: 0.65;
 }
 
 .tgrid-note {
+  --stat-tooltip-max-width: calc(100vw - 6rem);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   padding-left: 6.7rem;
   margin-top: -0.1rem;
+}
+
+.tgrid-event {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: 700 0.7rem var(--font-sheet);
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+
+.tgrid-event--open {
+  z-index: 40;
+}
+
+.tgrid-event--open app-stat-tooltip {
+  visibility: visible;
+}
+
+@media (hover: none) {
+  .tgrid-event:focus:not(:focus-visible):not(.tgrid-event--open) app-stat-tooltip,
+  .tgrid-fork .chip--event:focus:not(:focus-visible):not(.tgrid-event--open) app-stat-tooltip {
+    visibility: hidden;
+  }
 }
 
 .cell {
@@ -477,26 +497,6 @@ button.tgrid-level {
   font-variant-numeric: tabular-nums;
 }
 
-.rng-exam {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  text-decoration: underline dotted;
-  cursor: pointer;
-
-  &--conflict {
-    color: #ff8d8d;
-    font-weight: 700;
-  }
-}
-
-.tgrid-note:has(.rng-exam--conflict),
-.tgrid-branch-detail:has(.rng-exam--conflict) {
-  opacity: 1;
-}
-
 .tgrid-add {
   background: transparent;
   border: 1px dashed var(--panel-border);
@@ -594,7 +594,6 @@ button.tgrid-level {
   overflow: hidden;
 }
 
-// Clip while sliding, then let the stat tooltips overflow once the row is fully open.
 .tgrid-stats--open > .tgrid-stats-inner {
   animation: tgrid-stats-reveal 280ms forwards;
 }

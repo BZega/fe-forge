@@ -1125,7 +1125,10 @@ export class SeedMapperStateService {
     return section.id;
   }
 
-  forkClassChange(selectedId: number, parentId: number, afterRowId: number | null, draft: ExamDraft, beforeStart = false): number | null {
+  forkClassChange(
+    selectedId: number, parentId: number, afterRowId: number | null, draft: ExamDraft,
+    beforeStart = false, predictCopiedRows = false,
+  ): number | null {
     const map = this.mapState();
     const byId = new Map(map.sections.map((section) => [section.id, section]));
     const path: SeedSection[] = [];
@@ -1147,6 +1150,7 @@ export class SeedMapperStateService {
       ...row,
       id: this.nextRowId++,
       marks: { ...row.marks },
+      ...(predictCopiedRows ? { predicted: true as const } : {}),
       ...(row.exam ? { exam: { ...row.exam } } : {}),
       ...(row.mount ? { mount: { ...row.mount } } : {}),
     }));

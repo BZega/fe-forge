@@ -4,7 +4,6 @@ import {
 } from './deterministic-growth';
 import { GrowthRates, StatKey, toGrowth } from './growth.models';
 
-/** Builds a GrowthRates from values listed in internal RNG order. */
 const inRngOrder = (values: readonly number[]): GrowthRates =>
   toGrowth(Object.fromEntries(RNG_STAT_ORDER.map((stat, index) => [stat, values[index]])));
 const roomy = toGrowth(Object.fromEntries(RNG_STAT_ORDER.map((stat) => [stat, 99])));

@@ -105,7 +105,6 @@ export class SkillGridComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
-    // The menu is centered on its rank, so near an edge it is pushed back inside, and flipped above when there is no room below.
     afterRenderEffect(() => {
       if (!this.openSkill()) return;
       const menu = this.host.nativeElement.querySelector<HTMLElement>('.skill-rank-menu');

@@ -31,26 +31,21 @@ export interface SeedRetryLevel extends SeedSearchLevelRef {
   selected: boolean;
 }
 
-/** An observation before its offset from the search's first event is known. */
 type UnplacedObservation = Omit<LevelObservation, 'offset'> | Omit<ExamObservation, 'offset'>;
 
-/** One mapped event as the finder sees it: a stable key, a signature that changes with its data, and an observation. */
 interface FinderEntry {
   slot: number;
   signature: string;
   observation: UnplacedObservation | null;
-  /** Level-ups: increases shown and required, for validation. */
   check?: { level: number; shown: number; required: number };
 }
 
 export interface AutoSeedFinderOptions {
   runner?: SeedSearchRunner;
-  /** Seeds to search; all 31-bit seeds by default. */
   space?: SeedRange;
   scan?: SeedScanOptions;
 }
 
-/** Overrides the automatic seed search (tests search a small range on the main thread). */
 export const SEED_FINDER_OPTIONS = new InjectionToken<AutoSeedFinderOptions>('SEED_FINDER_OPTIONS');
 
 /**
@@ -64,23 +59,17 @@ export const SEED_FINDER_OPTIONS = new InjectionToken<AutoSeedFinderOptions>('SE
  */
 export class AutoSeedFinder {
   readonly status = signal<SeedFinderStatus>('idle');
-  /** Share of the current pass's candidates and unscanned seeds checked, 0–1. */
   readonly progress = signal(0);
-  /** Distinct candidate groups found so far, capped at two. */
   readonly candidateCount = signal(0);
-  /** Why the last search did not run. */
   readonly problem = signal<string | null>(null);
   readonly notice = signal<SeedFinderNotice | null>(null);
 
-  /** Event keys searched so far, with the signature each had when last searched. */
   private readonly committed = signal<ReadonlyMap<string, string>>(new Map());
   private readonly stale = signal(false);
   private readonly runner: SeedSearchRunner;
   private readonly space: SeedRange;
   private base: number | null = null;
-  /** Seeds not yet scanned. */
   private remaining: SeedRange[];
-  /** Seeds matching every observation so far. */
   private candidates: Uint32Array[] = [];
   private groups: { seed: number; next: number; count: number }[] = [];
   private suspended = false;
@@ -98,10 +87,6 @@ export class AutoSeedFinder {
     this.remaining = [{ ...this.space }];
   }
 
-  /**
-   * Call after a level is added to `view`. `pendingRowId` is a just-added row whose level-up is still to be
-   * entered; it is left out until the next push.
-   */
   push(view: SectionView, pendingRowId: number | null): void {
     if (this.timeline.settings().seed !== null || parseSeed(this.mapper.seedMap().seedFound) !== null) return;
     if (this.activeTimelineId !== null && this.activeTimelineId !== view.section.id) {
@@ -151,7 +136,6 @@ export class AutoSeedFinder {
     this.search([...entries.values()]);
   }
 
-  /** Checks the focused branch and its ancestors, retaining candidates for later additions. */
   checkSaved(view: SectionView): void {
     this.reset();
     const last = view.section.rows.at(-1);
@@ -161,7 +145,6 @@ export class AutoSeedFinder {
     this.push(view, pending);
   }
 
-  /** Track failed saved searches so editing their observations can restart the search. */
   track(includeEmpty = false): void {
     const view = this.mapper.sectionViews().find((section) => section.section.id === this.activeTimelineId)
       ?? this.mapper.focusedTimeline();
@@ -191,7 +174,6 @@ export class AutoSeedFinder {
     this.inputs = this.inputSignature();
   }
 
-  /** Apply a found candidate, retaining any recorded conflicts for timeline repair. */
   confirmCandidate(): boolean {
     const seed = parseSeed(this.mapper.seedMap().seedFound);
     if (seed === null) return false;
@@ -201,7 +183,6 @@ export class AutoSeedFinder {
     return true;
   }
 
-  /** Recorded levels available for a selective retry, excluding a blank pending final row. */
   retryLevels(): SeedRetryLevel[] {
     const levels: SeedRetryLevel[] = [];
     const focused = this.mapper.focusedTimeline();
@@ -226,7 +207,6 @@ export class AutoSeedFinder {
     return levels.sort((a, b) => a.slot - b.slot);
   }
 
-  /** Start a fresh scan using only the selected level-ups as evidence. */
   retry(keys: readonly string[]): string | null {
     const levels = this.retryLevels();
     const selected = new Set(keys);
@@ -270,7 +250,6 @@ export class AutoSeedFinder {
     this.notice.set(null);
   }
 
-  /** Clears the cache when anything already searched has changed. Run from an effect so it follows the map. */
   check(): void {
     if (this.timeline.settings().seed !== null || parseSeed(this.mapper.seedMap().seedFound) !== null) return;
     const committed = this.committed();

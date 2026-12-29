@@ -8,7 +8,6 @@ import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
 import { classDescription } from '../models/growth.models';
 import type { SectionView, SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
 
-/** The expanded character sheet. Desktop only: mobile always shows the collapsed character info. */
 @Component({
   selector: 'app-character-detail',
   imports: [AbilityCardComponent, ClassGridComponent, ItemCardComponent, NgTemplateOutlet, SkillGridComponent, StatTooltipComponent],

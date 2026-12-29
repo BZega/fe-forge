@@ -112,26 +112,27 @@
           <div class="tgrid-fork" role="group" [attr.aria-label]="'Branches at Lv ' + fork.level">
             <span class="tgrid-fork-level">Lv {{ fork.level }}</span>
             @for (option of fork.options; track option.sectionId) {
+              @let branch = option.active ? fork.event : undefined;
               <button
                 type="button"
                 class="chip"
                 [class.chip--active]="option.active"
+                [class.chip--event]="branch"
+                [class.stat-with-popover]="branch"
+                [class.tgrid-event--open]="branch && eventTooltipKey() === branch.key"
                 [attr.aria-pressed]="option.active"
-                (click)="focusBranch(option.sectionId)"
+                [attr.aria-label]="branch ? option.label : null"
+                [attr.aria-expanded]="branch ? eventTooltipKey() === branch.key : null"
+                [attr.aria-describedby]="branch ? branch.key + '-details' : null"
+                (click)="focusBranch(option.sectionId); branch && eventTooltipKey.set(eventTooltipKey() === branch.key ? null : branch.key)"
+                (blur)="eventTooltipKey.set(null)" (keydown.escape)="eventTooltipKey.set(null); $any($event.currentTarget).blur()"
               >
                 {{ option.label }}
+                @if (branch) {
+                  <app-stat-tooltip [id]="branch.key + '-details'" [heading]="branch.label"
+                    [description]="branch.detail" [showStats]="false" />
+                }
               </button>
-            }
-          </div>
-        }
-
-        @if (asBranch(item); as branch) {
-          <div class="tgrid-branch">
-            <span class="tgrid-branch-label">{{ branch.label }}</span>
-            <span class="tgrid-branch-detail">{{ branch.detail }}</span>
-            @if (branch.examPrediction; as prediction) {
-              <button type="button" class="rng-exam" [class.rng-exam--conflict]="prediction.conflict"
-                (click)="openExamPrediction(branch.label, prediction)">{{ examPredictionLabel(prediction) }}</button>
             }
           </div>
         }
@@ -229,19 +230,28 @@
             type="button"
             class="tgrid-add"
             [class.tgrid-add--floor]="level.hasFloorSuggestion"
-            [title]="'Branch at Lv ' + level.level + ': ' + (level.hasFloorSuggestion ? 'class floor bonus detected' : 'take an exam or reclass')"
-            [attr.aria-label]="'Branch at Lv ' + level.level + (level.hasFloorSuggestion ? ': class floor bonus detected' : '')"
+            [title]="'Branch for Lv ' + level.level + ' Growth: ' + (level.hasFloorSuggestion ? 'class floor bonus detected' : 'take an exam or reclass')"
+            [attr.aria-label]="'Branch for Lv ' + level.level + ' Growth' + (level.hasFloorSuggestion ? ': class floor bonus detected' : '')"
             (click)="branchFrom(level)"
           >
             {{ level.hasFloorSuggestion ? '!' : '+' }}
           </button>
 
-          @if (level.note) {
-            <div class="tgrid-note">{{ level.note }}
-              @if (level.examPrediction; as prediction) {
-                · <button type="button" class="rng-exam" [class.rng-exam--conflict]="prediction.conflict"
-                  (click)="openExamPrediction(level.note!, prediction)">{{ examPredictionLabel(prediction) }}</button>
+          @if (level.event || level.note) {
+            <div class="tgrid-note">
+              @if (level.event; as event) {
+                <button type="button" class="tgrid-event stat-with-popover"
+                  [class.tgrid-event--open]="eventTooltipKey() === level.key"
+                  [attr.aria-label]="'Details: ' + event" [attr.aria-expanded]="eventTooltipKey() === level.key"
+                  [attr.aria-describedby]="level.key + '-details'"
+                  (click)="eventTooltipKey.set(eventTooltipKey() === level.key ? null : level.key)"
+                  (blur)="eventTooltipKey.set(null)" (keydown.escape)="eventTooltipKey.set(null); $any($event.currentTarget).blur()">
+                  {{ level.eventLabel }}
+                  <app-stat-tooltip [id]="level.key + '-details'" [heading]="level.eventLabel + ' details'"
+                    [description]="event" [showStats]="false" />
+                </button>
               }
+              @if (level.note) {<span class="tgrid-note-text">{{ level.note }}</span>}
             </div>
           }
         }

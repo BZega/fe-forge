@@ -198,7 +198,6 @@ export class SeedSearchRunner {
       this.runOnMainThread(compiled, take(key), (update) => apply(key, update), options.sliceSize ?? 1 << 16, batch);
       return;
     }
-    // Candidate units own compact arrays, so posting one copies only its own seeds.
     const request = (unit: Unit): SeedScanRequest => unit.seeds
       ? { compiled, candidates: unit.seeds }
       : { compiled, start: unit.start, end: unit.end, batchMatches: batch };

@@ -29,6 +29,8 @@
         class="mode-option"
         [class.mode-option--selected]="reclassing()"
         [attr.aria-checked]="reclassing()"
+        [disabled]="!hasReclassOptions()"
+        [attr.title]="hasReclassOptions() ? null : 'No other available classes to reclass into'"
         (click)="setMode('reclass')"
       >
         Reclass
@@ -36,14 +38,14 @@
     </div>
   }
 
-  @if (reclassing() ? reclassContext() : context(); as text) {
+  @if (!reclassing() && context(); as text) {
     <p class="dialog-context">{{ text }}</p>
   }
 
   @if (reclassing()) {
     <div class="field field--reclass">
       <span class="field-label">Reclass to</span>
-      @if (reclassGroups().length > 0) {
+      @if (hasReclassOptions()) {
         <app-searchable-select
           label="Reclass to"
           placeholder="— Select an available class —"
@@ -56,10 +58,6 @@
         <p class="hint hint--error">There is no other available class to switch to. Add one with Classes first.</p>
       }
     </div>
-
-    <p class="hint">
-      Switches to a class the unit already has. It doesn't use a roll or skip a level, and no class base stats are applied.
-    </p>
   } @else {
     @if (floorSuggestions().length) {
       <div class="floor-notice">
@@ -68,7 +66,12 @@
           aria-controls="floor-classes" (click)="openFloorClasses()">See Classes</button>
       </div>
     }
-    @if (knownRange(); as range) {
+    @if (predictExam()) {
+      <p class="known">
+        Predicted exam roll: <strong>{{ predictedRoll() }}%</strong>
+        @if (predicted(); as prediction) { &middot; {{ prediction.passed ? 'Pass' : 'Fail' }} }
+      </p>
+    } @else if (knownRange(); as range) {
       <p class="known">
         Known Str roll for this level: <strong>{{ range }}</strong>
       </p>
@@ -157,19 +160,17 @@
       </label>
     }
 
-    @if (forced() === null && predicted(); as prediction) {
-      <p class="hint hint--predicted">
-        The seed predicts a <strong>{{ prediction.passed ? 'pass' : 'fail' }}</strong>: the exam roll is
-        {{ predictedRoll() }}%, {{ prediction.passed ? 'below' : 'not below' }} {{ chance() }}%.
-        @if (passed() !== null && passed() !== prediction.passed) {
-          You chose the other result.
-        }
-      </p>
-    }
-
-    <p class="hint" [class.hint--locked]="forced() !== null">
+    <!-- <p class="hint" [class.hint--locked]="forced() !== null">
       @if (guaranteedExam()) {
         Passing unlocks the class{{ switchClass() ? ' and switches to it' : ' while staying in the current class' }}.
+      } @else if (predictExam()) {
+        @if (outcome() === true) {
+          Passing unlocks the class{{ switchClass() ? ' and switches to it' : ' while staying in the current class' }}.
+        } @else if (outcome() === false) {
+          A fail keeps the current class.
+        } @else {
+          Enter the exam success rate to see the predicted result.
+        }
       } @else if (forced() === true) {
         The Str roll is {{ knownRange() }}, so a {{ chance() }}% exam has to pass.
       } @else if (forced() === false) {
@@ -186,7 +187,7 @@
         The exam uses this level's Str roll instead of levelling up. Level ups that raised 2 stats or fewer
         don't count towards the known roll, since the guaranteed minimum may have added stats.
       }
-    </p>
+    </p> -->
   }
 
   <footer class="dialog-footer">

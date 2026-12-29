@@ -56,7 +56,7 @@
   }
 
   thead th {
-    color: var(--accent);
+    color: var(--text-secondary);
     font-size: 0.7rem;
     vertical-align: bottom;
 
@@ -68,21 +68,12 @@
     }
   }
 
-  td:not(.accepted):not(:nth-child(2)):not(:last-child) {
+  td.discarded {
     opacity: 0.6;
   }
 
-  .accepted {
-    background: rgb(240 192 74 / 8%);
-  }
-
-  .hit b,
   td.hit {
     color: var(--accent);
-  }
-
-  b {
-    margin-left: 0.25rem;
   }
 
   small {

@@ -47,7 +47,6 @@ export class SeoTitleStrategy extends TitleStrategy {
   override updateTitle(snapshot: RouterStateSnapshot): void {
     let route = snapshot.root;
     while (route.firstChild) route = route.firstChild;
-    // Detail components supply the resolved character/class metadata.
     if (route.routeConfig?.path === 'characters/:id' || route.routeConfig?.path === 'classes/:id') return;
 
     const tree = this.urls.parse(snapshot.url);
