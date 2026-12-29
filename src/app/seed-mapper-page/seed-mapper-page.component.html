@@ -29,6 +29,8 @@
           [title]="appendExamHint(focusedTimeline())" (click)="openAppendExam(focusedTimeline())">
           Exam / Reclass
         </button>
+        <button type="button" class="ghost-button" [disabled]="!summaryUnit() || !focusedTimeline()"
+          (click)="classGridOpen.set(true)">Class List</button>
       </div>
     }
     @if (betaView() && focusedTimeline(); as focus) {
@@ -374,6 +376,28 @@
       (selected)="selectExamLevel($event)"
       (closed)="examLevelSectionId.set(null)"
     />
+  }
+}
+
+@if (sheetClassDialog(); as dialog) {
+  <app-class-action-dialog [unitClass]="dialog.unitClass" [owned]="dialog.owned"
+    [initialLevel]="sheetClassInitialLevel()" [error]="sheetClassError()"
+    (confirmed)="confirmSheetClass($event)" (closed)="sheetClassDialog.set(null)" />
+}
+
+@if (classGridOpen()) {
+  @if (summaryUnit(); as unit) {
+    @if (focusedTimeline(); as focus) {
+      <div class="class-grid-overlay" (click)="classGridOpen.set(false)">
+        <section class="class-grid-dialog" role="dialog" aria-modal="true" aria-label="Class list"
+          (click)="$event.stopPropagation()" (keydown.escape)="classGridOpen.set(false)">
+          <button #classGridClose type="button" class="ghost-button class-grid-close" (click)="classGridOpen.set(false)">Close</button>
+          <app-class-grid [unit]="unit" [currentClassId]="currentClass(focus)?.id ?? null"
+            [ownedClassIds]="sheetClassIds()" [editable]="true"
+            (classSelected)="openSheetClass($event, focus)" />
+        </section>
+      </div>
+    }
   }
 }
 

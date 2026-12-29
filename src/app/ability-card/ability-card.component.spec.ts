@@ -47,6 +47,52 @@ describe('AbilityCardComponent', () => {
     expect(host.querySelector('.ability-card-description')!.textContent).toContain('Base effect.');
   });
 
+  it('uses the same framed details for expanded and resource cards', () => {
+    document.body.appendChild(host);
+    try {
+      host.querySelector('summary')!.click();
+      const body = host.querySelector<HTMLElement>('.ability-card-body')!;
+      const background = getComputedStyle(body).backgroundImage;
+      expect(getComputedStyle(body).borderTopStyle).toBe('solid');
+      expect(getComputedStyle(body.querySelector('.ability-card-stats > div')!).borderBottomStyle).toBe('solid');
+      fixture.componentRef.setInput('alwaysExpanded', true);
+      fixture.detectChanges();
+      expect(getComputedStyle(host.querySelector('.ability-card-body')!).backgroundImage).toBe(background);
+    } finally {
+      host.remove();
+    }
+  });
+
+  it('centers standard combat stats beneath a full-width description divider', () => {
+    host.style.width = '400px';
+    document.body.appendChild(host);
+    try {
+      host.querySelector('summary')!.click();
+      const checkLayout = () => {
+        const body = host.querySelector<HTMLElement>('.ability-card-body')!.getBoundingClientRect();
+        const stats = host.querySelector<HTMLElement>('.ability-card-stats--standard')!.getBoundingClientRect();
+        expect(stats.width).toBeLessThan(body.width * 0.6);
+        expect((stats.left + stats.right) / 2).toBeCloseTo((body.left + body.right) / 2, 0);
+        expect(getComputedStyle(host.querySelector('.ability-card-description')!).borderBottomStyle).toBe('solid');
+      };
+      checkLayout();
+      fixture.componentRef.setInput('alwaysExpanded', true);
+      fixture.detectChanges();
+      checkLayout();
+
+      fixture.componentRef.setInput('ability', {
+        ...base,
+        statColumns: [[{ label: 'Atk', value: '25' }], [{ label: 'Req', value: '3 Bars' }]],
+      });
+      fixture.detectChanges();
+      expect(host.querySelector('.ability-card-stats--standard')).toBeNull();
+      expect(host.querySelectorAll('.ability-card-stat-columns .ability-card-stats').length).toBe(2);
+      expect(host.querySelector('.ability-card-stat-columns')!.textContent).toContain('Req3 Bars');
+    } finally {
+      host.remove();
+    }
+  });
+
   it('uses the combat art category icon while leaving abilities unchanged', () => {
     fixture.componentRef.setInput('ability', { ...base, category: 'Spears' });
     fixture.detectChanges();

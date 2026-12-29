@@ -177,6 +177,12 @@
     </section>
 
     <section class="sheet-column inventory-column" aria-label="Inventory and arts">
+      @if (page === 'classes') {
+        <div class="class-information">
+          <div class="sheet-heading"><h4>Current Class Info</h4></div>
+          <p>{{ classDescription(currentClass, m.summaryUnit()) }}</p>
+        </div>
+      }
       <div class="sheet-tab-panels">
         <div class="sheet-tab-panel" [class.sheet-tab-panel--hidden]="page !== 'stats'"
           [attr.inert]="page === 'stats' ? null : ''" [attr.aria-hidden]="page === 'stats' ? null : 'true'">
@@ -250,6 +256,12 @@
     </section>
 
     <section class="sheet-column ability-column" aria-label="Abilities">
+      @if (page === 'classes') {
+        <div class="class-information">
+          <div class="sheet-heading"><h4>{{ profile.companion.label }}</h4></div>
+          <p>{{ profile.companion.value }}</p>
+        </div>
+      }
       <div class="sheet-tab-panels">
         <div class="sheet-tab-panel" [class.sheet-tab-panel--hidden]="page !== 'stats'"
           [attr.inert]="page === 'stats' ? null : ''" [attr.aria-hidden]="page === 'stats' ? null : 'true'">
@@ -292,6 +304,11 @@
         }
       </div>
     </section>
+    @if (page === 'classes' && m.summaryUnit(); as unit) {
+      <app-class-grid [unit]="unit" [currentClassId]="currentClass?.id ?? null"
+        [ownedClassIds]="m.sheetClassIds()" [editable]="true"
+        (classSelected)="m.openSheetClass($event, focus)" />
+    }
   </div>
 
   <footer class="sheet-pager">

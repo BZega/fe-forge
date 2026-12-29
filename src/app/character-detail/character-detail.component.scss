@@ -22,6 +22,39 @@
   visibility: hidden;
 }
 
+.sheet-grid[data-page='classes'] {
+  position: relative;
+}
+
+.sheet-grid[data-page='classes'] .sheet-column {
+  border-right: 0;
+}
+
+.sheet-grid[data-page='classes'] .identity-column,
+.sheet-grid[data-page='classes'] .inventory-column {
+  background: linear-gradient(var(--divider), var(--divider)) right top / 1px 9.5rem no-repeat;
+}
+
+.sheet-grid[data-page='classes'] .inventory-column,
+.sheet-grid[data-page='classes'] .ability-column {
+  position: relative;
+}
+
+.class-information {
+  position: absolute;
+  inset: 0 1rem auto 0;
+}
+
+.class-information .sheet-heading {
+  margin-top: 0;
+}
+
+.sheet-grid[data-page='classes'] app-class-grid {
+  position: absolute;
+  inset: 11.9rem 1.2rem 1.2rem;
+  overflow-y: auto;
+}
+
 .inventory-column .sheet-tab-panel > .sheet-heading:first-child,
 .ability-column .sheet-tab-panel > .sheet-heading:first-child,
 .sheet-grid > .sheet-column > .sheet-heading:first-child {

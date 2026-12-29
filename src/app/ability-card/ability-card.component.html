@@ -1,4 +1,4 @@
-<article class="ability-card" [class.ability-card--static]="alwaysExpanded()">
+<article class="ability-card" [class.ability-card--static]="alwaysExpanded()" [class.ability-card--combat-art]="ability().isCombatArt">
   <ng-template #heading>
     @if (combatArtIcon(); as icon) {
       <img class="ability-icon" [src]="icon" alt="" />
@@ -20,7 +20,8 @@
     }
     @if (ability().cost != null) {
       <span class="ability-cost" [class.stat-bonus]="changedStats().has('cost')"
-        [class.stat-bonus--down]="changedStats().has('cost')" title="Cost">Cost {{ ability().cost }}</span>
+        [class.stat-bonus--down]="changedStats().has('cost')" [attr.aria-label]="'Cost ' + ability().cost"
+        title="Cost"><span class="ability-cost-label">Cost </span>{{ ability().cost }}</span>
     }
     @if (ability().headingStat; as stat) {
       <span class="ability-cost" [title]="stat.label">@if (!stat.hideLabel) {<span>{{ stat.label }} </span>}{{ stat.value }}</span>
@@ -49,7 +50,7 @@
             }
           </div>
         } @else {
-          <dl class="ability-card-stats">
+          <dl class="ability-card-stats ability-card-stats--standard">
             <div><dt>Mt</dt><dd [class.stat-bonus]="changedStats().has('mt')">{{ ability().mt ?? '--' }}</dd></div>
             <div><dt>Hit</dt><dd [class.stat-bonus]="changedStats().has('hit')">{{ ability().hit ?? '--' }}</dd></div>
             <div><dt>Crit</dt><dd [class.stat-bonus]="changedStats().has('crit')">{{ ability().crit ?? '--' }}</dd></div>

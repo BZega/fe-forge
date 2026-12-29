@@ -16,7 +16,7 @@ import { CompactBreakdown } from '../models/stat-display';
       position: absolute;
       top: 100%;
       left: 0;
-      z-index: 30;
+      z-index: 40;
       display: block;
       box-sizing: border-box;
       width: max-content;
@@ -57,8 +57,27 @@ import { CompactBreakdown } from '../models/stat-display';
     .stat-tooltip-heading { margin-bottom: 0.25rem; color: var(--metal-bright); font-family: var(--font-sheet); font-size: 0.82rem; font-weight: 700; }
     .stat-tooltip-value { margin-left: 0.3rem; font-size: 0.92rem; font-weight: 600; }
     .stat-popover-bonus { color: var(--accent); }
+    :host(.stat-tooltip--stats) {
+      border-color: var(--detail-panel-border);
+      border-radius: 0;
+      background: var(--detail-panel-fill);
+      box-shadow: var(--detail-panel-shadow);
+    }
+    :host(.stat-tooltip--stats) .sheet-description {
+      font-family: var(--font-sheet);
+      font-size: 0.9rem;
+      line-height: 1.35;
+    }
+    :host(.stat-tooltip--stats) .sheet-description--stats {
+      max-width: none;
+      font-size: 0.85rem;
+    }
+    :host(.stat-tooltip--stats) .stat-tooltip-value {
+      font-size: 1rem;
+    }
+    :host(.stat-tooltip--stats) .stat-popover-bonus { color: var(--accent); }
   `],
-  host: { role: 'tooltip', '[attr.id]': 'id()' },
+  host: { role: 'tooltip', '[attr.id]': 'id()', '[class.stat-tooltip--stats]': 'showStats()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatTooltipComponent {

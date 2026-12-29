@@ -125,7 +125,7 @@ $row-height: var(--sheet-row-height, 2.25rem);
 .sheet-grid .sheet-row:has(details[open]),
 .summary-tab .sheet-row:has(details[open]),
 .sheet-cards app-ability-card:has(details[open]) {
-  z-index: 30;
+  z-index: 40;
 }
 
 .sheet-row.item-action {
@@ -138,13 +138,26 @@ $row-height: var(--sheet-row-height, 2.25rem);
   top: 100%;
   right: 0;
   left: 0;
-  z-index: 30;
+  z-index: 40;
   margin: 0;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--gold-line);
-  border-radius: 6px;
-  background: var(--popover-bg);
-  box-shadow: var(--popover-shadow);
+  border: 1px solid var(--detail-panel-border);
+  border-radius: 0;
+  background: var(--detail-panel-fill);
+  box-shadow: var(--detail-panel-shadow);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -0.34rem;
+    left: 1rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-top: 1px solid var(--detail-panel-border);
+    border-left: 1px solid var(--detail-panel-border);
+    background: var(--detail-panel-pointer);
+    transform: rotate(45deg);
+  }
 }
 
 .sheet-detail {
@@ -154,6 +167,13 @@ $row-height: var(--sheet-row-height, 2.25rem);
 
 .sheet-popover {
   @include sheet-popover;
+
+  > .sheet-description {
+    color: var(--text);
+    font-family: var(--font-sheet);
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
 
   > .sheet-description:last-child {
     margin-bottom: 0;
@@ -200,6 +220,10 @@ $row-height: var(--sheet-row-height, 2.25rem);
 .sheet-detail[open] .sheet-detail-chevron {
   margin-bottom: -0.2rem;
   transform: rotate(225deg);
+}
+
+.sheet-detail[open] .sheet-detail-summary {
+  box-shadow: inset 0 0 0 1px var(--detail-panel-border);
 }
 
 .feature-name {
@@ -311,6 +335,10 @@ $row-height: var(--sheet-row-height, 2.25rem);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .ability-cost-label {
+      display: none;
     }
 
     .ability-card-body {

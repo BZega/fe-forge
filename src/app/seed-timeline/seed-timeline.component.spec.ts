@@ -2544,7 +2544,7 @@ describe('SeedTimelineComponent', () => {
     artsPanel.style.minHeight = '1500px';
     const height = sheet.getBoundingClientRect().height;
     expect(height).toBeGreaterThan(1500);
-    for (const tab of ['arts', 'unique', 'stats'] as const) {
+    for (const tab of ['arts', 'classes', 'unique', 'stats'] as const) {
       page.sheetPage.set(tab);
       fixture.detectChanges();
       expect(sheet.getBoundingClientRect().height).withContext(tab).toBeCloseTo(height, 0);

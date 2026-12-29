@@ -1181,6 +1181,112 @@ describe('Experimental Growth Mapper', () => {
     expect(page.deterministic.settings().seed).toBe(SECRET);
   });
 
+  it('lets the class list add an owned class without reclassing on a populated timeline', () => {
+    const { fixture, page, host } = render();
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    page.sheetExpanded.set(true);
+    page.sheetPage.set('classes');
+    fixture.detectChanges();
+    const originalRows = seed().rows.map((row) => ({ ...row, marks: { ...row.marks } }));
+    host.querySelector<HTMLButtonElement>('app-character-detail [aria-label="Gladiator, not owned"]')!.click();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-class-action-dialog [role="radio"][aria-checked="false"]')!.click();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-class-action-dialog .button--primary')!.click();
+    fixture.detectChanges();
+
+    expect(host.querySelector('app-class-action-dialog')).toBeNull();
+    expect(host.querySelector('app-character-detail [aria-label="Gladiator, owned"]')).not.toBeNull();
+    expect(state.seedMap().availableClassIds).toContain(classId('Gladiator'));
+    expect(seed().rows).toEqual(originalRows);
+    expect(state.seedMap().sections.length).toBe(1);
+  });
+
+  it('lets the class list add an owned class and reclass on a populated timeline', () => {
+    const { fixture, page, host } = render();
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    page.sheetExpanded.set(true);
+    page.sheetPage.set('classes');
+    fixture.detectChanges();
+    expect(page.seedLocked()).toBeTrue();
+    const originalRows = seed().rows.map((row) => ({ ...row, marks: { ...row.marks } }));
+    const icon = host.querySelector<HTMLButtonElement>('app-character-detail [aria-label="Gladiator, not owned"]')!;
+    expect(icon.disabled).toBeFalse();
+    icon.click();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-class-action-dialog [role="radio"][aria-checked="false"]')!.click();
+    fixture.detectChanges();
+    const checkbox = host.querySelector<HTMLInputElement>('app-class-action-dialog input[type="checkbox"]')!;
+    checkbox.click();
+    fixture.detectChanges();
+    const level = host.querySelector<HTMLInputElement>('app-class-action-dialog input[type="number"]')!;
+    level.value = '10';
+    level.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-class-action-dialog .button--primary')!.click();
+    fixture.detectChanges();
+
+    const branch = page.focusedTimeline()!;
+    expect(host.querySelector('app-class-action-dialog')).toBeNull();
+    expect(state.seedMap().availableClassIds).toContain(classId('Gladiator'));
+    expect(seed().rows).toEqual(originalRows);
+    expect(branch.section.exam?.classId).toBe(classId('Gladiator'));
+    expect(page.levelOf(branch, 0)).toBe(11);
+    expect(page.rowClassId(branch, 0)).toBe(classId('Gladiator'));
+    expect(page.deterministic.rowPrediction(branch, 0)).not.toBeNull();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+  });
+
+  it('opens the selected class exam from the populated class list', () => {
+    const { fixture, page, host } = render();
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    page.sheetExpanded.set(true);
+    page.sheetPage.set('classes');
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-character-detail [aria-label="Hunter, not owned"]')!.click();
+    fixture.detectChanges();
+    const level = host.querySelector<HTMLInputElement>('app-class-action-dialog input[type="number"]')!;
+    level.value = '10';
+    level.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-class-action-dialog .button--primary')!.click();
+    fixture.detectChanges();
+    expect(page.examDialog()?.sheetClassAction?.level).toBe(10);
+    expect(page.examDialog()?.initial?.classId).toBe(classId('Hunter'));
+    expect(page.examDialog()?.predictExam).not.toBeNull();
+    page.onExamConfirmed({ classId: classId('Hunter'), chance: 100, passed: true });
+    fixture.detectChanges();
+    const branch = page.focusedTimeline()!;
+    expect(page.levelOf(branch, 0)).toBe(11);
+    expect(page.rowClassId(branch, 0)).toBe(classId('Hunter'));
+    expect(seed().rows.some((row) => row.exam?.classId === classId('Hunter'))).toBeFalse();
+  });
+
+  it('keeps the original starting class when a seeded plan reclasses before its base level', () => {
+    const { fixture, page, host } = render();
+    state.setStatsLevel(5);
+    state.addAvailableClass(classId('Gladiator'));
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    page.sheetExpanded.set(true);
+    page.sheetPage.set('classes');
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-character-detail [aria-label="Gladiator, owned"]')!.click();
+    fixture.detectChanges();
+    const level = host.querySelector<HTMLInputElement>('app-class-action-dialog input[type="number"]')!;
+    level.value = '4';
+    level.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-class-action-dialog .button--primary')!.click();
+    fixture.detectChanges();
+
+    const branch = page.focusedTimeline()!;
+    expect(seed().classId).toBe(classId('Noble/Commoner'));
+    expect(branch.section.exam?.classId).toBe(classId('Gladiator'));
+    expect(page.levelOf(branch, 0)).toBe(6);
+    expect(page.rowClassId(branch, 0)).toBe(classId('Gladiator'));
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+  });
+
   it('chooses levels on the selected branch path, including ancestors and Lv 99', () => {
     const { fixture, page, host } = render();
     page.updateDeterministicSettings({ seed: SECRET, slot: 0 });

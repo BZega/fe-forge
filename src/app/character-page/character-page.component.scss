@@ -63,12 +63,17 @@
 }
 
 .route-bar {
+  position: relative;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.6rem 1.25rem;
   padding: 0.6rem 1.2rem;
   border-bottom: 1px solid var(--panel-border);
+
+  &:has(.route-conditions[open]) {
+    z-index: 40;
+  }
 }
 
 .route-tabs {
@@ -115,7 +120,77 @@
   color: var(--muted);
 }
 
-.route-status-requirement {
+.route-conditions summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::after {
+    content: '';
+    border: 0.25rem solid transparent;
+    border-top-color: currentColor;
+    transform: translateY(0.13rem);
+  }
+}
+
+.route-conditions[open] summary::after {
+  transform: translateY(-0.13rem) rotate(180deg);
+}
+
+.route-conditions-panel {
+  position: absolute;
+  top: 100%;
+  left: 1.2rem;
+  z-index: 40;
+  box-sizing: border-box;
+  width: min(24rem, calc(100% - 2.4rem));
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--detail-panel-border);
+  background: var(--detail-panel-fill);
+  box-shadow: var(--detail-panel-shadow);
+  color: var(--text);
+  font-size: 0.95rem;
+
+  h3 {
+    margin: 0;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--detail-panel-border);
+    color: var(--text-secondary);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.route-condition {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid transparent;
+  background: var(--row-rule);
+  overflow-wrap: anywhere;
+}
+
+.route-condition-icon {
+  flex: 0 0 1.1rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--metal-bright);
+  text-align: center;
+
+  &--support {
+    color: var(--red);
+  }
+}
+
+.route-conditions-empty {
+  margin: 0.6rem 0 0;
   color: var(--text-secondary);
 }
 
@@ -130,6 +205,18 @@
 
 .sheet-page--hidden {
   visibility: hidden;
+}
+
+.sheet-page[data-page='classes'] .ability-column {
+  border: 0;
+}
+
+.sheet-page[data-page='classes'] {
+  align-content: start;
+}
+
+.sheet-page[data-page='classes'] app-class-grid {
+  grid-column: 1 / -1;
 }
 
 .projection-button {

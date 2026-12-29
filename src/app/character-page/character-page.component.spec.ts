@@ -301,7 +301,57 @@ describe('CharacterPageComponent recruitment', () => {
   it('shows a tab only for routes with chapters, recruitable or not', () => {
     expect(text('.route-tabs-tab')).toEqual(['Prologue', 'War Arc']);
     expect(text('.route-status .tag')).toEqual(['Recruitable']);
-    expect(text('.route-status-requirement')).toEqual(['Give 3,000G · Support Lv 3 · Renown Lv 8']);
+    expect(text('.route-condition > span:last-child')).toEqual(['Support Lv 3', 'Renown Lv 8', 'Give 3,000G']);
+  });
+
+  it('opens recruitment conditions with the listed support, renown and negotiation requirements', () => {
+    const details = host.querySelector<HTMLDetailsElement>('.route-conditions')!;
+    expect(details.open).toBeFalse();
+    details.querySelector('summary')!.click();
+    fixture.detectChanges();
+
+    expect(details.open).toBeTrue();
+    expect(text('.route-conditions-panel h3')).toEqual(['Conditions']);
+    expect(text('.route-condition > span:last-child')).toEqual(['Support Lv 3', 'Renown Lv 8', 'Give 3,000G']);
+    expect(details.textContent).not.toContain('Current Lv');
+    details.querySelector('summary')!.click();
+    expect(details.open).toBeFalse();
+  });
+
+  it('omits placeholder conditions and explains when no details are listed', () => {
+    recruitment!.routes[0].requirement = { supportLevel: 2, renownLevel: 7, negotiation: '--' };
+    remount();
+    expect(text('.route-condition > span:last-child')).toEqual(['Support Lv 2', 'Renown Lv 7']);
+    expect(host.querySelector('.route-status-requirement')).toBeNull();
+
+    recruitment!.routes[0].requirement = { supportLevel: 0, renownLevel: 0, negotiation: ' -- ' };
+    remount();
+    expect(text('.route-condition')).toEqual([]);
+    expect(text('.route-conditions-empty')).toEqual(['Recruitment conditions not listed.']);
+
+    recruitment!.routes[0].requirement = null;
+    remount();
+    expect(text('.route-conditions-empty')).toEqual(['Recruitment conditions not listed.']);
+  });
+
+  it('updates conditions when changing between recruitable routes', () => {
+    recruitment = {
+      ...recruitment!,
+      routes: [
+        recruitment!.routes[0],
+        {
+          ...route('Leda', [chapter(4, 'Ovate', 10)]),
+          requirement: { supportLevel: 0, renownLevel: 0, negotiation: "Clear Leda's paralogue" },
+        },
+        recruitment!.routes[2],
+      ],
+    };
+    remount();
+    host.querySelector<HTMLDetailsElement>('.route-conditions')!.querySelector('summary')!.click();
+    host.querySelectorAll<HTMLButtonElement>('.route-tabs-tab')[1].click();
+    fixture.detectChanges();
+
+    expect(text('.route-condition')).toEqual(["Clear Leda's paralogue"]);
   });
 
   it('steps through the route chapters with the title arrows and the left and right arrow keys', () => {
@@ -358,6 +408,7 @@ describe('CharacterPageComponent recruitment', () => {
     expect(text('.frame-subtitle')).toEqual(['Chapter 2']);
     expect(text('.route-status .tag')).toEqual(['Not recruitable']);
     expect(host.querySelector('.route-status-requirement')).toBeNull();
+    expect(host.querySelector('.route-conditions')).toBeNull();
     expect(Array.from(host.querySelectorAll<HTMLButtonElement>('.frame-step')).every((button) => button.disabled)).toBeTrue();
   });
 
@@ -659,8 +710,9 @@ describe('CharacterPageComponent recruitment', () => {
       main.scrollTop = 250;
       expect(main.scrollTop).toBeGreaterThan(0);
       expect(bottom()).toBeCloseTo(scrollBottom(), 0);
+      const previousScrollTop = main.scrollTop;
       showPage('C.Arts/Magic');
-      expect(main.scrollTop).toBe(250);
+      expect(main.scrollTop).toBe(Math.min(previousScrollTop, main.scrollHeight - main.clientHeight));
       expect(bottom()).toBeLessThanOrEqual(scrollBottom() + 1);
       expect(pager.getBoundingClientRect().top).toBeGreaterThanOrEqual(main.getBoundingClientRect().top);
       expect(host.querySelector('.sheet-pager-label')!.textContent!.trim()).toBe('C.Arts/Magic');
@@ -681,13 +733,47 @@ describe('CharacterPageComponent recruitment', () => {
     }
   });
 
+  it('keeps a focused mobile stat tooltip above the sticky pager', () => {
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:390px;height:600px;border:0;opacity:0';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      const main = doc.createElement('main');
+      main.style.cssText = 'height:600px;overflow:auto';
+      doc.body.style.margin = '0';
+      doc.body.appendChild(main);
+      main.appendChild(host);
+      fixture.detectChanges();
+
+      const trigger = host.querySelector<HTMLElement>('[aria-describedby="character-basic-dex"]')!;
+      const tooltip = trigger.querySelector<HTMLElement>('app-stat-tooltip')!;
+      const pager = host.querySelector<HTMLElement>('.sheet-pager')!;
+      main.scrollTop += trigger.getBoundingClientRect().top - pager.getBoundingClientRect().top - 25;
+      trigger.focus();
+      const tip = tooltip.getBoundingClientRect();
+      const target = trigger.getBoundingClientRect();
+      const footer = pager.getBoundingClientRect();
+      expect(tip.bottom).toBeCloseTo(target.top, 0);
+      expect(tip.bottom).toBeGreaterThan(footer.top);
+      expect(frame.contentWindow!.getComputedStyle(tooltip).visibility).toBe('visible');
+      tooltip.style.pointerEvents = 'auto';
+      const x = (tip.left + tip.right) / 2;
+      const y = Math.max(tip.top, footer.top) + 1;
+      expect(doc.elementFromPoint(x, y)?.closest('app-stat-tooltip')).toBe(tooltip);
+    } finally {
+      frame.remove();
+    }
+  });
+
   it('only pages to Unique Abilities for Blaze characters, wrapping around the pager', () => {
-    expect(text('.sheet-pager-dot').length).toBe(2);
+    expect(text('.sheet-pager-dot').length).toBe(3);
     expect(Array.from(host.querySelectorAll('.sheet-pager-dot'), (dot) => dot.getAttribute('aria-label')))
-      .toEqual(['Stats', 'C.Arts/Magic']);
+      .toEqual(['Stats', 'C.Arts/Magic', 'Class']);
     host.querySelectorAll<HTMLButtonElement>('.sheet-pager-step')[0].click();
     fixture.detectChanges();
-    expect(text('.sheet-pager-label')).toEqual(['C.Arts/Magic']);
+    expect(text('.sheet-pager-label')).toEqual(['Class']);
   });
 
   it("shows Cai's Blaze on the Unique Abilities page with type icons, collapsible arts, and the Red Jewel source", () => {
@@ -808,6 +894,7 @@ describe('CharacterPageComponent recruitment', () => {
     expect(text('.growth-total')).toEqual([`Total ${growthTotal(growth)}%`]);
     expect(text('.ability-column .sheet-detail-name')).toContain('Zhu Ming');
     expect(text('.inventory-column .sheet-detail-name')).toEqual(['Diadem']);
+    expect(host.querySelector('app-class-grid [aria-label="Commoner, owned"]')).not.toBeNull();
   });
 
   it('omits the Bloodmark section on the fallback sheet when there are no bloodmarks', () => {

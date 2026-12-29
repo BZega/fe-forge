@@ -118,6 +118,7 @@ export type Gender = 'Male' | 'Female';
 export const FEMALE_ONLY_CLASS_NAMES: ReadonlySet<string> = new Set([
   'Winged Soldier',
   'Celestial Trooper',
+  'Badhbh Cath',
 ]);
 
 const CHARACTER_ALIASES: Readonly<Record<string, string>> = {
@@ -174,6 +175,14 @@ export const ORIGIN_CLASS = 'Noble/Commoner';
 
 export function classLabel(className: string, unit: Pick<Unit, 'origin'> | null): string {
   return className === ORIGIN_CLASS && unit?.origin ? unit.origin : className;
+}
+
+export function classDescription(unitClass: UnitClass | null | undefined, unit: Pick<Unit, 'origin'> | null): string {
+  if (!unitClass) return '';
+  if (unitClass.name !== ORIGIN_CLASS || !unit?.origin) return unitClass.description;
+  if (unit.origin === 'God') return 'A god who rules over Dagda. Has power unthinkable to humans.';
+  const descriptions = unitClass.description.split(/(?<=\.)\//);
+  return descriptions[unit.origin === 'Commoner' ? 1 : 0]?.trim() ?? unitClass.description;
 }
 
 export type StatBonuses = Record<BonusStatKey, number>;

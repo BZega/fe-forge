@@ -1613,6 +1613,91 @@ describe('SeedMapperPageComponent starting stats', () => {
       state.toggleStat(seedId(), rows()[0].id, 'str');
     });
 
+    it('uses the class grid to add an owned class and reclass from the following level', () => {
+      state.removeAvailableClass(hunter().id);
+      component.openSheetClass(hunter(), seed());
+      expect(component.sheetClassDialog()?.owned).toBeFalse();
+      component.confirmSheetClass({ mode: 'owned', level: 2 });
+
+      expect(state.seedMap().availableClassIds).toContain(hunter().id);
+      expect(component.rowClassId(seed(), 0)).toBe(gladiator.id);
+      expect(component.rowClassId(seed(), 1)).toBe(hunter().id);
+      expect(component.rowGrowth(seed(), 1)!.spd).toBe(seed().growth.spd - gladiator.spd + hunter().spd);
+    });
+
+    it('changes the starting class when an owned reclass is before the starting level', () => {
+      state.setStatsLevel(5);
+      state.removeAvailableClass(hunter().id);
+      component.openSheetClass(hunter(), seed());
+      component.confirmSheetClass({ mode: 'owned', level: 4 });
+
+      expect(state.seedMap().sections[0].classId).toBe(hunter().id);
+      expect(state.seedMap().availableClassIds).toContain(hunter().id);
+      expect(component.rowClassId(seed(), 0)).toBe(hunter().id);
+    });
+
+    it('preserves a first-row reclass when changing the starting class', () => {
+      state.setStatsLevel(5);
+      state.setReclass(seedId(), rows()[0].id, noble.id);
+      component.openSheetClass(hunter(), seed());
+      component.confirmSheetClass({ mode: 'reclass', level: 4 });
+
+      expect(seed().section.classId).toBe(hunter().id);
+      expect(rows()[0].reclassTo).toBe(noble.id);
+      expect(component.rowClassId(seed(), 0)).toBe(noble.id);
+    });
+
+    it('preserves an immediate branch when changing the starting class on a branch', () => {
+      state.setStatsLevel(5);
+      const branchId = state.addBranch(seedId(), null, reclassDraft(noble.id))!;
+      const branch = component.sectionViews().find((entry) => entry.section.id === branchId)!;
+      component.openSheetClass(hunter(), branch);
+      component.confirmSheetClass({ mode: 'reclass', level: 4 });
+
+      const fork = component.sectionViews().find((entry) => entry.section.id === component.timelineFocusId())!;
+      const forkParent = component.sectionViews().find((entry) => entry.section.id === fork.section.exam?.parentId)!;
+      expect(seed().section.classId).toBe(gladiator.id);
+      expect(forkParent.section.exam?.classId).toBe(hunter().id);
+      expect(fork.section.exam?.classId).toBe(noble.id);
+      expect(component.rowClassId(fork, 0)).toBe(noble.id);
+    });
+
+    it('records a class-grid exam at the chosen level and changes the next level', () => {
+      state.removeAvailableClass(hunter().id);
+      component.openSheetClass(hunter(), seed());
+      component.confirmSheetClass({ mode: 'exam', level: 2 });
+      expect(component.examDialog()?.sheetClassAction?.level).toBe(2);
+      component.onExamConfirmed({ classId: hunter().id, chance: 100, passed: true });
+
+      expect(rows()[1].exam?.classId).toBe(hunter().id);
+      expect(component.rowClassId(seed(), 0)).toBe(gladiator.id);
+      expect(component.rowClassId(seed(), 1)).toBe(hunter().id);
+      expect(component.availableClasses(seed()).map((entry) => entry.id)).toContain(hunter().id);
+    });
+
+    it('forks an earlier class change while preserving later events on the selected branch', () => {
+      state.addLevel(seedId());
+      state.addLevel(seedId());
+      const originalRows = rows().map((row) => ({ ...row, marks: { ...row.marks } }));
+      const branchId = state.addBranch(seedId(), rows()[2].id, {
+        classId: noble.id, chance: 100, passed: true, reclass: true,
+      })!;
+      const originalBranch = state.seedMap().sections.find((section) => section.id === branchId)!;
+      state.toggleStat(branchId, originalBranch.rows[0].id, 'dex');
+      const branch = component.sectionViews().find((entry) => entry.section.id === branchId)!;
+
+      component.openSheetClass(hunter(), branch);
+      component.confirmSheetClass({ mode: 'reclass', level: 2 });
+      const fork = component.sectionViews().find((entry) => entry.section.id === component.timelineFocusId())!;
+      const forkParent = component.sectionViews().find((entry) => entry.section.id === fork.section.exam?.parentId)!;
+      expect(rows()).toEqual(originalRows);
+      expect(forkParent.section.exam?.classId).toBe(hunter().id);
+      expect(component.rowClassId(forkParent, 0)).toBe(hunter().id);
+      expect(fork.section.exam?.classId).toBe(noble.id);
+      expect(fork.section.rows[0].marks.dex).toBe(1);
+      expect(state.seedMap().sections.find((section) => section.id === branchId)!.rows[0].marks.dex).toBe(1);
+    });
+
     it('switches class from the + level on, inside the same section, without skipping a level', () => {
       const levels = rows().map((_, index) => component.levelOf(seed(), index));
 

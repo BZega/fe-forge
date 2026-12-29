@@ -86,6 +86,7 @@
                 <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: ability }" />
               }
             </section>
+            <app-class-grid [unit]="current" />
           </div>
         }
       } @else {
@@ -106,14 +107,37 @@
           </div>
 
           @if (activeRoute(); as active) {
-            <p class="route-status">
-              <span class="tag" [class.tag--yes]="active.recruitable">
-                {{ active.recruitable ? 'Recruitable' : 'Not recruitable' }}
-              </span>
-              @if (active.recruitable && active.requirement; as requirement) {
-                <span class="route-status-requirement">{{ requirementText(requirement) }}</span>
+            <div class="route-status">
+              @if (active.recruitable) {
+                <details class="route-conditions">
+                  <summary class="tag tag--yes">Recruitable</summary>
+                  <div class="route-conditions-panel">
+                    <h3>Conditions</h3>
+                    @if (active.requirement; as requirement) {
+                      @if (requirement.supportLevel > 0) {
+                        <div class="route-condition"><span class="route-condition-icon route-condition-icon--support" aria-hidden="true">♥</span><span>Support Lv {{ requirement.supportLevel }}</span></div>
+                      }
+                      @if (requirement.renownLevel > 0) {
+                        <div class="route-condition"><span class="route-condition-icon" aria-hidden="true">✦</span><span>Renown Lv {{ requirement.renownLevel }}</span></div>
+                      }
+                      @if (requirement.negotiation.trim() && requirement.negotiation.trim() !== '--') {
+                        <div class="route-condition">
+                          <svg class="route-condition-icon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M3 4h18v12H9l-5 4v-4H3z"/><circle cx="8" cy="10" r="1" fill="#29393a"/><circle cx="12" cy="10" r="1" fill="#29393a"/><circle cx="16" cy="10" r="1" fill="#29393a"/></svg>
+                          <span>{{ requirement.negotiation }}</span>
+                        </div>
+                      }
+                      @if (requirement.supportLevel <= 0 && requirement.renownLevel <= 0 && (!requirement.negotiation.trim() || requirement.negotiation.trim() === '--')) {
+                        <p class="route-conditions-empty">Recruitment conditions not listed.</p>
+                      }
+                    } @else {
+                      <p class="route-conditions-empty">Recruitment conditions not listed.</p>
+                    }
+                  </div>
+                </details>
+              } @else {
+                <span class="tag">Not recruitable</span>
               }
-            </p>
+            </div>
             <button type="button" class="projection-button" (click)="projectionOpen.set(true)">Projected stats</button>
           }
         </div>
@@ -209,6 +233,10 @@
 
             <section class="sheet-column inventory-column" aria-label="Inventory and arts">
               @switch (option.key) {
+                @case ('classes') {
+                  <div class="sheet-heading"><h4>Current Class Info</h4></div>
+                  <p>{{ classDescription(sheet.unitClass, current) }}</p>
+                }
                 @case ('stats') {
                   <div class="sheet-heading"><h4 id="equipped-title">Equipped</h4><span class="column-label">Durability</span></div>
                   @if (sheet.equipped; as equipped) {
@@ -288,6 +316,9 @@
                 }
               }
             </section>
+            @if (option.key === 'classes') {
+              <app-class-grid [unit]="current" [currentClassId]="sheet.unitClass?.id ?? null" />
+            }
           </div>
           }
           </div>

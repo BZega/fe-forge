@@ -147,6 +147,30 @@ describe('ItemCardComponent', () => {
     expect(host.querySelector('.equipment-columns')).not.toBeNull();
   });
 
+  it('uses the same framed detail styling for disclosures and resource cards', () => {
+    const disclosure = open();
+    const resource = open();
+    resource.fixture.componentRef.setInput('alwaysExpanded', true);
+    resource.fixture.detectChanges();
+    document.body.append(disclosure.host, resource.host);
+    try {
+      disclosure.host.querySelector<HTMLDetailsElement>('details')!.open = true;
+      const popup = disclosure.host.querySelector<HTMLElement>('.equipment-details')!;
+      const card = resource.host.querySelector<HTMLElement>('.equipment-details')!;
+      const row = card.querySelector<HTMLElement>('.equipment-columns dl > div')!;
+      const label = row.querySelector<HTMLElement>('dt')!;
+      const value = row.querySelector<HTMLElement>('dd')!;
+      expect(getComputedStyle(popup).backgroundImage).toBe(getComputedStyle(card).backgroundImage);
+      expect(getComputedStyle(card).borderTopStyle).not.toBe('none');
+      expect(getComputedStyle(row).borderBottomStyle).not.toBe('none');
+      expect(getComputedStyle(label).color).not.toBe(getComputedStyle(value).color);
+      expect(Number(getComputedStyle(value).fontWeight)).toBeGreaterThan(Number(getComputedStyle(label).fontWeight));
+    } finally {
+      disclosure.host.remove();
+      resource.host.remove();
+    }
+  });
+
   it('emits selection requests without owning the equipped state', () => {
     const { fixture, card, host } = open();
     fixture.componentRef.setInput('selectable', true);

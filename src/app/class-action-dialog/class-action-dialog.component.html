@@ -1,0 +1,35 @@
+<div class="backdrop" (click)="close()"></div>
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="class-action-title">
+  <header class="dialog-header">
+    <h2 id="class-action-title">{{ unitClass().name }}</h2>
+    <button type="button" class="dialog-close" aria-label="Close" (click)="close()">&times;</button>
+  </header>
+  @if (!owned()) {
+    <div class="mode" role="radiogroup" aria-label="Class acquisition">
+      <button type="button" role="radio" class="mode-option" [class.mode-option--selected]="mode() === 'exam'"
+        [attr.aria-checked]="mode() === 'exam'" (click)="mode.set('exam')">Exam</button>
+      <button type="button" role="radio" class="mode-option" [class.mode-option--selected]="mode() === 'owned'"
+        [attr.aria-checked]="mode() === 'owned'" (click)="mode.set('owned')">Owned</button>
+    </div>
+    @if (mode() === 'owned') {
+      <p class="hint">This will be added to the current classes you own.</p>
+      <label class="switch-class"><input type="checkbox" [checked]="reclass()"
+        (change)="reclass.set($any($event.target).checked)" /> Reclass into this class</label>
+    }
+  }
+  @if (needsLevel()) {
+    <label class="field">
+      <span class="field-label">{{ mode() === 'exam' && !owned() ? 'Exam level' : 'Reclass level' }}</span>
+      <input class="class-level" type="number" inputmode="numeric" min="1" max="98" step="1"
+        [value]="levelText() ?? initialLevel()" (input)="levelText.set($any($event.target).value)" />
+    </label>
+    <p class="hint">The new class affects growths beginning at the next level.</p>
+    @if (level() === null) { <p class="hint hint--error">Enter a whole level from 1 to 98.</p> }
+  }
+  @if (error(); as message) { <p class="hint hint--error" role="alert">{{ message }}</p> }
+  <footer class="dialog-footer">
+    <button type="button" class="button" (click)="close()">Cancel</button>
+    <button type="button" class="button button--primary" [disabled]="needsLevel() && level() === null"
+      (click)="confirm()">{{ mode() === 'exam' && !owned() ? 'Continue' : 'Confirm' }}</button>
+  </footer>
+</div>

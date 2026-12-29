@@ -3,6 +3,8 @@ import { afterNextRender, afterRenderEffect, ChangeDetectionStrategy, Component,
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { BranchMode, ExamDialogComponent, FloorSuggestion } from '../exam-dialog/exam-dialog.component';
+import { ClassAction, ClassActionDialogComponent } from '../class-action-dialog/class-action-dialog.component';
+import { ClassGridComponent } from '../class-grid/class-grid.component';
 import { ExamLevelDialogComponent } from '../exam-level-dialog/exam-level-dialog.component';
 import { PickerDialogComponent, PickerGroup, PickerItem } from '../picker-dialog/picker-dialog.component';
 import { classUnlockLevel, snapRank } from '../class-plan/class-plan.component';
@@ -193,6 +195,7 @@ interface ExamDialogState {
   reclassRowId: number | null;
   inline: boolean;
   branch?: boolean;
+  sheetClassAction?: { sectionId: number; level: number };
 }
 
 export interface SummaryProfile {
@@ -216,6 +219,7 @@ const CLASS_ABILITY_SLOTS = 3;
 const SHEET_PAGES = [
   { key: 'stats', label: 'Stats' },
   { key: 'arts', label: 'C.Arts/Magic' },
+  { key: 'classes', label: 'Class' },
   { key: 'unique', label: 'Unique Abilities' },
 ] as const;
 export type MapperSheetPage = (typeof SHEET_PAGES)[number]['key'];
@@ -267,6 +271,8 @@ export const STATUS_DISMISS_MS = 6000;
   selector: 'app-seed-mapper-page',
   imports: [
     AbilityCardComponent,
+    ClassActionDialogComponent,
+    ClassGridComponent,
     DatePipe,
     BattalionDialogComponent,
     CharacterDetailComponent,
@@ -892,6 +898,9 @@ export class SeedMapperPageComponent {
     this.destroyRef.onDestroy(() => this.seedFinder.dispose());
     effect(() => {
       if (this.mobileLayout() && this.sheetExpanded()) this.sheetExpanded.set(false);
+    });
+    afterRenderEffect(() => {
+      this.classGridClose()?.nativeElement.focus();
     });
     afterRenderEffect((onCleanup) => {
       const header = this.header()?.nativeElement;
@@ -1533,6 +1542,171 @@ export class SeedMapperPageComponent {
     const view = this.focusedTimeline();
     return view ? this.availableClasses(view) : [];
   });
+  readonly sheetClassIds = computed(() => this.sheetClasses().map((entry) => entry.id));
+  readonly classGridOpen = signal(false);
+  readonly classGridClose = viewChild<ElementRef<HTMLButtonElement>>('classGridClose');
+  readonly sheetClassDialog = signal<{ unitClass: UnitClass; sectionId: number; owned: boolean } | null>(null);
+  readonly sheetClassError = signal<string | null>(null);
+
+  openSheetClass(unitClass: UnitClass, view: SectionView): void {
+    if (!this.api.canUseClass(this.summaryUnit(), unitClass)) return;
+    this.classGridOpen.set(false);
+    this.sheetClassError.set(null);
+    this.sheetClassDialog.set({
+      unitClass,
+      sectionId: view.section.id,
+      owned: this.availableClasses(view).some((entry) => entry.id === unitClass.id) || unitClass.id === this.currentClass(view)?.id,
+    });
+  }
+
+  readonly sheetClassInitialLevel = computed(() => {
+    const dialog = this.sheetClassDialog();
+    const view = this.sectionViews().find((entry) => entry.section.id === dialog?.sectionId);
+    return Math.min(MAX_LEVEL - 1, view ? this.endLevelOf(view) : this.seedMap().statsLevel);
+  });
+
+  confirmSheetClass(action: ClassAction): void {
+    const dialog = this.sheetClassDialog();
+    const view = this.sectionViews().find((entry) => entry.section.id === dialog?.sectionId);
+    if (!dialog || !view) {
+      this.sheetClassError.set('This timeline is no longer available.');
+      return;
+    }
+    if (action.mode === 'owned' && action.level === null) {
+      this.state.addAvailableClass(dialog.unitClass.id);
+      this.sheetClassDialog.set(null);
+      return;
+    }
+    const level = action.level;
+    if (level === null) return;
+    if (action.mode === 'exam' && level < this.seedMap().statsLevel) {
+      this.sheetClassError.set('Use Owned for a class obtained before the starting level.');
+      return;
+    }
+    if (action.mode === 'exam' && !this.examClassUnlocked(dialog.unitClass, level + 1)) {
+      this.sheetClassError.set('This class exam is not available at that level.');
+      return;
+    }
+    const error = this.sheetClassConflict(view, level);
+    if (error) {
+      this.sheetClassError.set(error);
+      return;
+    }
+    if (action.mode !== 'exam') {
+      const newlyOwned = action.mode === 'owned' && !this.seedMap().availableClassIds.includes(dialog.unitClass.id);
+      if (newlyOwned) this.state.addAvailableClass(dialog.unitClass.id);
+      const applied = this.applySheetClass(view, level, {
+        classId: dialog.unitClass.id, chance: 100, passed: true, reclass: true,
+      });
+      if (!applied) {
+        if (newlyOwned) this.state.removeAvailableClass(dialog.unitClass.id);
+        this.sheetClassError.set('The class change could not be applied to this timeline.');
+        return;
+      }
+      this.loadMounts(dialog.unitClass.id);
+      this.sheetClassDialog.set(null);
+      return;
+    }
+
+    const position = this.sheetClassPosition(view, level);
+    if (!position) {
+      this.sheetClassError.set('That level is not available on this timeline.');
+      return;
+    }
+    const from = this.positionAfter(position.part, position.afterRowId);
+    const slot = from.slot + 1 + Math.max(0, level - this.endLevelOf(view));
+    this.sheetClassDialog.set(null);
+    this.examDialog.set({
+      title: `${dialog.unitClass.name} exam at Lv ${level}`,
+      context: `The exam is taken at Lv ${level}; class growths begin at Lv ${level + 1}.`,
+      reclassContext: '',
+      classGroups: [{ label: dialog.unitClass.rank, items: [dialog.unitClass] }],
+      floorSuggestions: [],
+      reclassGroups: [],
+      initial: { classId: dialog.unitClass.id, chance: 100, passed: true },
+      initialMode: 'exam',
+      canSwitchMode: false,
+      strBounds: this.strBoundsAt(slot, null),
+      predictExam: this.examPredictor(slot),
+      level: level + 1,
+      parentId: position.part.section.id,
+      afterRowId: position.afterRowId,
+      sectionId: null,
+      reclassRowId: null,
+      inline: false,
+      sheetClassAction: { sectionId: view.section.id, level },
+    });
+  }
+
+  private sheetClassPosition(view: SectionView, level: number): { part: SectionView; afterRowId: number | null } | null {
+    const path = this.pathTo(view);
+    if (level <= this.seedMap().statsLevel) return { part: path[0].part, afterRowId: null };
+    if (level >= this.endLevelOf(view)) return { part: view, afterRowId: view.section.rows.at(-1)?.id ?? null };
+    const segment = path.find(({ part, until }) => level >= part.firstLevel && level <= part.firstLevel + until);
+    return segment ? { part: segment.part, afterRowId: segment.part.section.rows[level - segment.part.firstLevel]?.id ?? null } : null;
+  }
+
+  private sheetClassConflict(view: SectionView, level: number): string | null {
+    const position = this.sheetClassPosition(view, level);
+    if (!position) return 'That level is not available on this timeline.';
+    if (level < this.seedMap().statsLevel) return null;
+    const rowIndex = position.afterRowId === null ? -1 : position.part.section.rows.findIndex((row) => row.id === position.afterRowId);
+    const row = position.part.section.rows[rowIndex + 1];
+    if (level <= this.endLevelOf(view) && (row?.exam || row?.reclassTo !== undefined)) {
+      return 'There is already an exam or reclass at that level. Edit it in the timeline first.';
+    }
+    const path = this.pathTo(view);
+    const next = path[path.findIndex(({ part }) => part.section.id === position.part.section.id) + 1]?.part;
+    if (next?.section.exam?.afterRowId === position.afterRowId) {
+      return 'There is already a branch exam or reclass at that level. Edit it in the timeline first.';
+    }
+    return null;
+  }
+
+  private applySheetClass(view: SectionView, level: number, draft: ExamDraft): boolean {
+    const baseLevel = this.seedMap().statsLevel;
+    const position = this.sheetClassPosition(view, level);
+    if (!position || this.sheetClassConflict(view, level)) return false;
+    const root = this.sectionViews()[0];
+    if (!this.seedLocked() && level < baseLevel && draft.reclass && view.section.id === root.section.id
+      && !this.seedMap().sections.some((entry) => entry.exam?.parentId === root.section.id)) {
+      this.state.setClass(root.section.id, draft.classId);
+      return true;
+    }
+
+    if (level >= this.endLevelOf(view)) {
+      while (this.endLevelOf(this.sectionViews().find((entry) => entry.section.id === view.section.id)!) <= level) {
+        this.state.addLevel(view.section.id);
+      }
+    }
+    const updatedView = this.sectionViews().find((entry) => entry.section.id === view.section.id);
+    if (!updatedView) return false;
+    const updated = this.sheetClassPosition(updatedView, level);
+    if (!updated) return false;
+    const cut = updated.afterRowId === null ? -1 : updated.part.section.rows.findIndex((row) => row.id === updated.afterRowId);
+    const shared = this.seedLocked() || updated.part.section.id !== updatedView.section.id || this.seedMap().sections.some((entry) => {
+      if (entry.exam?.parentId !== updated.part.section.id) return false;
+      const index = entry.exam.afterRowId === null ? -1 : updated.part.section.rows.findIndex((row) => row.id === entry.exam!.afterRowId);
+      return index >= cut;
+    });
+    if (shared || level < baseLevel) {
+      const id = this.state.forkClassChange(updatedView.section.id, updated.part.section.id, updated.afterRowId, draft, level < baseLevel);
+      if (id === null) return false;
+      this.timelineFocusId.set(id);
+      this.createdBranchId.set(id);
+      this.pushLevels(id, null);
+      return true;
+    }
+    const row = updated.part.section.rows[cut + 1];
+    if (!row) return false;
+    if (draft.reclass) this.state.setReclass(updated.part.section.id, row.id, draft.classId);
+    else this.state.setInlineExam(updated.part.section.id, row.id, {
+      classId: draft.classId, chance: draft.chance, passed: draft.passed,
+      ...(draft.passed && draft.keepClass ? { keepClass: true } : {}),
+    });
+    this.pushLevels(updated.part.section.id, null);
+    return true;
+  }
   readonly sheetArts = computed(() => {
     const view = this.focusedTimeline();
     if (!view) return [];
@@ -3319,6 +3493,14 @@ export class SeedMapperPageComponent {
 
     this.examDialog.set(null);
     this.loadMounts(draft.classId);
+
+    if (dialog.sheetClassAction) {
+      const view = this.sectionViews().find((entry) => entry.section.id === dialog.sheetClassAction!.sectionId);
+      if (!view || !this.applySheetClass(view, dialog.sheetClassAction.level, draft)) {
+        this.status.set('The exam could not be applied to this timeline. Check for an existing exam or reclass at that level.');
+      }
+      return;
+    }
 
     if (dialog.branch) {
       const branchId = this.state.addBranch(dialog.parentId, dialog.afterRowId, draft);

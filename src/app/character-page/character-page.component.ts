@@ -5,6 +5,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { AbilityCardComponent, AbilityCardEntry } from '../ability-card/ability-card.component';
+import { ClassGridComponent } from '../class-grid/class-grid.component';
 import { abilityIconUrl, blazeIconUrl, bloodmarkIconUrl, classIcons, equipmentIconUrl, portraitUrl, skillIconUrl, useFallbackIcon } from '../icon-links';
 import combatArtData from '../data/combat-arts.json';
 import { ItemCardComponent } from '../item-card/item-card.component';
@@ -12,8 +13,8 @@ import { ProjectionDialogComponent } from '../projection-dialog/projection-dialo
 import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classAbilitiesFor, combatArtLimit, itemSkill, statTotals } from '../models/battle-loadout';
 import { inGameBonus, personalBonusesAt } from '../models/bonuses';
 import { EQUIPMENT_SLOTS, equipmentSlot, Item } from '../models/equipment';
-import { BOOSTED_GROWTH_VARIANTS, characterKey, classLabel, CLASS_LEVEL_CONFIGS, diffGrowth, growthTotal, Mount, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillPreference, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, toGrowth, Unit, UnitClass } from '../models/growth.models';
-import { Ability, BASE_MOVE, blazeHpCost, buildFromStrength, chapterGrowth, InventoryEntry, RouteRequirement } from '../models/recruitment.models';
+import { BOOSTED_GROWTH_VARIANTS, characterKey, classDescription, classLabel, CLASS_LEVEL_CONFIGS, diffGrowth, growthTotal, Mount, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillPreference, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, toGrowth, Unit, UnitClass } from '../models/growth.models';
+import { Ability, BASE_MOVE, blazeHpCost, buildFromStrength, chapterGrowth, InventoryEntry } from '../models/recruitment.models';
 import { routeSlug } from '../models/route-slug';
 import { CompactBreakdown, SHEET_ATTACK_DESCRIPTIONS, SHEET_BASIC_DESCRIPTIONS, SHEET_COMBAT_DESCRIPTIONS, SHEET_GROWTH_DESCRIPTIONS, SHEET_IDENTITY_DESCRIPTIONS, buildBreakdown, compactBreakdown, hasStatBonus, statBreakdown } from '../models/stat-display';
 import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
@@ -26,7 +27,7 @@ import { SkillMatrixComponent } from '../skill-matrix/skill-matrix.component';
 import { SwipeDirective } from '../swipe.directive';
 
 export type CharacterView = 'recruitment' | 'skills';
-export type SheetPage = 'stats' | 'arts' | 'unique';
+export type SheetPage = 'stats' | 'arts' | 'classes' | 'unique';
 
 export interface SheetStat {
   key: string;
@@ -63,12 +64,13 @@ const COMBAT_ARTS = new Map((combatArtData as AbilityCardEntry[]).map((art) => [
 
 @Component({
   selector: 'app-character-page',
-  imports: [AbilityCardComponent, ItemCardComponent, NgTemplateOutlet, ProjectionDialogComponent, RouterLink, SkillGridComponent, SkillMatrixComponent, StatTooltipComponent, SwipeDirective],
+  imports: [AbilityCardComponent, ClassGridComponent, ItemCardComponent, NgTemplateOutlet, ProjectionDialogComponent, RouterLink, SkillGridComponent, SkillMatrixComponent, StatTooltipComponent, SwipeDirective],
   templateUrl: './character-page.component.html',
   styleUrls: ['../styles/detail-cards.scss', '../styles/character-sheet.scss', '../styles/game-sheet.scss', '../styles/stat-popover.scss', './character-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CharacterPageComponent {
+  readonly classDescription = classDescription;
   private readonly api = inject(GrowthDataService);
   private readonly recruitmentData = inject(RecruitmentDataService);
   private readonly spoilers = inject(SpoilerService);
@@ -157,6 +159,7 @@ export class CharacterPageComponent {
   readonly pages = computed(() => [
     { key: 'stats' as const, label: 'Stats' },
     { key: 'arts' as const, label: 'C.Arts/Magic' },
+    { key: 'classes' as const, label: 'Class' },
     ...(this.recruitment()?.blaze ? [{ key: 'unique' as const, label: 'Unique Abilities' }] : []),
   ]);
 
@@ -481,16 +484,6 @@ export class CharacterPageComponent {
 
   skillIcon(skill: SkillKey, preference: SkillPreference): string {
     return `icons/skills/${SKILL_ICON_COLORS[preference]}/${skill}.svg`;
-  }
-
-  requirementText(requirement: RouteRequirement): string {
-    return [
-      requirement.negotiation,
-      requirement.supportLevel > 0 ? `Support Lv ${requirement.supportLevel}` : '',
-      requirement.renownLevel > 0 ? `Renown Lv ${requirement.renownLevel}` : '',
-    ]
-      .filter(Boolean)
-      .join(' · ');
   }
 
   private growthRows(unit: Unit, unitClass: UnitClass | null, mountType: ReturnType<GrowthDataService['mountTypeOfClass']>) {
