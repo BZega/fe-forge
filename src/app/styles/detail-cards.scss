@@ -21,7 +21,7 @@
 .section-title {
   margin: 0 0 0.85rem;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--metal-bright);
@@ -56,7 +56,7 @@
 
 .pill-label {
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-secondary);
@@ -64,7 +64,7 @@
 
 .pill-value {
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .pill[data-tone='positive'] {
@@ -130,7 +130,7 @@
 .ability-name {
   font-family: var(--font-sheet);
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text);
 }
 
@@ -147,7 +147,7 @@
   background: var(--gold-soft);
   color: var(--accent);
   font-size: 0.62rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }

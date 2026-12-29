@@ -58,7 +58,7 @@
   font-size: 1.15rem;
   letter-spacing: 0.04em;
 }
-.summary-unit-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.summary-unit-name { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .summary-bloodmarks { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; margin-left: auto; }
 .summary-bloodmark { position: static; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .summary-bloodmark img { width: 100%; height: 100%; object-fit: contain; }
@@ -134,7 +134,7 @@
   color: inherit;
   font: inherit;
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 600;
   text-align: right;
   appearance: textfield;
 
@@ -298,9 +298,9 @@
   }
   .summary-name-row { font-size: 1.3rem; letter-spacing: 0; background: var(--section-rule); border-bottom-color: transparent; }
   .summary-name-row, .summary-level { align-self: stretch; }
-  .summary-class-name { font-size: 1.2rem; font-weight: 600; }
+  .summary-class-name { font-size: 1.2rem; font-weight: 500; }
   .summary-class-row { background: var(--row-rule); border-bottom-color: transparent; }
-  .summary-fact-label { opacity: 1; font-weight: 600; }
+  .summary-fact-label { opacity: 1; font-weight: 500; }
   .summary-fact { background: var(--row-rule); border-bottom-color: transparent; }
   .summary-fact b, .summary-level-input { font-size: 1.4rem; font-weight: 600; }
   .summary-companion-name { letter-spacing: 0; }

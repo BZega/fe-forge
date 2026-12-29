@@ -27,6 +27,7 @@
 </div>
 <p class="catalog-count" role="status">{{ resultCount() }} {{ resultCount() === 1 ? 'entry' : 'entries' }}</p>
 
+<div class="catalog-groups" [class.catalog-groups--abilities]="kind() === 'abilities'">
 @for (group of groups(); track group.category) {
   <section class="catalog-group" [attr.aria-label]="group.category">
     <h2>
@@ -70,3 +71,4 @@
 } @empty {
   <p class="catalog-empty">No entries match your search and category filter.</p>
 }
+</div>

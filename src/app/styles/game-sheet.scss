@@ -180,7 +180,7 @@ $row-height: var(--sheet-row-height, 2.25rem);
 
 .sheet-detail-name {
   font-family: var(--font-sheet);
-  font-weight: 600;
+  font-weight: 500;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -260,6 +260,7 @@ $row-height: var(--sheet-row-height, 2.25rem);
       height: $row-height;
       min-height: 0;
       font-size: 0.82rem;
+      font-weight: 500;
       overflow: hidden;
     }
 
@@ -302,6 +303,7 @@ $row-height: var(--sheet-row-height, 2.25rem);
       height: $row-height;
       min-height: 0;
       font-size: 0.82rem;
+      font-weight: 500;
       overflow: hidden;
     }
 

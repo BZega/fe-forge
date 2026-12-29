@@ -287,7 +287,26 @@ h3 {
 }
 
 .cards--compact {
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+
+  .card {
+    flex: 0 0 100%;
+  }
+}
+
+@container (min-width: 29rem) {
+  .cards--compact .card { flex-basis: calc((100% - 1rem) / 2); }
+}
+
+@container (min-width: 44rem) {
+  .cards--compact .card { flex-basis: calc((100% - 2rem) / 3); }
+}
+
+@container (min-width: 59rem) {
+  .cards--compact .card { flex-basis: calc((100% - 3rem) / 4); }
 }
 
 .card {
