@@ -16,6 +16,7 @@ import { GrowthDataService } from '../services/growth-data.service';
 import { SeedSaveStorageService } from '../services/seed-save-storage.service';
 import { SpoilerService } from '../services/spoiler.service';
 import { AutoSeedFinder, AutoSeedFinderOptions, SEED_FINDER_OPTIONS } from './auto-seed-finder';
+import { predictedMarks } from './deterministic-timeline';
 
 const classes = unitClassData as UnitClass[];
 const classId = (name: string) => classes.find((unitClass) => unitClass.name === name)!.id;
@@ -165,7 +166,7 @@ describe('Experimental Growth Mapper', () => {
 
     expect(page.seedLocked()).toBeTrue();
     expect(host.querySelector<HTMLInputElement>('.stat-input')!.disabled).toBeTrue();
-    expect(host.querySelector<HTMLButtonElement>('.setup-mode button')!.disabled).toBeTrue();
+    expect(host.querySelector<HTMLButtonElement>('.setup-mode button')!.disabled).toBeFalse();
     expect(Array.from(host.querySelectorAll<HTMLButtonElement>('.cell')).every((cell) => cell.disabled)).toBeTrue();
     expect(getComputedStyle(host.querySelector('.cell')!).opacity).toBe('1');
     expect(getComputedStyle(host.querySelector('.unit-picker .field')!).opacity).toBe('1');
@@ -190,11 +191,25 @@ describe('Experimental Growth Mapper', () => {
     fixture.detectChanges();
     expect(page.seedLocked()).toBeFalse();
     expect(page.deterministic.settings().seed).toBeNull();
+    expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
     expect(state.seedMap().seedPopulated).toBeFalse();
     expect(page.sectionViews().every((view) => page.endLevelOf(view) < 99)).toBeTrue();
     expect(page.sectionViews().every((view) => view.section.rows.every((row) => !row.predicted))).toBeTrue();
     expect(host.querySelector<HTMLInputElement>('.stat-input')!.disabled).toBeFalse();
+    expect(host.querySelector('.check-seed')).not.toBeNull();
+    expect(host.querySelector('.retry-seed')).toBeNull();
+
+    const stat = host.querySelector<HTMLInputElement>('.stat-input')!;
+    const original = stat.value;
+    stat.dispatchEvent(new Event('change'));
+    expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
+    stat.value = String(Number(original) + 1);
+    stat.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(state.seedMap().seedFound).toBe('');
     expect(host.querySelector<HTMLButtonElement>('.retry-seed')?.textContent).toContain('Retry Search');
+    stat.value = original;
+    stat.dispatchEvent(new Event('change'));
 
     page.timelineFocusId.set(seed().id);
     const retryKey = page.seedFinder.retryLevels()[0].key;
@@ -204,6 +219,124 @@ describe('Experimental Growth Mapper', () => {
     fixture.detectChanges();
     expect(page.seedFinder.status()).toBe('found');
     expect(page.seedCleared()).toBeFalse();
+  });
+
+  it('keeps the seed while changing Part 3 and adding available classes', () => {
+    const { fixture, page, host } = render(true, 1);
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+
+    const input = host.querySelector<HTMLInputElement>('[aria-label="Part 3 begins at level"]')!;
+    expect(input.disabled).toBeFalse();
+    input.value = '20';
+    input.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(page.deterministic.minimumAt(19)).toBe(2);
+    expect(page.deterministic.minimumAt(20)).toBe(0);
+    const view = page.sectionViews()[0];
+    const prediction = page.deterministic.rowPrediction(view, 18)!;
+    expect(view.section.rows[18].marks).toEqual(predictedMarks(prediction.result, page.rowGrowth(view, 18)!));
+
+    const startingClass = view.classId;
+    host.querySelector<HTMLButtonElement>('.classes-button')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('app-picker-dialog')).not.toBeNull();
+    page.onPickerConfirmed([...state.seedMap().availableClassIds.map(String), String(classId('Gladiator'))]);
+    fixture.detectChanges();
+    expect(state.seedMap().availableClassIds).toContain(classId('Gladiator'));
+    expect(page.sectionViews()[0].classId).toBe(startingClass);
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(host.querySelector<HTMLInputElement>('.class-picker input')!.disabled).toBeTrue();
+  });
+
+  it('can reapply a cleared seed and discards it when a level-up entry changes', () => {
+    const { fixture, page, host } = render(true, 1);
+    state.toggleStat(seed().id, seed().rows[0].id, 'str');
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    page.clearFoundSeed();
+    fixture.detectChanges();
+
+    expect(state.seedMap().seedFound).toBe(formatSeed(SECRET));
+    expect(state.seedMap().seedPopulated).toBeFalse();
+    const saved = TestBed.inject(SeedSerializerService).toDto(state.snapshot());
+    expect(saved.seedFound).toBe(formatSeed(SECRET));
+    expect(saved.seedPopulated).toBeFalse();
+    host.querySelector<HTMLButtonElement>('.check-seed')!.click();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-seed-notice-dialog .button--primary')!.click();
+    fixture.detectChanges();
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    expect(page.seedLocked()).toBeTrue();
+
+    page.clearFoundSeed();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('.cell:not(:disabled)')!.click();
+    fixture.detectChanges();
+    expect(state.seedMap().seedFound).toBe('');
+    expect(host.querySelector('.retry-seed')).not.toBeNull();
+    expect(host.querySelector('.check-seed')).toBeNull();
+  });
+
+  it('navigates to Saves without discarding a seeded map and guards loading another save', () => {
+    const { fixture, page, host } = render(true, 1);
+    const storage = TestBed.inject(SeedSaveStorageService);
+    const serializer = TestBed.inject(SeedSerializerService);
+    const other = storage.create('Other map', serializer.toDto(state.snapshot()));
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    const before = state.snapshot();
+
+    host.querySelectorAll<HTMLButtonElement>('.setup-mode button')[2].click();
+    fixture.detectChanges();
+    expect(page.setupSource()).toBe('saved');
+    expect(page.pending()).toBeNull();
+    expect(state.snapshot()).toEqual(before);
+    expect(host.querySelector<HTMLInputElement>('.save-selector input')!.disabled).toBeFalse();
+    expect(host.querySelector<HTMLButtonElement>('.manage-saves-menu button')!.disabled).toBeFalse();
+
+    page.selectSave(page.saves().findIndex((save) => save.id === other.id));
+    expect(page.pending()?.kind).toBe('load');
+    page.cancelPending();
+    expect(state.snapshot()).toEqual(before);
+    page.selectSave(page.saves().findIndex((save) => save.id === other.id));
+    page.confirmPending();
+    fixture.detectChanges();
+    expect(page.selectedSave()?.id).toBe(other.id);
+    expect(page.deterministic.settings().seed).toBeNull();
+  });
+
+  it('does not show Retry Search with Clear Seed after loading a seeded save', () => {
+    const { fixture, page, host } = render(true, 1);
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    const seeded = TestBed.inject(SeedSaveStorageService).create(
+      'Seeded map', TestBed.inject(SeedSerializerService).toDto(state.snapshot()),
+    );
+    page.clearFoundSeed();
+    fixture.detectChanges();
+    expect(host.querySelector('.check-seed')).not.toBeNull();
+    page.requestLoad(seeded);
+    if (page.pending()) page.confirmPending();
+    fixture.detectChanges();
+    expect(host.querySelector('.clear-seed')).not.toBeNull();
+    expect(host.querySelector('.retry-seed')).toBeNull();
+    expect(host.querySelector('.clear-seed')!.parentElement).toBe(host.querySelector('.part3-level')!.parentElement);
+  });
+
+  it('starts a new map when changing the starting unit after confirmation', () => {
+    const { fixture, page, host } = render(true, 1);
+    page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+    fixture.detectChanges();
+    expect(host.querySelector<HTMLInputElement>('.unit-picker input')!.disabled).toBeFalse();
+    page.onUnitChange(unitId('Klapka'));
+    expect(page.pending()?.kind).toBe('unit');
+    expect(page.deterministic.settings().seed).toBe(SECRET);
+    page.confirmPending();
+    fixture.detectChanges();
+    expect(state.seedMap().unitId).toBe(unitId('Klapka'));
+    expect(page.deterministic.settings().seed).toBeNull();
   });
 
   it('updates a map saved during a search without marking an unchanged map dirty', async () => {
@@ -1903,6 +2036,26 @@ describe('Experimental Growth Mapper', () => {
     expect(seed().rows[0].mount?.mountId).toBe(white.id);
     expect(state.seedMap().sections.find((section) => section.id === branchId)!.rows[0].mount).toBeUndefined();
     expect(host.querySelector('.summary-companion-name')!.textContent).toContain('White Ornius');
+  });
+
+  it('resets an unfinished search when a mount changes on an unsearched level', () => {
+    const { fixture, page } = render(true, 1, smallSearch(SECRET, 16));
+    const riderId = classId('Ornius Rider');
+    page.onClassChange(page.sectionViews()[0], riderId);
+    fixture.detectChanges();
+    state.toggleStat(seed().id, seed().rows[0].id, 'str');
+    page.addLevel(page.sectionViews()[0]);
+    fixture.detectChanges();
+    expect(page.seedFinder.status()).toBe('invalid');
+    expect(state.seedMap().seedFound).toBe('ERROR');
+
+    const view = page.sectionViews()[0];
+    const mount = page.mountsForClass(riderId).find((candidate) => candidate.name === 'White Ornius')!;
+    page.onRowMountChange(view, 1, mount.id);
+    fixture.detectChanges();
+    expect(page.seedFinder.status()).toBe('stale');
+    expect(state.seedMap().seedFound).toBe('');
+    expect(seed().rows[1].mount?.mountId).toBe(mount.id);
   });
 
   it('previews a branch exam at the preceding level and keeps the old class when it fails', () => {

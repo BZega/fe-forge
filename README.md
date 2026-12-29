@@ -475,10 +475,12 @@ seeds. The older `/growth-mapper/experimental` URL also opens Planner.
   lead to the same next seed are treated as one.
 - **Growth map to Lv 99:** with a seed, every timeline, including new branches, is filled through Lv 99 with
   generated level-ups. Generated rows are saved with the map (an optional `predictedRows` list). After the
-  seed is applied, starting data and level-up marks are read-only and use the same bright completed styling
-  as known entries; branches can still be created. **Clear Seed** removes the applied seed and generated
-  level-ups so the user can edit the map. **Retry Search** becomes available after clearing, and adding a
-  level can also restart automatic search.
+  seed is applied, starting stats, starting class and mount, and level-up marks are read-only and use the same
+  bright completed styling as known entries. Part 3 Lv and the available classes can still be changed, and
+  branches can still be created. Opening Saves preserves the current map; loading a different save or
+  starting a new map confirms before discarding unsaved changes. **Clear Seed** removes generated level-ups
+  for editing but retains the found seed, which can be reapplied with **Check Seed**. Editing starting stats,
+  their level, or level-up marks discards the candidate and makes **Retry Search** available.
   Known level-ups that increase zero, one or two stats have a red flag beside their
   level as reroll candidates; the flag does not indicate whether the RNG internally rerolled. On mobile,
   level text is red for a reroll candidate, yellow for a prediction mismatch, and white otherwise;

@@ -441,7 +441,7 @@ export class SeedMapperPageComponent {
   readonly experimentalHelp = [
     'Planner automatically reconstructs the growth RNG. Each level-up and exam advances the seed once; reclasses do not. Switch to Mapper for manual entry; switching modes starts a new map, while browser saves are retained.',
     'Mark a level’s stats, then add the next level (+ Lv or Exam / Reclass): the search runs in the background with progress at the top of the timeline. Level-ups before Part 3 must show at least two increases, or the search waits. A single match is offered for confirmation; Cancel retains it for the Check Seed button. If none match, correct your entries and add a level to restart the search.',
-    'With a seed, every timeline, including new branches, is filled through Lv 99. After confirming the seed, generated level-ups and starting data are read-only and use the same bright completed appearance as known entries. Choose Clear Seed to remove generated rows and edit the map; Retry Search is then available, and adding a level can also restart automatic search. Branch creation remains available while a seed is applied. Level-ups raising at most two stats have a red flag as reroll candidates.',
+    'With a seed, every timeline, including new branches, is filled through Lv 99. After confirming the seed, generated level-ups and starting data are read-only and use the same bright completed appearance as known entries. Clear Seed removes generated rows but keeps the found seed until entry data changes; Check Seed can apply it again. Branch creation remains available while a seed is applied. Level-ups raising at most two stats have a red flag as reroll candidates.',
     'Before a seed is confirmed, each level shows ✓ for recorded growth matching the prediction, ! when it differs (the differing stats are outlined), or ◇ for predictions. Seed-populated levels use the completed ✓ appearance but remain read-only. Tap a badge or exam prediction for the rolls, rerolls, fallback picks and seeds.',
     'Set the level Part 3 begins at so level-ups stop requiring two increased stats. These rules match public simulator results but are unverified against the game, so treat predictions as provisional.',
   ];
@@ -700,10 +700,6 @@ export class SeedMapperPageComponent {
 
   onPart3LevelChange(event: Event): void {
     const input = event.target as HTMLInputElement;
-    if (this.seedLocked()) {
-      input.value = String(this.deterministic.settings().part3Level ?? '');
-      return;
-    }
     const text = input.value.trim();
     const level = text === '' ? null : Number(text);
     if (level === null || (Number.isInteger(level) && level >= 1 && level <= MAX_LEVEL)) {
@@ -798,10 +794,20 @@ export class SeedMapperPageComponent {
 
   clearFoundSeed(): void {
     if (!this.seedLocked()) return;
+    const seedFound = this.seedMap().seedFound;
     this.seedFinder.reset();
     this.retryingSeed.set(false);
     this.seedRetryError.set(null);
     this.clearSeedSearchState();
+    this.state.setSeedSearchState(seedFound, false);
+    this.seedCleared.set(false);
+  }
+
+  private invalidateUnappliedSeed(): void {
+    if (!this.experimental || this.seedLocked() || parseSeed(this.seedMap().seedFound) === null) return;
+    this.seedFinder.reset();
+    this.clearSeedSearchState();
+    this.clearSeedSearchSelection();
     this.seedCleared.set(true);
   }
 
@@ -1419,7 +1425,6 @@ export class SeedMapperPageComponent {
   }
 
   openClassPicker(): void {
-    if (this.seedLocked()) return;
     this.pickerDialog.set({ kind: 'classes' });
   }
 
@@ -2888,8 +2893,9 @@ export class SeedMapperPageComponent {
       return;
     }
     const value = input.value.trim();
-
+    const previous = this.seedMap().startStats[stat];
     this.state.setStartStat(stat, value === '' ? null : Number(value));
+    if (this.seedMap().startStats[stat] !== previous) this.invalidateUnappliedSeed();
   }
 
   focusNextStartField(event: Event): void {
@@ -2949,8 +2955,11 @@ export class SeedMapperPageComponent {
   }
 
   setSetupSource(source: SetupSource): void {
-    if (this.seedLocked()) return;
     if (source === this.setupSource()) return;
+    if (source === 'saved') {
+      this.setupSource.set(source);
+      return;
+    }
     this.guard({ kind: 'setup-source', source, message: 'Are you sure you want to start a new growth map?' },
       () => this.startSetupSource(source));
   }
@@ -2969,7 +2978,6 @@ export class SeedMapperPageComponent {
   }
 
   private startSetupSource(source: SetupSource): void {
-    if (this.seedLocked()) return;
     this.reset();
     this.setupSource.set(source);
     if (source === 'recruited') {
@@ -2978,7 +2986,6 @@ export class SeedMapperPageComponent {
   }
 
   selectRecruitmentUnit(id: number | null): void {
-    if (this.seedLocked()) return;
     if (id === null || id === this.recruitmentUnitId()) return;
     const unit = this.recruitmentUnits().find((candidate) => candidate.id === id);
     const route = unit && this.recruitmentData.routesWithChapters(unit.name)[0];
@@ -2987,7 +2994,6 @@ export class SeedMapperPageComponent {
   }
 
   selectRecruitmentRoute(key: string): void {
-    if (this.seedLocked()) return;
     if (key === this.recruitmentRouteKey()) return;
     const unitId = this.recruitmentUnitId();
     const chapter = this.recruitmentRoutes().find((route) => route.key === key)?.chapters[0];
@@ -2995,7 +3001,6 @@ export class SeedMapperPageComponent {
   }
 
   selectRecruitmentChapter(chapter: number): void {
-    if (this.seedLocked()) return;
     const unitId = this.recruitmentUnitId();
     const routeKey = this.recruitmentRouteKey();
     if (chapter === this.recruitmentChapterNumber() || unitId === null || routeKey === null) return;
@@ -3019,7 +3024,6 @@ export class SeedMapperPageComponent {
   }
 
   private requestRecruitment(selection: RecruitmentSelection): void {
-    if (this.seedLocked()) return;
     if (this.setupSource() !== 'recruited') return;
     if (this.changeCount() > 0 && JSON.stringify(this.state.snapshot()) !== this.recruitmentBaseline) {
       this.guard({ kind: 'recruitment', recruitment: selection, message: 'Are you sure you want to start a new growth map?' },
@@ -3109,7 +3113,6 @@ export class SeedMapperPageComponent {
   }
 
   onUnitChange(id: number | null): void {
-    if (this.seedLocked()) return;
     const current = this.seedMap().unitId;
     if (id === current) return;
     if (current !== null) {
@@ -3137,26 +3140,34 @@ export class SeedMapperPageComponent {
   }
 
   onClassChange(view: SectionView, classId: number | null): void {
-    if (this.seedLocked()) return;
+    if (this.hasFoundSeed()) return;
     this.state.setClass(view.section.id, classId);
     this.loadMounts(classId);
   }
 
   onMountChange(view: SectionView, id: number | null): void {
-    if (this.seedLocked()) return;
+    if (this.hasFoundSeed()) return;
+    if (view.section.mountId === id) return;
+    if (this.experimental) this.seedFinder.mountChanged();
     this.state.setMount(view.section.id, id);
   }
 
   onMountLevelChange(view: SectionView, value: string): void {
-    if (this.seedLocked()) return;
-    this.state.setMountLevel(view.section.id, Number(value));
+    if (this.hasFoundSeed()) return;
+    const level = Number(value);
+    if (view.section.mountLevel === level) return;
+    if (this.experimental) this.seedFinder.mountChanged();
+    this.state.setMountLevel(view.section.id, level);
   }
 
   onRowMountChange(view: SectionView, rowIndex: number, mountId: number | null): void {
     const mount = this.mountsForClass(this.rowClassId(view, rowIndex)).find((candidate) => candidate.id === mountId);
     if (mount) {
       const level = bondLevelOf(mount, this.rowMount(view, rowIndex).level)?.level ?? DEFAULT_MOUNT_BOND_LEVEL;
-      this.state.setRowMount(view.section.id, view.section.rows[rowIndex].id, mount.id, level);
+      const row = view.section.rows[rowIndex];
+      if (row.mount?.mountId === mount.id && row.mount.mountLevel === level) return;
+      if (this.experimental) this.seedFinder.mountChanged();
+      this.state.setRowMount(view.section.id, row.id, mount.id, level);
     }
   }
 
@@ -3164,11 +3175,16 @@ export class SeedMapperPageComponent {
     const { mount } = this.rowMount(view, rowIndex);
     const level = Number(value);
     if (mount && mount.bondLevels.some((bond) => bond.level === level)) {
-      this.state.setRowMount(view.section.id, view.section.rows[rowIndex].id, mount.id, level);
+      const row = view.section.rows[rowIndex];
+      if (row.mount?.mountId === mount.id && row.mount.mountLevel === level) return;
+      if (this.experimental) this.seedFinder.mountChanged();
+      this.state.setRowMount(view.section.id, row.id, mount.id, level);
     }
   }
 
   clearRowMount(view: SectionView, rowIndex: number): void {
+    if (!view.section.rows[rowIndex].mount) return;
+    if (this.experimental) this.seedFinder.mountChanged();
     this.state.clearRowMount(view.section.id, view.section.rows[rowIndex].id);
   }
 
@@ -3179,7 +3195,9 @@ export class SeedMapperPageComponent {
       return;
     }
 
+    const previous = this.seedMap().statsLevel;
     this.state.setStatsLevel(input.value === '' ? null : Number(input.value));
+    if (this.seedMap().statsLevel !== previous) this.invalidateUnappliedSeed();
     input.value = String(this.seedMap().statsLevel);
   }
 
@@ -3276,12 +3294,14 @@ export class SeedMapperPageComponent {
     const shared: SeedMarkUpdate[] = marks.flatMap((marks, index) =>
       entry.targets[index].map((target) => ({ ...target, marks })),
     );
+    this.invalidateUnappliedSeed();
     this.state.addLevels(entry.sectionId, marks, shared);
     this.levelEntry.set(null);
     this.pushLevels(entry.sectionId, null);
   }
 
   removeLevel(view: SectionView, row: SeedRow): void {
+    this.invalidateUnappliedSeed();
     this.state.removeLevel(view.section.id, row.id);
   }
 
@@ -3429,7 +3449,10 @@ export class SeedMapperPageComponent {
       { sectionId: view.section.id, rowId: view.section.rows[rowIndex].id },
     ];
     const value = typeof risen === 'number' ? risen : risen ? 1 : 0;
-
+    if (targets.some(({ sectionId, rowId }) => this.seedMap().sections
+      .find((section) => section.id === sectionId)?.rows.find((row) => row.id === rowId)?.marks[stat] !== value)) {
+      this.invalidateUnappliedSeed();
+    }
     this.state.setMarks(targets, stat, value);
   }
 
@@ -4078,7 +4101,6 @@ export class SeedMapperPageComponent {
   }
 
   selectSave(index: number | null): void {
-    if (this.seedLocked()) return;
     const save = index === null ? undefined : this.saves()[index];
     if (save) this.requestLoad(save);
   }
@@ -4252,7 +4274,6 @@ export class SeedMapperPageComponent {
   }
 
   onUpload(event: Event): void {
-    if (this.seedLocked()) return;
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
 
@@ -4333,6 +4354,7 @@ export class SeedMapperPageComponent {
     const missing = this.serializer.missingNames(save.seed);
 
     this.seedFinder.reset();
+    this.seedCleared.set(false);
     this.checkedSave = null;
     this.state.restore(this.serializer.fromDto(save.seed), {
       id: save.id,

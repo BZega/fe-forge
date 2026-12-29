@@ -185,7 +185,7 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(mapper.saves().find((entry) => entry.id === saved.id)).toEqual(saved);
     });
 
-    it('confirms mode changes for modified maps and starts clean after acceptance', () => {
+    it('preserves the map when opening Saves and confirms changes to starting modes', () => {
       const fixture = TestBed.createComponent(SeedMapperPageComponent);
       const mapper = fixture.componentInstance;
       const host: HTMLElement = fixture.nativeElement;
@@ -203,19 +203,22 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(mapper.pending()).toBeNull();
       mapper.setSetupSource('saved');
       fixture.detectChanges();
-      expect(mapper.setupSource()).toBe('manual');
+      expect(mapper.setupSource()).toBe('saved');
       expect(state.snapshot()).toEqual(before);
+      expect(mapper.pending()).toBeNull();
+      mapper.setSetupSource('recruited');
+      fixture.detectChanges();
       expect(host.querySelector('app-confirm-dialog')!.textContent).toContain('unsaved change');
       host.querySelector<HTMLButtonElement>('app-confirm-dialog .button:not(.button--primary)')!.click();
       fixture.detectChanges();
-      expect(mapper.setupSource()).toBe('manual');
+      expect(mapper.setupSource()).toBe('saved');
       expect(state.snapshot()).toEqual(before);
 
-      mapper.setSetupSource('saved');
+      mapper.setSetupSource('recruited');
       fixture.detectChanges();
       host.querySelector<HTMLButtonElement>('app-confirm-dialog .button--primary')!.click();
       fixture.detectChanges();
-      expect(mapper.setupSource()).toBe('saved');
+      expect(mapper.setupSource()).toBe('recruited');
       expect(state.seedMap().unitId).toBeNull();
       expect(state.seedMap().startStats.str).toBeNull();
       expect(mapper.changeCount()).toBe(0);

@@ -267,6 +267,11 @@ export class AutoSeedFinder {
     }
   }
 
+  mountChanged(): void {
+    if (this.timeline.settings().seed !== null || parseSeed(this.mapper.seedMap().seedFound) !== null) return;
+    if (this.committed().size || this.inputs || this.mapper.seedMap().seedFound === 'ERROR') this.invalidate();
+  }
+
   dismissNotice(): void {
     this.notice.set(null);
   }
