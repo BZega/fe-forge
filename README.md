@@ -195,8 +195,8 @@ comes from `WeaponType` or the item's `Skills`/legacy `Skill` requirement; magic
 groups supply Black/White Magic. The item catalog can fill missing fields, but
 items such as Cai's Wooden Spear do not need a catalog entry. Combat arts keep
 their own display. Missing/non-applicable combat stats remain `--`, and white
-magic retains its Pwr value. On mobile, the sheet page switcher stays at the
-bottom of the screen while scrolling through the character sheet.
+magic retains its Pwr value. On mobile, each sheet page fits its content and the
+page switcher stays at the bottom of the screen while scrolling through the sheet.
 
 Equipped weapons described as "Treated as a magical attack" use Mag and show
 **Mys**, including Levin Sword, Breidablik, Salamander, Zerberus and their upgrades.

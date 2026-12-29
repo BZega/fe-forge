@@ -601,7 +601,7 @@ describe('CharacterPageComponent recruitment', () => {
     expect(host.querySelector('.sheet-page:not([inert]) .ability-column')!.classList.contains('sheet-column--empty')).toBeTrue();
   });
 
-  it('keeps the pager in place across sheet pages and makes inactive pages inaccessible', () => {
+  it('keeps the desktop pager in place across sheet pages and makes inactive pages inaccessible', () => {
     recruitment = { ...recruitment!, blaze: new RecruitmentDataService().forUnit('Cai')!.blaze };
     remount();
     document.body.appendChild(host);
@@ -631,7 +631,7 @@ describe('CharacterPageComponent recruitment', () => {
     }
   });
 
-  it('keeps the page switcher accessible at the bottom while scrolling on mobile', () => {
+  it('fits each mobile page to its content while keeping the page switcher accessible', () => {
     recruitment = { ...recruitment!, blaze: new RecruitmentDataService().forUnit('Cai')!.blaze };
     remount();
     const frame = document.createElement('iframe');
@@ -650,6 +650,10 @@ describe('CharacterPageComponent recruitment', () => {
       const pager = host.querySelector<HTMLElement>('.sheet-pager')!;
       const bottom = () => pager.getBoundingClientRect().bottom;
       const scrollBottom = () => main.getBoundingClientRect().top + main.clientHeight;
+      const sheetHeight = () => host.querySelector<HTMLElement>('.sheet-pages')!.getBoundingClientRect().height;
+      const visiblePageHeight = () => host.querySelector<HTMLElement>('.sheet-page:not([inert])')!.getBoundingClientRect().height;
+      const statsHeight = sheetHeight();
+      expect(statsHeight).toBeCloseTo(visiblePageHeight(), 0);
       expect(frame.contentWindow!.getComputedStyle(pager).position).toBe('sticky');
       expect(bottom()).toBeCloseTo(scrollBottom(), 0);
       main.scrollTop = 250;
@@ -657,12 +661,21 @@ describe('CharacterPageComponent recruitment', () => {
       expect(bottom()).toBeCloseTo(scrollBottom(), 0);
       showPage('C.Arts/Magic');
       expect(main.scrollTop).toBe(250);
-      expect(bottom()).toBeCloseTo(scrollBottom(), 0);
+      expect(bottom()).toBeLessThanOrEqual(scrollBottom() + 1);
+      expect(pager.getBoundingClientRect().top).toBeGreaterThanOrEqual(main.getBoundingClientRect().top);
       expect(host.querySelector('.sheet-pager-label')!.textContent!.trim()).toBe('C.Arts/Magic');
+      expect(sheetHeight()).toBeCloseTo(visiblePageHeight(), 0);
+      expect(sheetHeight()).toBeLessThan(statsHeight);
+      expect(Array.from(host.querySelectorAll<HTMLElement>('.sheet-page[inert]'))
+        .every((page) => frame.contentWindow!.getComputedStyle(page).display === 'none')).toBeTrue();
       expect(host.querySelector<HTMLElement>('.sheet-pager-step')!.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
 
+      showPage('Unique Abilities');
+      expect(sheetHeight()).toBeCloseTo(visiblePageHeight(), 0);
       frame.style.width = '1000px';
       expect(frame.contentWindow!.getComputedStyle(pager).position).not.toBe('sticky');
+      expect(host.querySelectorAll<HTMLElement>('.sheet-page[inert]')[0].getBoundingClientRect().height)
+        .toBeCloseTo(sheetHeight(), 0);
     } finally {
       frame.remove();
     }

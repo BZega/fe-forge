@@ -173,6 +173,10 @@
     padding: 1rem 0.75rem;
   }
 
+  .sheet-page--hidden {
+    display: none;
+  }
+
   .sheet-pager {
     position: sticky;
     bottom: 0;
