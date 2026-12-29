@@ -168,7 +168,7 @@
                 @if (weapon) {
                   <ng-container [ngTemplateOutlet]="sheetItemRow" [ngTemplateOutletContext]="{ $implicit: weapon, equipped: true }" />
                 } @else {
-                  <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
+                  <div class="sheet-row"><span class="empty-box" aria-hidden="true"></span><span>None Equipped</span></div>
                 }
                 <div class="summary-tab-head"><h4>Items</h4>
                   <button type="button" class="small-button heading-action" (click)="m.equipmentSectionId.set(focus.section.id)">Change</button></div>
@@ -199,14 +199,16 @@
                     }
                   </div>
                 } @else {
-                  <p class="sheet-empty">No magic available.</p>
+                  <div class="summary-tab-list">
+                    <div class="sheet-row"><span class="empty-box"></span><span>None</span></div>
+                  </div>
                 }
               }
               @case ('abilities') {
                 <div class="summary-tab-head"><h4>Abilities</h4>
                   <button type="button" class="small-button heading-action" (click)="m.sheetPicker.set('abilities')">Change</button></div>
                 <div class="summary-tab-list"
-                  [style.--rows]="rows(1 + m.sheetClassAbilities(focus).length + m.sheetEquippedAbilities(focus).length)">
+                  [style.--rows]="rows(2 + m.sheetClassAbilities(focus).length + m.sheetEquippedAbilities(focus).length)">
                   <ng-container [ngTemplateOutlet]="sheetDetail"
                     [ngTemplateOutletContext]="{ $implicit: recruitment?.personalAbility ?? null, icon: recruitment?.personalAbility ? m.abilityIconUrl(recruitment!.personalAbility!.name) : null }" />
                   @for (ability of m.sheetClassAbilities(focus); track $index) {
@@ -223,6 +225,7 @@
                       </button>
                     }
                   }
+                  <div class="sheet-row"><span class="empty-box" aria-label="Mounted ability: Empty"></span></div>
                 </div>
               }
               @case ('combatArts') {
@@ -231,7 +234,8 @@
                 <div class="summary-tab-list sheet-cards combat-arts-list" [style.--rows]="m.combatArtColumnRows(focus)">
                   @for (art of m.sheetCombatArtSlots(focus); track $index) {
                     @if (art) {
-                      <app-ability-card [ability]="art" />
+                      <app-ability-card [ability]="art" [class.sheet-art--unusable]="!m.sheetCombatArtUsable(focus, art)"
+                        [title]="m.sheetCombatArtUsable(focus, art) ? '' : 'The current class cannot use this weapon type.'" />
                     } @else {
                       <button type="button" class="sheet-row item-action" aria-label="Choose combat arts" (click)="m.sheetPicker.set('arts')">
                         <span class="empty-box empty-box--round"></span>
@@ -263,8 +267,9 @@
                     }
                   </div>
                   <div class="summary-tab-head"><h4>Blaze Arts</h4><span class="column-label">HP Cost</span></div>
-                  <div class="summary-tab-list sheet-cards" [style.--rows]="rows(m.sheetArtCards().length)">
-                    @for (art of m.sheetArtCards(); track art.id) {
+                  @let arts = m.sheetArtCards(preview);
+                  <div class="summary-tab-list sheet-cards" [style.--rows]="rows(arts.length)">
+                    @for (art of arts; track art.id) {
                       <app-ability-card [ability]="art" />
                     } @empty {
                       <p class="sheet-empty">No Blaze Arts listed.</p>

@@ -12,7 +12,7 @@ import { PlanStep } from '../class-plan/class-plan.component';
 import { ProjectionDialogComponent } from '../projection-dialog/projection-dialog.component';
 import { DEFAULT_PROJECTION_OPTIONS, ProjectionActual, ProjectionStart } from '../projection-start-dialog/projection-start-dialog.component';
 import { ProjectionSaveStorageService } from '../services/projection-save-storage.service';
-import { BASE_MOVE, buildFromStrength, classLevelGate, levelUpGrowth, RecruitmentChapter, SIGNATURE_MOUNTS } from '../models/recruitment.models';
+import { BASE_MOVE, blazeHpCost, buildFromStrength, classLevelGate, levelUpGrowth, RecruitmentChapter, SIGNATURE_MOUNTS } from '../models/recruitment.models';
 import { Battalion, BATTALION_TYPE_ORDER, CLASS_LEVEL_CONFIGS, MAX_BASE_STATS, meetsSkillRank } from '../models/growth.models';
 import { isMountedClass } from '../models/bonuses';
 import { AbilityBonusStatKey, abilitiesFor, abilityBoosts, baseStatsOf, bondLevelOf, characterKey, ClassAbility, classLabel, CLASS_RANK_ORDER, ClassRank, DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, isEquippedMount, MAX_EQUIPPED_ABILITIES, Mount, MountBondLevel, mountBonusAt, mountGrowthAt, SKILL_KEYS, SKILL_LABELS, SKILL_RANKS, SkillKey, SkillRank, SkillRanks, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, sumGrowth, toGrowth, Unit, UnitClass, WeaponKey, ZERO_GROWTH } from '../models/growth.models';
@@ -43,7 +43,7 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
 import { DeleteSavesDialogComponent } from '../delete-saves-dialog/delete-saves-dialog.component';
 import { EquipmentSlot, equippedItems, equipmentSlot, equipmentWeapon, isAttackMagic, isUniversalSpell, itemBonusDescription, itemBoosts, Item, ITEMS, MAX_INVENTORY_ITEMS } from '../models/equipment';
 import { abilityIconUrl, battalionIconUrl, blazeIconUrl, bloodmarkIconUrl, classIcons, combatArtIconUrl, equipmentIconUrl, mountIconUrl, portraitUrl, skillIconUrl } from '../icon-links';
-import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classAbilitiesFor, combatArtLimit, isWeaponCombatArt, itemRankRequirement, itemSkill, LearnedMagic, learnedMagic, learnedOptions, skillEntryAvailable, upgradePersonalAbilities, upgradeSkillAbilities } from '../models/battle-loadout';
+import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classAbilitiesFor, combatArtLimit, isWeaponCombatArt, itemRankRequirement, itemSkill, LearnedMagic, learnedMagic, learnedOptions, skillEntryAvailable, upgradePersonalAbilities, upgradeSkillAbilities, weaponCombatArtSkill } from '../models/battle-loadout';
 import { abilityFamily } from '../models/ability-family';
 import { RecruitmentDataService } from '../services/recruitment-data.service';
 import { AbilityCardComponent, AbilityCardEntry } from '../ability-card/ability-card.component';
@@ -325,6 +325,8 @@ export class SeedMapperPageComponent {
   readonly seedFinder = new AutoSeedFinder(this.deterministic, this, inject(SEED_FINDER_OPTIONS, { optional: true }) ?? {});
   readonly retryingSeed = signal(false);
   readonly seedRetryError = signal<string | null>(null);
+  readonly seedCleared = signal(false);
+  readonly seedLocked = computed(() => this.experimental && this.seedMap().seedPopulated);
   readonly needsSeedCheck = computed(() => this.experimental && !this.seedMap().seedPopulated
     && parseSeed(this.seedMap().seedFound) !== null);
   readonly hasFoundSeed = computed(() => this.experimental
@@ -433,8 +435,8 @@ export class SeedMapperPageComponent {
   readonly experimentalHelp = [
     'Planner automatically reconstructs the growth RNG. Each level-up and exam advances the seed once; reclasses do not. Switch to Mapper for manual entry; switching modes starts a new map, while browser saves are retained.',
     'Mark a level’s stats, then add the next level (+ Lv or Exam / Reclass): the search runs in the background with progress at the top of the timeline. Level-ups before Part 3 must show at least two increases, or the search waits. A single match is offered for confirmation; Cancel retains it for the Check Seed button. If none match, correct your entries and add a level to restart the search.',
-    'With a seed, every timeline, including new branches, is filled through Lv 99 with predicted level-ups (lighter marks) that update when earlier levels, classes or exams change. Editing a predicted level records it. Level-ups raising at most two stats have a red flag as reroll candidates. Exams predict pass or fail from the success rate you enter.',
-    'Each level shows ✓ when the recorded growth matches the prediction, ! when it differs (the differing stats are outlined), or ◇ for predictions. Tap a badge or exam prediction for the rolls, rerolls, fallback picks and seeds.',
+    'With a seed, every timeline, including new branches, is filled through Lv 99. After confirming the seed, generated level-ups and starting data are read-only and use the same bright completed appearance as known entries. Choose Clear Seed to remove generated rows and edit the map; Retry Search is then available, and adding a level can also restart automatic search. Branch creation remains available while a seed is applied. Level-ups raising at most two stats have a red flag as reroll candidates.',
+    'Before a seed is confirmed, each level shows ✓ for recorded growth matching the prediction, ! when it differs (the differing stats are outlined), or ◇ for predictions. Seed-populated levels use the completed ✓ appearance but remain read-only. Tap a badge or exam prediction for the rolls, rerolls, fallback picks and seeds.',
     'Set the level Part 3 begins at so level-ups stop requiring two increased stats. These rules match public simulator results but are unverified against the game, so treat predictions as provisional.',
   ];
 
@@ -692,6 +694,10 @@ export class SeedMapperPageComponent {
 
   onPart3LevelChange(event: Event): void {
     const input = event.target as HTMLInputElement;
+    if (this.seedLocked()) {
+      input.value = String(this.deterministic.settings().part3Level ?? '');
+      return;
+    }
     const text = input.value.trim();
     const level = text === '' ? null : Number(text);
     if (level === null || (Number.isInteger(level) && level >= 1 && level <= MAX_LEVEL)) {
@@ -724,7 +730,10 @@ export class SeedMapperPageComponent {
   private pushLevels(sectionId: number, pendingRowId: number | null): void {
     if (!this.experimental) return;
     const view = this.sectionViews().find((candidate) => candidate.section.id === sectionId);
-    if (view) this.seedFinder.push(view, pendingRowId);
+    if (view) {
+      this.seedFinder.push(view, pendingRowId);
+      if (this.seedFinder.status() !== 'idle') this.seedCleared.set(false);
+    }
   }
 
   checkSavedSeed(): void {
@@ -750,7 +759,10 @@ export class SeedMapperPageComponent {
   retrySeed(keys: string[]): void {
     const error = this.seedFinder.retry(keys);
     this.seedRetryError.set(error);
-    if (!error) this.retryingSeed.set(false);
+    if (!error) {
+      this.retryingSeed.set(false);
+      this.seedCleared.set(false);
+    }
   }
 
   setSeedSearchCandidate(seedFound: string, slot: number): void {
@@ -776,6 +788,15 @@ export class SeedMapperPageComponent {
   clearSeedSearchState(): void {
     if (this.deterministic.settings().seed !== null) this.updateDeterministicSettings({ seed: null });
     this.state.setSeedSearchState('', false);
+  }
+
+  clearFoundSeed(): void {
+    if (!this.seedLocked()) return;
+    this.seedFinder.reset();
+    this.retryingSeed.set(false);
+    this.seedRetryError.set(null);
+    this.clearSeedSearchState();
+    this.seedCleared.set(true);
   }
 
   /** Persist only RNG metadata, never unrelated unsaved map edits. */
@@ -1390,6 +1411,7 @@ export class SeedMapperPageComponent {
   }
 
   openClassPicker(): void {
+    if (this.seedLocked()) return;
     this.pickerDialog.set({ kind: 'classes' });
   }
 
@@ -1841,6 +1863,11 @@ export class SeedMapperPageComponent {
     return padded(arts, Math.max(combatArtLimit(this.currentClass(view)), arts.length));
   }
 
+  sheetCombatArtUsable(view: SectionView, art: AbilityCardEntry): boolean {
+    const skill = weaponCombatArtSkill(art.category);
+    return !skill || !!this.currentClass(view)?.skills[skill];
+  }
+
   combatArtColumnRows(view: SectionView): number {
     return Math.max(3, Math.ceil(this.sheetCombatArtSlots(view).length / 2));
   }
@@ -1874,11 +1901,17 @@ export class SeedMapperPageComponent {
     else this.onRowMountLevelChange(view, rowIndex, level);
   }
 
-  sheetArtCards(): AbilityCardEntry[] {
-    return (this.sheetUnit()?.blaze?.arts ?? []).map((art, id) => ({
+  sheetArtCards(view: SectionView): AbilityCardEntry[] {
+    const blaze = this.sheetUnit()?.blaze;
+    const hp = this.endStatsOf(view)[this.statKeys.indexOf('hp')].value;
+    return (blaze?.arts ?? []).map((art, id) => ({
       id, name: art.name, description: art.description, isCombatArt: true,
-      icon: blazeIconUrl(this.sheetUnit()?.blaze?.type?.name),
-      headingStat: art.hpCost ? { label: 'HP Cost', value: art.hpCost, hideLabel: true } : null,
+      icon: blazeIconUrl(blaze?.type?.name),
+      headingStat: art.hpCost ? {
+        label: 'HP Cost',
+        value: blazeHpCost(art.hpCost, blaze?.type?.name, hp),
+        hideLabel: true,
+      } : null,
       effectiveTypes: art.effectiveType,
       statColumns: [
         [{ label: art.damageType || 'Atk', value: art.atk || '--' }, { label: 'Hit', value: art.hit || '--' },
@@ -2432,6 +2465,7 @@ export class SeedMapperPageComponent {
   }
 
   isStatLockedAt(view: SectionView, rowIndex: number, stat: StatKey): boolean {
+    if (this.seedLocked()) return true;
     const growth = this.rowGrowth(view, rowIndex)?.[stat] ?? 0;
     const room = this.statRoomAt(view, rowIndex, stat);
     return room === 0 || growth === 100 || (growth > 100 && room === 1);
@@ -2671,7 +2705,12 @@ export class SeedMapperPageComponent {
   }
 
   onStartStatChange(stat: StatKey, event: Event): void {
-    const value = (event.target as HTMLInputElement).value.trim();
+    const input = event.target as HTMLInputElement;
+    if (this.seedLocked()) {
+      input.value = String(this.seedMap().startStats[stat] ?? '');
+      return;
+    }
+    const value = input.value.trim();
 
     this.state.setStartStat(stat, value === '' ? null : Number(value));
   }
@@ -2733,6 +2772,7 @@ export class SeedMapperPageComponent {
   }
 
   setSetupSource(source: SetupSource): void {
+    if (this.seedLocked()) return;
     if (source === this.setupSource()) return;
     this.guard({ kind: 'setup-source', source, message: 'Are you sure you want to start a new growth map?' },
       () => this.startSetupSource(source));
@@ -2752,6 +2792,7 @@ export class SeedMapperPageComponent {
   }
 
   private startSetupSource(source: SetupSource): void {
+    if (this.seedLocked()) return;
     this.reset();
     this.setupSource.set(source);
     if (source === 'recruited') {
@@ -2760,6 +2801,7 @@ export class SeedMapperPageComponent {
   }
 
   selectRecruitmentUnit(id: number | null): void {
+    if (this.seedLocked()) return;
     if (id === null || id === this.recruitmentUnitId()) return;
     const unit = this.recruitmentUnits().find((candidate) => candidate.id === id);
     const route = unit && this.recruitmentData.routesWithChapters(unit.name)[0];
@@ -2768,6 +2810,7 @@ export class SeedMapperPageComponent {
   }
 
   selectRecruitmentRoute(key: string): void {
+    if (this.seedLocked()) return;
     if (key === this.recruitmentRouteKey()) return;
     const unitId = this.recruitmentUnitId();
     const chapter = this.recruitmentRoutes().find((route) => route.key === key)?.chapters[0];
@@ -2775,6 +2818,7 @@ export class SeedMapperPageComponent {
   }
 
   selectRecruitmentChapter(chapter: number): void {
+    if (this.seedLocked()) return;
     const unitId = this.recruitmentUnitId();
     const routeKey = this.recruitmentRouteKey();
     if (chapter === this.recruitmentChapterNumber() || unitId === null || routeKey === null) return;
@@ -2798,6 +2842,7 @@ export class SeedMapperPageComponent {
   }
 
   private requestRecruitment(selection: RecruitmentSelection): void {
+    if (this.seedLocked()) return;
     if (this.setupSource() !== 'recruited') return;
     if (this.changeCount() > 0 && JSON.stringify(this.state.snapshot()) !== this.recruitmentBaseline) {
       this.guard({ kind: 'recruitment', recruitment: selection, message: 'Are you sure you want to start a new growth map?' },
@@ -2887,6 +2932,7 @@ export class SeedMapperPageComponent {
   }
 
   onUnitChange(id: number | null): void {
+    if (this.seedLocked()) return;
     const current = this.seedMap().unitId;
     if (id === current) return;
     if (current !== null) {
@@ -2914,15 +2960,18 @@ export class SeedMapperPageComponent {
   }
 
   onClassChange(view: SectionView, classId: number | null): void {
+    if (this.seedLocked()) return;
     this.state.setClass(view.section.id, classId);
     this.loadMounts(classId);
   }
 
   onMountChange(view: SectionView, id: number | null): void {
+    if (this.seedLocked()) return;
     this.state.setMount(view.section.id, id);
   }
 
   onMountLevelChange(view: SectionView, value: string): void {
+    if (this.seedLocked()) return;
     this.state.setMountLevel(view.section.id, Number(value));
   }
 
@@ -2948,6 +2997,10 @@ export class SeedMapperPageComponent {
 
   onStatsLevelChange(event: Event): void {
     const input = event.target as HTMLInputElement;
+    if (this.seedLocked()) {
+      input.value = String(this.seedMap().statsLevel);
+      return;
+    }
 
     this.state.setStatsLevel(input.value === '' ? null : Number(input.value));
     input.value = String(this.seedMap().statsLevel);
@@ -3194,6 +3247,7 @@ export class SeedMapperPageComponent {
   }
 
   setSharedMark(view: SectionView, rowIndex: number, stat: StatKey, risen: boolean | number): void {
+    if (this.seedLocked()) return;
     const targets = this.rowOwners().sharers.get(this.growthKey(view, rowIndex)) ?? [
       { sectionId: view.section.id, rowId: view.section.rows[rowIndex].id },
     ];
@@ -3832,6 +3886,7 @@ export class SeedMapperPageComponent {
   }
 
   selectSave(index: number | null): void {
+    if (this.seedLocked()) return;
     const save = index === null ? undefined : this.saves()[index];
     if (save) this.requestLoad(save);
   }
@@ -4005,6 +4060,7 @@ export class SeedMapperPageComponent {
   }
 
   onUpload(event: Event): void {
+    if (this.seedLocked()) return;
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
 
@@ -4052,6 +4108,7 @@ export class SeedMapperPageComponent {
 
   private reset(): void {
     this.seedFinder.reset();
+    this.seedCleared.set(false);
     this.checkedSave = null;
     this.state.reset();
     this.setupSource.set('manual');

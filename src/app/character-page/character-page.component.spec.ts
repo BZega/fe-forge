@@ -53,7 +53,9 @@ describe('CharacterPageComponent recruitment', () => {
 
   const unit = units.find((candidate) => candidate.name === 'Hong Hua')!;
   const text = (selector: string) =>
-    Array.from(host.querySelectorAll<HTMLElement>(selector)).map((element) => element.textContent!.replace(/\s+/g, ' ').trim());
+    Array.from(host.querySelectorAll<HTMLElement>(selector))
+      .filter((element) => !element.closest('.sheet-page--hidden'))
+      .map((element) => element.textContent!.replace(/\s+/g, ' ').trim());
   const stat = (list: string, label: string) =>
     Array.from(host.querySelectorAll<HTMLElement>(`.${list} > div`))
       .find((row) => row.querySelector('dt')!.textContent!.trim() === label);
@@ -387,6 +389,41 @@ describe('CharacterPageComponent recruitment', () => {
     expect(text('.growth-stats dt')[0]).toBe('HP');
   });
 
+  it('keeps identity values aligned and bonus arrows clear of adjacent facts', () => {
+    document.body.appendChild(host);
+    try {
+      const card = host.querySelector<HTMLElement>('.sheet-page:not([inert]) .sheet-identity')!;
+      const hp = card.querySelector<HTMLElement>('.fact-hp b')!;
+      const mov = card.querySelector<HTMLElement>('[aria-describedby^="character-mov-"] b')!;
+      const build = card.querySelector<HTMLElement>('[aria-describedby^="character-bld-"] b')!;
+      const label = card.querySelector<HTMLElement>('[aria-describedby^="character-bld-"] > span')!;
+      const level = card.querySelector<HTMLElement>('.fact-level-value b')!;
+      const portrait = card.querySelector<HTMLElement>('.sheet-portrait')!;
+      hp.textContent = '105/ 105';
+      build.textContent = '11';
+      [hp, mov, build].forEach((value) => value.classList.add('stat-bonus'));
+      const arrowRight = (element: HTMLElement) => {
+        const arrow = getComputedStyle(element, '::after');
+        return element.getBoundingClientRect().left + parseFloat(arrow.left) + parseFloat(arrow.width);
+      };
+      for (const width of [229, 260, 320, 400]) {
+        card.style.width = `${width}px`;
+        expect(Math.abs(level.getBoundingClientRect().right - mov.getBoundingClientRect().right))
+          .withContext(`${width}px alignment`).toBeLessThan(1);
+        expect(label.getBoundingClientRect().left - arrowRight(mov))
+          .withContext(`${width}px Mov`).toBeGreaterThan(4);
+        expect(portrait.getBoundingClientRect().left - arrowRight(build))
+          .withContext(`${width}px Bld`).toBeGreaterThan(4);
+        expect(build.getBoundingClientRect().left - label.getBoundingClientRect().right)
+          .withContext(`${width}px Bld label`).toBeGreaterThan(4);
+        expect(portrait.getBoundingClientRect().right).withContext(`${width}px card`)
+          .toBeLessThanOrEqual(card.getBoundingClientRect().right + 1);
+      }
+    } finally {
+      host.remove();
+    }
+  });
+
   it('lays basic stats out Str-Dex left and Def-Cha right', () => {
     const rows = Array.from(host.querySelectorAll<HTMLElement>('.basic-stats > div'));
     const left = Math.min(...rows.map((row) => row.getBoundingClientRect().left));
@@ -494,7 +531,7 @@ describe('CharacterPageComponent recruitment', () => {
     expect(equipped.querySelector('.equipped-mark')).not.toBeNull();
     const items = Array.from(host.querySelectorAll('.inventory-column .sheet-item')).slice(1);
     expect(items.map((item) => item.querySelector('.equipment-name-text')!.textContent)).toEqual(['Wooden Spear']);
-    expect(host.querySelectorAll('.inventory-column > .sheet-row > .empty-box').length).toBe(5);
+    expect(host.querySelectorAll('.sheet-page:not([inert]) .inventory-column > .sheet-row > .empty-box').length).toBe(5);
 
     const card = items[0].querySelector('app-item-card')!;
     expect(card.querySelector<HTMLInputElement>('input')).toBeNull();
@@ -561,7 +598,74 @@ describe('CharacterPageComponent recruitment', () => {
     expect(host.querySelectorAll('.combat-arts-list > .sheet-row .empty-box').length).toBe(2);
     expect(headings('inventory-column')).toEqual(['Attack Magic', 'Assist Magic']);
     expect(text('.inventory-column > .sheet-row')).toEqual(['None', 'None']);
-    expect(host.querySelector('.ability-column')!.classList.contains('sheet-column--empty')).toBeTrue();
+    expect(host.querySelector('.sheet-page:not([inert]) .ability-column')!.classList.contains('sheet-column--empty')).toBeTrue();
+  });
+
+  it('keeps the pager in place across sheet pages and makes inactive pages inaccessible', () => {
+    recruitment = { ...recruitment!, blaze: new RecruitmentDataService().forUnit('Cai')!.blaze };
+    remount();
+    document.body.appendChild(host);
+    try {
+      for (const width of [320, 1000]) {
+        host.style.width = `${width}px`;
+        const pager = host.querySelector<HTMLElement>('.sheet-pager')!;
+        const initialTop = pager.getBoundingClientRect().top;
+        const initialHeight = host.querySelector<HTMLElement>('.sheet-pages')!.getBoundingClientRect().height;
+        for (const label of ['C.Arts/Magic', 'Unique Abilities', 'Stats']) {
+          showPage(label);
+          expect(pager.getBoundingClientRect().top).withContext(`${width}px ${label}`).toBeCloseTo(initialTop, 1);
+          expect(host.querySelector<HTMLElement>('.sheet-pages')!.getBoundingClientRect().height)
+            .withContext(`${width}px ${label}`).toBeCloseTo(initialHeight, 1);
+          const pages = Array.from(host.querySelectorAll<HTMLElement>('.sheet-page'));
+          expect(pages.filter((page) => !page.hasAttribute('inert')).length).toBe(1);
+          for (const page of pages.filter((entry) => entry.hasAttribute('inert'))) {
+            expect(page.getAttribute('aria-hidden')).toBe('true');
+            expect(getComputedStyle(page).visibility).toBe('hidden');
+          }
+        }
+      }
+      const ids = Array.from(host.querySelectorAll<HTMLElement>('.sheet-pages [id]'), (element) => element.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    } finally {
+      host.remove();
+    }
+  });
+
+  it('keeps the page switcher accessible at the bottom while scrolling on mobile', () => {
+    recruitment = { ...recruitment!, blaze: new RecruitmentDataService().forUnit('Cai')!.blaze };
+    remount();
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:390px;height:600px;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      const main = doc.createElement('main');
+      main.style.cssText = 'height:600px;overflow:auto';
+      doc.body.style.margin = '0';
+      doc.body.appendChild(main);
+      main.appendChild(host);
+      fixture.detectChanges();
+
+      const pager = host.querySelector<HTMLElement>('.sheet-pager')!;
+      const bottom = () => pager.getBoundingClientRect().bottom;
+      const scrollBottom = () => main.getBoundingClientRect().top + main.clientHeight;
+      expect(frame.contentWindow!.getComputedStyle(pager).position).toBe('sticky');
+      expect(bottom()).toBeCloseTo(scrollBottom(), 0);
+      main.scrollTop = 250;
+      expect(main.scrollTop).toBeGreaterThan(0);
+      expect(bottom()).toBeCloseTo(scrollBottom(), 0);
+      showPage('C.Arts/Magic');
+      expect(main.scrollTop).toBe(250);
+      expect(bottom()).toBeCloseTo(scrollBottom(), 0);
+      expect(host.querySelector('.sheet-pager-label')!.textContent!.trim()).toBe('C.Arts/Magic');
+      expect(host.querySelector<HTMLElement>('.sheet-pager-step')!.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
+
+      frame.style.width = '1000px';
+      expect(frame.contentWindow!.getComputedStyle(pager).position).not.toBe('sticky');
+    } finally {
+      frame.remove();
+    }
   });
 
   it('only pages to Unique Abilities for Blaze characters, wrapping around the pager', () => {
@@ -588,7 +692,7 @@ describe('CharacterPageComponent recruitment', () => {
     const arts = Array.from(host.querySelectorAll('.blaze-arts-list app-ability-card'));
     expect(arts.length).toBe(3);
     for (const art of arts) expect(art.querySelector('img')?.getAttribute('src')).toBe('icons/blaze/underworld.png');
-    expect(arts.map((art) => art.querySelector('.ability-cost')!.textContent!.trim())).toEqual(['20%', '30%', '30%']);
+    expect(arts.map((art) => art.querySelector('.ability-cost')!.textContent!.trim())).toEqual(['7', '10', '10']);
     expect(arts[0].querySelector('details')!.open).toBeFalse();
     expect(arts[0].querySelector('.ability-effectiveness')).toBeNull();
     expect(text('.inventory-column .sheet-heading .column-label')).toEqual(['HP Cost']);
@@ -598,6 +702,31 @@ describe('CharacterPageComponent recruitment', () => {
     expect(text('.ability-column .feature-description')[0]).toContain('Grants Mag+3');
     expect(host.querySelector('.ability-column .feature-row img')!.getAttribute('src')).toBe('icons/blaze/red-jewel.png');
     expect(host.querySelector('.source-art img')!.getAttribute('src')).toBe('icons/blaze/red-jewel.png');
+  });
+
+  it('updates Underworld HP costs for each recruitment chapter and retains percentages if HP is unknown', () => {
+    const first = chapter(1, 'Ovate', 15);
+    first.stats.hp = 31;
+    const second = chapter(3, 'Noble/Commoner', 6);
+    second.stats.hp = 40;
+    const unknown = chapter(4, 'Ovate', 6);
+    unknown.stats.hp = 0;
+    recruitment = {
+      ...recruitment!,
+      blaze: new RecruitmentDataService().forUnit('Cai')!.blaze,
+      routes: [route('Prologue', [first, second, unknown])],
+    };
+    remount();
+    showPage('Unique Abilities');
+    const costs = () => text('.blaze-arts-list .ability-cost');
+    expect(fixture.componentInstance.chapterView()!.hp).toBe(32);
+    expect(costs()).toEqual(['7', '10', '10']);
+    fixture.componentInstance.stepChapter(1);
+    fixture.detectChanges();
+    expect(costs()).toEqual(['8', '12', '12']);
+    fixture.componentInstance.stepChapter(1);
+    fixture.detectChanges();
+    expect(costs()).toEqual(['20%', '30%', '30%']);
   });
 
   it('opens Blaze arts to show combat-art style stats, with effectiveness and HP cost in the collapsed heading', () => {

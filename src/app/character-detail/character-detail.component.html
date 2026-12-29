@@ -24,7 +24,7 @@
 
   <div class="sheet-grid" [attr.data-page]="page">
     <section class="sheet-column identity-column" aria-label="Character summary">
-      <div class="identity-block mapper-identity">
+      <div class="identity-block sheet-identity mapper-identity">
         <div class="identity-facts">
           <div class="identity-class">
             @if (profile.classIcon) {<img [src]="profile.classIcon" alt="" (error)="$any($event.target).hidden = true" />}
@@ -142,7 +142,8 @@
                   <div class="sheet-cards combat-arts-list">
                     @for (art of m.sheetCombatArtSlots(focus); track $index) {
                       @if (art) {
-                        <app-ability-card [ability]="art" />
+                        <app-ability-card [ability]="art" [class.sheet-art--unusable]="!m.sheetCombatArtUsable(focus, art)"
+                          [title]="m.sheetCombatArtUsable(focus, art) ? '' : 'The current class cannot use this weapon type.'" />
                       } @else {
                         <button type="button" class="sheet-row item-action" aria-label="Choose combat arts" (click)="m.sheetPicker.set('arts')">
                           <span class="empty-box empty-box--round"></span>
@@ -184,7 +185,7 @@
           @if (weapon) {
             <ng-container [ngTemplateOutlet]="sheetItemRow" [ngTemplateOutletContext]="{ $implicit: weapon, equipped: true }" />
           } @else {
-            <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
+            <div class="sheet-row"><span class="empty-box" aria-hidden="true"></span><span>None Equipped</span></div>
           }
           <div class="sheet-heading"><h4>Items</h4>
             <button type="button" class="small-button heading-action" (click)="m.equipmentSectionId.set(focus.section.id)">Change</button>
@@ -197,6 +198,7 @@
               <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
             }
           }
+          <div class="sheet-heading"><h4>Skill Lv</h4></div>
           <app-skill-grid [items]="m.sheetSkillRanks(focus)" [editable]="true" (rankChanged)="m.onSkillRankChange($event)" />
           @if (recruitment?.bloodmarks?.length) {
             <div class="sheet-heading"><h4>Bloodmark</h4></div>
@@ -233,7 +235,7 @@
                 @case ('unique') {
                   <div class="sheet-heading"><h4>Blaze Arts</h4><span class="column-label">HP Cost</span></div>
                   <div class="sheet-cards blaze-arts-list">
-                    @for (art of m.sheetArtCards(); track art.id) {
+                    @for (art of m.sheetArtCards(focus); track art.id) {
                       <app-ability-card [ability]="art" />
                     } @empty {
                       <p class="sheet-empty">No Blaze Arts listed.</p>
@@ -273,6 +275,8 @@
               </button>
             }
           }
+          <div class="sheet-heading"><h4>Mounted Ability</h4></div>
+          <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
         </div>
         @if (recruitment?.blaze) {
           <div class="sheet-tab-panel" [class.sheet-tab-panel--hidden]="page !== 'unique'"

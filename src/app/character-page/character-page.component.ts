@@ -13,7 +13,7 @@ import { battleAbilityDescriptions, battleCombatStats, canEquipItem, classAbilit
 import { inGameBonus, personalBonusesAt } from '../models/bonuses';
 import { EQUIPMENT_SLOTS, equipmentSlot, Item } from '../models/equipment';
 import { BOOSTED_GROWTH_VARIANTS, characterKey, classLabel, CLASS_LEVEL_CONFIGS, diffGrowth, growthTotal, Mount, SKILL_KEYS, SKILL_LABELS, SkillKey, SkillPreference, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, toGrowth, Unit, UnitClass } from '../models/growth.models';
-import { Ability, BASE_MOVE, buildFromStrength, chapterGrowth, InventoryEntry, RouteRequirement } from '../models/recruitment.models';
+import { Ability, BASE_MOVE, blazeHpCost, buildFromStrength, chapterGrowth, InventoryEntry, RouteRequirement } from '../models/recruitment.models';
 import { routeSlug } from '../models/route-slug';
 import { CompactBreakdown, SHEET_ATTACK_DESCRIPTIONS, SHEET_BASIC_DESCRIPTIONS, SHEET_COMBAT_DESCRIPTIONS, SHEET_GROWTH_DESCRIPTIONS, SHEET_IDENTITY_DESCRIPTIONS, buildBreakdown, compactBreakdown, hasStatBonus, statBreakdown } from '../models/stat-display';
 import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
@@ -177,6 +177,8 @@ export class CharacterPageComponent {
   readonly blazeArts = computed<readonly AbilityCardEntry[]>(() => {
     const blaze = this.recruitment()?.blaze;
     if (!blaze) return [];
+    const sheet = this.chapterView();
+    const hp = sheet && sheet.chapter.stats.hp > 0 ? sheet.hp : null;
 
     return blaze.arts.map((art, id) => ({
       id,
@@ -185,7 +187,7 @@ export class CharacterPageComponent {
       isCombatArt: true,
       icon: blazeIconUrl(blaze.type?.name),
       effectiveTypes: art.effectiveType,
-      headingStat: art.hpCost ? { label: 'HP Cost', value: art.hpCost, hideLabel: true } : null,
+      headingStat: art.hpCost ? { label: 'HP Cost', value: blazeHpCost(art.hpCost, blaze.type?.name, hp), hideLabel: true } : null,
       statColumns: [
         [
           art.atk || art.damageType ? { label: art.damageType || 'Atk', value: art.atk || '--' } : null,

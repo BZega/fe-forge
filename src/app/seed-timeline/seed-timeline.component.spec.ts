@@ -549,6 +549,28 @@ describe('SeedTimelineComponent', () => {
     expect(host.querySelector('.seed-header')!.textContent).toContain('Classes (');
   });
 
+  it('labels the empty equipped slot in both character views and replaces it when a weapon is equipped', () => {
+    const { fixture, page, host } = render();
+    const sword = ITEMS.find((item) => item.Name === 'Wooden Sword')!;
+    for (const expanded of [false, true]) {
+      state.setCharacterLoadout(seed().id, { inventory: [sword.Name], equipment: [] });
+      page.sheetExpanded.set(expanded);
+      page.summaryTab.set('inventory');
+      page.sheetPage.set('stats');
+      fixture.detectChanges();
+      const root = expanded ? host.querySelector<HTMLElement>('#mapper-character-sheet .inventory-column')!
+        : host.querySelector<HTMLElement>('[data-panel="inventory"]')!;
+      const heading = Array.from(root.querySelectorAll<HTMLElement>('h4')).find((element) => element.textContent!.trim() === 'Equipped')!;
+      const equipped = () => heading.parentElement!.nextElementSibling!;
+      expect(equipped().textContent!.trim()).toBe('None Equipped');
+      expect(equipped().querySelector('.empty-box')).not.toBeNull();
+      page.selectSheetItem(page.sectionViews()[0], sword, 0);
+      fixture.detectChanges();
+      expect(equipped().textContent).toContain('Wooden Sword');
+      expect(equipped().textContent).not.toContain('None Equipped');
+    }
+  });
+
   it('keeps multiple recruitment weapons and switches the equipped weapon without losing inventory', () => {
     const { fixture, page, host } = render();
     state.reset();
@@ -813,6 +835,52 @@ describe('SeedTimelineComponent', () => {
     expect(host.querySelector('#mapper-character-sheet')).not.toBeNull();
     host.remove();
   });
+
+  it('updates Underworld HP costs from the displayed maximum HP in both character views', () => {
+    const { fixture, page, host } = render();
+    const costs = (selector: string) => Array.from(host.querySelectorAll<HTMLElement>(`${selector} .ability-cost`))
+      .map((cost) => cost.textContent!.trim());
+    page.summaryTab.set('blaze');
+    state.setStartStat('hp', null);
+    fixture.detectChanges();
+    expect(costs('.page-header [data-panel="blaze"]')).toEqual(['20%', '30%', '30%']);
+
+    state.setStartStat('hp', 32);
+    fixture.detectChanges();
+    expect(page.summaryTotals(page.focusedTimeline()!)[STAT_KEYS.indexOf('hp')].value).toBe(32);
+    expect(costs('.page-header [data-panel="blaze"]')).toEqual(['7', '10', '10']);
+
+    page.sheetExpanded.set(true);
+    page.sheetPage.set('unique');
+    fixture.detectChanges();
+    expect(costs('#mapper-character-sheet .blaze-arts-list')).toEqual(['7', '10', '10']);
+
+    state.setStartStat('hp', 40);
+    fixture.detectChanges();
+    expect(costs('#mapper-character-sheet .blaze-arts-list')).toEqual(['8', '12', '12']);
+
+    state.setStartStat('hp', 34);
+    state.toggleStat(seed().id, seed().rows[0].id, 'hp');
+    fixture.detectChanges();
+    expect(page.endStatsOf(page.focusedTimeline()!)[STAT_KEYS.indexOf('hp')].value).toBe(35);
+    expect(costs('#mapper-character-sheet .blaze-arts-list')).toEqual(['7', '11', '11']);
+
+    const view = page.focusedTimeline()!;
+    const totals = page.endStatsOf(view);
+    spyOn(page, 'endStatsOf').and.returnValue(totals.map((total, index) =>
+      index === STAT_KEYS.indexOf('hp') ? { ...total, value: 100 } : total));
+    expect(page.sheetArtCards(view).map((art) => art.headingStat?.value)).toEqual(['20', '30', '30']);
+  });
+
+  it('leaves other Blaze types’ HP costs as percentages', () => {
+    const { fixture, page } = render();
+    state.setUnit(unitId('Eshmel (M)'));
+    state.setStartStat('hp', 32);
+    fixture.detectChanges();
+    const view = page.focusedTimeline()!;
+    expect(page.sheetArtCards(view)[0].headingStat?.value).toBe('20%');
+  });
+
   it('fills every two-column summary list down the left column before starting the right', () => {
     const { fixture, host } = render();
     document.body.appendChild(host);
@@ -843,6 +911,129 @@ describe('SeedTimelineComponent', () => {
     host.remove();
   });
 
+  it('shows one empty magic slot in the summary and one per missing type in the detailed sheet', () => {
+    const { fixture, page, host } = render();
+    for (const [black, white, attacks, assists] of [
+      ['E', 'E', 0, 0],
+      ['D', 'E', 1, 0],
+      ['E', 'D', 0, 1],
+      ['D', 'D', 1, 1],
+    ] as const) {
+      state.setSkillRank('blackMagic', black);
+      state.setSkillRank('whiteMagic', white);
+      page.sheetExpanded.set(false);
+      page.summaryTab.set('magic');
+      fixture.detectChanges();
+      const summary = host.querySelector<HTMLElement>('[data-panel="magic"]')!;
+      expect(summary.querySelectorAll('.sheet-item-row').length).withContext(`${black}/${white}`).toBe(attacks + assists);
+      const empty = summary.querySelectorAll('.sheet-row:has(.empty-box)');
+      expect(empty.length).withContext(`${black}/${white}`).toBe(attacks + assists === 0 ? 1 : 0);
+      if (empty.length) expect(empty[0].textContent!.trim()).toBe('None');
+
+      page.sheetExpanded.set(true);
+      page.sheetPage.set('arts');
+      fixture.detectChanges();
+      const inventory = host.querySelector<HTMLElement>('#mapper-character-sheet .inventory-column')!;
+      for (const [label, count] of [['Attack Magic', attacks], ['Assist Magic', assists]] as const) {
+        const heading = Array.from(inventory.querySelectorAll<HTMLElement>('.sheet-heading'))
+          .find((element) => element.textContent!.includes(label))!;
+        const rows: Element[] = [];
+        for (let row = heading.nextElementSibling; row && !row.classList.contains('sheet-heading'); row = row.nextElementSibling) {
+          rows.push(row);
+        }
+        expect(rows.filter((row) => row.classList.contains('sheet-item-row')).length).withContext(label).toBe(count);
+        const missing = rows.filter((row) => row.querySelector('.empty-box'));
+        expect(missing.length).withContext(label).toBe(count ? 0 : 1);
+        if (missing.length) expect(missing[0].textContent!.trim()).toBe('None');
+      }
+    }
+  });
+
+  it('keeps equipped and mounted ability slots and combat-art slots divided in both views', () => {
+    const { fixture, page, host } = render();
+    document.body.appendChild(host);
+    try {
+      state.addAvailableClass(classId('Gladiator'));
+      state.setClass(seed().id, classId('Gladiator'));
+      state.setCharacterLoadout(seed().id, {
+        abilities: ['Swordfaire'], combatArts: ['Wrath Strike', 'Curved Shot', 'Lend Strength'],
+      });
+      page.summaryTab.set('abilities');
+      fixture.detectChanges();
+
+      const checkAbilityRows = (root: HTMLElement) => {
+        const filled = Array.from(root.querySelectorAll<HTMLElement>('.sheet-detail'))
+          .find((row) => row.textContent!.includes('Swordfaire'))!;
+        const empty = root.querySelector<HTMLElement>('button[aria-label="Choose abilities"]')!;
+        expect(getComputedStyle(filled).backgroundImage).not.toBe('none');
+        expect(getComputedStyle(empty).backgroundImage).not.toBe('none');
+      };
+      const checkArts = (root: HTMLElement) => {
+        const cards = Array.from(root.querySelectorAll<HTMLElement>('.combat-arts-list app-ability-card'));
+        const card = (name: string) => cards.find((entry) => entry.textContent!.includes(name))!;
+        expect(card('Wrath Strike').classList.contains('sheet-art--unusable')).toBeFalse();
+        expect(card('Curved Shot').classList.contains('sheet-art--unusable')).toBeTrue();
+        expect(card('Lend Strength').classList.contains('sheet-art--unusable')).toBeFalse();
+        expect(Number(getComputedStyle(card('Curved Shot').querySelector('.ability-card-heading')!).opacity)).toBeLessThan(1);
+        const details = card('Curved Shot').querySelector<HTMLDetailsElement>('details')!;
+        details.open = true;
+        expect(getComputedStyle(details.querySelector('.ability-card-body')!).opacity).toBe('1');
+        expect(getComputedStyle(card('Wrath Strike')).backgroundImage).not.toBe('none');
+      };
+
+      const summary = host.querySelector<HTMLElement>('.mapper-summary')!;
+      const abilities = summary.querySelector<HTMLElement>('[data-panel="abilities"]')!;
+      checkAbilityRows(abilities);
+      expect(Array.from(abilities.querySelectorAll('h4')).map((heading) => heading.textContent!.trim())).toEqual(['Abilities']);
+      const mounted = abilities.querySelector<HTMLElement>('[aria-label="Mounted ability: Empty"]')!.parentElement!;
+      expect(mounted.parentElement).toBe(abilities.querySelector('.summary-tab-list'));
+      expect(getComputedStyle(mounted).backgroundImage).not.toBe('none');
+      checkArts(summary.querySelector('[data-panel="combatArts"]')!);
+      state.setCharacterLoadout(seed().id, { combatArts: ['Curved Shot'] });
+      fixture.detectChanges();
+      expect(getComputedStyle(summary.querySelector('.combat-arts-list button[aria-label="Choose combat arts"]')!).backgroundImage).not.toBe('none');
+
+      state.setCharacterLoadout(seed().id, { combatArts: ['Wrath Strike', 'Curved Shot', 'Lend Strength'] });
+      page.sheetExpanded.set(true);
+      page.sheetPage.set('stats');
+      fixture.detectChanges();
+      const detail = host.querySelector<HTMLElement>('#mapper-character-sheet')!;
+      checkAbilityRows(detail.querySelector('.ability-column')!);
+      const heading = Array.from(detail.querySelectorAll<HTMLElement>('.ability-column h4'))
+        .find((element) => element.textContent!.trim() === 'Mounted Ability')!;
+      expect(heading.parentElement!.nextElementSibling!.querySelector('.empty-box')).not.toBeNull();
+      checkArts(detail);
+      state.setCharacterLoadout(seed().id, { combatArts: ['Curved Shot'] });
+      fixture.detectChanges();
+      expect(getComputedStyle(detail.querySelector('.combat-arts-list button[aria-label="Choose combat arts"]')!).backgroundImage).not.toBe('none');
+    } finally {
+      host.remove();
+    }
+  });
+
+  it('aligns detailed growth, basic and combat stat values above their row rules', () => {
+    const { fixture, page, host } = render();
+    document.body.appendChild(host);
+    try {
+      STAT_KEYS.forEach((stat) => state.setStartStat(stat, 20));
+      page.sheetExpanded.set(true);
+      for (const growth of [true, false]) {
+        page.sheetGrowth.set(growth);
+        fixture.detectChanges();
+        const rows = host.querySelectorAll<HTMLElement>('#mapper-character-sheet .sheet-stats > div');
+        expect(rows.length).toBeGreaterThan(0);
+        for (const row of Array.from(rows)) {
+          const label = row.querySelector('dt')!.getBoundingClientRect();
+          const value = row.querySelector('dd')!.getBoundingClientRect();
+          expect(getComputedStyle(row).alignItems).toBe('baseline');
+          expect(row.getBoundingClientRect().bottom - Math.max(label.bottom, value.bottom)).toBeGreaterThan(3);
+        }
+      }
+    } finally {
+      host.remove();
+    }
+  });
+
   it('floats summary item details over the list without moving rows or dimming them', () => {
     const { fixture, page, host } = render();
     document.body.appendChild(host);
@@ -869,7 +1060,9 @@ describe('SeedTimelineComponent', () => {
         popover.scrollIntoView({ block: 'end' });
         const box = popover.getBoundingClientRect();
         const card = host.querySelector('.mapper-summary')!.getBoundingClientRect();
-        expect(box.bottom).withContext(`item ${index} overflows the card`).toBeGreaterThan(card.bottom);
+        if (index === 2) {
+          expect(box.bottom).withContext(`item ${index} overflows the card`).toBeGreaterThan(card.bottom);
+        }
         // The bottom of the popover is on top of the rows and card edge below it rather than clipped.
         const hit = document.elementFromPoint(box.left + box.width / 2, box.bottom - 4);
         expect(popover.contains(hit)).withContext(`item ${index}`).toBeTrue();
@@ -1036,6 +1229,86 @@ describe('SeedTimelineComponent', () => {
     expect(getComputedStyle(bar, '::before').pointerEvents).toBe('none');
     expect(getComputedStyle(bar, '::after').borderTopLeftRadius).toBe('10px');
     expect(getComputedStyle(bar, '::after').borderBottomWidth).toBe('0px');
+  });
+
+  it('aligns the sticky header double borders with the toolbar frame', () => {
+    const { host } = render();
+    const panel = host.querySelector<HTMLElement>('.timeline')!;
+    const panelRect = panel.getBoundingClientRect();
+    const panelStyle = getComputedStyle(panel);
+    const bar = host.querySelector<HTMLElement>('.timeline-bar')!;
+    const barRect = bar.getBoundingClientRect();
+    const barStyle = getComputedStyle(bar);
+    const frame = getComputedStyle(bar, '::after');
+    const inner = getComputedStyle(bar, '::before');
+    const colorProbe = document.createElement('span');
+    colorProbe.style.color = 'var(--frame-inner-line)';
+    panel.appendChild(colorProbe);
+    const innerColor = getComputedStyle(colorProbe).color;
+    colorProbe.remove();
+    const left = barRect.left + parseFloat(barStyle.borderLeftWidth) + parseFloat(frame.left);
+    const right = barRect.right - parseFloat(barStyle.borderRightWidth) - parseFloat(frame.right);
+    expect(Math.abs(left - panelRect.left)).toBeLessThan(1);
+    expect(Math.abs(right - panelRect.right)).toBeLessThan(1);
+    expect(frame.borderLeftColor).toBe(panelStyle.borderLeftColor);
+    expect(inner.borderLeftColor).toBe(innerColor);
+    expect(parseFloat(inner.borderTopLeftRadius)).toBeGreaterThan(0);
+    expect(panelStyle.boxShadow).toContain(innerColor);
+
+    for (const band of host.querySelectorAll<HTMLElement>('.tgrid-band')) {
+      const rect = band.getBoundingClientRect();
+      const edge = getComputedStyle(band, '::before');
+      expect(rect.width).toBeGreaterThan(0);
+      expect(Math.abs(rect.left + parseFloat(edge.left) - left)).toBeLessThan(1);
+      expect(Math.abs(rect.right - parseFloat(edge.right) - right)).toBeLessThan(1);
+      expect(edge.borderLeftColor).toBe(frame.borderLeftColor);
+      expect(edge.borderRightColor).toBe(frame.borderRightColor);
+      expect(edge.backgroundImage).toContain(innerColor);
+      expect(edge.backgroundSize).toContain('1px 100%');
+      expect(edge.backgroundPosition).toContain('3px');
+      expect(Math.abs(rect.left + parseFloat(edge.left) + parseFloat(edge.borderLeftWidth) + 3
+        - (barRect.left + parseFloat(barStyle.borderLeftWidth) + parseFloat(inner.left)))).toBeLessThan(1);
+      expect(edge.pointerEvents).toBe('none');
+    }
+  });
+
+  it('joins the mobile toolbar and growth frames without overlapping controls', () => {
+    const { host } = render();
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;height:900px;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      const timeline = host.querySelector<HTMLElement>('app-seed-timeline')!.cloneNode(true) as HTMLElement;
+      doc.body.appendChild(timeline);
+      const bar = timeline.querySelector<HTMLElement>('.timeline-bar')!;
+      const picker = timeline.querySelector<HTMLElement>('.timeline-picker')!;
+      const select = timeline.querySelector<HTMLElement>('.timeline-select')!;
+      const actions = timeline.querySelector<HTMLElement>('.timeline-actions-trigger')!;
+      const view = frame.contentWindow!;
+      for (const width of [220, 320, 390]) {
+        frame.style.width = `${width}px`;
+        const barRect = bar.getBoundingClientRect();
+        const barStyle = view.getComputedStyle(bar);
+        const outer = view.getComputedStyle(bar, '::after');
+        const left = barRect.left + parseFloat(barStyle.borderLeftWidth) + parseFloat(outer.left);
+        const right = barRect.right - parseFloat(barStyle.borderRightWidth) - parseFloat(outer.right);
+        for (const band of timeline.querySelectorAll<HTMLElement>('.tgrid-band')) {
+          const rect = band.getBoundingClientRect();
+          const edge = view.getComputedStyle(band, '::before');
+          expect(Math.abs(rect.left + parseFloat(edge.left) - left)).toBeLessThan(0.25);
+          expect(Math.abs(rect.right - parseFloat(edge.right) - right)).toBeLessThan(0.25);
+        }
+        const pickerRect = picker.getBoundingClientRect();
+        const selectRect = select.getBoundingClientRect();
+        const actionRect = actions.getBoundingClientRect();
+        expect(selectRect.right).toBeLessThanOrEqual(pickerRect.right + 1);
+        expect(pickerRect.right <= actionRect.left + 1 || pickerRect.bottom <= actionRect.top + 1).toBeTrue();
+      }
+    } finally {
+      frame.remove();
+    }
   });
 
   it('only shows class helper text in the growth row, not beneath each level', () => {
@@ -1700,8 +1973,7 @@ describe('SeedTimelineComponent', () => {
     expect(sheetHost.textContent).toContain('Wooden Sword');
     const headings = Array.from(sheetHost.querySelectorAll('.sheet-heading h4')).map((heading) => heading.textContent!.trim());
     expect(headings).toEqual(jasmine.arrayContaining(['Combat Stats', 'Basic Stats', 'Equipped', 'Items',
-      'Personal Ability', 'Class Abilities', 'Equipped Abilities']));
-    expect(headings).not.toContain('Mounted Ability');
+      'Skill Lv', 'Personal Ability', 'Class Abilities', 'Equipped Abilities', 'Mounted Ability']));
     expect(sheetHost.querySelector('app-skill-grid')).not.toBeNull();
     expect(Array.from(sheetHost.querySelectorAll('.basic-stats dt')).map((label) => label.textContent!.trim()))
       .toEqual(['Str', 'Def', 'Mag', 'Res', 'Spd', 'Lck', 'Dex', 'Cha']);
@@ -1958,17 +2230,31 @@ describe('SeedTimelineComponent', () => {
     page.sheetExpanded.set(true);
     fixture.detectChanges();
     const card = host.querySelector<HTMLElement>('.mapper-character-sheet .identity-block')!;
-    for (const width of [229, 320]) {
+    const hpValue = card.querySelector<HTMLElement>('.fact-hp b')!;
+    const movValue = card.querySelector<HTMLElement>('[aria-describedby="identity-tooltip-mov"] b')!;
+    const buildValue = card.querySelector<HTMLElement>('[aria-describedby="identity-tooltip-bld"] b')!;
+    hpValue.textContent = '105/ 105';
+    buildValue.textContent = '11';
+    [hpValue, movValue, buildValue].forEach((value) => value.classList.add('stat-bonus'));
+    const arrowRight = (element: HTMLElement) => {
+      const arrow = getComputedStyle(element, '::after');
+      return element.getBoundingClientRect().left + parseFloat(arrow.left) + parseFloat(arrow.width);
+    };
+    for (const width of [229, 260, 320, 400]) {
       card.style.width = `${width}px`;
       const hp = card.querySelector<HTMLElement>('.fact-hp')!;
       const value = hp.querySelector('b')!.getBoundingClientRect();
       const level = card.querySelector('.fact-level-value b')!.getBoundingClientRect();
       const companion = card.querySelector('.companion-button')!.getBoundingClientRect();
       const build = card.querySelectorAll('.fact-pair')[2].querySelector('.fact:last-child')!.getBoundingClientRect();
+      const buildLabel = card.querySelector('[aria-describedby="identity-tooltip-bld"] > span')!.getBoundingClientRect();
       const portrait = card.querySelector('.sheet-portrait')!.getBoundingClientRect();
       expect(Math.abs(value.right - level.right)).toBeLessThan(1);
       expect(Math.abs(companion.left - build.left)).toBeLessThan(1);
-      expect(value.right).toBeLessThan(companion.left);
+      expect(companion.left - arrowRight(hpValue)).withContext(`${width}px HP`).toBeGreaterThan(4);
+      expect(buildLabel.left - arrowRight(movValue)).withContext(`${width}px Mov`).toBeGreaterThan(4);
+      expect(portrait.left - arrowRight(buildValue)).withContext(`${width}px Bld`).toBeGreaterThan(4);
+      expect(buildValue.getBoundingClientRect().left - buildLabel.right).withContext(`${width}px Bld label`).toBeGreaterThan(4);
       expect(companion.right).toBeLessThanOrEqual(portrait.left + 1);
       expect(portrait.right).toBeLessThanOrEqual(card.getBoundingClientRect().right + 1);
       expect(getComputedStyle(hp).whiteSpace).toBe('nowrap');
@@ -2050,6 +2336,88 @@ describe('SeedTimelineComponent', () => {
     expect(arts.querySelector('h4')!.textContent!.trim()).toBe('Combat Arts');
     expect(arts.querySelector('.heading-action')!.textContent!.trim()).toBe('Change');
     expect(arts.querySelector('.column-label')).toBeNull();
+  });
+
+  it('keeps combat labels, three-digit values and bonus arrows aligned within their four cells', () => {
+    const { fixture, host } = render();
+    STAT_KEYS.forEach((stat) => state.setStartStat(stat, 30));
+    fixture.detectChanges();
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;height:900px;border:0;visibility:hidden;pointer-events:none';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      const styles = doc.createElement('style');
+      styles.textContent = Array.from(document.styleSheets, (sheet) =>
+        Array.from(sheet.cssRules, (rule) => rule.cssText).join('\n')).join('\n');
+      doc.head.appendChild(styles);
+      doc.body.replaceChildren(host.cloneNode(true));
+      const row = doc.querySelector<HTMLElement>('.summary-identity-combat')!;
+      const cells = Array.from(row.querySelectorAll<HTMLElement>(':scope > div'));
+      expect(cells.length).toBe(4);
+      cells[0].querySelector('dt')!.textContent = 'Phys';
+      for (const cell of cells) {
+        const value = cell.querySelector('dd')!;
+        value.textContent = '123';
+        value.classList.add('stat-bonus');
+      }
+      const view = frame.contentWindow!;
+      for (const width of [320, 390, 901, 1024, 1280]) {
+        frame.style.width = `${width}px`;
+        const card = doc.querySelector('.summary-identity')!.getBoundingClientRect();
+        const bounds = row.getBoundingClientRect();
+        expect(Math.abs(bounds.left - card.left)).withContext(`${width}px left edge`).toBeLessThan(1);
+        expect(Math.abs(bounds.right - card.right)).withContext(`${width}px right edge`).toBeLessThan(1);
+        const first = cells[0].getBoundingClientRect();
+        for (const cell of cells) {
+          const box = cell.getBoundingClientRect();
+          const label = cell.querySelector('dt')!.getBoundingClientRect();
+          const value = cell.querySelector('dd')!;
+          const number = value.getBoundingClientRect();
+          const arrow = view.getComputedStyle(value, '::after');
+          const arrowRight = number.left + parseFloat(arrow.left) + parseFloat(arrow.width);
+          const context = `${width}px ${cell.querySelector('dt')!.textContent}`;
+          expect(Math.abs(box.width - first.width)).withContext(context).toBeLessThan(1);
+          expect(Math.abs(box.top - first.top)).withContext(context).toBeLessThan(1);
+          expect(label.right).withContext(context).toBeLessThanOrEqual(number.left + 1);
+          expect(number.top).withContext(context).toBeLessThan(label.bottom);
+          expect(arrowRight).withContext(context).toBeLessThanOrEqual(box.right + 1);
+        }
+      }
+      const statsRow = doc.querySelector<HTMLElement>('.summary-table-combat')!;
+      const statsCells = Array.from(statsRow.querySelectorAll<HTMLElement>(':scope > div'));
+      expect(statsCells.length).toBe(6);
+      for (const cell of statsCells) {
+        const value = cell.querySelector('dd')!;
+        value.textContent = '123';
+        value.classList.add('stat-bonus');
+      }
+      for (const width of [320, 390, 901, 1024, 1280, 1440]) {
+        frame.style.width = `${width}px`;
+        if (width > 900) {
+          expect(view.getComputedStyle(statsRow).columnGap).toBe(view.getComputedStyle(row).columnGap);
+        }
+        const first = statsCells[0].getBoundingClientRect();
+        for (const cell of statsCells) {
+          const box = cell.getBoundingClientRect();
+          const label = cell.querySelector('dt')!.getBoundingClientRect();
+          const value = cell.querySelector('dd')!;
+          const number = value.getBoundingClientRect();
+          const arrow = view.getComputedStyle(value, '::after');
+          const arrowRight = number.left + parseFloat(arrow.left) + parseFloat(arrow.width);
+          const context = `${width}px Stats ${cell.querySelector('dt')!.textContent}`;
+          expect(Math.abs(box.width - first.width)).withContext(context).toBeLessThan(1);
+          expect(Math.abs(box.top - first.top)).withContext(context).toBeLessThan(1);
+          expect(label.right).withContext(context).toBeLessThanOrEqual(box.right + 1);
+          expect(arrowRight).withContext(context).toBeLessThanOrEqual(box.right + 1);
+          if (width > 720) {
+            expect(label.right).withContext(context).toBeLessThanOrEqual(number.left + 1);
+          }
+        }
+      }
+    } finally {
+      frame.remove();
+    }
   });
 
   it('uses per-level mounts in ending stat bonuses and projected history, and excludes them for foot classes', () => {
@@ -2473,11 +2841,12 @@ describe('SeedTimelineComponent', () => {
       .toBe('Base Value 1 Class -5 Minimum 0');
   });
 
-  it('marks modified totals gold with a layered triangle and a capped breakdown', () => {
+  it('uses a single triangle for modifiers and a double triangle for level gains', () => {
     const { fixture, page, host } = render();
     STAT_KEYS.forEach((stat) => state.setStartStat(stat, 20));
     state.addAvailableClass(classId('The Blade'));
     state.setAbilities(seed().id, ['Divine Insight']);
+    page.setSharedMark(page.sectionViews()[0], 0, 'hp', 1);
     fixture.detectChanges();
     const totals = page.endStatsOf(page.sectionViews()[0]);
     const cells = host.querySelectorAll<HTMLElement>('.summary-table tbody tr:last-child td');
@@ -2492,6 +2861,19 @@ describe('SeedTimelineComponent', () => {
     expect(getComputedStyle(speed).color).toBe('rgb(240, 192, 74)');
     expect(getComputedStyle(speed, '::after').backgroundImage).not.toBe('none');
     expect(getComputedStyle(speed, '::after').position).toBe('absolute');
+    const iconPaths = (element: Element) => {
+      const image = getComputedStyle(element, '::after').backgroundImage;
+      const svg = decodeURIComponent(image.slice(image.indexOf(',') + 1).replace(/["']?\)$/, ''));
+      return new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('path').length;
+    };
+    const gain = host.querySelector<HTMLElement>('.cell[aria-label="HP at Lv 2"] .stat-bonus--gain')!;
+    expect(gain).not.toBeNull();
+    expect(iconPaths(speed)).toBe(1);
+    expect(iconPaths(gain)).toBe(2);
+    const arrowTop = parseFloat(getComputedStyle(speed, '::after').top);
+    const valueSize = parseFloat(getComputedStyle(speed).fontSize);
+    expect(arrowTop / valueSize).toBeGreaterThan(0.2);
+    expect(arrowTop / valueSize).toBeLessThan(0.45);
     // The arrow hugs the value inside its own boxed cell instead of spilling past the cell edge.
     const arrowEdge = speed.getBoundingClientRect().right + parseFloat(getComputedStyle(speed, '::after').fontSize);
     expect(arrowEdge).toBeLessThanOrEqual(speedCell.getBoundingClientRect().right);

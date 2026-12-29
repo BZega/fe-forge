@@ -119,14 +119,19 @@
         </div>
 
         @if (chapterView(); as sheet) {
-          <div class="sheet-grid" [attr.data-page]="page()">
+          <div class="sheet-pages">
+          @for (option of pages(); track option.key) {
+          <div class="sheet-grid sheet-page" [attr.data-page]="option.key"
+            [class.sheet-page--hidden]="page() !== option.key"
+            [attr.inert]="page() === option.key ? null : ''"
+            [attr.aria-hidden]="page() === option.key ? null : 'true'">
             <section class="sheet-column identity-column" aria-label="Character summary">
               <ng-container *ngTemplateOutlet="identityBlock; context: { $implicit: {
                 className: sheet.className, classIcon: sheet.classIcon,
                 hp: { value: sheet.hp + '/ ' + sheet.hp, breakdown: sheet.hpDetail.breakdown, boosted: sheet.hpDetail.boosted },
-                level: sheet.chapter.level, mov: sheet.mov, movBoosted: sheet.movBoosted, movBreakdown: sheet.movBreakdown, build: sheet.build }, name: current.name }" />
+                level: sheet.chapter.level, mov: sheet.mov, movBoosted: sheet.movBoosted, movBreakdown: sheet.movBreakdown, build: sheet.build }, name: current.name, id: option.key }" />
 
-              @switch (page()) {
+              @switch (option.key) {
                 @case ('stats') {
                   <div class="sheet-heading">
                     <h4 id="combat-title">{{ showGrowth() ? 'Growth Rates' : 'Combat Stats' }}</h4>
@@ -203,7 +208,7 @@
             </section>
 
             <section class="sheet-column inventory-column" aria-label="Inventory and arts">
-              @switch (page()) {
+              @switch (option.key) {
                 @case ('stats') {
                   <div class="sheet-heading"><h4 id="equipped-title">Equipped</h4><span class="column-label">Durability</span></div>
                   @if (sheet.equipped; as equipped) {
@@ -219,7 +224,7 @@
                     <div class="sheet-row"><span class="empty-box" aria-label="Empty"></span></div>
                   }
                   @if (sheet.skillRanks.length) {
-                    <div class="sheet-heading"><h4 id="ranks-title">Skill Lv</h4><span class="column-label">Dimmed = not usable</span></div>
+                    <div class="sheet-heading"><h4 id="ranks-title">Skill Lv</h4></div>
                     <app-skill-grid [items]="sheet.skillRanks" />
                   }
                   @if (bloodmarks().length) {
@@ -256,8 +261,8 @@
               }
             </section>
 
-            <section class="sheet-column ability-column" [class.sheet-column--empty]="page() === 'arts'" aria-label="Abilities">
-              @switch (page()) {
+            <section class="sheet-column ability-column" [class.sheet-column--empty]="option.key === 'arts'" aria-label="Abilities">
+              @switch (option.key) {
                 @case ('stats') {
                   <div class="sheet-heading"><h4 id="personal-title">Personal Ability</h4></div>
                   <ng-container *ngTemplateOutlet="abilityRow; context: { $implicit: personalAbility() }" />
@@ -283,6 +288,8 @@
                 }
               }
             </section>
+          </div>
+          }
           </div>
 
           <footer class="sheet-pager">
@@ -341,25 +348,25 @@
   />
 }
 
-<ng-template #identityBlock let-facts let-name="name">
-  <div class="identity-block">
+<ng-template #identityBlock let-facts let-name="name" let-id="id">
+  <div class="identity-block sheet-identity">
     <div class="identity-facts">
       <div class="identity-class">
         @if (facts.classIcon) {<img [src]="facts.classIcon" alt="" (error)="onImageError($event)" />}
         <strong class="profile-class">{{ facts.className }}</strong>
       </div>
-      <div class="fact-hp stat-with-popover" tabindex="0" aria-describedby="character-hp" (keydown.escape)="$any($event.currentTarget).blur()">
+      <div class="fact-hp stat-with-popover" tabindex="0" [attr.aria-describedby]="'character-hp-' + (id || 'fallback')" (keydown.escape)="$any($event.currentTarget).blur()">
         <span>HP</span><b [class.stat-bonus]="facts.hp.boosted">{{ facts.hp.value }}</b>
-        <app-stat-tooltip id="character-hp" [description]="hpDescription" [breakdown]="facts.hp.breakdown" />
+        <app-stat-tooltip [id]="'character-hp-' + (id || 'fallback')" [description]="hpDescription" [breakdown]="facts.hp.breakdown" />
       </div>
       <div class="fact-pair">
         <span class="fact fact-level-value"><span>Lv</span><b>{{ facts.level }}</b></span>
       </div>
       <div class="fact-pair">
-        <span class="fact stat-with-popover" tabindex="0" aria-describedby="character-mov" (keydown.escape)="$any($event.currentTarget).blur()"><span>Mov</span><b [class.stat-bonus]="facts.movBoosted">{{ facts.mov }}</b>
-          <app-stat-tooltip id="character-mov" [description]="identityDescriptions.mov" [breakdown]="facts.movBreakdown" /></span>
-        <span class="fact stat-with-popover stat-with-popover--right" tabindex="0" aria-describedby="character-bld" (keydown.escape)="$any($event.currentTarget).blur()"><span>Bld</span><b [class.stat-bonus]="facts.build.boosted">{{ facts.build.value }}</b>
-          <app-stat-tooltip id="character-bld" [description]="identityDescriptions.bld" [breakdown]="facts.build.breakdown" /></span>
+        <span class="fact stat-with-popover" tabindex="0" [attr.aria-describedby]="'character-mov-' + (id || 'fallback')" (keydown.escape)="$any($event.currentTarget).blur()"><span>Mov</span><b [class.stat-bonus]="facts.movBoosted">{{ facts.mov }}</b>
+          <app-stat-tooltip [id]="'character-mov-' + (id || 'fallback')" [description]="identityDescriptions.mov" [breakdown]="facts.movBreakdown" /></span>
+        <span class="fact stat-with-popover stat-with-popover--right" tabindex="0" [attr.aria-describedby]="'character-bld-' + (id || 'fallback')" (keydown.escape)="$any($event.currentTarget).blur()"><span>Bld</span><b [class.stat-bonus]="facts.build.boosted">{{ facts.build.value }}</b>
+          <app-stat-tooltip [id]="'character-bld-' + (id || 'fallback')" [description]="identityDescriptions.bld" [breakdown]="facts.build.breakdown" /></span>
       </div>
     </div>
     @if (portrait(); as src) {

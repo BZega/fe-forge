@@ -195,7 +195,8 @@ comes from `WeaponType` or the item's `Skills`/legacy `Skill` requirement; magic
 groups supply Black/White Magic. The item catalog can fill missing fields, but
 items such as Cai's Wooden Spear do not need a catalog entry. Combat arts keep
 their own display. Missing/non-applicable combat stats remain `--`, and white
-magic retains its Pwr value.
+magic retains its Pwr value. On mobile, the sheet page switcher stays at the
+bottom of the screen while scrolling through the character sheet.
 
 Equipped weapons described as "Treated as a magical attack" use Mag and show
 **Mys**, including Levin Sword, Breidablik, Salamander, Zerberus and their upgrades.
@@ -301,7 +302,9 @@ Inventory, Magic, Abilities (personal, class and equipped), Combat Arts,
 Skill Lv, and Blaze for Blaze units. Two-column lists fill down the left column
 first, then down the right. Combat-art slots fill three down the left column before
 starting the right, including empty slots. Every tab keeps the same height so the cycler
-never moves. On desktop, **Expand** next to the cycler opens the full character sheet
+never moves. Underworld art HP costs use the displayed maximum HP, rounded up; when HP
+is unknown, their percentages remain visible. Recruitment chapters use the same rule.
+On desktop, **Expand** next to the cycler opens the full character sheet
 and **Collapse** returns to the summary. Mobile offers only the tabbed summary, without
 Expand or Collapse; it scrolls away as you move down so the timeline's own sticky
 header, stat columns and growth row take over the top of the screen. Once its tabs
@@ -467,12 +470,15 @@ seeds. The older `/growth-mapper/experimental` URL also opens Planner.
   check that the character's stats match the game before retrying. **Retry Search** reopens the
   selection after dismissing the notice or loading an `ERROR` save. Either final result releases the
   in-memory caches. Changing previously searched inputs while a search is in progress or after an error
-  clears the cache; the next added level starts a fresh search. Once a seed is found, later corrections
-  retain it and any mismatches remain available for **Fix all timelines**. Candidates that lead to the
-  same next seed are treated as one.
+  clears the cache; the next added level starts a fresh search. After a seed is applied, direct data entry
+  requires **Clear Seed**; the RNG mismatch dialog still offers **Fix all timelines**. Candidates that
+  lead to the same next seed are treated as one.
 - **Growth map to Lv 99:** with a seed, every timeline, including new branches, is filled through Lv 99 with
-  predicted level-ups. Predicted rows are saved with the map (an optional `predictedRows` list), shown with
-  lighter marks. Editing a predicted mark records it without clearing the seed.
+  generated level-ups. Generated rows are saved with the map (an optional `predictedRows` list). After the
+  seed is applied, starting data and level-up marks are read-only and use the same bright completed styling
+  as known entries; branches can still be created. **Clear Seed** removes the applied seed and generated
+  level-ups so the user can edit the map. **Retry Search** becomes available after clearing, and adding a
+  level can also restart automatic search.
   Known level-ups that increase zero, one or two stats have a red flag beside their
   level as reroll candidates; the flag does not indicate whether the RNG internally rerolled. On mobile,
   level text is red for a reroll candidate, yellow for a prediction mismatch, and white otherwise;
@@ -495,9 +501,10 @@ seeds. The older `/growth-mapper/experimental` URL also opens Planner.
 - **Exams:** selecting Pass or Fail in the exam dialog sets the chance to 100% or 1%, respectively.
   The chance can be edited, except Dancer and Divine exams always pass at 100%. With a seed, entering a success rate selects the predicted pass or fail in
   the exam dialog (and for inline exam rates); the result can still be overridden.
-- **Timeline:** each level shows whether the recorded growth matches the prediction (✓), differs (!, with
-  the differing stats outlined), or is a prediction (◇). Exams show predicted pass or fail. Predictions never
-  change recorded marks.
+- **Timeline:** before a seed is confirmed, each level shows whether the recorded growth matches the
+  prediction (✓), differs (!, with the differing stats outlined), or is a prediction (◇). Confirmed
+  seed-populated levels use the completed ✓ appearance and are read-only; mismatches retain their ! state.
+  Exams show predicted pass or fail. Predictions never change recorded marks.
 - **RNG details:** tap a timeline badge or level text to see each attempt's rolls, discarded attempts, fallback
   picks, reroll count, seeds before and after, and effective growth rates. Seed RNG shows predicted
   rolls for all attempts and exams as whole percentages rounded down; a dash means no roll was used.

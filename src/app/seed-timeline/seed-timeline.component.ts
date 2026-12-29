@@ -428,12 +428,20 @@ export class SeedTimelineComponent {
     return !prediction.recorded ? 'projected' : prediction.conflicts.length ? 'conflict' : 'match';
   }
 
+  predictionStatusForLevel(level: TimelineLevel): 'match' | 'conflict' | 'projected' {
+    const status = this.predictionStatus(level.prediction!);
+    return this.mapper().seedLocked() && status === 'projected'
+      ? 'match'
+      : status;
+  }
+
   mobileLevelDescription(level: TimelineLevel): string {
     const descriptions = [`Lv ${level.level}`];
     if (level.rerollCandidate) descriptions.push('reroll candidate: at most two stats increased');
     if (level.prediction) {
-      const status = this.predictionStatus(level.prediction);
-      descriptions.push(status === 'conflict' ? 'recorded growth differs from the prediction'
+      const status = this.predictionStatusForLevel(level);
+      descriptions.push(this.mapper().seedLocked() && !level.prediction.recorded ? 'seed-verified growth (read-only)'
+        : status === 'conflict' ? 'recorded growth differs from the prediction'
         : status === 'match' ? 'recorded growth matches the prediction' : 'predicted growth');
     }
     return descriptions.join('; ');

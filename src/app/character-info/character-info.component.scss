@@ -156,8 +156,12 @@
   mask-image: radial-gradient(ellipse 75% 90% at 50% 40%, #000 60%, transparent 100%);
 }
 .summary-emblem { position: absolute; right: 0.2rem; bottom: 0.2rem; width: 2.2rem; height: 2.2rem; object-fit: contain; }
-.summary-identity-combat { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 0.9rem; }
+.summary-identity-combat { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 0.35rem; }
 .summary-identity-combat div, .summary-table-combat div { gap: 0.25rem; font-size: 0.82rem; }
+.summary-identity-combat > div, .summary-table-combat > div { min-width: 0; align-items: baseline; flex-wrap: nowrap; gap: 0.15rem; }
+.summary-identity-combat dt, .summary-table-combat dt { white-space: nowrap; }
+.summary-identity-combat dd, .summary-table-combat dd { flex: none; }
+.summary-identity-combat dd.stat-bonus, .summary-table-combat dd.stat-bonus { margin-inline-end: 0.65em; }
 .summary-identity-combat app-stat-tooltip, .summary-table-combat app-stat-tooltip { top: auto; bottom: 100%; }
 
 // --- Tabs ------------------------------------------------------------------------------------
@@ -257,7 +261,7 @@
 .summary-modifier td.positive { color: var(--accent); }
 .summary-modifier td.negative { color: #ff8d8d; }
 .summary-current td { background: var(--surface-raised); font-size: 0.85rem; font-weight: 700; }
-.summary-table-combat { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 0.7rem; }
+.summary-table-combat { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 0.35rem; }
 .summary-table-combat div { padding: 0.2rem 0; }
 .summary-stat {
   --stat-tooltip-max-width: min(26rem, calc(100vw - 8rem));
@@ -306,9 +310,11 @@
     min-height: 13.2rem;
     background: var(--portrait-ornament);
   }
-  .summary-identity-combat { gap: 0 1rem; }
-  .summary-identity-combat div { flex-wrap: wrap; column-gap: 0.4rem; padding: 0.25rem 0; font-size: 1rem; }
-  .summary-identity-combat dd { font-size: 1.35rem; font-weight: 600; }
+  .summary-identity-combat, .summary-table-combat { column-gap: clamp(0.7rem, 2vw - 0.4rem, 1.5rem); }
+  .summary-identity-combat > div { padding: 0.25rem 0; font-size: clamp(0.75rem, 1.3vw, 1rem); }
+  .summary-table-combat > div { padding: 0.25rem 0; font-size: clamp(0.65rem, 1.1vw, 1rem); }
+  .summary-table-combat > div:last-child dt { font-size: clamp(0.55rem, 1.5vw - 0.4rem, 1rem); }
+  .summary-identity-combat dd, .summary-table-combat dd { font-size: clamp(0.9rem, 1.7vw, 1.35rem); font-weight: 600; }
   .summary-tab-head h4 { font-size: 1.25rem; font-weight: 600; letter-spacing: 0; }
   .summary-tab-head .heading-action { font-size: 1rem; }
   .summary-tab-head .heading-action::before { width: 1.25rem; height: 1.25rem; }
@@ -350,5 +356,4 @@
   .summary-hp-max { font-size: 1rem; }
   .summary-portrait-frame { min-height: 8.5rem; }
   .summary-emblem { width: 1.8rem; height: 1.8rem; }
-  .summary-identity-combat { gap: 0 0.6rem; }
 }

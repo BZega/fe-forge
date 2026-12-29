@@ -18,6 +18,9 @@ const skillUnits = unitSkillData as RawUnit[];
 const classDefinitions = classAbilities as ClassAbility[];
 const skillCatalog = skillAbilities as { name: string; description: string; isCombatArt: boolean }[];
 const artCatalog = combatArts as { name: string; description: string; category: string }[];
+const weaponArtSkills: Readonly<Record<string, SkillKey>> = {
+  Swords: 'sword', Spears: 'spear', Axes: 'axe', Bows: 'bow', Gauntlets: 'gauntlet',
+};
 const normalize = (name: string) => name.replace(/[’‘]/g, "'").replace(/Ζ/g, 'Z').toLowerCase();
 const byName = <T extends { name: string }>(entries: readonly T[], name: string) =>
   entries.find((entry) => normalize(entry.name) === normalize(name));
@@ -45,7 +48,11 @@ export function upgradePersonalAbilities(unitName: string, names: readonly strin
 }
 
 export function isWeaponCombatArt(name: string): boolean {
-  return ['Swords', 'Spears', 'Axes', 'Bows', 'Gauntlets'].includes(byName(artCatalog, name)?.category ?? '');
+  return weaponCombatArtSkill(byName(artCatalog, name)?.category) !== null;
+}
+
+export function weaponCombatArtSkill(category: string | undefined): SkillKey | null {
+  return category ? weaponArtSkills[category] ?? null : null;
 }
 
 function skillEntries(unitName: string, ranked: boolean): { skill: SkillKey; entry: LearnedEntry }[] {

@@ -157,6 +157,59 @@ describe('Experimental Growth Mapper', () => {
     expect(host.querySelector('.timeline-footer')).toBeNull();
   });
 
+  it('locks populated seed inputs, preserves branching, and clears generated rows to resume search', async () => {
+    const { fixture, page, host } = render(true, 1, smallSearch(SECRET, 1));
+    const root = page.sectionViews()[0];
+    recordFrom(page, SECRET, 0);
+    page.addLevel(root);
+    await settle(page.seedFinder);
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('app-seed-notice-dialog .button--primary')!.click();
+    fixture.detectChanges();
+
+    expect(page.seedLocked()).toBeTrue();
+    expect(host.querySelector<HTMLInputElement>('.stat-input')!.disabled).toBeTrue();
+    expect(host.querySelector<HTMLButtonElement>('.setup-mode button')!.disabled).toBeTrue();
+    expect(Array.from(host.querySelectorAll<HTMLButtonElement>('.cell')).every((cell) => cell.disabled)).toBeTrue();
+    expect(getComputedStyle(host.querySelector('.cell')!).opacity).toBe('1');
+    expect(getComputedStyle(host.querySelector('.unit-picker .field')!).opacity).toBe('1');
+    expect(host.querySelector('.cell--predicted, .cell[data-predicted]')).toBeNull();
+    expect(host.querySelector('.rng-badge--projected')).toBeNull();
+    const populatedBadge = host.querySelector<HTMLButtonElement>('.rng-badge[title="Seed-verified level-up (read-only)"]');
+    expect(populatedBadge?.classList.contains('rng-badge--match')).toBeTrue();
+    expect(populatedBadge?.textContent?.trim()).toBe('✓');
+    expect(page.endLevelOf(page.focusedTimeline()!)).toBe(99);
+
+    host.querySelector<HTMLButtonElement>('.tgrid-add')!.click();
+    fixture.detectChanges();
+    expect(page.examDialog()?.branch).toBeTrue();
+    page.onExamConfirmed({ classId: classId('Diviner'), chance: 0, passed: false });
+    fixture.detectChanges();
+    expect(page.sectionViews()).toHaveSize(2);
+    expect(page.sectionViews().every((view) => page.endLevelOf(view) === 99)).toBeTrue();
+
+    host.querySelector<HTMLButtonElement>('.clear-seed')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(page.seedLocked()).toBeFalse();
+    expect(page.deterministic.settings().seed).toBeNull();
+    expect(state.seedMap().seedPopulated).toBeFalse();
+    expect(page.sectionViews().every((view) => page.endLevelOf(view) < 99)).toBeTrue();
+    expect(page.sectionViews().every((view) => view.section.rows.every((row) => !row.predicted))).toBeTrue();
+    expect(host.querySelector<HTMLInputElement>('.stat-input')!.disabled).toBeFalse();
+    expect(host.querySelector<HTMLButtonElement>('.retry-seed')?.textContent).toContain('Retry Search');
+
+    page.timelineFocusId.set(seed().id);
+    const retryKey = page.seedFinder.retryLevels()[0].key;
+    page.openSeedRetry();
+    page.retrySeed([retryKey]);
+    await settle(page.seedFinder);
+    fixture.detectChanges();
+    expect(page.seedFinder.status()).toBe('found');
+    expect(page.seedCleared()).toBeFalse();
+  });
+
   it('updates a map saved during a search without marking an unchanged map dirty', async () => {
     const { fixture, page } = render(true, 1, smallSearch(SECRET, 1));
     recordFrom(page, SECRET, 0);
@@ -1192,12 +1245,9 @@ describe('Experimental Growth Mapper', () => {
 
     const badges = () => Array.from(host.querySelectorAll<HTMLElement>('.rng-badge'));
     expect(badges().length).toBe(seed().rows.length);
-    expect(badges().every((badge) => badge.classList.contains('rng-badge--projected'))).toBeTrue();
-    expect(badges()[0].textContent!.trim()).toBe('◇');
-    const ghosts = [0, 1, 2].reduce((sum, row) =>
-      sum + STAT_KEYS.filter((stat) => page.deterministic.rowPrediction(view, row)!.result.finalGains[stat] > 0).length, 0);
-    expect(host.querySelectorAll('.cell[data-predicted]').length).toBe(ghosts);
-    expect(host.querySelectorAll('.cell--predicted').length).toBe((seed().rows.length - 3) * STAT_KEYS.length);
+    expect(badges().every((badge) => badge.classList.contains('rng-badge--match'))).toBeTrue();
+    expect(badges().every((badge) => badge.textContent!.trim() === '✓')).toBeTrue();
+    expect(host.querySelectorAll('.cell[data-predicted], .cell--predicted').length).toBe(0);
 
     const candidates = seed().rows.filter((_, row) => {
       const prediction = page.deterministic.rowPrediction(view, row)!;
@@ -1412,7 +1462,10 @@ describe('Experimental Growth Mapper', () => {
     const growth = page.rowGrowth(parent(), 2)!;
     const wrong = STAT_KEYS.find((stat) => prediction.result.finalGains[stat] === 0
       && growth[stat] < 100 && page.statRoomAt(parent(), 2, stat) > 0)!;
-    page.setSharedMark(parent(), 2, wrong, true);
+    state.setMarks([
+      { sectionId: parent().section.id, rowId: parent().section.rows[2].id },
+      { sectionId: branch().section.id, rowId: branch().section.rows[0].id },
+    ], wrong, 1);
     fixture.detectChanges();
     expect(page.deterministic.rowPrediction(branch(), 0)!.conflicts).toContain(wrong);
 
@@ -1535,7 +1588,7 @@ describe('Experimental Growth Mapper', () => {
     expect(seed().rows[1].mount?.mountLevel).toBe(2);
   });
 
-  it('edits mounts at the selected starting and shared ancestor levels', () => {
+  it('keeps starting mounts read-only while allowing branch mount edits', () => {
     const { fixture, page, host } = render(true, 1);
     const riderId = classId('Ornius Rider');
     state.addAvailableClass(riderId);
@@ -1561,7 +1614,7 @@ describe('Experimental Growth Mapper', () => {
     choose(1);
     setMount(wild.id);
     expect(host.querySelector('#mount-dialog-title')!.textContent).toContain('Lv 1');
-    expect(seed().mountId).toBe(wild.id);
+    expect(seed().mountId).toBeNull();
     expect(seed().rows[0].mount).toBeUndefined();
     page.sheetMountTarget.set(null);
 

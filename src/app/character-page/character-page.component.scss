@@ -119,6 +119,19 @@
   color: var(--text-secondary);
 }
 
+.sheet-pages {
+  display: grid;
+}
+
+.sheet-page {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.sheet-page--hidden {
+  visibility: hidden;
+}
+
 .projection-button {
   margin-left: auto;
   padding: 0.35rem 0.75rem;
@@ -158,6 +171,39 @@
 @media (max-width: 640px) {
   :host {
     padding: 1rem 0.75rem;
+  }
+
+  .sheet-pager {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
+    background: var(--panel);
+  }
+
+  .sheet-pager-step {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .sheet-pager-dot {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    background: transparent;
+
+    &::after {
+      content: '';
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 50%;
+      background: rgb(236 228 204 / 30%);
+    }
+
+    &--active::after {
+      background: var(--accent);
+    }
   }
 
   .projection-button {

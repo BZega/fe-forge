@@ -167,7 +167,7 @@
               @if (level.prediction) {
                 <button type="button" class="tgrid-level tgrid-level--mobile"
                   [class.tgrid-level--reroll]="level.rerollCandidate"
-                  [class.tgrid-level--conflict]="predictionStatus(level.prediction) === 'conflict'"
+                  [class.tgrid-level--conflict]="predictionStatusForLevel(level) === 'conflict'"
                   [attr.aria-label]="mobileLevelDescription(level) + '; open RNG details'"
                   [title]="mobileLevelDescription(level)" (click)="openPrediction(level)">Lv {{ level.level }}</button>
               } @else {
@@ -181,10 +181,10 @@
                 </span>
               }
               @if (level.prediction; as prediction) {
-                @let status = predictionStatus(prediction);
+                @let status = predictionStatusForLevel(level);
                 <button type="button" [class]="'rng-badge rng-badge--' + status"
-                  [title]="status === 'conflict' ? 'Recorded growth differs from the prediction' : status === 'match' ? 'Recorded growth matches the prediction' : level.predicted ? 'Predicted from the seed (edit a stat to record this level)' : 'Predicted growth (not yet recorded)'"
-                  [attr.aria-label]="'RNG details for Lv ' + level.level + ': ' + (status === 'conflict' ? 'differs from prediction' : status === 'match' ? 'matches prediction' : 'predicted')"
+                  [title]="mapperRef.seedLocked() && !prediction.recorded ? 'Seed-verified level-up (read-only)' : status === 'conflict' ? 'Recorded growth differs from the prediction' : status === 'match' ? 'Recorded growth matches the prediction' : level.predicted ? 'Predicted from the seed (edit a stat to record this level)' : 'Predicted growth (not yet recorded)'"
+                  [attr.aria-label]="'RNG details for Lv ' + level.level + ': ' + (mapperRef.seedLocked() && !prediction.recorded ? 'seed-verified, read-only' : status === 'conflict' ? 'differs from prediction' : status === 'match' ? 'matches prediction' : 'predicted')"
                   (click)="openPrediction(level)">{{ status === 'conflict' ? '!' : status === 'match' ? '✓' : '◇' }}</button>
               }
               @if (level.mount) {
@@ -212,8 +212,9 @@
               [class.cell--on]="level.marks[stat] > 0"
               [class.cell--auto]="level.auto[stat]"
               [class.cell--conflict]="level.prediction?.conflicts?.includes(stat)"
-              [class.cell--predicted]="level.predicted"
-              [attr.data-predicted]="level.prediction && !level.prediction.recorded && !level.predicted && level.prediction.result.finalGains[stat] > 0 ? '+' + level.prediction.result.finalGains[stat] : null"
+              [class.cell--predicted]="level.predicted && !mapperRef.seedLocked()"
+              [class.cell--seed-readonly]="mapperRef.seedLocked()"
+              [attr.data-predicted]="!mapperRef.seedLocked() && level.prediction && !level.prediction.recorded && !level.predicted && level.prediction.result.finalGains[stat] > 0 ? '+' + level.prediction.result.finalGains[stat] : null"
               [class.cell--locked]="!level.editable || mapperRef.isStatLockedAt(level.view, level.rowIndex, stat)"
               [disabled]="!level.editable || mapperRef.isStatLockedAt(level.view, level.rowIndex, stat)"
               [title]="mapperRef.isStatCappedAt(level.view, level.rowIndex, stat) ? 'Base stat cap reached' : mapperRef.statRoomAt(level.view, level.rowIndex, stat) === 1 && (mapperRef.rowGrowth(level.view, level.rowIndex)?.[stat] ?? 0) > 100 ? 'Only one point remains before the base stat cap' : mapperRef.rowGrowth(level.view, level.rowIndex)?.[stat] === 100 ? '100% growth guarantees +1' : level.source ?? ''"
