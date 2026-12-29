@@ -93,35 +93,6 @@
   }
 }
 
-.experimental-badge {
-  flex: none;
-  padding: 0.15rem 0.6rem;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  color: var(--accent);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.dirty {
-  font-size: 0.8rem;
-  color: var(--accent);
-  white-space: nowrap;
-
-  &::before {
-    content: '\25cf';
-    margin-right: 0.35rem;
-  }
-}
-
-.saved {
-  font-size: 0.8rem;
-  opacity: 0.6;
-  white-space: nowrap;
-}
-
 .seeds {
   flex: 1;
   min-height: 0;
@@ -270,10 +241,6 @@
     margin: 0 0 0.9rem;
     overflow-wrap: anywhere;
   }
-
-  .icon--danger {
-    margin-left: auto;
-  }
 }
 
 .manage-saves {
@@ -416,33 +383,6 @@
   flex-direction: column;
   gap: 0.25rem;
   font-size: 0.78rem;
-
-  &-label {
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    opacity: 0.75;
-  }
-
-  &-note {
-    text-transform: none;
-    letter-spacing: 0;
-    opacity: 0.8;
-  }
-
-  &-select {
-    background: var(--input-bg);
-    border: 1px solid var(--panel-border);
-    border-radius: 6px;
-    color: inherit;
-    cursor: pointer;
-    font-size: 0.9rem;
-    padding: 0.4rem 0.5rem;
-
-    &:hover,
-    &:focus {
-      border-color: var(--accent);
-    }
-  }
 }
 
 .grid {

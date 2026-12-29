@@ -111,7 +111,7 @@ describe('deterministic growth engine', () => {
   it('guarantees whole hundreds and rolls the remainder for growths above 100%', () => {
     const rates = inRngOrder([120, 0, 0, 0, 0, 0, 0, 0, 0]);
     const result = simulateLevelUp(1, rates, roomy, 0);
-    // Seed 1's HP roll is 21.2549%, which misses a 20% remainder.
+    // Seed 1's HP roll is 21.2549%, which misses a 20% remainder.7
     expect(result.finalGains.hp).toBe(1);
     const lucky = simulateLevelUp(1, inRngOrder([122, 0, 0, 0, 0, 0, 0, 0, 0]), roomy, 0);
     expect(lucky.finalGains.hp).toBe(2);
