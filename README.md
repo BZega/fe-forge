@@ -437,7 +437,7 @@ Growth Mapper saves and new exam/reclass sections retain equipment by item name.
 Planner automatically reconstructs the growth RNG; Mapper uses manual entry and does not search for
 seeds. The older `/growth-mapper/experimental` URL also opens Planner.
 
-- **Part 3 level:** set the level where Part 3 begins in Selection. Level-ups require two increases
+- **Part 3 level:** use **+Set Lv** in Selection to enter the level where Part 3 begins. Level-ups require two increases
   before that level and zero from that level onward. Master and Divine exams are available from that
   level; without a Part 3 level they cannot be selected in the planner. Dancer follows the same gate
   for other characters, but is available to Leda at any level.

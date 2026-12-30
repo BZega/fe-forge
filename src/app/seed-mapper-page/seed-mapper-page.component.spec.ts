@@ -680,7 +680,7 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(modes.querySelectorAll('button[aria-pressed="true"]').length).toBe(1);
       expect(controls.querySelector(control)).not.toBeNull();
       expect(controls.querySelector('[aria-label="Starting Class"]')).not.toBeNull();
-      expect(controls.querySelector('[aria-label="Part 3 begins at level"]')).not.toBeNull();
+      expect(controls.querySelector('.part3-level button')!.textContent).toContain('+Set Lv');
       if (source !== 'recruited') {
         expect(controls.querySelector('.setup-class-controls .classes-button')).not.toBeNull();
       }
@@ -698,6 +698,31 @@ describe('SeedMapperPageComponent starting stats', () => {
           expect(Math.abs(save.top - manage.top)).toBeLessThan(1);
         }
       }
+    }
+  });
+
+  it('keeps the Part 3 level input compact on mobile and desktop', () => {
+    const fixture = TestBed.createComponent(SeedMapperPageComponent);
+    fixture.componentInstance.updateDeterministicSettings({ part3Level: 99 });
+    fixture.detectChanges();
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:320px;height:400px;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      const header = fixture.nativeElement.querySelector('.seed-header').cloneNode(true) as HTMLElement;
+      doc.body.appendChild(header);
+      const input = header.querySelector<HTMLInputElement>('[aria-label="Part 3 begins at level"]')!;
+      expect(input.value).toBe('99');
+      for (const width of [320, 390, 1000]) {
+        frame.style.width = `${width}px`;
+        expect(input.getBoundingClientRect().width).withContext(`${width}px viewport`).toBeLessThanOrEqual(48);
+        expect(input.scrollWidth).withContext(`${width}px viewport`).toBeLessThanOrEqual(input.clientWidth);
+        expect(getComputedStyle(input).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+      }
+    } finally {
+      frame.remove();
     }
   });
 

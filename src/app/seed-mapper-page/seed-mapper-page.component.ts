@@ -388,6 +388,8 @@ export class SeedMapperPageComponent {
   readonly minLevel = MIN_LEVEL;
   readonly maxLevel = MAX_LEVEL;
   readonly header = viewChild<ElementRef<HTMLElement>>('pageHeader');
+  readonly part3Input = viewChild<ElementRef<HTMLInputElement>>('part3Input');
+  readonly editingPart3Level = signal(false);
   readonly manageSaves = viewChild<ElementRef<HTMLDetailsElement>>('manageSaves');
   readonly headerHeight = signal(0);
   readonly timelineElement = viewChild<ElementRef<HTMLElement>>('timelineElement');
@@ -886,6 +888,9 @@ export class SeedMapperPageComponent {
   }
 
   constructor() {
+    afterRenderEffect(() => {
+      if (this.editingPart3Level()) this.part3Input()?.nativeElement.focus();
+    });
     effect(() => {
       if (this.experimental) {
         const plans = this.deterministic.predictedRowPlans();
@@ -4320,6 +4325,7 @@ export class SeedMapperPageComponent {
   }
 
   private reset(): void {
+    this.editingPart3Level.set(false);
     this.seedFinder.reset();
     this.seedCleared.set(false);
     this.checkedSave = null;
@@ -4353,6 +4359,7 @@ export class SeedMapperPageComponent {
   private apply(save: SeedSave): void {
     const missing = this.serializer.missingNames(save.seed);
 
+    this.editingPart3Level.set(false);
     this.seedFinder.reset();
     this.seedCleared.set(false);
     this.checkedSave = null;

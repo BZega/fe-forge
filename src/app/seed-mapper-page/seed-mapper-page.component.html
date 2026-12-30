@@ -162,12 +162,19 @@
             </div>
           }
           @if (experimental) {
-            <label class="setup-select part3-level">
-              <span>Part 3 Lv</span>
-              <input type="number" min="1" max="99" placeholder="Not yet" aria-label="Part 3 begins at level"
-                [value]="deterministic.settings().part3Level ?? ''"
-                (change)="onPart3LevelChange($event)" />
-            </label>
+            <div class="setup-select part3-level">
+              <span>Part 3:</span>
+              @if (deterministic.settings().part3Level !== null || editingPart3Level()) {
+                <label class="part3-value">
+                  <span>Lv</span>
+                  <input #part3Input type="number" inputmode="numeric" min="1" max="99" aria-label="Part 3 begins at level"
+                    [value]="deterministic.settings().part3Level ?? ''"
+                    (change)="onPart3LevelChange($event)" (blur)="editingPart3Level.set(false)" />
+                </label>
+              } @else {
+                <button type="button" class="ghost-button" (click)="editingPart3Level.set(true)">+Set Lv</button>
+              }
+            </div>
             @if (seedLocked()) {
               <button type="button" class="ghost-button clear-seed" (click)="clearFoundSeed()">Clear Seed</button>
             } @else if (needsSeedCheck()) {

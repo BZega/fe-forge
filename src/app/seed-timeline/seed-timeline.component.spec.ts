@@ -450,6 +450,37 @@ describe('SeedTimelineComponent', () => {
     }
   });
 
+  it('keeps the mobile Actions menu above an overlapping open timeline tooltip', () => {
+    const { fixture, host } = render();
+    fixture.detectChanges();
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:390px;height:900px;border:0;opacity:0';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      const timeline = host.querySelector<HTMLElement>('.timeline')!.cloneNode(true) as HTMLElement;
+      const bar = timeline.querySelector<HTMLElement>('.timeline-bar')!;
+      const menu = timeline.querySelector<HTMLElement>('.timeline-actions')!;
+      bar.classList.add('timeline-bar--actions-open');
+      menu.classList.add('timeline-actions--open');
+      menu.style.maxHeight = '800px';
+      doc.body.appendChild(timeline);
+      const box = menu.getBoundingClientRect();
+      const event = timeline.querySelector<HTMLButtonElement>('.tgrid-add')!.cloneNode(true) as HTMLButtonElement;
+      event.className = 'tgrid-event stat-with-popover tgrid-event--open';
+      event.style.cssText = `position:fixed;left:${box.left + 5}px;top:${box.top + 5}px;width:40px;height:30px`;
+      event.appendChild(timeline.querySelector('app-stat-tooltip')!.cloneNode(true));
+      timeline.querySelector('.tgrid')!.appendChild(event);
+
+      expect(menu.contains(doc.elementFromPoint(box.left + 15, box.top + 15))).toBeTrue();
+      bar.classList.remove('timeline-bar--actions-open');
+      expect(event.contains(doc.elementFromPoint(box.left + 15, box.top + 15))).toBeTrue();
+    } finally {
+      frame.remove();
+    }
+  });
+
   it('preserves disabled actions and opens stat boosters from Planner Actions', () => {
     const { fixture, page, host } = render();
     const trigger = host.querySelector<HTMLButtonElement>('.timeline-actions-trigger')!;

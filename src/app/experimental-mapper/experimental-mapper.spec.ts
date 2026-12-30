@@ -91,7 +91,7 @@ describe('Experimental Growth Mapper', () => {
     expect(host.querySelector('.deterministic-toggle')).toBeNull();
     expect(host.querySelector('h1')!.textContent).toContain('Growth Planner');
     expect(host.querySelector('app-character-info')).not.toBeNull();
-    expect(host.querySelector('[aria-label="Seed setup"] [aria-label="Part 3 begins at level"]')).not.toBeNull();
+    expect(host.querySelector('[aria-label="Seed setup"] .part3-level button')!.textContent).toContain('+Set Lv');
     const serializer = TestBed.inject(SeedSerializerService);
     const storage = TestBed.inject(SeedSaveStorageService);
     const saved = storage.create('Saved map', serializer.toDto(state.snapshot()));
@@ -226,6 +226,8 @@ describe('Experimental Growth Mapper', () => {
     page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
     fixture.detectChanges();
 
+    host.querySelector<HTMLButtonElement>('.part3-level button')!.click();
+    fixture.detectChanges();
     const input = host.querySelector<HTMLInputElement>('[aria-label="Part 3 begins at level"]')!;
     expect(input.disabled).toBeFalse();
     input.value = '20';
@@ -2395,13 +2397,21 @@ describe('Experimental Growth Mapper', () => {
     }
   });
 
-  it('uses fixed minimums and accepts the Part 3 level in Selection', () => {
+  it('offers Part 3 level entry when unset and restores the button when cleared', async () => {
     const { fixture, page, host } = render();
     expect(page.deterministic.minimumAt(10)).toBe(2);
+    const part3 = host.querySelector<HTMLElement>('.part3-level')!;
+    expect(part3.textContent).toContain('Part 3:');
+    expect(part3.querySelector('input')).toBeNull();
+    part3.querySelector<HTMLButtonElement>('button')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
     const input = host.querySelector<HTMLInputElement>('[aria-label="Seed setup"] input[aria-label="Part 3 begins at level"]')!;
+    expect(document.activeElement).toBe(input);
     input.value = '20';
     input.dispatchEvent(new Event('change'));
     fixture.detectChanges();
+    expect(part3.textContent).toContain('Lv');
     expect(page.deterministic.minimumAt(19)).toBe(2);
     expect(page.deterministic.minimumAt(20)).toBe(0);
     page.updateDeterministicSettings({ minimumBeforePart3: 3, minimumFromPart3: 1 });
@@ -2412,7 +2422,11 @@ describe('Experimental Growth Mapper', () => {
     expect(input.value).toBe('20');
     input.value = '';
     input.dispatchEvent(new Event('change'));
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
     expect(page.deterministic.settings().part3Level).toBeNull();
+    expect(part3.querySelector('input')).toBeNull();
+    expect(part3.querySelector('button')!.textContent).toContain('+Set Lv');
   });
 
   it('saves and restores the seed and predicted levels with the map, and keeps older saves loading', () => {
