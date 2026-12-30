@@ -222,7 +222,7 @@
   }
 
   <div #timelineElement>
-    <app-seed-timeline [mapper]="this" [(focusId)]="timelineFocusId" />
+    <app-seed-timeline [mapper]="this" [(focusId)]="timelineFocusId" [(animatedLevelKey)]="animatedLevelKey" />
   </div>
 
   @if (selectedSave(); as save) {
@@ -497,7 +497,7 @@
 </ng-template>
 
 @if (rngDetails(); as details) {
-  <app-rng-details-dialog [details]="details" [error]="rngFixError()" (fixAll)="fixMismatchedLevels()"
+  <app-rng-details-dialog [details]="details" [error]="rngFixError()" [animateGains]="animatedLevelKey() !== null" (fixAll)="fixMismatchedLevels()"
     (closed)="rngDetails.set(null); rngFixError.set(null)" />
 }
 

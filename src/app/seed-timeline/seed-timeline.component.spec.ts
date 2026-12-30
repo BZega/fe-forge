@@ -389,6 +389,27 @@ describe('SeedTimelineComponent', () => {
     });
   }
 
+  it('stops edited-row hops on document and nested scrolling, and restarts on another selection', () => {
+    const { fixture, host } = render();
+    document.body.appendChild(host);
+    try {
+      for (const [stat, scroller] of [
+        ['Str', document],
+        ['Mag', host.querySelector('.timeline')!],
+      ] as const) {
+        host.querySelector<HTMLButtonElement>(`.cell[aria-label="${stat} at Lv 2"]`)!.click();
+        fixture.detectChanges();
+        expect(host.querySelectorAll('.stat-bonus--hopping').length).toBeGreaterThan(0);
+        scroller.dispatchEvent(new Event('scroll'));
+        fixture.detectChanges();
+        expect(host.querySelectorAll('.stat-bonus--hopping').length).toBe(0);
+        expect(host.classList.contains('gain-hop-clock')).toBeFalse();
+      }
+    } finally {
+      host.remove();
+    }
+  });
+
   it('hops and flashes gain arrows in sync at the peak, then rests for a second', () => {
     const { fixture, host } = render();
     document.body.appendChild(host);
@@ -397,10 +418,9 @@ describe('SeedTimelineComponent', () => {
       fixture.detectChanges();
       const gain = host.querySelector<HTMLElement>('.cell--hopping .stat-bonus--gain')!;
       const style = () => getComputedStyle(gain, '::after');
-      const grid = host.querySelector<HTMLElement>('.tgrid')!;
-      expect(getComputedStyle(grid).animationName).toMatch(/gain-hop$/);
+      expect(getComputedStyle(host).animationName).toBe('gain-hop');
       const animation = host.getAnimations({ subtree: true }).find(
-        (candidate) => candidate instanceof CSSAnimation && candidate.animationName === getComputedStyle(grid).animationName,
+        (candidate) => candidate instanceof CSSAnimation && candidate.animationName === 'gain-hop',
       )!;
       expect(animation).toBeDefined();
       animation.pause();
@@ -428,7 +448,7 @@ describe('SeedTimelineComponent', () => {
       const nextGain = host.querySelector<HTMLElement>('.cell[aria-label="Mag at Lv 2"] .stat-bonus--gain')!;
       expect(new DOMMatrixReadOnly(getComputedStyle(nextGain, '::after').transform).m42).toBeCloseTo(peak, 2);
       expect(getComputedStyle(nextGain, '::after').filter).toBe(peakFilter);
-      expect(grid.getAnimations().length).toBe(1);
+      expect(host.getAnimations().length).toBe(1);
       offsetAt(400);
       expect(style().filter).toBe(restingFilter);
       expect(offsetAt(601)).toBe(0);

@@ -124,6 +124,21 @@ optgroup {
   initial-value: 0;
 }
 
+.gain-hop-clock {
+  animation: gain-hop 1.6s ease-in-out infinite;
+}
+
+@keyframes gain-hop {
+  0%, 37.5%, 100% { --gain-hop-progress: 0; }
+  18.75% { --gain-hop-progress: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gain-hop-clock {
+    animation: none;
+  }
+}
+
 .stat-bonus {
   position: relative;
   color: var(--accent) !important;
@@ -147,31 +162,33 @@ optgroup {
 
   &--gain {
     display: inline-block;
-    margin-inline-end: 0.65em;
     font-weight: 700;
     font-variant-numeric: lining-nums tabular-nums;
 
     .gain-sign { font-size: 0.8em; }
 
     &::after {
-      left: calc(100% + 0.1em);
-      top: 0.3em;
-      width: 0.5em;
-      height: 0.8em;
+      position: static;
+      display: inline-block;
+      vertical-align: baseline;
+      margin-inline-start: 0.1em;
+      width: calc((1cap + 1px) * 12 / 15.8);
+      height: calc(1cap + 1px);
       background-image: var(--stat-level-gain-icon);
       font-size: inherit;
     }
 
     @media (max-width: 720px) {
-      margin-inline-end: 0.5em;
       font-size: clamp(0.85em, 3vw, 1em);
-
-      &::after {
-        left: calc(100% + 0.05em);
-        width: 0.45em;
-        height: 0.85em;
-      }
     }
+  }
+
+  &--hopping::after {
+    --gain-flash: clamp(0, (var(--gain-hop-progress) - 0.9) * 10, 1);
+    transform: translateY(calc(var(--gain-hop-progress) * -0.4cap));
+    filter: brightness(calc(1 + var(--gain-flash) * 0.2))
+      saturate(calc(1 - var(--gain-flash) * 0.1))
+      drop-shadow(0 0 2px rgb(240 192 74 / 45%));
   }
 }
 

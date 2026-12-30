@@ -1771,6 +1771,54 @@ describe('Experimental Growth Mapper', () => {
     expect(page.deterministic.rowPrediction(page.sectionViews()[0], 0)!.result.rerollCount).toBe(0);
   });
 
+  for (const selector of ['.tgrid-level--mobile', '.tgrid-level--desktop']) {
+    it(`animates the predicted row and positive Final gains together from ${selector}, until scrolling`, () => {
+      const { fixture, page, host } = render(true, 2);
+      page.updateDeterministicSettings({ seed: SECRET, slot: 0 });
+      fixture.detectChanges();
+      const prediction = page.deterministic.rowPrediction(page.sectionViews()[0], 1)!;
+      const gained = STAT_KEYS.filter((stat) => prediction.result.finalGains[stat] > 0);
+      expect(gained.length).toBeGreaterThan(0);
+      expect(page.seedLocked()).toBeTrue();
+      document.body.appendChild(host);
+      try {
+        for (const scroller of ['.rng-table-wrap', '.dialog']) {
+          host.querySelectorAll<HTMLButtonElement>(selector)[1].click();
+          fixture.detectChanges();
+          const dialog = host.querySelector<HTMLElement>('app-rng-details-dialog')!;
+          const rowGains = Array.from(host.querySelectorAll<HTMLElement>('.cell .stat-bonus--hopping'));
+          const finalGains = Array.from(dialog.querySelectorAll<HTMLElement>('td:last-child .stat-bonus--hopping'));
+          expect(host.querySelectorAll('.cell--hopping').length).toBe(STAT_KEYS.length);
+          expect(rowGains.length).toBe(gained.length);
+          expect(finalGains.length).toBe(gained.length);
+          expect(dialog.querySelectorAll('td:not(:last-child) .stat-bonus--hopping').length).toBe(0);
+
+          const clock = host.getAnimations().find(
+            (animation) => animation instanceof CSSAnimation && animation.animationName === 'gain-hop',
+          )!;
+          expect(clock).toBeDefined();
+          clock.pause();
+          clock.currentTime = 300;
+          for (const gain of [...rowGains, ...finalGains]) {
+            const style = getComputedStyle(gain, '::after');
+            const offset = new DOMMatrixReadOnly(style.transform).m42;
+            expect(-offset / (parseFloat(style.height) - 1)).toBeCloseTo(0.4, 2);
+          }
+
+          dialog.querySelector(scroller)!.dispatchEvent(new Event('scroll'));
+          fixture.detectChanges();
+          expect(host.querySelectorAll('.stat-bonus--hopping').length).toBe(0);
+          expect(host.classList.contains('gain-hop-clock')).toBeFalse();
+          expect(dialog.querySelectorAll('.stat-bonus--gain').length).toBe(gained.length);
+          dialog.querySelector<HTMLButtonElement>('.dialog-close')!.click();
+          fixture.detectChanges();
+        }
+      } finally {
+        host.remove();
+      }
+    });
+  }
+
   it('exposes mobile level statuses and keeps prediction details available', () => {
     const { fixture, page, host } = render(true, 1);
     const mobileLabel = () => host.querySelector<HTMLElement>('.tgrid-level--mobile')!;

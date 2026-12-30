@@ -55,7 +55,7 @@ export interface RngDetails {
                   }
                   <td>
                     @if (growth.finalGains[stat] > 0) {
-                      <span class="stat-bonus stat-bonus--gain"><span class="gain-sign">+</span>{{ growth.finalGains[stat] }}</span>
+                      <span class="stat-bonus stat-bonus--gain" [class.stat-bonus--hopping]="animateGains()"><span class="gain-sign">+</span>{{ growth.finalGains[stat] }}</span>
                     } @else { — }
                     @if (growth.guaranteedGains[stat] > 0) {<small>fallback</small>}
                   </td>
@@ -97,6 +97,7 @@ export interface RngDetails {
 })
 export class RngDetailsDialogComponent {
   readonly details = input.required<RngDetails>();
+  readonly animateGains = input(false);
   readonly error = input<string | null>(null);
   readonly closed = output<void>();
   readonly fixAll = output<void>();

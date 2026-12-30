@@ -314,7 +314,9 @@ Editing a stat makes the gain arrows on that level hop in sync, resting for one 
 between hops. Each triangle has equal-sided proportions, with the lower base aligned
 to the number's baseline on mobile and desktop. The double arrows match the number's height and rise by just under half
 that height, briefly brightening to a softer yellow at the peak. Adding a level stops them;
-editing another level moves the animation to that row.
+editing another level moves the animation to that row. Opening a level's seed prediction
+also animates that row and the positive gains in the modal's Final column in sync.
+Scrolling the page, timeline, or prediction modal stops the animation.
 Reduced-motion preferences keep the arrows still.
 On touch screens, a tapped tooltip closes when you scroll, tap elsewhere, or tap the
 same value again. Item, ability and art details on the character sheets open as floating

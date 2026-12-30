@@ -98,7 +98,7 @@
       }
     </header>
 
-    <div class="tgrid" [class.tgrid--hopping]="animatedLevelKey() !== null" [style.--stat-count]="statKeys.length">
+    <div class="tgrid" [style.--stat-count]="statKeys.length">
       <div class="tgrid-band tgrid-band--head">
         <div class="tgrid-corner"></div>
         @for (stat of statKeys; track stat) {
@@ -224,7 +224,7 @@
               [attr.aria-label]="statLabels[stat] + ' at Lv ' + level.level"
               (click)="toggle(level, stat)"
             >
-              <span class="cell-value" [class.stat-bonus]="level.marks[stat] > 0" [class.stat-bonus--gain]="level.marks[stat] > 0">@if (level.marks[stat] > 0) {<span class="gain-sign">+</span>}{{ level.marks[stat] }}</span>
+              <span class="cell-value" [class.stat-bonus]="level.marks[stat] > 0" [class.stat-bonus--gain]="level.marks[stat] > 0" [class.stat-bonus--hopping]="level.marks[stat] > 0 && animatedLevelKey() === level.key">@if (level.marks[stat] > 0) {<span class="gain-sign">+</span>}{{ level.marks[stat] }}</span>
             </button>
           }
 

@@ -83,7 +83,7 @@ export class SeedTimelineComponent {
   readonly mapper = input.required<SeedMapperPageComponent>();
   readonly mountEditorKey = signal<string | null>(null);
   readonly eventTooltipKey = signal<string | null>(null);
-  readonly animatedLevelKey = signal<string | null>(null);
+  readonly animatedLevelKey = model<string | null>(null);
   readonly timelineBar = viewChild<ElementRef<HTMLElement>>('timelineBar');
   readonly barHeight = signal(0);
   readonly actionMenu = viewChild<ElementRef<HTMLElement>>('actionMenu');
@@ -412,6 +412,7 @@ export class SeedTimelineComponent {
   openPrediction(level: TimelineLevel): void {
     const prediction = level.prediction;
     if (!prediction) return;
+    this.animatedLevelKey.set(level.key);
     this.mapper().rngDetails.set({
       title: `${level.view.title} · Lv ${level.level}`,
       growth: prediction.result,

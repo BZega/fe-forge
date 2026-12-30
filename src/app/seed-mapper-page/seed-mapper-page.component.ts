@@ -310,6 +310,7 @@ export const STATUS_DISMISS_MS = 6000;
     '[class.experimental-view]': 'experimental',
     '[class.summary-scrolls]': 'summaryScrolls()',
     '[class.keyboard-adjusting]': 'betaView() && keyboardAdjusting()',
+    '[class.gain-hop-clock]': 'animatedLevelKey() !== null',
     '(dropdownkeyboardwillopen)': 'onDropdownKeyboardWillOpen($event)',
     '(dropdownkeyboardchange)': 'onDropdownKeyboardChange($event)',
   },
@@ -327,6 +328,7 @@ export class SeedMapperPageComponent {
   }
   readonly deterministic = new DeterministicTimeline(this);
   readonly rngDetails = signal<RngDetails | null>(null);
+  readonly animatedLevelKey = signal<string | null>(null);
   readonly rngFixError = signal<string | null>(null);
   readonly seedFinder = new AutoSeedFinder(this.deterministic, this, inject(SEED_FINDER_OPTIONS, { optional: true }) ?? {});
   readonly retryingSeed = signal(false);
@@ -888,6 +890,12 @@ export class SeedMapperPageComponent {
   }
 
   constructor() {
+    afterRenderEffect((onCleanup) => {
+      if (this.animatedLevelKey() === null) return;
+      const stop = () => this.animatedLevelKey.set(null);
+      document.addEventListener('scroll', stop, { capture: true, passive: true });
+      onCleanup(() => document.removeEventListener('scroll', stop, true));
+    });
     afterRenderEffect(() => {
       if (this.editingPart3Level()) this.part3Input()?.nativeElement.focus();
     });
