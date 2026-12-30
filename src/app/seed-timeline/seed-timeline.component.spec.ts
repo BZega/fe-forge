@@ -419,9 +419,9 @@ describe('SeedTimelineComponent', () => {
       expect(parseFloat(/saturate\(([\d.]+)\)/.exec(peakFilter)![1])).toBeLessThan(1);
       expect(parseFloat(/saturate\(([\d.]+)\)/.exec(peakFilter)![1])).toBeGreaterThanOrEqual(0.9);
       expect(peak).toBeLessThan(0);
-      const capHeight = parseFloat(style().height) - 0.75;
+      const capHeight = parseFloat(style().height) - 1;
       expect(-peak / capHeight).toBeCloseTo(0.4, 2);
-      expect(parseFloat(style().width) / parseFloat(style().height)).toBeCloseTo(12 / 14, 2);
+      expect(parseFloat(style().width) / parseFloat(style().height)).toBeCloseTo(12 / 15.8, 2);
 
       host.querySelector<HTMLButtonElement>('.cell[aria-label="Mag at Lv 2"]')!.click();
       fixture.detectChanges();
@@ -440,7 +440,27 @@ describe('SeedTimelineComponent', () => {
     }
   });
 
-  it('keeps signed gains and layered indicators inside all nine cells at existing viewport sizes', () => {
+  it('uses equal-sided triangles with the lower base at the image baseline', () => {
+    render();
+    const icon = getComputedStyle(document.documentElement).getPropertyValue('--stat-level-gain-icon').trim();
+    const source = decodeURIComponent(icon.slice(5, -2).split(',')[1]);
+    const parsed = new DOMParser().parseFromString(source, 'image/svg+xml');
+    const svg = document.importNode(parsed.documentElement, true);
+    document.body.appendChild(svg);
+    try {
+      const triangles = Array.from(svg.querySelectorAll<SVGPathElement>('path'), (path) => path.getBBox());
+      expect(triangles.length).toBe(2);
+      for (const triangle of triangles) {
+        expect(Math.hypot(triangle.width / 2, triangle.height)).toBeCloseTo(triangle.width, 2);
+      }
+      const imageHeight = Number(svg.getAttribute('viewBox')!.split(' ')[3]);
+      expect(triangles[1].y + triangles[1].height).toBeCloseTo(imageHeight, 2);
+    } finally {
+      svg.remove();
+    }
+  });
+
+  it('keeps signed gains and baseline-aligned indicators inside all nine cells at existing viewport sizes', () => {
     const { fixture, page, host } = render();
     const growth = { ...ZERO_GROWTH };
     STAT_KEYS.forEach((stat) => {
@@ -472,16 +492,17 @@ describe('SeedTimelineComponent', () => {
           const valueStyle = frame.contentWindow!.getComputedStyle(value);
           const canvas = doc.createElement('canvas').getContext('2d')!;
           canvas.font = `${valueStyle.fontWeight} ${valueStyle.fontSize} ${valueStyle.fontFamily}`;
-          const digit = canvas.measureText('2');
-          const digitHeight = digit.actualBoundingBoxAscent + digit.actualBoundingBoxDescent;
-          const trianglesHeight = parseFloat(indicator.height) * 13 / 14;
-          const right = text.left + parseFloat(indicator.left) + parseFloat(indicator.width);
-          const context = `${width}px ${cell.getAttribute('aria-label')} (${text.width}px value, ${indicator.left} offset, ${indicator.width} icon)`;
+          const cap = canvas.measureText('H');
+          const capHeight = cap.actualBoundingBoxAscent + cap.actualBoundingBoxDescent;
+          const trianglesHeight = parseFloat(indicator.height);
+          const context = `${width}px ${cell.getAttribute('aria-label')} (${text.width}px value, ${indicator.width} icon)`;
           expect(value.textContent).withContext(context).toBe('+2');
           expect(text.left).withContext(context).toBeGreaterThanOrEqual(box.left);
-          expect(right).withContext(context).toBeLessThanOrEqual(box.right);
-          expect(trianglesHeight).withContext(context).toBeGreaterThanOrEqual(digitHeight);
-          expect(trianglesHeight).withContext(context).toBeLessThanOrEqual(digitHeight + 2);
+          expect(text.right).withContext(context).toBeLessThanOrEqual(box.right);
+          expect(indicator.position).withContext(context).toBe('static');
+          expect(indicator.verticalAlign).withContext(context).toBe('baseline');
+          expect(trianglesHeight).withContext(context).toBeGreaterThanOrEqual(capHeight);
+          expect(trianglesHeight).withContext(context).toBeLessThanOrEqual(capHeight + 2);
           expect(box.right).withContext(context).toBeLessThanOrEqual(width);
           expect(Math.abs(box.top - cells[0].getBoundingClientRect().top)).withContext(context).toBeLessThan(1);
         }

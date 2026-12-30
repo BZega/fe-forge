@@ -384,15 +384,19 @@ button.tgrid-level {
 }
 
 .cell .stat-bonus--gain {
-  margin-inline-end: calc((1cap + 0.75px) * 12 / 14 + 0.1em);
+  margin-inline-end: 0;
 
   @media (max-width: 360px) {
     font-size: 0.8em;
   }
 
   &::after {
-    width: calc((1cap + 0.75px) * 12 / 14);
-    height: calc(1cap + 0.75px);
+    position: static;
+    display: inline-block;
+    vertical-align: baseline;
+    margin-inline-start: 0.1em;
+    width: calc((1cap + 1px) * 12 / 15.8);
+    height: calc(1cap + 1px);
   }
 }
 

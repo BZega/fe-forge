@@ -311,7 +311,8 @@ header, stat columns and growth row take over the top of the screen. Once its ta
 have scrolled off, the timeline's Total Level-Up Stats row slides open into Base,
 Class, Bonus, Level and Current so no stats are lost, and folds back on the way up.
 Editing a stat makes the gain arrows on that level hop in sync, resting for one second
-between hops. The double arrows match the number's height and rise by just under half
+between hops. Each triangle has equal-sided proportions, with the lower base aligned
+to the number's baseline on mobile and desktop. The double arrows match the number's height and rise by just under half
 that height, briefly brightening to a softer yellow at the peak. Adding a level stops them;
 editing another level moves the animation to that row.
 Reduced-motion preferences keep the arrows still.
