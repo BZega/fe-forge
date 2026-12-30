@@ -18,6 +18,7 @@ import { migrateSave } from '../models/seed-save';
 import { ITEMS } from '../models/equipment';
 import { MAX_LEVEL } from '../services/seed-mapper-state.service';
 import { SwipeDirective } from '../swipe.directive';
+import { installTooltipDismissal } from '../tooltip-dismissal';
 
 const classes = unitClassData as UnitClass[];
 const classId = (name: string) => classes.find((unitClass) => unitClass.name === name)!.id;
@@ -250,6 +251,81 @@ describe('SeedTimelineComponent', () => {
     Array.from(host.querySelectorAll<HTMLButtonElement>('.timeline-actions button')).find((button) =>
       button.textContent!.includes(label),
     );
+
+  for (const kind of ['inline', 'branch'] as const) {
+    it(`dismisses a ${kind} exam tooltip on a later touch or scroll, even without focus`, () => {
+      const hoverScreen = window.matchMedia('(max-width: 0px)');
+      spyOn(window, 'matchMedia').and.returnValue(hoverScreen);
+      const { fixture, page, host } = render();
+      if (kind === 'inline') {
+        state.setInlineExam(seed().id, seed().rows[0].id, { classId: classId('Gladiator'), chance: 40, passed: true });
+      } else {
+        page.timelineFocusId.set(state.addBranch(seed().id, seed().rows[0].id,
+          { classId: classId('Gladiator'), chance: 40, passed: true })!);
+      }
+      document.body.appendChild(host);
+      fixture.detectChanges();
+      const uninstall = installTooltipDismissal(document);
+      try {
+        const button = () => host.querySelector<HTMLButtonElement>(
+          kind === 'inline' ? '.tgrid-event' : '.tgrid-fork .chip--event',
+        )!;
+        const tap = (target: HTMLElement) => {
+          target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+          target.click();
+          fixture.detectChanges();
+        };
+        tap(button());
+        expect(button().getAttribute('aria-expanded')).toBe('true');
+        expect(document.activeElement).not.toBe(button());
+        host.querySelector('.timeline')!.dispatchEvent(new Event('scroll'));
+        fixture.detectChanges();
+        expect(button().getAttribute('aria-expanded')).toBe('false');
+
+        tap(button());
+        document.dispatchEvent(new Event('scroll'));
+        fixture.detectChanges();
+        expect(button().getAttribute('aria-expanded')).toBe('false');
+
+        tap(button());
+        expect(button().getAttribute('aria-expanded')).toBe('true');
+        host.querySelector('.timeline-picker')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+        fixture.detectChanges();
+        expect(button().getAttribute('aria-expanded')).toBe('false');
+
+        button().focus();
+        tap(button());
+        expect(button().getAttribute('aria-expanded')).toBe('true');
+        tap(button());
+        expect(button().getAttribute('aria-expanded')).toBe('false');
+      } finally {
+        uninstall();
+        host.remove();
+      }
+    });
+  }
+
+  it('keeps an inline event tooltip open on desktop scroll and mouse interaction', () => {
+    const hoverScreen = window.matchMedia('(max-width: 0px)');
+    spyOn(window, 'matchMedia').and.returnValue(hoverScreen);
+    const { fixture, host } = render();
+    state.setInlineExam(seed().id, seed().rows[0].id, { classId: classId('Gladiator'), chance: 40, passed: true });
+    document.body.appendChild(host);
+    fixture.detectChanges();
+    const uninstall = installTooltipDismissal(document);
+    try {
+      const button = host.querySelector<HTMLButtonElement>('.tgrid-event')!;
+      button.click();
+      fixture.detectChanges();
+      document.dispatchEvent(new Event('scroll'));
+      host.querySelector('.timeline-picker')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+      fixture.detectChanges();
+      expect(button.getAttribute('aria-expanded')).toBe('true');
+    } finally {
+      uninstall();
+      host.remove();
+    }
+  });
 
   it('guarantees 100%+ growth while respecting remaining base-stat room', () => {
     const { fixture, page, host } = render();

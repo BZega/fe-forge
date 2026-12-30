@@ -461,6 +461,15 @@ export class SeedTimelineComponent {
     this.focusId.set(sectionId);
   }
 
+  toggleEventTooltip(key: string, event: Event): void {
+    if (this.eventTooltipKey() === key) {
+      this.eventTooltipKey.set(null);
+      if (event.currentTarget instanceof HTMLElement) event.currentTarget.blur();
+    } else {
+      this.eventTooltipKey.set(key);
+    }
+  }
+
   onTimelineChange(value: string): void {
     this.focusId.set(value === 'current' ? null : Number(value));
   }

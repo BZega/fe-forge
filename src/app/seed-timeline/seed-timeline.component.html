@@ -124,7 +124,8 @@
                 [attr.aria-label]="branch ? option.label : null"
                 [attr.aria-expanded]="branch ? eventTooltipKey() === branch.key : null"
                 [attr.aria-describedby]="branch ? branch.key + '-details' : null"
-                (click)="focusBranch(option.sectionId); branch && eventTooltipKey.set(eventTooltipKey() === branch.key ? null : branch.key)"
+                (click)="focusBranch(option.sectionId); branch && toggleEventTooltip(branch.key, $event)"
+                (dismiss-stat-tooltip)="eventTooltipKey.set(null)"
                 (blur)="eventTooltipKey.set(null)" (keydown.escape)="eventTooltipKey.set(null); $any($event.currentTarget).blur()"
               >
                 {{ option.label }}
@@ -244,7 +245,7 @@
                   [class.tgrid-event--open]="eventTooltipKey() === level.key"
                   [attr.aria-label]="'Details: ' + event" [attr.aria-expanded]="eventTooltipKey() === level.key"
                   [attr.aria-describedby]="level.key + '-details'"
-                  (click)="eventTooltipKey.set(eventTooltipKey() === level.key ? null : level.key)"
+                  (click)="toggleEventTooltip(level.key, $event)" (dismiss-stat-tooltip)="eventTooltipKey.set(null)"
                   (blur)="eventTooltipKey.set(null)" (keydown.escape)="eventTooltipKey.set(null); $any($event.currentTarget).blur()">
                   {{ level.eventLabel }}
                   <app-stat-tooltip [id]="level.key + '-details'" [heading]="level.eventLabel + ' details'"
