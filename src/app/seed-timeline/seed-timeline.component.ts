@@ -83,6 +83,7 @@ export class SeedTimelineComponent {
   readonly mapper = input.required<SeedMapperPageComponent>();
   readonly mountEditorKey = signal<string | null>(null);
   readonly eventTooltipKey = signal<string | null>(null);
+  readonly animatedLevelKey = signal<string | null>(null);
   readonly timelineBar = viewChild<ElementRef<HTMLElement>>('timelineBar');
   readonly barHeight = signal(0);
   readonly actionMenu = viewChild<ElementRef<HTMLElement>>('actionMenu');
@@ -147,7 +148,10 @@ export class SeedTimelineComponent {
     });
     effect(() => {
       this.mapper().timelineResetVersion();
-      untracked(() => this.focusId.set(null));
+      untracked(() => {
+        this.focusId.set(null);
+        this.animatedLevelKey.set(null);
+      });
     });
 
     effect(() => {
@@ -481,6 +485,12 @@ export class SeedTimelineComponent {
     const shown = item.marks[stat];
     const value = growth > 100 ? (shown >= 2 ? 1 : 2) : (shown > 0 ? 0 : 1);
     this.mapper().setSharedMark(item.view, item.rowIndex, stat, value);
+    this.animatedLevelKey.set(item.key);
+  }
+
+  addLevel(view: SectionView): void {
+    this.animatedLevelKey.set(null);
+    this.mapper().addLevel(view);
   }
 
   mountIcon(item: TimelineLevel): string | null {

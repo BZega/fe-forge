@@ -359,6 +359,75 @@ describe('SeedTimelineComponent', () => {
     expect(page.isStatCappedAt(page.sectionViews()[0], 0, 'str')).toBeTrue();
   });
 
+  for (const planner of [true, false]) {
+    it(`animates gains only on the last edited row until adding a level in ${planner ? 'Planner' : 'Mapper'}`, () => {
+      const { fixture, host } = render(planner);
+      const cell = (stat: string, level: number) =>
+        host.querySelector<HTMLButtonElement>(`.cell[aria-label="${stat} at Lv ${level}"]`)!;
+      const hoppingGains = () => Array.from(host.querySelectorAll('.cell--hopping .stat-bonus--gain'));
+      expect(hoppingGains().length).toBe(0);
+
+      cell('Str', 2).click();
+      fixture.detectChanges();
+      cell('Mag', 2).click();
+      fixture.detectChanges();
+      expect(hoppingGains().length).toBe(2);
+      expect(cell('Str', 2).textContent!.trim()).toBe('+1');
+
+      cell('Mag', 2).click();
+      fixture.detectChanges();
+      expect(hoppingGains().length).toBe(1);
+      cell('Str', 3).click();
+      fixture.detectChanges();
+      expect(hoppingGains()).toEqual([cell('Str', 3).querySelector('.stat-bonus--gain')!]);
+      expect(cell('Str', 2).textContent!.trim()).toBe('+1');
+
+      host.querySelector<HTMLButtonElement>('.timeline-footer button')!.click();
+      fixture.detectChanges();
+      expect(hoppingGains().length).toBe(0);
+      expect(cell('Str', 4)).not.toBeNull();
+    });
+  }
+
+  it('hops the gain arrow up, resets, and rests at its starting position for a second', () => {
+    const { fixture, host } = render();
+    document.body.appendChild(host);
+    try {
+      host.querySelector<HTMLButtonElement>('.cell[aria-label="Str at Lv 2"]')!.click();
+      fixture.detectChanges();
+      const gain = host.querySelector<HTMLElement>('.cell--hopping .stat-bonus--gain')!;
+      const style = () => getComputedStyle(gain, '::after');
+      const grid = host.querySelector<HTMLElement>('.tgrid')!;
+      expect(getComputedStyle(grid).animationName).toMatch(/gain-hop$/);
+      const animation = host.getAnimations({ subtree: true }).find(
+        (candidate) => candidate instanceof CSSAnimation && candidate.animationName === getComputedStyle(grid).animationName,
+      )!;
+      expect(animation).toBeDefined();
+      animation.pause();
+      const offsetAt = (time: number) => {
+        animation.currentTime = time;
+        return new DOMMatrixReadOnly(style().transform).m42;
+      };
+      expect(offsetAt(0)).toBe(0);
+      const peak = offsetAt(300);
+      expect(peak).toBeLessThan(0);
+      const capHeight = parseFloat(style().height) - 0.75;
+      expect(-peak / capHeight).toBeCloseTo(0.4, 2);
+      expect(parseFloat(style().width) / parseFloat(style().height)).toBeCloseTo(12 / 14, 2);
+
+      host.querySelector<HTMLButtonElement>('.cell[aria-label="Mag at Lv 2"]')!.click();
+      fixture.detectChanges();
+      const nextGain = host.querySelector<HTMLElement>('.cell[aria-label="Mag at Lv 2"] .stat-bonus--gain')!;
+      expect(new DOMMatrixReadOnly(getComputedStyle(nextGain, '::after').transform).m42).toBeCloseTo(peak, 2);
+      expect(grid.getAnimations().length).toBe(1);
+      expect(offsetAt(601)).toBe(0);
+      expect(offsetAt(1599)).toBe(0);
+      expect(offsetAt(1900)).toBeLessThan(0);
+    } finally {
+      host.remove();
+    }
+  });
+
   it('keeps signed gains and layered indicators inside all nine cells at existing viewport sizes', () => {
     const { fixture, page, host } = render();
     const growth = { ...ZERO_GROWTH };
@@ -388,11 +457,19 @@ describe('SeedTimelineComponent', () => {
           const box = cell.getBoundingClientRect();
           const text = value.getBoundingClientRect();
           const indicator = frame.contentWindow!.getComputedStyle(value, '::after');
+          const valueStyle = frame.contentWindow!.getComputedStyle(value);
+          const canvas = doc.createElement('canvas').getContext('2d')!;
+          canvas.font = `${valueStyle.fontWeight} ${valueStyle.fontSize} ${valueStyle.fontFamily}`;
+          const digit = canvas.measureText('2');
+          const digitHeight = digit.actualBoundingBoxAscent + digit.actualBoundingBoxDescent;
+          const trianglesHeight = parseFloat(indicator.height) * 13 / 14;
           const right = text.left + parseFloat(indicator.left) + parseFloat(indicator.width);
           const context = `${width}px ${cell.getAttribute('aria-label')} (${text.width}px value, ${indicator.left} offset, ${indicator.width} icon)`;
           expect(value.textContent).withContext(context).toBe('+2');
           expect(text.left).withContext(context).toBeGreaterThanOrEqual(box.left);
           expect(right).withContext(context).toBeLessThanOrEqual(box.right);
+          expect(trianglesHeight).withContext(context).toBeGreaterThanOrEqual(digitHeight);
+          expect(trianglesHeight).withContext(context).toBeLessThanOrEqual(digitHeight + 2);
           expect(box.right).withContext(context).toBeLessThanOrEqual(width);
           expect(Math.abs(box.top - cells[0].getBoundingClientRect().top)).withContext(context).toBeLessThan(1);
         }

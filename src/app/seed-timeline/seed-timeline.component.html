@@ -98,7 +98,7 @@
       }
     </header>
 
-    <div class="tgrid" [style.--stat-count]="statKeys.length">
+    <div class="tgrid" [class.tgrid--hopping]="animatedLevelKey() !== null" [style.--stat-count]="statKeys.length">
       <div class="tgrid-band tgrid-band--head">
         <div class="tgrid-corner"></div>
         @for (stat of statKeys; track stat) {
@@ -212,6 +212,7 @@
               type="button"
               class="cell"
               [class.cell--on]="level.marks[stat] > 0"
+              [class.cell--hopping]="animatedLevelKey() === level.key"
               [class.cell--auto]="level.auto[stat]"
               [class.cell--conflict]="level.prediction?.conflicts?.includes(stat)"
               [class.cell--predicted]="level.predicted && !mapperRef.seedLocked()"
@@ -322,7 +323,7 @@
     @if (!mapperRef.hasFoundSeed()) {
       <footer class="timeline-footer">
         <button type="button" class="ghost-button" [disabled]="!mapperRef.canAddLevel(focus)"
-          (click)="mapperRef.addLevel(focus)">
+          (click)="addLevel(focus)">
           + Lv {{ mapperRef.endLevelOf(focus) + 1 }}
         </button>
         <button

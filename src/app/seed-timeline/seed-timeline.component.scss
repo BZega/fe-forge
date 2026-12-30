@@ -379,6 +379,32 @@ button.tgrid-level {
   border-bottom: 1px dashed var(--metal);
 }
 
+.tgrid--hopping {
+  animation: gain-hop 1.6s ease-in-out infinite;
+}
+
+.cell .stat-bonus--gain {
+  margin-inline-end: calc((1cap + 0.75px) * 12 / 14 + 0.1em);
+
+  @media (max-width: 360px) {
+    font-size: 0.8em;
+  }
+
+  &::after {
+    width: calc((1cap + 0.75px) * 12 / 14);
+    height: calc(1cap + 0.75px);
+  }
+}
+
+.cell--hopping .stat-bonus--gain::after {
+  transform: translateY(calc(var(--gain-hop-progress) * -0.4cap));
+}
+
+@keyframes gain-hop {
+  0%, 37.5%, 100% { --gain-hop-progress: 0; }
+  18.75% { --gain-hop-progress: 1; }
+}
+
 .tgrid-label:has(+ .cell) {
   background: var(--row-rule);
 }
@@ -604,6 +630,10 @@ button.tgrid-level {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tgrid--hopping {
+    animation: none;
+  }
+
   .tgrid-stats {
     transition: none;
   }

@@ -118,6 +118,12 @@ optgroup {
   opacity: 1;
 }
 
+@property --gain-hop-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 .stat-bonus {
   position: relative;
   color: var(--accent) !important;

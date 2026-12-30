@@ -310,6 +310,10 @@ Expand or Collapse; it scrolls away as you move down so the timeline's own stick
 header, stat columns and growth row take over the top of the screen. Once its tabs
 have scrolled off, the timeline's Total Level-Up Stats row slides open into Base,
 Class, Bonus, Level and Current so no stats are lost, and folds back on the way up.
+Editing a stat makes the gain arrows on that level hop in sync, resting for one second
+between hops. The double arrows match the number's height and rise by just under half
+that height. Adding a level stops them; editing another level moves the animation to that row.
+Reduced-motion preferences keep the arrows still.
 On touch screens, a tapped tooltip closes when you scroll, tap elsewhere, or tap the
 same value again. Item, ability and art details on the character sheets open as floating
 popovers over the list (without moving other rows) and close when you scroll or tap or
