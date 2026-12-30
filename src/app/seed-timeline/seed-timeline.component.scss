@@ -397,7 +397,11 @@ button.tgrid-level {
 }
 
 .cell--hopping .stat-bonus--gain::after {
+  --gain-flash: clamp(0, (var(--gain-hop-progress) - 0.9) * 10, 1);
   transform: translateY(calc(var(--gain-hop-progress) * -0.4cap));
+  filter: brightness(calc(1 + var(--gain-flash) * 0.2))
+    saturate(calc(1 - var(--gain-flash) * 0.1))
+    drop-shadow(0 0 2px rgb(240 192 74 / 45%));
 }
 
 @keyframes gain-hop {

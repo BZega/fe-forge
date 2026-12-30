@@ -389,7 +389,7 @@ describe('SeedTimelineComponent', () => {
     });
   }
 
-  it('hops the gain arrow up, resets, and rests at its starting position for a second', () => {
+  it('hops and flashes gain arrows in sync at the peak, then rests for a second', () => {
     const { fixture, host } = render();
     document.body.appendChild(host);
     try {
@@ -409,7 +409,15 @@ describe('SeedTimelineComponent', () => {
         return new DOMMatrixReadOnly(style().transform).m42;
       };
       expect(offsetAt(0)).toBe(0);
+      const restingFilter = style().filter;
+      offsetAt(200);
+      expect(style().filter).toBe(restingFilter);
       const peak = offsetAt(300);
+      const peakFilter = style().filter;
+      expect(parseFloat(/brightness\(([\d.]+)\)/.exec(peakFilter)![1])).toBeGreaterThan(1);
+      expect(parseFloat(/brightness\(([\d.]+)\)/.exec(peakFilter)![1])).toBeLessThanOrEqual(1.2);
+      expect(parseFloat(/saturate\(([\d.]+)\)/.exec(peakFilter)![1])).toBeLessThan(1);
+      expect(parseFloat(/saturate\(([\d.]+)\)/.exec(peakFilter)![1])).toBeGreaterThanOrEqual(0.9);
       expect(peak).toBeLessThan(0);
       const capHeight = parseFloat(style().height) - 0.75;
       expect(-peak / capHeight).toBeCloseTo(0.4, 2);
@@ -419,8 +427,12 @@ describe('SeedTimelineComponent', () => {
       fixture.detectChanges();
       const nextGain = host.querySelector<HTMLElement>('.cell[aria-label="Mag at Lv 2"] .stat-bonus--gain')!;
       expect(new DOMMatrixReadOnly(getComputedStyle(nextGain, '::after').transform).m42).toBeCloseTo(peak, 2);
+      expect(getComputedStyle(nextGain, '::after').filter).toBe(peakFilter);
       expect(grid.getAnimations().length).toBe(1);
+      offsetAt(400);
+      expect(style().filter).toBe(restingFilter);
       expect(offsetAt(601)).toBe(0);
+      expect(style().filter).toBe(restingFilter);
       expect(offsetAt(1599)).toBe(0);
       expect(offsetAt(1900)).toBeLessThan(0);
     } finally {
