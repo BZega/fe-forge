@@ -139,6 +139,47 @@ optgroup {
   }
 }
 
+[data-positioned-tooltip] {
+  position: fixed !important;
+  inset: auto !important;
+  top: var(--tooltip-top) !important;
+  left: var(--tooltip-left) !important;
+  width: max-content !important;
+  max-width: min(26rem, var(--tooltip-width)) !important;
+  margin: 0 !important;
+  transform: none !important;
+  visibility: visible !important;
+  overflow: visible !important;
+  box-sizing: border-box;
+}
+
+[data-positioned-tooltip]::before {
+  left: var(--tooltip-pointer-left) !important;
+  transform: translateX(-50%) rotate(45deg) !important;
+}
+
+[data-positioned-tooltip]::after {
+  content: '';
+  position: absolute;
+  left: var(--highlight-left);
+  top: var(--highlight-top);
+  width: var(--highlight-width);
+  height: var(--highlight-height);
+  box-sizing: border-box;
+  border: 1px solid #f0c04a;
+  pointer-events: none;
+  animation: tooltip-highlight 1.6s ease-in-out infinite;
+}
+
+@keyframes tooltip-highlight {
+  0%, 100% { border-color: #f0c04a; }
+  50% { border-color: #ffe58a; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-positioned-tooltip]::after { animation: none; }
+}
+
 .stat-bonus {
   position: relative;
   color: var(--accent) !important;

@@ -2057,6 +2057,90 @@ describe('SeedTimelineComponent', () => {
     expect(host.querySelector('.summary-table')).not.toBeNull();
   });
 
+  it('opens mobile stat tooltips below their field without clipping or horizontal overflow', () => {
+    const mobileQuery = window.matchMedia('(min-width: 0px)');
+    spyOn(window, 'matchMedia').and.returnValue(mobileQuery);
+    const { fixture, page, host } = render();
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:320px;height:900px;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    const doc = frame.contentDocument!;
+    const styles = doc.createElement('style');
+    styles.textContent = Array.from(document.styleSheets, (sheet) =>
+      Array.from(sheet.cssRules, (rule) => rule.cssText).join('\n')).join('\n');
+    doc.head.appendChild(styles);
+    doc.body.appendChild(host);
+    fixture.detectChanges();
+    const uninstall = installTooltipDismissal(doc);
+    try {
+      for (const width of [320, 390]) {
+        frame.style.width = `${width}px`;
+        for (const selector of ['.summary-hp', '.summary-mov', '.summary-bld', '.summary-growth .summary-stat:last-child', '.tgrid-growth.stat-with-popover--right']) {
+          const trigger = host.querySelector<HTMLElement>(selector)!;
+          const tooltip = trigger.querySelector<HTMLElement>('app-stat-tooltip')!;
+          trigger.focus();
+          const box = trigger.getBoundingClientRect();
+          const popup = tooltip.getBoundingClientRect();
+          expect(tooltip.matches(':popover-open')).withContext(selector).toBeTrue();
+          expect(doc.defaultView!.getComputedStyle(tooltip).position).withContext(selector).toBe('fixed');
+          expect(trigger.classList.contains('tooltip-active')).withContext(selector).toBeTrue();
+          expect(doc.defaultView!.getComputedStyle(tooltip).borderRadius).toBe('0px');
+          expect(doc.defaultView!.getComputedStyle(tooltip).backgroundImage).toContain('gradient');
+          expect(doc.defaultView!.getComputedStyle(tooltip, '::before').content).not.toBe('none');
+          const highlight = tooltip.getAnimations({ subtree: true }).find(
+            (animation) => animation instanceof CSSAnimation && animation.animationName === 'tooltip-highlight',
+          )!;
+          highlight.pause();
+          highlight.currentTime = 0;
+          const baseColor = doc.defaultView!.getComputedStyle(tooltip, '::after').borderTopColor;
+          highlight.currentTime = 400;
+          const halfwayColor = doc.defaultView!.getComputedStyle(tooltip, '::after').borderTopColor;
+          expect(halfwayColor).withContext(selector).not.toBe(baseColor);
+          highlight.currentTime = 800;
+          expect(doc.defaultView!.getComputedStyle(tooltip, '::after').borderTopColor).withContext(selector).not.toBe(halfwayColor);
+          highlight.currentTime = 1200;
+          expect(doc.defaultView!.getComputedStyle(tooltip, '::after').borderTopColor).withContext(selector).toBe(halfwayColor);
+          highlight.currentTime = 1600;
+          expect(doc.defaultView!.getComputedStyle(tooltip, '::after').borderTopColor).withContext(selector).toBe(baseColor);
+          expect(popup.top).withContext(selector).toBeCloseTo(box.bottom + 6, 0);
+          expect(popup.left).withContext(selector).toBeGreaterThanOrEqual(0);
+          expect(popup.right).withContext(selector).toBeLessThanOrEqual(width);
+          if (selector === '.summary-hp') expect(popup.left).toBeCloseTo(box.left, 0);
+          expect(doc.documentElement.scrollWidth).withContext(selector).toBeLessThanOrEqual(width);
+          trigger.blur();
+          expect(tooltip.matches(':popover-open')).withContext(selector).toBeFalse();
+        }
+      }
+
+      frame.style.width = '320px';
+      page.summaryTab.set('abilities');
+      fixture.detectChanges();
+      const details = host.querySelector<HTMLDetailsElement>('[data-panel="abilities"] details.sheet-detail')!;
+      const summary = details.querySelector<HTMLElement>('summary')!;
+      const content = details.querySelector<HTMLElement>('.sheet-popover')!;
+      details.open = true;
+      details.dispatchEvent(new Event('toggle'));
+      expect(content.matches(':popover-open')).toBeTrue();
+      expect(summary.classList.contains('tooltip-active')).toBeTrue();
+      expect(content.getBoundingClientRect().top).toBeCloseTo(summary.getBoundingClientRect().bottom + 6, 0);
+      expect(content.getBoundingClientRect().right).toBeLessThanOrEqual(320);
+      summary.focus();
+      content.tabIndex = 0;
+      content.focus();
+      expect(content.matches(':popover-open')).toBeTrue();
+      content.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+      expect(details.open).toBeTrue();
+      expect(content.matches(':popover-open')).toBeTrue();
+      doc.dispatchEvent(new Event('scroll'));
+      expect(details.open).toBeFalse();
+      expect(content.matches(':popover-open')).toBeFalse();
+      expect(summary.classList.contains('tooltip-active')).toBeFalse();
+    } finally {
+      uninstall();
+      frame.remove();
+    }
+  });
+
   it('keeps timeline and summary tooltips within narrow mobile viewports without table overflow', () => {
     const { fixture, page, host } = render();
     const frame = document.createElement('iframe');

@@ -318,7 +318,9 @@ editing another level moves the animation to that row. Opening a level's seed pr
 also animates that row and the positive gains in the modal's Final column in sync.
 Scrolling the page, timeline, or prediction modal stops the animation.
 Reduced-motion preferences keep the arrows still.
-On touch screens, a tapped tooltip closes when you scroll, tap elsewhere, or tap the
+Stat tooltips and sheet details appear below and left-aligned with the field, shift inward
+at the viewport edge, and highlight the field with a softly pulsing yellow border that reserves
+room for stat arrows (static with reduced motion). On touch screens, a tapped tooltip closes when you scroll, tap elsewhere, or tap the
 same value again. Item, ability and art details on the character sheets open as floating
 popovers over the list (without moving other rows) and close when you scroll or tap or
 click anywhere else. The summary also lists modeled personal and Blaze stat bonuses; listed
