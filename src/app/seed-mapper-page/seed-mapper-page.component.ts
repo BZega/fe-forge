@@ -2063,10 +2063,6 @@ export class SeedMapperPageComponent {
     return !skill || !!this.currentClass(view)?.skills[skill];
   }
 
-  combatArtColumnRows(view: SectionView): number {
-    return Math.max(3, Math.ceil(this.sheetCombatArtSlots(view).length / 2));
-  }
-
   sheetHasMagic(attack: boolean): boolean {
     return this.sheetMagic().some((spell) => spell.attack === attack);
   }

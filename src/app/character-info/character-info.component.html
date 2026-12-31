@@ -231,7 +231,7 @@
               @case ('combatArts') {
                 <div class="summary-tab-head"><h4>Combat Arts</h4>
                   <button type="button" class="small-button heading-action" (click)="m.sheetPicker.set('arts')">Change</button></div>
-                <div class="summary-tab-list sheet-cards combat-arts-list" [style.--rows]="m.combatArtColumnRows(focus)">
+                <div class="summary-tab-list sheet-cards combat-arts-list">
                   @for (art of m.sheetCombatArtSlots(focus); track $index) {
                     @if (art) {
                       <app-ability-card [ability]="art" [class.sheet-art--unusable]="!m.sheetCombatArtUsable(focus, art)"

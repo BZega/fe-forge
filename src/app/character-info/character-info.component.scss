@@ -230,6 +230,7 @@
   grid-template-rows: repeat(var(--rows, 1), auto);
   column-gap: 1rem;
 }
+.summary-tab-list.combat-arts-list { grid-template-rows: repeat(5, auto); }
 .empty-box--round { border-radius: 50%; }
 .summary-pager { position: relative; display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: auto; padding-top: 0.2rem; }
 .summary-pager .sheet-pager-current { min-width: 0; }
@@ -336,6 +337,7 @@
   .sheet-stats { position: relative; }
   .sheet-stats .stat-with-popover { position: static; }
   .sheet-stats app-stat-tooltip { left: 0; right: auto; max-width: 100%; }
+  .summary-identity-combat > div { flex-direction: column; align-items: center; gap: 0; }
   .summary-table-combat { gap: 0 0.35rem; }
   .summary-table-combat div { flex-direction: column; align-items: center; gap: 0; font-size: 0.72rem; }
   .summary-table-combat dt { font-size: 0.64rem; }

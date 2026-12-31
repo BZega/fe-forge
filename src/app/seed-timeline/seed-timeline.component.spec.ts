@@ -1320,12 +1320,13 @@ describe('SeedTimelineComponent', () => {
     }
   });
 
-  it('fills three combat-art slots down the left before using the right, including empty slots', () => {
-    const { fixture, host } = render();
+  it('fills five combat-art slots down the left before using the right, including empty slots', () => {
+    const { fixture, page, host } = render();
     document.body.appendChild(host);
     const names = ['Curved Shot', 'Encloser', 'Wrath Strike', 'Haze Slice', 'Rend Armor', 'Gale Blow', 'Chop', 'Blaze Blow'];
-    for (const { count, leftCount } of [{ count: 2, leftCount: 3 }, { count: 4, leftCount: 3 },
-      { count: 6, leftCount: 3 }, { count: 8, leftCount: 4 }]) {
+    for (const { count, leftCount } of [{ count: 2, leftCount: 3 }, { count: 4, leftCount: 4 },
+      { count: 5, leftCount: 5 }, { count: 6, leftCount: 5 }, { count: 8, leftCount: 5 }]) {
+      page.sheetExpanded.set(false);
       state.setCharacterLoadout(seed().id, { combatArts: names.slice(0, count) });
       fixture.detectChanges();
       const list = host.querySelector<HTMLElement>('[data-panel="combatArts"] .combat-arts-list')!;
@@ -1341,6 +1342,20 @@ describe('SeedTimelineComponent', () => {
       if (slots.length > leftCount) {
         expect(slots[leftCount].left).toBeGreaterThan(slots[0].left);
         expect(slots[leftCount].top).toBeCloseTo(slots[0].top, 0);
+      }
+      page.sheetExpanded.set(true);
+      page.sheetPage.set('arts');
+      fixture.detectChanges();
+      const detailed = Array.from(host.querySelector<HTMLElement>('#mapper-character-sheet .combat-arts-list')!.children)
+        .map((child) => child.getBoundingClientRect());
+      expect(detailed.length).toBe(slots.length);
+      for (let index = 0; index < leftCount; index++) {
+        expect(detailed[index].left).withContext(`expanded ${count} arts, slot ${index + 1}`).toBeCloseTo(detailed[0].left, 0);
+        if (index > 0) expect(detailed[index].top).toBeGreaterThan(detailed[index - 1].top);
+      }
+      if (detailed.length > leftCount) {
+        expect(detailed[leftCount].left).toBeGreaterThan(detailed[0].left);
+        expect(detailed[leftCount].top).toBeCloseTo(detailed[0].top, 0);
       }
     }
     host.remove();
@@ -2724,8 +2739,14 @@ describe('SeedTimelineComponent', () => {
           const context = `${width}px ${cell.querySelector('dt')!.textContent}`;
           expect(Math.abs(box.width - first.width)).withContext(context).toBeLessThan(1);
           expect(Math.abs(box.top - first.top)).withContext(context).toBeLessThan(1);
-          expect(label.right).withContext(context).toBeLessThanOrEqual(number.left + 1);
-          expect(number.top).withContext(context).toBeLessThan(label.bottom);
+          if (width <= 720) {
+            expect(number.top).withContext(context).toBeGreaterThanOrEqual(label.bottom - 1);
+            expect(label.left).withContext(context).toBeGreaterThanOrEqual(box.left - 1);
+            expect(label.right).withContext(context).toBeLessThanOrEqual(box.right + 1);
+          } else {
+            expect(label.right).withContext(context).toBeLessThanOrEqual(number.left + 1);
+            expect(number.top).withContext(context).toBeLessThan(label.bottom);
+          }
           expect(arrowRight).withContext(context).toBeLessThanOrEqual(box.right + 1);
         }
       }

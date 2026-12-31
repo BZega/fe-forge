@@ -300,8 +300,8 @@ A tab cycler at the bottom switches one panel at a time: Stats (growth,
 base, class, bonus and current stats with AS, Avo, Crit, Ddg, Rng and Rating in one row),
 Inventory, Magic, Abilities (personal, class and equipped), Combat Arts,
 Skill Lv, and Blaze for Blaze units. Two-column lists fill down the left column
-first, then down the right. Combat-art slots fill three down the left column before
-starting the right, including empty slots. Every tab keeps the same height so the cycler
+first, then down the right. Combat-art lists fill five rows before starting the next
+column, including empty slots. Every tab keeps the same height so the cycler
 never moves. Underworld art HP costs use the displayed maximum HP, rounded up; when HP
 is unknown, their percentages remain visible. Recruitment chapters use the same rule.
 On desktop, **Expand** next to the cycler opens the full character sheet

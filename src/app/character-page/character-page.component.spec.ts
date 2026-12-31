@@ -652,6 +652,31 @@ describe('CharacterPageComponent recruitment', () => {
     expect(host.querySelector('.sheet-page:not([inert]) .ability-column')!.classList.contains('sheet-column--empty')).toBeTrue();
   });
 
+  it('fills five combat-art rows before starting a second column', () => {
+    const entries = ['Curved Shot', 'Encloser', 'Wrath Strike', 'Haze Slice', 'Rend Armor', 'Gale Blow']
+      .map((name) => ({ name, description: '', values: {} }));
+    recruitment = { ...recruitment!, routes: [route('Prologue', [{
+      ...chapter(1, 'Ovate', 15), inventory: [{ label: 'Combat Arts', columns: [], entries }],
+    }])] };
+    remount();
+    document.body.appendChild(host);
+    try {
+      host.querySelectorAll<HTMLButtonElement>('.sheet-pager-step')[1].click();
+      fixture.detectChanges();
+      const slots = Array.from(host.querySelector<HTMLElement>('.combat-arts-list')!.children)
+        .map((child) => child.getBoundingClientRect());
+      expect(slots.length).toBe(6);
+      for (let index = 1; index < 5; index++) {
+        expect(slots[index].left).toBeCloseTo(slots[0].left, 0);
+        expect(slots[index].top).toBeGreaterThan(slots[index - 1].top);
+      }
+      expect(slots[5].left).toBeGreaterThan(slots[0].left);
+      expect(slots[5].top).toBeCloseTo(slots[0].top, 0);
+    } finally {
+      host.remove();
+    }
+  });
+
   it('keeps the desktop pager in place across sheet pages and makes inactive pages inaccessible', () => {
     recruitment = { ...recruitment!, blaze: new RecruitmentDataService().forUnit('Cai')!.blaze };
     remount();
