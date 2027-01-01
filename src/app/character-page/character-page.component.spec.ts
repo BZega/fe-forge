@@ -17,6 +17,7 @@ import { skillSpellDescription } from '../skill-matrix/skill-matrix.component';
 import { skillIconUrl } from '../icon-links';
 import { SkillMatrixComponent } from '../skill-matrix/skill-matrix.component';
 import { SwipeDirective } from '../swipe.directive';
+import { installTooltipDismissal } from '../tooltip-dismissal';
 
 const units = unitData as Omit<Unit, 'skillPreference'>[];
 const classes = unitClassData as UnitClass[];
@@ -806,12 +807,28 @@ describe('CharacterPageComponent recruitment', () => {
     remount();
     showPage('Unique Abilities');
 
-    expect(headings('identity-column')).toEqual(['Blaze Type', 'Blaze Ability', 'Manage Blaze']);
-    expect(text('.identity-column .feature-name')).toEqual(['Underworld', 'Control', 'Underworld Calm']);
-    for (const icon of Array.from(host.querySelectorAll('.identity-column .feature-row img'))) {
+    expect(headings('identity-column')).toEqual(['Blaze Type', 'Blaze Ability']);
+    expect(text('.identity-column .feature-name')).toEqual(['Underworld', 'Control']);
+    for (const icon of Array.from(host.querySelectorAll('.sheet-page:not([inert]) :is(.identity-column .feature-row, .inventory-column .stat-with-popover) img'))) {
       expect(icon.getAttribute('src')).toBe('icons/blaze/underworld.png');
     }
-    expect(text('.identity-column .feature-description')[2]).toBe('Reverts Blaze Gauge to 0.');
+    expect(headings('inventory-column')).toEqual(['Blaze Arts', 'Manage Blaze']);
+    expect(text('.inventory-column .sheet-detail-name')).toEqual(['Underworld Calm']);
+    const manageTooltip = host.querySelector<HTMLElement>('#character-manage-blaze')!;
+    expect(manageTooltip.getAttribute('role')).toBe('tooltip');
+    expect(manageTooltip.textContent!.trim()).toBe('Reverts Blaze Gauge to 0.');
+    expect(getComputedStyle(manageTooltip).visibility).toBe('hidden');
+    document.body.appendChild(host);
+    const uninstall = installTooltipDismissal(document);
+    try {
+      manageTooltip.parentElement!.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+      expect(manageTooltip.matches(':popover-open')).toBeTrue();
+    } finally {
+      uninstall();
+      host.remove();
+    }
+    const artList = host.querySelector('.sheet-page:not([inert]) .blaze-arts-list')!;
+    expect(artList.nextElementSibling!.textContent).toContain('Manage Blaze');
 
     const arts = Array.from(host.querySelectorAll('.blaze-arts-list app-ability-card'));
     expect(arts.length).toBe(3);

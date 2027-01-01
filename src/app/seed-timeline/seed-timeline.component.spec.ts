@@ -1112,6 +1112,54 @@ describe('SeedTimelineComponent', () => {
     expect(page.sheetArtCards(view).map((art) => art.headingStat?.value)).toEqual(['20', '30', '30']);
   });
 
+  it('places Manage Blaze after the Blaze Arts in both character views when available', () => {
+    const { fixture, page, host } = render();
+    document.body.appendChild(host);
+    const uninstall = installTooltipDismissal(document);
+    const checkTooltip = (trigger: HTMLElement) => {
+      const tooltip = trigger.querySelector<HTMLElement>('app-stat-tooltip')!;
+      expect(tooltip.getAttribute('role')).toBe('tooltip');
+      expect(trigger.getAttribute('aria-describedby')).toBe(tooltip.id);
+      expect(tooltip.textContent!.trim()).toBe('Reverts Blaze Gauge to 0.');
+      expect(tooltip.querySelector('.sheet-description--stats')).toBeNull();
+      trigger.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+      expect(tooltip.matches(':popover-open')).toBeTrue();
+      expect(tooltip.getBoundingClientRect().top).toBeCloseTo(trigger.getBoundingClientRect().bottom + 6, 0);
+      trigger.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse', relatedTarget: document.body }));
+      expect(tooltip.matches(':popover-open')).toBeFalse();
+    };
+    try {
+      page.summaryTab.set('blaze');
+      fixture.detectChanges();
+      const summary = host.querySelector<HTMLElement>('[data-panel="blaze"]')!;
+      const summaryArts = summary.querySelector('.sheet-cards')!;
+      expect(summaryArts.nextElementSibling!.textContent).toContain('Manage Blaze');
+      const manage = summaryArts.nextElementSibling!.nextElementSibling!;
+      expect(manage.querySelector('.sheet-detail-name')!.textContent!.trim()).toBe('Underworld Calm');
+      expect(manage.querySelector('.sheet-description')!.textContent!.trim()).toBe('Reverts Blaze Gauge to 0.');
+      expect(manage.querySelector('img')!.getAttribute('src')).toBe('icons/blaze/underworld.png');
+      checkTooltip(manage.querySelector<HTMLElement>('.stat-with-popover')!);
+
+      page.sheetExpanded.set(true);
+      page.sheetPage.set('unique');
+      fixture.detectChanges();
+      const detailArts = host.querySelector<HTMLElement>('#mapper-character-sheet .blaze-arts-list')!;
+      expect(detailArts.nextElementSibling!.textContent).toContain('Manage Blaze');
+      expect(detailArts.nextElementSibling!.nextElementSibling!.textContent).toContain('Underworld Calm');
+      checkTooltip(detailArts.nextElementSibling!.nextElementSibling as HTMLElement);
+
+      state.setUnit(unitId('Eshmel (M)'));
+      fixture.detectChanges();
+      expect(host.querySelector('#mapper-character-sheet .blaze-arts-list')!.nextElementSibling).toBeNull();
+      page.sheetExpanded.set(false);
+      fixture.detectChanges();
+      expect(host.querySelector('[data-panel="blaze"] .sheet-cards')!.nextElementSibling).toBeNull();
+    } finally {
+      uninstall();
+      host.remove();
+    }
+  });
+
   it('leaves other Blaze types’ HP costs as percentages', () => {
     const { fixture, page } = render();
     state.setUnit(unitId('Eshmel (M)'));
@@ -1918,6 +1966,46 @@ describe('SeedTimelineComponent', () => {
     expect(host.querySelectorAll('.tgrid-growth').length).toBe(2 * STAT_KEYS.length);
   });
 
+  it('keeps exam buttons aligned and clear of the following growth band', () => {
+    const { fixture, page, host } = render();
+    state.addAvailableClass(classId('Ornius Rider'));
+    page.onClassChange(page.sectionViews()[0], classId('Ornius Rider'));
+    fixture.detectChanges();
+    const mount = page.mountsForClass(classId('Ornius Rider')).find((entry) => entry.name === 'Wild Ornius')!;
+    page.onRowMountChange(page.sectionViews()[0], 1, mount.id);
+    fixture.detectChanges();
+
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;height:900px;border:0;visibility:hidden;pointer-events:none';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      const styles = doc.createElement('style');
+      styles.textContent = Array.from(document.styleSheets, (sheet) =>
+        Array.from(sheet.cssRules, (rule) => rule.cssText).join('\n')).join('\n');
+      doc.head.appendChild(styles);
+      doc.body.replaceChildren(host.querySelector('app-seed-timeline')!.cloneNode(true));
+      const bands = doc.querySelectorAll<HTMLElement>('.tgrid-band--growth');
+      expect(bands.length).toBe(2);
+      const button = bands[1].previousElementSibling as HTMLElement;
+      const cell = button.previousElementSibling as HTMLElement;
+      expect(button.classList.contains('tgrid-add')).toBeTrue();
+      expect(cell.classList.contains('cell')).toBeTrue();
+      for (const width of [320, 390, 1280]) {
+        frame.style.width = `${width}px`;
+        const bounds = button.getBoundingClientRect();
+        const row = cell.getBoundingClientRect();
+        const band = bands[1].getBoundingClientRect();
+        const bandInset = parseFloat(frame.contentWindow!.getComputedStyle(bands[1], '::before').top);
+        expect(bounds.top - row.top).withContext(`${width}px offset`).toBeCloseTo(-2, 0);
+        expect(bounds.height).withContext(`${width}px height`).toBeCloseTo(row.height, 0);
+        expect(bounds.bottom).withContext(`${width}px growth band`).toBeLessThanOrEqual(band.top + bandInset + 0.1);
+      }
+    } finally {
+      frame.remove();
+    }
+  });
+
   it('highlights Mu’s personal growth bonuses but not class growth alone', () => {
     const { fixture, host } = render();
     state.setUnit(unitId('Mu'));
@@ -2128,6 +2216,17 @@ describe('SeedTimelineComponent', () => {
       }
 
       frame.style.width = '320px';
+      page.summaryTab.set('blaze');
+      fixture.detectChanges();
+      const manage = host.querySelector<HTMLElement>('[aria-describedby="summary-manage-blaze"]')!;
+      const manageTooltip = manage.querySelector<HTMLElement>('app-stat-tooltip')!;
+      manage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+      expect(manageTooltip.matches(':popover-open')).toBeTrue();
+      expect(manageTooltip.getBoundingClientRect().top).toBeCloseTo(manage.getBoundingClientRect().bottom + 6, 0);
+      expect(manageTooltip.getBoundingClientRect().right).toBeLessThanOrEqual(320);
+      doc.dispatchEvent(new Event('scroll'));
+      expect(manageTooltip.matches(':popover-open')).toBeFalse();
+
       page.summaryTab.set('abilities');
       fixture.detectChanges();
       const details = host.querySelector<HTMLDetailsElement>('[data-panel="abilities"] details.sheet-detail')!;
@@ -3001,7 +3100,8 @@ describe('SeedTimelineComponent', () => {
     STAT_KEYS.forEach((stat) => state.setStartStat(stat, 20));
     page.sheetExpanded.set(true);
     fixture.detectChanges();
-    const tooltips = Array.from(host.querySelectorAll<HTMLElement>('app-stat-tooltip'));
+    const tooltips = Array.from(host.querySelectorAll<HTMLElement>('app-stat-tooltip'))
+      .filter((tooltip) => tooltip.querySelector('.sheet-description--stats'));
     expect(tooltips.length).toBeGreaterThan(20);
     for (const tooltip of tooltips) {
       tooltip.style.visibility = 'visible';

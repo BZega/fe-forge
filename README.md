@@ -304,6 +304,7 @@ first, then down the right. Combat-art lists fill five rows before starting the 
 column, including empty slots. Every tab keeps the same height so the cycler
 never moves. Underworld art HP costs use the displayed maximum HP, rounded up; when HP
 is unknown, their percentages remain visible. Recruitment chapters use the same rule.
+Manage Blaze appears below the Blaze Arts list when available, with its description in a tooltip.
 On desktop, **Expand** next to the cycler opens the full character sheet
 and **Collapse** returns to the summary. Mobile offers only the tabbed summary, without
 Expand or Collapse; it scrolls away as you move down so the timeline's own sticky

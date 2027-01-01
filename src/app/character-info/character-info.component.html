@@ -252,15 +252,12 @@
                 @if (recruitment?.blaze; as blaze) {
                   @let blazeIcon = m.blazeIconUrl($safeNavigationMigration(blaze.type?.name));
                   <div class="summary-tab-head"><h4>Blaze</h4></div>
-                  <div class="summary-tab-list" [style.--rows]="rows([blaze.type, blaze.ability, blaze.manage, blaze.source].filter(isPresent).length)">
+                  <div class="summary-tab-list" [style.--rows]="rows([blaze.type, blaze.ability, blaze.source].filter(isPresent).length)">
                     @if (blaze.type; as type) {
                       <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: type, icon: blazeIcon }" />
                     }
                     @if (blaze.ability; as ability) {
                       <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: ability, icon: blazeIcon }" />
-                    }
-                    @if (blaze.manage; as manage) {
-                      <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: manage, icon: blazeIcon }" />
                     }
                     @if (blaze.source; as source) {
                       <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: source, icon: m.blazeIconUrl(source.name) }" />
@@ -275,6 +272,17 @@
                       <p class="sheet-empty">No Blaze Arts listed.</p>
                     }
                   </div>
+                  @if (blaze.manage; as manage) {
+                    <div class="summary-tab-head"><h4>Manage Blaze</h4></div>
+                    <div class="summary-tab-list">
+                      <div class="sheet-row stat-with-popover" tabindex="0" aria-describedby="summary-manage-blaze"
+                        (keydown.escape)="$any($event.currentTarget).blur()">
+                        <span class="icon-slot">@if (blazeIcon) {<img [src]="blazeIcon" alt="" (error)="$any($event.target).hidden = true" />}</span>
+                        <span class="sheet-detail-name">{{ manage.name }}</span>
+                        <app-stat-tooltip id="summary-manage-blaze" [description]="manage.description" [showStats]="false" />
+                      </div>
+                    </div>
+                  }
                 }
               }
             }

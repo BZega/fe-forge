@@ -222,10 +222,6 @@
                       <div class="sheet-heading"><h4 id="blaze-ability-title">Blaze Ability</h4></div>
                       <ng-container *ngTemplateOutlet="featureRow; context: { $implicit: ability, icon: blazeIcon }" />
                     }
-                    @if (blaze.manage; as manage) {
-                      <div class="sheet-heading"><h4 id="manage-blaze-title">Manage Blaze</h4></div>
-                      <ng-container *ngTemplateOutlet="featureRow; context: { $implicit: manage, icon: blazeIcon }" />
-                    }
                   }
                 }
               }
@@ -285,6 +281,15 @@
                       <p class="sheet-empty">No Blaze Arts listed.</p>
                     }
                   </div>
+                  @if (info?.blaze?.manage; as manage) {
+                    <div class="sheet-heading"><h4 id="manage-blaze-title">Manage Blaze</h4></div>
+                    <div class="sheet-row stat-with-popover" tabindex="0" aria-describedby="character-manage-blaze"
+                      (keydown.escape)="$any($event.currentTarget).blur()">
+                      <span class="icon-slot">@if (blazeIconUrl(info?.blaze?.type?.name); as icon) {<img [src]="icon" alt="" (error)="onImageError($event)" />}</span>
+                      <span class="sheet-detail-name">{{ manage.name }}</span>
+                      <app-stat-tooltip id="character-manage-blaze" [description]="manage.description" [showStats]="false" />
+                    </div>
+                  }
                 }
               }
             </section>

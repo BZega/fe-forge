@@ -504,6 +504,7 @@ button.tgrid-level {
 }
 
 .tgrid-add {
+  transform: translateY(-2px);
   background: transparent;
   border: 1px dashed var(--panel-border);
   border-radius: 4px;
