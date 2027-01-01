@@ -591,6 +591,10 @@ export class SeedMapperStateService {
   }
 
   setClass(sectionId: number, classId: number | null): void {
+    const section = this.mapState().sections.find((entry) => entry.id === sectionId);
+    if (classId !== null && section && !section.exam) {
+      this.addAvailableClass(classId);
+    }
     this.patch(sectionId, (section) => {
       if (!section.exam) {
         return { ...section, classId };
@@ -1119,6 +1123,99 @@ export class SeedMapperStateService {
     this.mutate((map) => ({ ...map, sections: [...map.sections, section] }));
 
     return section.id;
+  }
+
+  forkClassChange(
+    selectedId: number, parentId: number, afterRowId: number | null, draft: ExamDraft,
+    allowExistingEvents = false, predictCopiedRows = false,
+  ): number | null {
+    const map = this.mapState();
+    const byId = new Map(map.sections.map((section) => [section.id, section]));
+    const path: SeedSection[] = [];
+    let current = byId.get(selectedId);
+    while (current && current.id !== parentId) {
+      path.unshift(current);
+      current = current.exam ? byId.get(current.exam.parentId) : undefined;
+    }
+    if (!current) return null;
+
+    const cut = afterRowId === null ? -1 : current.rows.findIndex((row) => row.id === afterRowId);
+    if (afterRowId !== null && cut < 0) return null;
+    const next = path[0];
+    if (!allowExistingEvents && next?.exam?.afterRowId === afterRowId) return null;
+    const firstRow = current.rows[cut + 1];
+    if (!allowExistingEvents && (firstRow?.exam || firstRow?.reclassTo !== undefined)) return null;
+
+    const sources = [current, ...path];
+    const rows: SeedRow[] = [];
+    const sourceRows: { section: SeedSection; row: SeedRow }[] = [];
+    const boosters = new Map<number | null, BoosterCounts>();
+    for (let index = 0; index < sources.length; index++) {
+      const source = sources[index];
+      const nextExam = sources[index + 1]?.exam;
+      const end = nextExam
+        ? nextExam.afterRowId === null ? -1 : source.rows.findIndex((row) => row.id === nextExam.afterRowId)
+        : source.rows.length - 1;
+      if (nextExam && nextExam.afterRowId !== null && end < 0) return null;
+      const start = index === 0 ? cut + 1 : 0;
+      const before = rows.at(-1)?.id ?? null;
+      const rowIds = new Map<number, number>();
+      for (const row of source.rows.slice(start, end + 1)) {
+        const { exam: _exam, reclassTo: _reclassTo, seedSearchIgnoredExam: _ignoredExam, ...rest } = row;
+        const copy: SeedRow = {
+          ...rest,
+          id: this.nextRowId++,
+          marks: { ...row.marks },
+          ...(predictCopiedRows ? { predicted: true as const } : {}),
+          ...(row.mount ? { mount: { ...row.mount } } : {}),
+        };
+        rows.push(copy);
+        sourceRows.push({ section: source, row });
+        rowIds.set(row.id, copy.id);
+      }
+      for (const use of source.boosters ?? []) {
+        const rowId = use.rowId === null ? (index === 0 ? undefined : before) : rowIds.get(use.rowId);
+        if (rowId !== undefined) boosters.set(rowId, sumBoosters(boosters.get(rowId) ?? {}, use.counts));
+      }
+    }
+    if (!rows.length) rows.push(this.createRow());
+    const reclass = draft.reclass === true;
+    const passed = reclass || draft.passed;
+    const keepClass = !reclass && passed && draft.keepClass === true;
+    const switches = passed && !keepClass;
+    const inheritedMount = mountAtRow(current, afterRowId);
+    const first: SeedSection = {
+      id: this.nextSectionId++,
+      exam: {
+        parentId, afterRowId, classId: draft.classId,
+        chance: reclass ? 0 : draft.chance, passed,
+        ...(reclass ? { reclass: true } : {}),
+        ...(keepClass ? { keepClass: true } : {}),
+      },
+      classId: null,
+      mountId: switches ? null : inheritedMount.mountId,
+      mountLevel: switches ? DEFAULT_MOUNT_BOND_LEVEL : inheritedMount.mountLevel,
+      abilities: [...current.abilities],
+      equipment: [...(current.equipment ?? [])],
+      battalionId: current.battalionId ?? null,
+      weapon: current.weapon,
+      rows,
+      boosters: [...boosters].map(([rowId, counts]) => ({ rowId, counts })),
+      comparators: current.comparators.map((comparator) => ({
+        ...comparator,
+        id: this.nextComparatorId++,
+        rows: rows.map((row, index) => ({
+          id: row.id,
+          marks: { ...(sourceRows[index]?.section.comparators.find((candidate) =>
+            candidate.classId === comparator.classId && candidate.mountId === comparator.mountId
+            && candidate.mountLevel === comparator.mountLevel)?.rows.find((entry) => entry.id === sourceRows[index].row.id)?.marks
+            ?? ZERO_GROWTH) },
+        })),
+      })),
+    };
+
+    this.mutate((value) => ({ ...value, sections: [...value.sections, first] }));
+    return first.id;
   }
 
   updateExam(sectionId: number, draft: ExamDraft): void {

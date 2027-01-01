@@ -245,4 +245,29 @@ describe('BattleStorefrontComponent', () => {
     expect(component.combatArtIcon('Tempest Spear')).toBe('icons/combat-arts/spear.png');
     expect(component.selectionGroups()[0].items[0].icon).toBe('icons/combat-arts/spear.png');
   });
+
+  it('fills five combat-art slots before starting another column', () => {
+    const unit = TestBed.inject(BattleRosterService).summonRandom(101)!;
+    const fixture = TestBed.createComponent(BattleStorefrontComponent);
+    const component = fixture.componentInstance;
+    component.selectUnit(unit);
+    component.rightView.set('arts');
+    spyOn(component, 'artSlots').and.returnValue([0, 1, 2, 3, 4, 5]);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(host);
+    try {
+      const slots = Array.from(host.querySelector<HTMLElement>('.combat-arts-list')!.children)
+        .map((child) => child.getBoundingClientRect());
+      expect(slots.length).toBe(6);
+      for (let index = 1; index < 5; index++) {
+        expect(slots[index].left).toBeCloseTo(slots[0].left, 0);
+        expect(slots[index].top).toBeGreaterThan(slots[index - 1].top);
+      }
+      expect(slots[5].left).toBeGreaterThan(slots[0].left);
+      expect(slots[5].top).toBeCloseTo(slots[0].top, 0);
+    } finally {
+      host.remove();
+    }
+  });
 });

@@ -4,8 +4,6 @@
   max-width: 72rem;
   margin: 0 auto;
   padding: 0 1.5rem 2rem;
-  --gold-soft: rgb(240 192 74 / 12%);
-  --muted: rgb(236 228 204 / 70%);
 }
 
 h1,
@@ -69,6 +67,7 @@ h3 {
 }
 
 .hero-title {
+  font-family: var(--font-brand);
   margin: 0;
   font-size: clamp(2.2rem, 6vw, 3.75rem);
   letter-spacing: 0.08em;
@@ -99,7 +98,7 @@ h3 {
   max-width: 36rem;
   margin-top: 2.5rem;
   padding: 1.25rem 1.5rem;
-  background: rgb(17 38 42 / 70%);
+  background: var(--panel-fill);
   border: 1px solid var(--panel-border);
   border-top: 1px solid var(--gold-line);
   border-radius: 10px;
@@ -288,7 +287,26 @@ h3 {
 }
 
 .cards--compact {
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+
+  .card {
+    flex: 0 0 100%;
+  }
+}
+
+@container (min-width: 29rem) {
+  .cards--compact .card { flex-basis: calc((100% - 1rem) / 2); }
+}
+
+@container (min-width: 44rem) {
+  .cards--compact .card { flex-basis: calc((100% - 2rem) / 3); }
+}
+
+@container (min-width: 59rem) {
+  .cards--compact .card { flex-basis: calc((100% - 3rem) / 4); }
 }
 
 .card {

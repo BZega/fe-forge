@@ -5,6 +5,33 @@ Everything runs in the browser; there is no backend and no network access at run
 
 Live at [feforge.app](https://feforge.app).
 
+## Visual theme
+
+Shared color, surface, frame, and font tokens live in `src/styles.scss`.
+Decorative bronze (`--metal`, `--gold-line`) is separate from functional gold
+(`--accent`); preserve the green, red, blue, and gold stat and verification states.
+Shared sheet and card treatments live in `src/app/styles/`. Component styles
+inherit these tokens, including opaque popover backgrounds for readable menus.
+
+The application shares locally hosted Source Serif 4 for reading text, controls,
+headings, and statistics, with normal and italic faces distributed under the SIL Open Font License in
+`public/fonts/source-serif-4/OFL.txt`. Cinzel branding and italic HP stacks remain
+available separately through `--font-brand` and `--font-hp`. The optional font
+display policy avoids a late font swap, metric-adjusted local Georgia faces preserve
+fallback line heights, and tabular numerals keep values aligned.
+Reference-style sheet proportions, larger typography, and compact rows apply only
+above the existing 900px breakpoint. Mobile keeps its existing sheet arrangement,
+sizes, swipe navigation, and sticky-header behavior. Metallic rules and geometric
+frames use CSS backgrounds, not clipping or decorative overlays over controls.
+
+Timeline gains use signed gold values and the shared layered-triangle indicator;
+zero results stay visible. Dashed underlines identify automatic gains, dotted
+underlines and italic values identify seed predictions, and conflicts retain their
+red outlines/fills and RNG badges. Locked results keep their disabled behavior.
+These styles preserve the timeline's grid, cell sizes, sticky measurements, and
+stored numeric values. Projected Stats tables and controls share the theme;
+distribution charts and the Growth Calculator's spreadsheet styling are unchanged.
+
 ## Pages
 
 The home page introduces each tool, has an About the Developer section, and links to
@@ -168,7 +195,8 @@ comes from `WeaponType` or the item's `Skills`/legacy `Skill` requirement; magic
 groups supply Black/White Magic. The item catalog can fill missing fields, but
 items such as Cai's Wooden Spear do not need a catalog entry. Combat arts keep
 their own display. Missing/non-applicable combat stats remain `--`, and white
-magic retains its Pwr value.
+magic retains its Pwr value. On mobile, each sheet page fits its content and the
+page switcher stays at the bottom of the screen while scrolling through the sheet.
 
 Equipped weapons described as "Treated as a magical attack" use Mag and show
 **Mys**, including Levin Sword, Breidablik, Salamander, Zerberus and their upgrades.
@@ -272,15 +300,28 @@ A tab cycler at the bottom switches one panel at a time: Stats (growth,
 base, class, bonus and current stats with AS, Avo, Crit, Ddg, Rng and Rating in one row),
 Inventory, Magic, Abilities (personal, class and equipped), Combat Arts,
 Skill Lv, and Blaze for Blaze units. Two-column lists fill down the left column
-first, then down the right. Combat-art slots fill three down the left column before
-starting the right, including empty slots. Every tab keeps the same height so the cycler
-never moves. On desktop, **Expand** next to the cycler opens the full character sheet
+first, then down the right. Combat-art lists fill five rows before starting the next
+column, including empty slots. Every tab keeps the same height so the cycler
+never moves. Underworld art HP costs use the displayed maximum HP, rounded up; when HP
+is unknown, their percentages remain visible. Recruitment chapters use the same rule.
+Manage Blaze appears below the Blaze Arts list when available, with its description in a tooltip.
+On desktop, **Expand** next to the cycler opens the full character sheet
 and **Collapse** returns to the summary. Mobile offers only the tabbed summary, without
 Expand or Collapse; it scrolls away as you move down so the timeline's own sticky
 header, stat columns and growth row take over the top of the screen. Once its tabs
 have scrolled off, the timeline's Total Level-Up Stats row slides open into Base,
 Class, Bonus, Level and Current so no stats are lost, and folds back on the way up.
-On touch screens, a tapped tooltip closes when you scroll, tap elsewhere, or tap the
+Editing a stat makes the gain arrows on that level hop in sync, resting for one second
+between hops. Each triangle has equal-sided proportions, with the lower base aligned
+to the number's baseline on mobile and desktop. The double arrows match the number's height and rise by just under half
+that height, briefly brightening to a softer yellow at the peak. Adding a level stops them;
+editing another level moves the animation to that row. Opening a level's seed prediction
+also animates that row and the positive gains in the modal's Final column in sync.
+Scrolling the page, timeline, or prediction modal stops the animation.
+Reduced-motion preferences keep the arrows still.
+Stat tooltips and sheet details appear below and left-aligned with the field, shift inward
+at the viewport edge, and highlight the field with a softly pulsing yellow border that reserves
+room for stat arrows (static with reduced motion). On touch screens, a tapped tooltip closes when you scroll, tap elsewhere, or tap the
 same value again. Item, ability and art details on the character sheets open as floating
 popovers over the list (without moving other rows) and close when you scroll or tap or
 click anywhere else. The summary also lists modeled personal and Blaze stat bonuses; listed
@@ -407,7 +448,7 @@ Growth Mapper saves and new exam/reclass sections retain equipment by item name.
 Planner automatically reconstructs the growth RNG; Mapper uses manual entry and does not search for
 seeds. The older `/growth-mapper/experimental` URL also opens Planner.
 
-- **Part 3 level:** set the level where Part 3 begins in Selection. Level-ups require two increases
+- **Part 3 level:** use **+Set Lv** in Selection to enter the level where Part 3 begins. Level-ups require two increases
   before that level and zero from that level onward. Master and Divine exams are available from that
   level; without a Part 3 level they cannot be selected in the planner. Dancer follows the same gate
   for other characters, but is available to Leda at any level.
@@ -440,12 +481,17 @@ seeds. The older `/growth-mapper/experimental` URL also opens Planner.
   check that the character's stats match the game before retrying. **Retry Search** reopens the
   selection after dismissing the notice or loading an `ERROR` save. Either final result releases the
   in-memory caches. Changing previously searched inputs while a search is in progress or after an error
-  clears the cache; the next added level starts a fresh search. Once a seed is found, later corrections
-  retain it and any mismatches remain available for **Fix all timelines**. Candidates that lead to the
-  same next seed are treated as one.
+  clears the cache; the next added level starts a fresh search. After a seed is applied, direct data entry
+  requires **Clear Seed**; the RNG mismatch dialog still offers **Fix all timelines**. Candidates that
+  lead to the same next seed are treated as one.
 - **Growth map to Lv 99:** with a seed, every timeline, including new branches, is filled through Lv 99 with
-  predicted level-ups. Predicted rows are saved with the map (an optional `predictedRows` list), shown with
-  lighter marks. Editing a predicted mark records it without clearing the seed.
+  generated level-ups. Generated rows are saved with the map (an optional `predictedRows` list). After the
+  seed is applied, starting stats, starting class and mount, and level-up marks are read-only and use the same
+  bright completed styling as known entries. Part 3 Lv and the available classes can still be changed, and
+  branches can still be created. Opening Saves preserves the current map; loading a different save or
+  starting a new map confirms before discarding unsaved changes. **Clear Seed** removes generated level-ups
+  for editing but retains the found seed, which can be reapplied with **Check Seed**. Editing starting stats,
+  their level, or level-up marks discards the candidate and makes **Retry Search** available.
   Known level-ups that increase zero, one or two stats have a red flag beside their
   level as reroll candidates; the flag does not indicate whether the RNG internally rerolled. On mobile,
   level text is red for a reroll candidate, yellow for a prediction mismatch, and white otherwise;
@@ -468,9 +514,10 @@ seeds. The older `/growth-mapper/experimental` URL also opens Planner.
 - **Exams:** selecting Pass or Fail in the exam dialog sets the chance to 100% or 1%, respectively.
   The chance can be edited, except Dancer and Divine exams always pass at 100%. With a seed, entering a success rate selects the predicted pass or fail in
   the exam dialog (and for inline exam rates); the result can still be overridden.
-- **Timeline:** each level shows whether the recorded growth matches the prediction (✓), differs (!, with
-  the differing stats outlined), or is a prediction (◇). Exams show predicted pass or fail. Predictions never
-  change recorded marks.
+- **Timeline:** before a seed is confirmed, each level shows whether the recorded growth matches the
+  prediction (✓), differs (!, with the differing stats outlined), or is a prediction (◇). Confirmed
+  seed-populated levels use the completed ✓ appearance and are read-only; mismatches retain their ! state.
+  Exams show predicted pass or fail. Predictions never change recorded marks.
 - **RNG details:** tap a timeline badge or level text to see each attempt's rolls, discarded attempts, fallback
   picks, reroll count, seeds before and after, and effective growth rates. Seed RNG shows predicted
   rolls for all attempts and exams as whole percentages rounded down; a dash means no roll was used.

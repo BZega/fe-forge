@@ -1,5 +1,5 @@
 @let item = this.item();
-<div class="picker-item" [class.picker-item--static]="alwaysExpanded()" [class.picker-item--disabled]="disabled()" [class.picker-item--on]="selected() && selectable()">
+<div class="picker-item item-card" [class.picker-item--static]="alwaysExpanded()" [class.picker-item--disabled]="disabled()" [class.picker-item--on]="selected() && selectable()">
   @if (selectable()) {
     <input type="checkbox" [attr.aria-label]="'Equip ' + item.Name"
       [checked]="selected()" [disabled]="disabled()" (change)="selectionChange.emit()" />

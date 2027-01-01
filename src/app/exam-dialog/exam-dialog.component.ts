@@ -25,7 +25,6 @@ export interface FloorSuggestion {
 export class ExamDialogComponent implements OnInit {
   readonly title = input('Exam taken');
   readonly context = input('');
-  readonly reclassContext = input('');
   readonly classGroups = input<readonly SelectItemGroup[]>([]);
   readonly floorSuggestions = input<readonly FloorSuggestion[]>([]);
   readonly reclassGroups = input<readonly SelectItemGroup[]>([]);
@@ -36,7 +35,6 @@ export class ExamDialogComponent implements OnInit {
   readonly canSwitchMode = input(true);
   readonly strBounds = input<RollBounds>({ lower: null, upper: null });
   readonly level = input<number | null>(null);
-  /** Experimental view: the seed's result for a success rate, which selects pass or fail automatically. */
   readonly predictExam = input<((chance: number) => DeterministicExamResult) | null>(null);
 
   readonly classFocus = computed(() => this.focusFor(this.classGroups()));
@@ -58,6 +56,7 @@ export class ExamDialogComponent implements OnInit {
   readonly switchClass = signal(true);
 
   readonly reclassing = computed(() => this.mode() === 'reclass');
+  readonly hasReclassOptions = computed(() => this.reclassGroups().some((group) => group.items.length > 0));
   readonly guaranteedExam = computed(() => !this.reclassing() && this.classGroups().some((group) =>
     group.items.some((item) => item.id === this.classId() && isGuaranteedExamClass({ name: item.name, rank: group.label }))));
   readonly showFloorClasses = signal(false);
@@ -85,11 +84,11 @@ export class ExamDialogComponent implements OnInit {
   readonly forced = computed(() => {
     const chance = this.chance();
 
-    return chance === null ? null : knownOutcome(this.strBounds(), chance);
+    return chance === null || this.predictExam() ? null : knownOutcome(this.strBounds(), chance);
   });
 
-  readonly passUnavailable = computed(() => !this.guaranteedExam() && knownOutcome(this.strBounds(), 100) === false);
-  readonly failUnavailable = computed(() => this.guaranteedExam() || knownOutcome(this.strBounds(), 1) === true);
+  readonly passUnavailable = computed(() => !this.predictExam() && !this.guaranteedExam() && knownOutcome(this.strBounds(), 100) === false);
+  readonly failUnavailable = computed(() => this.guaranteedExam() || (!this.predictExam() && knownOutcome(this.strBounds(), 1) === true));
 
   readonly predicted = computed(() => {
     const chance = this.chance();
@@ -99,9 +98,9 @@ export class ExamDialogComponent implements OnInit {
   });
 
   readonly predictedRoll = computed(() => {
-    const roll = this.predicted()?.roll;
+    const roll = this.predicted()?.roll ?? this.predictExam()?.(0).roll;
 
-    return roll === undefined ? '' : rollPercent(roll).toFixed(4);
+    return roll === undefined ? '' : String(Math.floor(rollPercent(roll))).padStart(2, '0');
   });
 
   readonly outcome = computed(() => this.guaranteedExam() ? true : this.forced() ?? this.passed() ?? this.predicted()?.passed ?? null);
@@ -153,13 +152,13 @@ export class ExamDialogComponent implements OnInit {
   }
 
   setMode(mode: BranchMode): void {
+    if (mode === 'reclass' && !this.hasReclassOptions()) return;
     if (mode !== this.mode()) {
       this.selectClass(null);
       this.mode.set(mode);
     }
   }
 
-  /** With a seed, a new success rate re-selects the predicted result. */
   setChance(text: string): void {
     if (this.guaranteedExam()) return;
     this.chanceText.set(text);

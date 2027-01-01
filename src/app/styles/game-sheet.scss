@@ -3,10 +3,8 @@
 .game-frame {
   border: 1px solid var(--gold-line);
   border-radius: 8px;
-  background:
-    radial-gradient(circle at 50% 45%, rgb(240 192 74 / 5%), transparent 60%),
-    var(--panel);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+  background: var(--frame-fill);
+  box-shadow: var(--frame-shadow);
 }
 
 .frame-title {
@@ -16,7 +14,8 @@
   border-radius: 8px 8px 0 0;
   padding: 0.55rem 0.8rem;
   border-bottom: 1px solid var(--gold-line);
-  background: linear-gradient(180deg, rgb(240 192 74 / 8%), transparent);
+  background: var(--heading-fill);
+  box-shadow: inset 0 1px 0 rgb(211 196 164 / 12%);
 }
 
 .frame-name {
@@ -34,7 +33,7 @@
 }
 
 .frame-subtitle {
-  color: rgb(236 228 204 / 70%);
+  color: var(--text-secondary);
   font-size: 0.85rem;
   letter-spacing: 0.12em;
 }
@@ -87,7 +86,7 @@
   margin: 0;
   padding: 0.6rem 1.2rem;
   border-bottom: 1px solid var(--panel-border);
-  color: rgb(236 228 204 / 72%);
+  color: var(--text-secondary);
   font-size: 0.8rem;
   font-style: italic;
 }
@@ -112,7 +111,7 @@
   grid-column: 1;
 }
 
-$row-height: 2.25rem;
+$row-height: var(--sheet-row-height, 2.25rem);
 
 .sheet-grid .sheet-row,
 .summary-tab .sheet-row,
@@ -126,7 +125,12 @@ $row-height: 2.25rem;
 .sheet-grid .sheet-row:has(details[open]),
 .summary-tab .sheet-row:has(details[open]),
 .sheet-cards app-ability-card:has(details[open]) {
-  z-index: 30;
+  z-index: 40;
+}
+
+.sheet-row.item-action {
+  border-bottom: 1px solid transparent;
+  background: var(--row-rule);
 }
 
 @mixin sheet-popover {
@@ -134,13 +138,26 @@ $row-height: 2.25rem;
   top: 100%;
   right: 0;
   left: 0;
-  z-index: 30;
+  z-index: 40;
   margin: 0;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--gold-line);
-  border-radius: 6px;
-  background: #102629;
-  box-shadow: 0 12px 28px rgb(0 0 0 / 55%);
+  border: 1px solid var(--detail-panel-border);
+  border-radius: 0;
+  background: var(--detail-panel-fill);
+  box-shadow: var(--detail-panel-shadow);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -0.34rem;
+    left: 1rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-top: 1px solid var(--detail-panel-border);
+    border-left: 1px solid var(--detail-panel-border);
+    background: var(--detail-panel-pointer);
+    transform: rotate(45deg);
+  }
 }
 
 .sheet-detail {
@@ -150,6 +167,13 @@ $row-height: 2.25rem;
 
 .sheet-popover {
   @include sheet-popover;
+
+  > .sheet-description {
+    color: var(--text);
+    font-family: var(--font-sheet);
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
 
   > .sheet-description:last-child {
     margin-bottom: 0;
@@ -175,6 +199,8 @@ $row-height: 2.25rem;
 }
 
 .sheet-detail-name {
+  font-family: var(--font-sheet);
+  font-weight: 500;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -196,6 +222,10 @@ $row-height: 2.25rem;
   transform: rotate(225deg);
 }
 
+.sheet-detail[open] .sheet-detail-summary {
+  box-shadow: inset 0 0 0 1px var(--detail-panel-border);
+}
+
 .feature-name {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -210,7 +240,7 @@ $row-height: 2.25rem;
   margin: 0 0 0.5rem;
   font-size: 0.76rem;
   line-height: 1.45;
-  color: rgb(236 228 204 / 72%);
+  color: var(--text-secondary);
 }
 
 .sheet-description--stats {
@@ -225,7 +255,6 @@ $row-height: 2.25rem;
 .sheet-item {
   padding: 0;
 
-  // Only the row is dimmed for unusable items; their details popover stays fully readable.
   &.unusable {
     opacity: 1;
 
@@ -255,6 +284,7 @@ $row-height: 2.25rem;
       height: $row-height;
       min-height: 0;
       font-size: 0.82rem;
+      font-weight: 500;
       overflow: hidden;
     }
 
@@ -280,7 +310,8 @@ $row-height: 2.25rem;
   display: grid;
 
   app-ability-card {
-    border-bottom: 1px solid var(--panel-border);
+    border-bottom: 1px solid transparent;
+    background: var(--row-rule);
   }
 
   ::ng-deep {
@@ -296,6 +327,7 @@ $row-height: 2.25rem;
       height: $row-height;
       min-height: 0;
       font-size: 0.82rem;
+      font-weight: 500;
       overflow: hidden;
     }
 
@@ -305,9 +337,17 @@ $row-height: 2.25rem;
       white-space: nowrap;
     }
 
+    .ability-cost-label {
+      display: none;
+    }
+
     .ability-card-body {
       @include sheet-popover;
     }
+  }
+
+  app-ability-card.sheet-art--unusable ::ng-deep .ability-card-heading {
+    opacity: 0.42;
   }
 }
 
@@ -317,7 +357,7 @@ $row-height: 2.25rem;
   min-height: 14rem;
   margin-top: 0.75rem;
   border: 1px solid var(--panel-border);
-  background: radial-gradient(circle, rgb(70 195 214 / 12%), transparent 70%), rgb(0 0 0 / 18%);
+  background: var(--sheet-ornament), var(--surface-fill);
 
   img {
     width: 6rem;
@@ -333,6 +373,7 @@ $row-height: 2.25rem;
   gap: 1.25rem;
   padding: 0.45rem 1rem 0.6rem;
   border-top: 1px solid var(--panel-border);
+  background: var(--heading-fill);
 }
 
 .sheet-pager-current {
@@ -365,6 +406,33 @@ $row-height: 2.25rem;
   &--active {
     background: var(--accent);
   }
+}
+
+@media (min-width: 901px) {
+  .game-frame {
+    --sheet-row-height: 1.95rem;
+    --sheet-name-size: 1.05rem;
+    --sheet-value-size: 1.1rem;
+    --sheet-value-opacity: 1;
+    --sheet-value-weight: 600;
+    border-radius: 2px;
+  }
+  .frame-title {
+    border-bottom-color: transparent;
+    border-radius: 0;
+    background:
+      linear-gradient(135deg, transparent 48%, var(--gold-line) 49% 51%, transparent 52%) 23% top / 1.5rem 1.5rem no-repeat,
+      linear-gradient(225deg, transparent 48%, var(--gold-line) 49% 51%, transparent 52%) 77% top / 1.5rem 1.5rem no-repeat,
+      linear-gradient(90deg, transparent, var(--metal-soft), transparent);
+    box-shadow: none;
+  }
+  .frame-name { font-size: 1.25rem; font-weight: 600; }
+  .frame-subtitle { font-size: 0.95rem; }
+  .sheet-grid { min-height: 30rem; }
+  .sheet-grid--fallback { min-height: 0; }
+  .sheet-grid .sheet-row .icon-slot { width: 1.4rem; height: 1.4rem; }
+  .sheet-pager { border-top-color: transparent; background: transparent; }
+  .sheet-detail-value { font-size: var(--sheet-value-size); }
 }
 
 @media (max-width: 900px) {

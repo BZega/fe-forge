@@ -73,7 +73,6 @@ export function compileSearch(spec: SeedSearchSpec): CompiledSearch {
       compiled.kinds.push(1);
       compiled.examThreshold.push(Math.round(observation.chance * PERCENT_SCALE));
       compiled.examPassed.push(observation.passed ? 1 : 0);
-      // Keep per-observation arrays aligned so index i addresses observation i.
       pushLevel(compiled, null, rules);
       continue;
     }

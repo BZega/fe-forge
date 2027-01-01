@@ -57,7 +57,7 @@
 .picker-category {
   margin: 0.25rem 0 0.5rem;
   font-size: 1rem;
-  color: var(--accent);
+  color: var(--metal-bright);
 }
 
 .picker-bar {
@@ -70,7 +70,7 @@
 .picker-search {
   flex: 1;
   min-width: 0;
-  background: #142c30;
+  background: var(--input-bg);
   border: 1px solid var(--panel-border);
   border-radius: 6px;
   color: inherit;
@@ -149,6 +149,7 @@
 }
 
 .picker-item-name {
+  font-family: var(--font-sheet);
   font-size: 0.9rem;
   font-weight: 600;
 }

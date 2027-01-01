@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, HostListener, input, output } from 
 import { formatSeed } from '../models/deterministic-growth';
 import { SeedFinderNotice } from './auto-seed-finder';
 
-/** Announces the end of an automatic seed search: the seed found, or that no seed matches. */
 @Component({
   selector: 'app-seed-notice-dialog',
   template: `

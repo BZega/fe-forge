@@ -159,11 +159,13 @@
             @else {<div class="sheet-row"><span class="empty-box"></span></div>}
           }
         } @else {
-          @for (slot of artSlots(); track slot) {
-            @if (unit.combatArts[slot]; as name) {<div class="sheet-row ability-row">
-              <span class="icon-slot">@if (combatArtIcon(name); as icon) {<img [src]="icon" alt="" (error)="onImageError($event)" />}</span><span>{{ name }}</span></div>}
-            @else {<div class="sheet-row"><span class="empty-box"></span></div>}
-          }
+          <div class="combat-arts-list">
+            @for (slot of artSlots(); track slot) {
+              @if (unit.combatArts[slot]; as name) {<div class="sheet-row ability-row">
+                <span class="icon-slot">@if (combatArtIcon(name); as icon) {<img [src]="icon" alt="" (error)="onImageError($event)" />}</span><span>{{ name }}</span></div>}
+              @else {<div class="sheet-row"><span class="empty-box"></span></div>}
+            }
+          </div>
         }
         <div class="sheet-heading"><h4>Mounted Ability</h4></div>
         <div class="sheet-row"><span class="empty-box"></span></div>

@@ -43,23 +43,31 @@
   background: var(--accent);
   border: none;
   border-radius: 6px;
-  color: #081416;
+  color: var(--text-on-accent);
   cursor: pointer;
   font-weight: 600;
   padding: 0.55rem 1rem;
 }
 
 .ghost-button {
-  background: transparent;
-  border: 1px solid var(--panel-border);
+  background: var(--surface-fill);
+  border: 1px solid var(--gold-line);
   border-radius: 6px;
   color: inherit;
   cursor: pointer;
   padding: 0.5rem 0.9rem;
 
   &:hover {
-    background: rgb(255 255 255 / 10%);
+    background: var(--gold-soft);
+    border-color: var(--accent);
   }
+}
+
+.compare-button:focus-visible,
+.ghost-button:focus-visible,
+.save-load:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .panels {
@@ -118,9 +126,10 @@
 .projection-saves {
   margin-top: 1.25rem;
   padding: 1rem;
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
+  background: var(--panel-fill);
+  border: 1px solid var(--gold-line);
   border-radius: 10px;
+  box-shadow: var(--frame-shadow);
 
   > header,
   .save-header-actions {
@@ -155,8 +164,8 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.6rem 0.75rem;
-    background: #102427;
-    border: 1px solid var(--panel-border);
+    background: var(--surface-fill);
+    border: 1px solid var(--divider);
     border-radius: 8px;
   }
 }

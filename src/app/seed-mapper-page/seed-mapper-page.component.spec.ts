@@ -185,7 +185,7 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(mapper.saves().find((entry) => entry.id === saved.id)).toEqual(saved);
     });
 
-    it('confirms mode changes for modified maps and starts clean after acceptance', () => {
+    it('preserves the map when opening Saves and confirms changes to starting modes', () => {
       const fixture = TestBed.createComponent(SeedMapperPageComponent);
       const mapper = fixture.componentInstance;
       const host: HTMLElement = fixture.nativeElement;
@@ -203,19 +203,22 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(mapper.pending()).toBeNull();
       mapper.setSetupSource('saved');
       fixture.detectChanges();
-      expect(mapper.setupSource()).toBe('manual');
+      expect(mapper.setupSource()).toBe('saved');
       expect(state.snapshot()).toEqual(before);
+      expect(mapper.pending()).toBeNull();
+      mapper.setSetupSource('recruited');
+      fixture.detectChanges();
       expect(host.querySelector('app-confirm-dialog')!.textContent).toContain('unsaved change');
       host.querySelector<HTMLButtonElement>('app-confirm-dialog .button:not(.button--primary)')!.click();
       fixture.detectChanges();
-      expect(mapper.setupSource()).toBe('manual');
+      expect(mapper.setupSource()).toBe('saved');
       expect(state.snapshot()).toEqual(before);
 
-      mapper.setSetupSource('saved');
+      mapper.setSetupSource('recruited');
       fixture.detectChanges();
       host.querySelector<HTMLButtonElement>('app-confirm-dialog .button--primary')!.click();
       fixture.detectChanges();
-      expect(mapper.setupSource()).toBe('saved');
+      expect(mapper.setupSource()).toBe('recruited');
       expect(state.seedMap().unitId).toBeNull();
       expect(state.seedMap().startStats.str).toBeNull();
       expect(mapper.changeCount()).toBe(0);
@@ -677,7 +680,7 @@ describe('SeedMapperPageComponent starting stats', () => {
       expect(modes.querySelectorAll('button[aria-pressed="true"]').length).toBe(1);
       expect(controls.querySelector(control)).not.toBeNull();
       expect(controls.querySelector('[aria-label="Starting Class"]')).not.toBeNull();
-      expect(controls.querySelector('[aria-label="Part 3 begins at level"]')).not.toBeNull();
+      expect(controls.querySelector('.part3-level button')!.textContent).toContain('+Set Lv');
       if (source !== 'recruited') {
         expect(controls.querySelector('.setup-class-controls .classes-button')).not.toBeNull();
       }
@@ -695,6 +698,31 @@ describe('SeedMapperPageComponent starting stats', () => {
           expect(Math.abs(save.top - manage.top)).toBeLessThan(1);
         }
       }
+    }
+  });
+
+  it('keeps the Part 3 level input compact on mobile and desktop', () => {
+    const fixture = TestBed.createComponent(SeedMapperPageComponent);
+    fixture.componentInstance.updateDeterministicSettings({ part3Level: 99 });
+    fixture.detectChanges();
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:320px;height:400px;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      const header = fixture.nativeElement.querySelector('.seed-header').cloneNode(true) as HTMLElement;
+      doc.body.appendChild(header);
+      const input = header.querySelector<HTMLInputElement>('[aria-label="Part 3 begins at level"]')!;
+      expect(input.value).toBe('99');
+      for (const width of [320, 390, 1000]) {
+        frame.style.width = `${width}px`;
+        expect(input.getBoundingClientRect().width).withContext(`${width}px viewport`).toBeLessThanOrEqual(48);
+        expect(input.scrollWidth).withContext(`${width}px viewport`).toBeLessThanOrEqual(input.clientWidth);
+        expect(getComputedStyle(input).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+      }
+    } finally {
+      frame.remove();
     }
   });
 
@@ -1611,6 +1639,121 @@ describe('SeedMapperPageComponent starting stats', () => {
       state.setClass(seedId(), gladiator.id);
       state.addLevel(seedId());
       state.toggleStat(seedId(), rows()[0].id, 'str');
+    });
+
+    it('uses the class grid to add an owned class and reclass from the following level', () => {
+      state.removeAvailableClass(hunter().id);
+      component.openSheetClass(hunter(), seed());
+      expect(component.sheetClassDialog()?.owned).toBeFalse();
+      component.confirmSheetClass({ mode: 'owned', level: 2 });
+
+      expect(state.seedMap().availableClassIds).toContain(hunter().id);
+      expect(component.rowClassId(seed(), 0)).toBe(gladiator.id);
+      expect(component.rowClassId(seed(), 1)).toBe(hunter().id);
+      expect(component.rowGrowth(seed(), 1)!.spd).toBe(seed().growth.spd - gladiator.spd + hunter().spd);
+    });
+
+    it('changes the starting class when an owned reclass is before the starting level', () => {
+      state.setStatsLevel(5);
+      state.removeAvailableClass(hunter().id);
+      component.openSheetClass(hunter(), seed());
+      component.confirmSheetClass({ mode: 'owned', level: 4 });
+
+      expect(state.seedMap().sections[0].classId).toBe(hunter().id);
+      expect(state.seedMap().availableClassIds).toContain(hunter().id);
+      expect(component.rowClassId(seed(), 0)).toBe(hunter().id);
+    });
+
+    it('isolates a starting class change from a later first-row reclass', () => {
+      state.setStatsLevel(5);
+      state.setReclass(seedId(), rows()[0].id, noble.id);
+      component.openSheetClass(hunter(), seed());
+      component.confirmSheetClass({ mode: 'reclass', level: 4 });
+
+      const fork = component.focusedTimeline()!;
+      expect(seed().section.classId).toBe(gladiator.id);
+      expect(rows()[0].reclassTo).toBe(noble.id);
+      expect(fork.section.rows[0].reclassTo).toBeUndefined();
+      expect(component.rowClassId(fork, 0)).toBe(hunter().id);
+    });
+
+    it('isolates a starting class change from an immediate branch', () => {
+      state.setStatsLevel(5);
+      const branchId = state.addBranch(seedId(), null, reclassDraft(noble.id))!;
+      const branch = component.sectionViews().find((entry) => entry.section.id === branchId)!;
+      component.openSheetClass(hunter(), branch);
+      component.confirmSheetClass({ mode: 'reclass', level: 4 });
+
+      const fork = component.sectionViews().find((entry) => entry.section.id === component.timelineFocusId())!;
+      expect(seed().section.classId).toBe(gladiator.id);
+      expect(fork.section.exam?.parentId).toBe(seedId());
+      expect(fork.section.exam?.classId).toBe(hunter().id);
+      expect(component.rowClassId(fork, 0)).toBe(hunter().id);
+      expect(state.seedMap().sections.find((section) => section.id === branchId)!.exam?.classId).toBe(noble.id);
+    });
+
+    it('records a class-grid exam at the chosen level and changes the next level', () => {
+      state.removeAvailableClass(hunter().id);
+      component.openSheetClass(hunter(), seed());
+      component.confirmSheetClass({ mode: 'exam', level: 2 });
+      expect(component.examDialog()?.sheetClassAction?.level).toBe(2);
+      component.onExamConfirmed({ classId: hunter().id, chance: 100, passed: true });
+
+      expect(rows()[1].exam?.classId).toBe(hunter().id);
+      expect(component.rowClassId(seed(), 0)).toBe(gladiator.id);
+      expect(component.rowClassId(seed(), 1)).toBe(hunter().id);
+      expect(component.availableClasses(seed()).map((entry) => entry.id)).toContain(hunter().id);
+    });
+
+    it('forks an earlier class change without copying later events on the selected branch', () => {
+      state.addLevel(seedId());
+      state.addLevel(seedId());
+      const originalRows = rows().map((row) => ({ ...row, marks: { ...row.marks } }));
+      const branchId = state.addBranch(seedId(), rows()[2].id, {
+        classId: noble.id, chance: 100, passed: true, reclass: true,
+      })!;
+      expect(state.setBoosters(seedId(), [{ rowId: rows()[2].id, counts: { str: 2 } }])).toBeNull();
+      expect(state.setBoosters(branchId, [{ rowId: null, counts: { str: 1 } }])).toBeNull();
+      const originalBranch = state.seedMap().sections.find((section) => section.id === branchId)!;
+      state.toggleStat(branchId, originalBranch.rows[0].id, 'dex');
+      const branch = component.sectionViews().find((entry) => entry.section.id === branchId)!;
+
+      component.openSheetClass(hunter(), branch);
+      component.confirmSheetClass({ mode: 'reclass', level: 2 });
+      const fork = component.sectionViews().find((entry) => entry.section.id === component.timelineFocusId())!;
+      expect(rows()).toEqual(originalRows);
+      expect(fork.section.exam?.parentId).toBe(seedId());
+      expect(fork.section.exam?.classId).toBe(hunter().id);
+      expect(component.rowClassId(fork, 0)).toBe(hunter().id);
+      expect(fork.section.rows.at(-1)!.marks.dex).toBe(1);
+      expect(fork.section.boosters!.length).toBe(1);
+      expect(fork.section.boosters![0].rowId).toBe(fork.section.rows[1].id);
+      expect(fork.section.boosters![0].counts.str).toBe(3);
+      expect(state.seedMap().sections.find((section) => section.id === branchId)!.rows[0].marks.dex).toBe(1);
+
+      const serializer = TestBed.inject(SeedSerializerService);
+      state.restore(serializer.fromDto(serializer.toDto(state.snapshot())), null);
+      const restored = state.seedMap().sections.find((section) => section.exam?.classId === hunter().id)!;
+      expect(restored.exam?.parentId).toBe(state.seedMap().sections[0].id);
+      expect(restored.rows.every((row) => !row.exam && row.reclassTo === undefined)).toBeTrue();
+      expect(restored.boosters![0].counts.str).toBe(3);
+    });
+
+    it('forks before a later inline exam without changing the original timeline', () => {
+      state.addLevel(seedId());
+      state.addLevel(seedId());
+      state.setInlineExam(seedId(), rows()[2].id, { classId: noble.id, chance: 60, passed: true });
+      const originalRows = structuredClone(rows());
+
+      component.openSheetClass(hunter(), seed());
+      component.confirmSheetClass({ mode: 'reclass', level: 1 });
+
+      const fork = component.focusedTimeline()!;
+      expect(rows()).toEqual(originalRows);
+      expect(fork.section.exam?.parentId).toBe(seedId());
+      expect(fork.section.exam?.classId).toBe(hunter().id);
+      expect(fork.section.rows.length).toBe(originalRows.length);
+      expect(fork.section.rows.every((row) => !row.exam && row.reclassTo === undefined)).toBeTrue();
     });
 
     it('switches class from the + level on, inside the same section, without skipping a level', () => {

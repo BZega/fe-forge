@@ -8,17 +8,13 @@ import { DeterministicSettings } from '../models/seed-save';
 import type { SectionView, SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
 import { MAX_LEVEL, PredictedRowsPlan } from '../services/seed-mapper-state.service';
 
-/** A mapped level-up with its deterministic prediction. */
 export interface RowPrediction {
   slot: number;
   level: number;
   result: DeterministicGrowthResult;
-  /** Whether stat increases have been recorded for this level-up (an observation rather than a projection). */
   recorded: boolean;
-  /** Whether the row's marks were filled from this prediction. */
   predicted: boolean;
   observed: Record<StatKey, boolean>;
-  /** Recorded stats that disagree with the prediction. */
   conflicts: StatKey[];
 }
 
@@ -30,31 +26,22 @@ export interface ExamPrediction {
   conflict: boolean;
 }
 
-/** One event in a timeline's history, in slot order. */
 export interface TimelineEvent {
   slot: number;
   kind: 'level' | 'exam';
   label: string;
   view: SectionView;
-  /** Row index for level-ups and inline exams; -1 for a branch exam. */
   rowIndex: number;
   level: number;
 }
 
-/** Defaults when a map has no experimental settings yet. */
 export const DEFAULT_SETTINGS: DeterministicSettings = { seed: null, slot: 0, part3Level: null, source: 'manual' };
 
-/**
- * Deterministic predictions for the experimental Growth Mapper, derived from the mapper's existing roll slots,
- * growth rates and stat caps. Every level-up and exam occupies one slot and advances the seed once, so the seed
- * at any slot is the anchor seed advanced by the slots between them; reclasses use no slot.
- */
 export class DeterministicTimeline {
   constructor(private readonly mapper: SeedMapperPageComponent) {}
 
   readonly settings = computed<DeterministicSettings>(() => this.mapper.seedMap().rng ?? DEFAULT_SETTINGS);
 
-  /** Seeds from the anchor onward, extended on demand and rebuilt when the anchor changes. */
   private readonly seeds = computed(() => {
     const { seed, slot } = this.settings();
     return { slot, values: seed === null ? [] : [seed >>> 0] };
@@ -79,10 +66,6 @@ export class DeterministicTimeline {
     return toGrowth(Object.fromEntries(STAT_KEYS.map((stat) => [stat, this.mapper.statRoomAt(view, rowIndex, stat)])));
   }
 
-  /**
-   * Whether stats rose at a level-up, as recorded. Growths of 100%+ count as rises when there is room. Rows
-   * filled from predictions are never recorded.
-   */
   observedAt(view: SectionView, rowIndex: number): { recorded: boolean; predicted: boolean; observed: Record<StatKey, boolean> } {
     const owner = this.mapper.rowOwner(view, rowIndex);
     const row = owner.view.section.rows[owner.rowIndex] ?? view.section.rows[rowIndex];
@@ -107,13 +90,11 @@ export class DeterministicTimeline {
     return { slot, level, result, recorded, predicted, observed, conflicts };
   }
 
-  /** An exam taken on a row (before that row's level-up). */
   inlineExamPrediction(view: SectionView, rowIndex: number): ExamPrediction | null {
     const exam = view.section.rows[rowIndex]?.exam;
     return exam ? this.examPrediction(this.mapper.slotOf(view, rowIndex) - 1, exam.chance, exam.passed) : null;
   }
 
-  /** The exam that starts a branch timeline. */
   branchExamPrediction(view: SectionView): ExamPrediction | null {
     const exam = view.section.exam;
     return exam && view.exam && !exam.reclass ? this.examPrediction(view.exam.slot, exam.chance, exam.passed) : null;
@@ -130,7 +111,6 @@ export class DeterministicTimeline {
     return count === 0 ? view.firstSlot : this.mapper.slotOf(view, count - 1) + 1;
   }
 
-  /** Every view from the seed timeline down to `view`, each with the last row that belongs to the chain. */
   chainOf(view: SectionView): { view: SectionView; lastIndex: number }[] {
     const views = this.mapper.sectionViews();
     const chain: SectionView[] = [view];
@@ -148,7 +128,6 @@ export class DeterministicTimeline {
     });
   }
 
-  /** The level-ups and exams of a timeline's history, in slot order. */
   eventsOf(view: SectionView): TimelineEvent[] {
     const events: TimelineEvent[] = [];
     const chain = this.chainOf(view);
@@ -173,11 +152,6 @@ export class DeterministicTimeline {
     return events;
   }
 
-  /**
-   * Changes that keep predicted rows in line with the seed. With a seed, every timeline runs to Lv 99: predicted
-   * marks follow their predictions, an unrecorded empty final row is predicted, and missing levels are appended.
-   * Without one, trailing predicted rows are removed down to recorded data, branch points and row events.
-   */
   predictedRowPlans(): PredictedRowsPlan[] {
     const views = this.mapper.sectionViews();
     const seeded = this.settings().seed !== null;
@@ -236,7 +210,6 @@ export class DeterministicTimeline {
   }
 }
 
-/** Marks that reproduce a predicted level-up; 100%+ growths fill a single point by themselves. */
 export function predictedMarks(result: DeterministicGrowthResult, growth: GrowthRates): GrowthRates {
   return toGrowth(Object.fromEntries(STAT_KEYS.map((stat) => {
     const gain = result.finalGains[stat];

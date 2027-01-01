@@ -17,6 +17,7 @@ import { skillSpellDescription } from '../skill-matrix/skill-matrix.component';
 import { skillIconUrl } from '../icon-links';
 import { SkillMatrixComponent } from '../skill-matrix/skill-matrix.component';
 import { SwipeDirective } from '../swipe.directive';
+import { installTooltipDismissal } from '../tooltip-dismissal';
 
 const units = unitData as Omit<Unit, 'skillPreference'>[];
 const classes = unitClassData as UnitClass[];
@@ -53,7 +54,9 @@ describe('CharacterPageComponent recruitment', () => {
 
   const unit = units.find((candidate) => candidate.name === 'Hong Hua')!;
   const text = (selector: string) =>
-    Array.from(host.querySelectorAll<HTMLElement>(selector)).map((element) => element.textContent!.replace(/\s+/g, ' ').trim());
+    Array.from(host.querySelectorAll<HTMLElement>(selector))
+      .filter((element) => !element.closest('.sheet-page--hidden'))
+      .map((element) => element.textContent!.replace(/\s+/g, ' ').trim());
   const stat = (list: string, label: string) =>
     Array.from(host.querySelectorAll<HTMLElement>(`.${list} > div`))
       .find((row) => row.querySelector('dt')!.textContent!.trim() === label);
@@ -299,7 +302,57 @@ describe('CharacterPageComponent recruitment', () => {
   it('shows a tab only for routes with chapters, recruitable or not', () => {
     expect(text('.route-tabs-tab')).toEqual(['Prologue', 'War Arc']);
     expect(text('.route-status .tag')).toEqual(['Recruitable']);
-    expect(text('.route-status-requirement')).toEqual(['Give 3,000G · Support Lv 3 · Renown Lv 8']);
+    expect(text('.route-condition > span:last-child')).toEqual(['Support Lv 3', 'Renown Lv 8', 'Give 3,000G']);
+  });
+
+  it('opens recruitment conditions with the listed support, renown and negotiation requirements', () => {
+    const details = host.querySelector<HTMLDetailsElement>('.route-conditions')!;
+    expect(details.open).toBeFalse();
+    details.querySelector('summary')!.click();
+    fixture.detectChanges();
+
+    expect(details.open).toBeTrue();
+    expect(text('.route-conditions-panel h3')).toEqual(['Conditions']);
+    expect(text('.route-condition > span:last-child')).toEqual(['Support Lv 3', 'Renown Lv 8', 'Give 3,000G']);
+    expect(details.textContent).not.toContain('Current Lv');
+    details.querySelector('summary')!.click();
+    expect(details.open).toBeFalse();
+  });
+
+  it('omits placeholder conditions and explains when no details are listed', () => {
+    recruitment!.routes[0].requirement = { supportLevel: 2, renownLevel: 7, negotiation: '--' };
+    remount();
+    expect(text('.route-condition > span:last-child')).toEqual(['Support Lv 2', 'Renown Lv 7']);
+    expect(host.querySelector('.route-status-requirement')).toBeNull();
+
+    recruitment!.routes[0].requirement = { supportLevel: 0, renownLevel: 0, negotiation: ' -- ' };
+    remount();
+    expect(text('.route-condition')).toEqual([]);
+    expect(text('.route-conditions-empty')).toEqual(['Recruitment conditions not listed.']);
+
+    recruitment!.routes[0].requirement = null;
+    remount();
+    expect(text('.route-conditions-empty')).toEqual(['Recruitment conditions not listed.']);
+  });
+
+  it('updates conditions when changing between recruitable routes', () => {
+    recruitment = {
+      ...recruitment!,
+      routes: [
+        recruitment!.routes[0],
+        {
+          ...route('Leda', [chapter(4, 'Ovate', 10)]),
+          requirement: { supportLevel: 0, renownLevel: 0, negotiation: "Clear Leda's paralogue" },
+        },
+        recruitment!.routes[2],
+      ],
+    };
+    remount();
+    host.querySelector<HTMLDetailsElement>('.route-conditions')!.querySelector('summary')!.click();
+    host.querySelectorAll<HTMLButtonElement>('.route-tabs-tab')[1].click();
+    fixture.detectChanges();
+
+    expect(text('.route-condition')).toEqual(["Clear Leda's paralogue"]);
   });
 
   it('steps through the route chapters with the title arrows and the left and right arrow keys', () => {
@@ -356,6 +409,7 @@ describe('CharacterPageComponent recruitment', () => {
     expect(text('.frame-subtitle')).toEqual(['Chapter 2']);
     expect(text('.route-status .tag')).toEqual(['Not recruitable']);
     expect(host.querySelector('.route-status-requirement')).toBeNull();
+    expect(host.querySelector('.route-conditions')).toBeNull();
     expect(Array.from(host.querySelectorAll<HTMLButtonElement>('.frame-step')).every((button) => button.disabled)).toBeTrue();
   });
 
@@ -385,6 +439,41 @@ describe('CharacterPageComponent recruitment', () => {
     expect(statValue('growth-stats', 'Mag')).toBe(`${growth.mag}%`);
     expect(text('.growth-total')).toEqual([`Total ${growthTotal(growth)}%`]);
     expect(text('.growth-stats dt')[0]).toBe('HP');
+  });
+
+  it('keeps identity values aligned and bonus arrows clear of adjacent facts', () => {
+    document.body.appendChild(host);
+    try {
+      const card = host.querySelector<HTMLElement>('.sheet-page:not([inert]) .sheet-identity')!;
+      const hp = card.querySelector<HTMLElement>('.fact-hp b')!;
+      const mov = card.querySelector<HTMLElement>('[aria-describedby^="character-mov-"] b')!;
+      const build = card.querySelector<HTMLElement>('[aria-describedby^="character-bld-"] b')!;
+      const label = card.querySelector<HTMLElement>('[aria-describedby^="character-bld-"] > span')!;
+      const level = card.querySelector<HTMLElement>('.fact-level-value b')!;
+      const portrait = card.querySelector<HTMLElement>('.sheet-portrait')!;
+      hp.textContent = '105/ 105';
+      build.textContent = '11';
+      [hp, mov, build].forEach((value) => value.classList.add('stat-bonus'));
+      const arrowRight = (element: HTMLElement) => {
+        const arrow = getComputedStyle(element, '::after');
+        return element.getBoundingClientRect().left + parseFloat(arrow.left) + parseFloat(arrow.width);
+      };
+      for (const width of [229, 260, 320, 400]) {
+        card.style.width = `${width}px`;
+        expect(Math.abs(level.getBoundingClientRect().right - mov.getBoundingClientRect().right))
+          .withContext(`${width}px alignment`).toBeLessThan(1);
+        expect(label.getBoundingClientRect().left - arrowRight(mov))
+          .withContext(`${width}px Mov`).toBeGreaterThan(4);
+        expect(portrait.getBoundingClientRect().left - arrowRight(build))
+          .withContext(`${width}px Bld`).toBeGreaterThan(4);
+        expect(build.getBoundingClientRect().left - label.getBoundingClientRect().right)
+          .withContext(`${width}px Bld label`).toBeGreaterThan(4);
+        expect(portrait.getBoundingClientRect().right).withContext(`${width}px card`)
+          .toBeLessThanOrEqual(card.getBoundingClientRect().right + 1);
+      }
+    } finally {
+      host.remove();
+    }
   });
 
   it('lays basic stats out Str-Dex left and Def-Cha right', () => {
@@ -494,7 +583,7 @@ describe('CharacterPageComponent recruitment', () => {
     expect(equipped.querySelector('.equipped-mark')).not.toBeNull();
     const items = Array.from(host.querySelectorAll('.inventory-column .sheet-item')).slice(1);
     expect(items.map((item) => item.querySelector('.equipment-name-text')!.textContent)).toEqual(['Wooden Spear']);
-    expect(host.querySelectorAll('.inventory-column > .sheet-row > .empty-box').length).toBe(5);
+    expect(host.querySelectorAll('.sheet-page:not([inert]) .inventory-column > .sheet-row > .empty-box').length).toBe(5);
 
     const card = items[0].querySelector('app-item-card')!;
     expect(card.querySelector<HTMLInputElement>('input')).toBeNull();
@@ -561,16 +650,156 @@ describe('CharacterPageComponent recruitment', () => {
     expect(host.querySelectorAll('.combat-arts-list > .sheet-row .empty-box').length).toBe(2);
     expect(headings('inventory-column')).toEqual(['Attack Magic', 'Assist Magic']);
     expect(text('.inventory-column > .sheet-row')).toEqual(['None', 'None']);
-    expect(host.querySelector('.ability-column')!.classList.contains('sheet-column--empty')).toBeTrue();
+    expect(host.querySelector('.sheet-page:not([inert]) .ability-column')!.classList.contains('sheet-column--empty')).toBeTrue();
+  });
+
+  it('fills five combat-art rows before starting a second column', () => {
+    const entries = ['Curved Shot', 'Encloser', 'Wrath Strike', 'Haze Slice', 'Rend Armor', 'Gale Blow']
+      .map((name) => ({ name, description: '', values: {} }));
+    recruitment = { ...recruitment!, routes: [route('Prologue', [{
+      ...chapter(1, 'Ovate', 15), inventory: [{ label: 'Combat Arts', columns: [], entries }],
+    }])] };
+    remount();
+    document.body.appendChild(host);
+    try {
+      host.querySelectorAll<HTMLButtonElement>('.sheet-pager-step')[1].click();
+      fixture.detectChanges();
+      const slots = Array.from(host.querySelector<HTMLElement>('.combat-arts-list')!.children)
+        .map((child) => child.getBoundingClientRect());
+      expect(slots.length).toBe(6);
+      for (let index = 1; index < 5; index++) {
+        expect(slots[index].left).toBeCloseTo(slots[0].left, 0);
+        expect(slots[index].top).toBeGreaterThan(slots[index - 1].top);
+      }
+      expect(slots[5].left).toBeGreaterThan(slots[0].left);
+      expect(slots[5].top).toBeCloseTo(slots[0].top, 0);
+    } finally {
+      host.remove();
+    }
+  });
+
+  it('keeps the desktop pager in place across sheet pages and makes inactive pages inaccessible', () => {
+    recruitment = { ...recruitment!, blaze: new RecruitmentDataService().forUnit('Cai')!.blaze };
+    remount();
+    document.body.appendChild(host);
+    try {
+      for (const width of [320, 1000]) {
+        host.style.width = `${width}px`;
+        const pager = host.querySelector<HTMLElement>('.sheet-pager')!;
+        const initialTop = pager.getBoundingClientRect().top;
+        const initialHeight = host.querySelector<HTMLElement>('.sheet-pages')!.getBoundingClientRect().height;
+        for (const label of ['C.Arts/Magic', 'Unique Abilities', 'Stats']) {
+          showPage(label);
+          expect(pager.getBoundingClientRect().top).withContext(`${width}px ${label}`).toBeCloseTo(initialTop, 1);
+          expect(host.querySelector<HTMLElement>('.sheet-pages')!.getBoundingClientRect().height)
+            .withContext(`${width}px ${label}`).toBeCloseTo(initialHeight, 1);
+          const pages = Array.from(host.querySelectorAll<HTMLElement>('.sheet-page'));
+          expect(pages.filter((page) => !page.hasAttribute('inert')).length).toBe(1);
+          for (const page of pages.filter((entry) => entry.hasAttribute('inert'))) {
+            expect(page.getAttribute('aria-hidden')).toBe('true');
+            expect(getComputedStyle(page).visibility).toBe('hidden');
+          }
+        }
+      }
+      const ids = Array.from(host.querySelectorAll<HTMLElement>('.sheet-pages [id]'), (element) => element.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    } finally {
+      host.remove();
+    }
+  });
+
+  it('fits each mobile page to its content while keeping the page switcher accessible', () => {
+    recruitment = { ...recruitment!, blaze: new RecruitmentDataService().forUnit('Cai')!.blaze };
+    remount();
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:390px;height:600px;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      const main = doc.createElement('main');
+      main.style.cssText = 'height:600px;overflow:auto';
+      doc.body.style.margin = '0';
+      doc.body.appendChild(main);
+      main.appendChild(host);
+      fixture.detectChanges();
+
+      const pager = host.querySelector<HTMLElement>('.sheet-pager')!;
+      const bottom = () => pager.getBoundingClientRect().bottom;
+      const scrollBottom = () => main.getBoundingClientRect().top + main.clientHeight;
+      const sheetHeight = () => host.querySelector<HTMLElement>('.sheet-pages')!.getBoundingClientRect().height;
+      const visiblePageHeight = () => host.querySelector<HTMLElement>('.sheet-page:not([inert])')!.getBoundingClientRect().height;
+      const statsHeight = sheetHeight();
+      expect(statsHeight).toBeCloseTo(visiblePageHeight(), 0);
+      expect(frame.contentWindow!.getComputedStyle(pager).position).toBe('sticky');
+      expect(bottom()).toBeCloseTo(scrollBottom(), 0);
+      main.scrollTop = 250;
+      expect(main.scrollTop).toBeGreaterThan(0);
+      expect(bottom()).toBeCloseTo(scrollBottom(), 0);
+      const previousScrollTop = main.scrollTop;
+      showPage('C.Arts/Magic');
+      expect(main.scrollTop).toBe(Math.min(previousScrollTop, main.scrollHeight - main.clientHeight));
+      expect(bottom()).toBeLessThanOrEqual(scrollBottom() + 1);
+      expect(pager.getBoundingClientRect().top).toBeGreaterThanOrEqual(main.getBoundingClientRect().top);
+      expect(host.querySelector('.sheet-pager-label')!.textContent!.trim()).toBe('C.Arts/Magic');
+      expect(sheetHeight()).toBeCloseTo(visiblePageHeight(), 0);
+      expect(sheetHeight()).toBeLessThan(statsHeight);
+      expect(Array.from(host.querySelectorAll<HTMLElement>('.sheet-page[inert]'))
+        .every((page) => frame.contentWindow!.getComputedStyle(page).display === 'none')).toBeTrue();
+      expect(host.querySelector<HTMLElement>('.sheet-pager-step')!.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
+
+      showPage('Unique Abilities');
+      expect(sheetHeight()).toBeCloseTo(visiblePageHeight(), 0);
+      frame.style.width = '1000px';
+      expect(frame.contentWindow!.getComputedStyle(pager).position).not.toBe('sticky');
+      expect(host.querySelectorAll<HTMLElement>('.sheet-page[inert]')[0].getBoundingClientRect().height)
+        .toBeCloseTo(sheetHeight(), 0);
+    } finally {
+      frame.remove();
+    }
+  });
+
+  it('keeps a focused mobile stat tooltip above the sticky pager', () => {
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:390px;height:600px;border:0;opacity:0';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      const main = doc.createElement('main');
+      main.style.cssText = 'height:600px;overflow:auto';
+      doc.body.style.margin = '0';
+      doc.body.appendChild(main);
+      main.appendChild(host);
+      fixture.detectChanges();
+
+      const trigger = host.querySelector<HTMLElement>('[aria-describedby="character-basic-dex"]')!;
+      const tooltip = trigger.querySelector<HTMLElement>('app-stat-tooltip')!;
+      const pager = host.querySelector<HTMLElement>('.sheet-pager')!;
+      main.scrollTop += trigger.getBoundingClientRect().top - pager.getBoundingClientRect().top - 25;
+      trigger.focus();
+      const tip = tooltip.getBoundingClientRect();
+      const target = trigger.getBoundingClientRect();
+      const footer = pager.getBoundingClientRect();
+      expect(tip.bottom).toBeCloseTo(target.top, 0);
+      expect(tip.bottom).toBeGreaterThan(footer.top);
+      expect(frame.contentWindow!.getComputedStyle(tooltip).visibility).toBe('visible');
+      tooltip.style.pointerEvents = 'auto';
+      const x = (tip.left + tip.right) / 2;
+      const y = Math.max(tip.top, footer.top) + 1;
+      expect(doc.elementFromPoint(x, y)?.closest('app-stat-tooltip')).toBe(tooltip);
+    } finally {
+      frame.remove();
+    }
   });
 
   it('only pages to Unique Abilities for Blaze characters, wrapping around the pager', () => {
-    expect(text('.sheet-pager-dot').length).toBe(2);
+    expect(text('.sheet-pager-dot').length).toBe(3);
     expect(Array.from(host.querySelectorAll('.sheet-pager-dot'), (dot) => dot.getAttribute('aria-label')))
-      .toEqual(['Stats', 'C.Arts/Magic']);
+      .toEqual(['Stats', 'C.Arts/Magic', 'Class']);
     host.querySelectorAll<HTMLButtonElement>('.sheet-pager-step')[0].click();
     fixture.detectChanges();
-    expect(text('.sheet-pager-label')).toEqual(['C.Arts/Magic']);
+    expect(text('.sheet-pager-label')).toEqual(['Class']);
   });
 
   it("shows Cai's Blaze on the Unique Abilities page with type icons, collapsible arts, and the Red Jewel source", () => {
@@ -578,17 +807,33 @@ describe('CharacterPageComponent recruitment', () => {
     remount();
     showPage('Unique Abilities');
 
-    expect(headings('identity-column')).toEqual(['Blaze Type', 'Blaze Ability', 'Manage Blaze']);
-    expect(text('.identity-column .feature-name')).toEqual(['Underworld', 'Control', 'Underworld Calm']);
-    for (const icon of Array.from(host.querySelectorAll('.identity-column .feature-row img'))) {
+    expect(headings('identity-column')).toEqual(['Blaze Type', 'Blaze Ability']);
+    expect(text('.identity-column .feature-name')).toEqual(['Underworld', 'Control']);
+    for (const icon of Array.from(host.querySelectorAll('.sheet-page:not([inert]) :is(.identity-column .feature-row, .inventory-column .stat-with-popover) img'))) {
       expect(icon.getAttribute('src')).toBe('icons/blaze/underworld.png');
     }
-    expect(text('.identity-column .feature-description')[2]).toBe('Reverts Blaze Gauge to 0.');
+    expect(headings('inventory-column')).toEqual(['Blaze Arts', 'Manage Blaze']);
+    expect(text('.inventory-column .sheet-detail-name')).toEqual(['Underworld Calm']);
+    const manageTooltip = host.querySelector<HTMLElement>('#character-manage-blaze')!;
+    expect(manageTooltip.getAttribute('role')).toBe('tooltip');
+    expect(manageTooltip.textContent!.trim()).toBe('Reverts Blaze Gauge to 0.');
+    expect(getComputedStyle(manageTooltip).visibility).toBe('hidden');
+    document.body.appendChild(host);
+    const uninstall = installTooltipDismissal(document);
+    try {
+      manageTooltip.parentElement!.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+      expect(manageTooltip.matches(':popover-open')).toBeTrue();
+    } finally {
+      uninstall();
+      host.remove();
+    }
+    const artList = host.querySelector('.sheet-page:not([inert]) .blaze-arts-list')!;
+    expect(artList.nextElementSibling!.textContent).toContain('Manage Blaze');
 
     const arts = Array.from(host.querySelectorAll('.blaze-arts-list app-ability-card'));
     expect(arts.length).toBe(3);
     for (const art of arts) expect(art.querySelector('img')?.getAttribute('src')).toBe('icons/blaze/underworld.png');
-    expect(arts.map((art) => art.querySelector('.ability-cost')!.textContent!.trim())).toEqual(['20%', '30%', '30%']);
+    expect(arts.map((art) => art.querySelector('.ability-cost')!.textContent!.trim())).toEqual(['7', '10', '10']);
     expect(arts[0].querySelector('details')!.open).toBeFalse();
     expect(arts[0].querySelector('.ability-effectiveness')).toBeNull();
     expect(text('.inventory-column .sheet-heading .column-label')).toEqual(['HP Cost']);
@@ -598,6 +843,31 @@ describe('CharacterPageComponent recruitment', () => {
     expect(text('.ability-column .feature-description')[0]).toContain('Grants Mag+3');
     expect(host.querySelector('.ability-column .feature-row img')!.getAttribute('src')).toBe('icons/blaze/red-jewel.png');
     expect(host.querySelector('.source-art img')!.getAttribute('src')).toBe('icons/blaze/red-jewel.png');
+  });
+
+  it('updates Underworld HP costs for each recruitment chapter and retains percentages if HP is unknown', () => {
+    const first = chapter(1, 'Ovate', 15);
+    first.stats.hp = 31;
+    const second = chapter(3, 'Noble/Commoner', 6);
+    second.stats.hp = 40;
+    const unknown = chapter(4, 'Ovate', 6);
+    unknown.stats.hp = 0;
+    recruitment = {
+      ...recruitment!,
+      blaze: new RecruitmentDataService().forUnit('Cai')!.blaze,
+      routes: [route('Prologue', [first, second, unknown])],
+    };
+    remount();
+    showPage('Unique Abilities');
+    const costs = () => text('.blaze-arts-list .ability-cost');
+    expect(fixture.componentInstance.chapterView()!.hp).toBe(32);
+    expect(costs()).toEqual(['7', '10', '10']);
+    fixture.componentInstance.stepChapter(1);
+    fixture.detectChanges();
+    expect(costs()).toEqual(['8', '12', '12']);
+    fixture.componentInstance.stepChapter(1);
+    fixture.detectChanges();
+    expect(costs()).toEqual(['20%', '30%', '30%']);
   });
 
   it('opens Blaze arts to show combat-art style stats, with effectiveness and HP cost in the collapsed heading', () => {
@@ -666,6 +936,7 @@ describe('CharacterPageComponent recruitment', () => {
     expect(text('.growth-total')).toEqual([`Total ${growthTotal(growth)}%`]);
     expect(text('.ability-column .sheet-detail-name')).toContain('Zhu Ming');
     expect(text('.inventory-column .sheet-detail-name')).toEqual(['Diadem']);
+    expect(host.querySelector('app-class-grid [aria-label="Commoner, owned"]')).not.toBeNull();
   });
 
   it('omits the Bloodmark section on the fallback sheet when there are no bloodmarks', () => {

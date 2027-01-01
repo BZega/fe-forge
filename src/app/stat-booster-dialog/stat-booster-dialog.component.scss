@@ -6,6 +6,6 @@ small { font-size: 0.75rem; opacity: 0.75; }
 .booster-row span small { display: block; }
 .booster-level { display: flex; align-items: center; gap: 0.6rem; }
 .booster-level input { width: 4.5rem; }
-input, select { background: #142c30; border: 1px solid var(--panel-border); border-radius: 5px; color: inherit; padding: 0.4rem; min-width: 0; font: inherit; }
+input, select { background: var(--input-bg); border: 1px solid var(--panel-border); border-radius: 5px; color: inherit; padding: 0.4rem; min-width: 0; font: inherit; }
 .error { color: #ff9999; }
 .dialog-header, .dialog-footer, .booster-level { flex-shrink: 0; }

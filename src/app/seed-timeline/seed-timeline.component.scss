@@ -4,13 +4,15 @@
 }
 
 .timeline {
+  --timeline-side-padding: 1.1rem;
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
-  padding: 0 1.1rem 1.2rem;
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
+  padding: 0 var(--timeline-side-padding) 1.2rem;
+  background: var(--frame-fill);
+  border: 1px solid var(--gold-line);
   border-radius: 10px;
+  box-shadow: var(--frame-shadow);
 }
 
 .timeline-bar {
@@ -20,6 +22,7 @@
   background: var(--panel);
   padding: 1rem 1.1rem;
   margin: -1px calc(-1.1rem - 1px) 0;
+  margin-bottom: -0.9rem;
   border: 1px solid transparent;
   border-bottom: none;
   border-radius: 10px 10px 0 0;
@@ -32,9 +35,11 @@
   &::before {
     content: '';
     position: absolute;
-    inset: -1px -1px 0;
+    inset: 3px 3px 0;
     z-index: -1;
-    background: var(--bg);
+    border: 1px solid var(--frame-inner-line);
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
     pointer-events: none;
   }
 
@@ -42,9 +47,9 @@
     content: '';
     position: absolute;
     inset: -1px -1px 0;
-    z-index: -1;
+    z-index: -2;
     background: var(--panel);
-    border: 1px solid var(--panel-border);
+    border: 1px solid var(--gold-line);
     border-bottom: none;
     border-radius: inherit;
     pointer-events: none;
@@ -71,8 +76,8 @@
   flex: 1 1 0;
   min-width: 0;
   max-width: 100%;
-  background: #142c30;
-  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  border: 1px solid var(--gold-line);
   border-radius: 6px;
   color: inherit;
   font-size: 0.88rem;
@@ -121,17 +126,32 @@
   z-index: 2;
   background: var(--panel);
   box-shadow: 0 0 0 0.2rem var(--panel);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -0.2rem calc(-1 * var(--timeline-side-padding) - 1px);
+    z-index: -1;
+    background:
+      linear-gradient(var(--frame-inner-line), var(--frame-inner-line)) left 3px top / 1px 100% no-repeat,
+      linear-gradient(var(--frame-inner-line), var(--frame-inner-line)) right 3px top / 1px 100% no-repeat,
+      var(--panel);
+    border-inline: 1px solid var(--gold-line);
+    pointer-events: none;
+  }
 }
 
 .tgrid-band--head {
   top: calc(var(--timeline-sticky-top) + var(--timeline-bar-height, 0px));
   height: var(--head-h);
   z-index: 3;
+  background: var(--panel);
 }
 
 .tgrid-band--growth {
   top: calc(var(--timeline-sticky-top) + var(--timeline-bar-height, 0px) + var(--head-h) + 0.2rem);
   margin-bottom: 0.2rem;
+  background: var(--panel);
 }
 
 .tgrid-corner {
@@ -141,8 +161,8 @@
 .tgrid-head {
   display: grid;
   place-items: center;
-  background: #1b3639;
-  color: var(--accent);
+  background: var(--heading-fill);
+  color: var(--metal-bright);
   border-radius: 4px;
   font-size: 0.66rem;
   font-weight: 700;
@@ -213,7 +233,7 @@ button.tgrid-level {
   &:focus-visible,
   &--selected {
     border-color: var(--accent);
-    background: #1b3639;
+    background: var(--surface-raised);
   }
 
   &:disabled {
@@ -231,13 +251,13 @@ button.tgrid-level {
 }
 
 .tgrid-fork,
-.tgrid-branch,
 .tgrid-note,
 .tgrid-caption {
   grid-column: 1 / -1;
 }
 
 .tgrid-fork {
+  position: relative;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -247,6 +267,15 @@ button.tgrid-level {
   border-left: 3px solid var(--accent);
   background: rgb(240 192 74 / 6%);
   border-radius: 0 6px 6px 0;
+}
+
+.tgrid-fork .chip--event {
+  position: static;
+}
+
+.tgrid-fork .chip--event app-stat-tooltip {
+  left: 0;
+  max-width: calc(100vw - 2rem);
 }
 
 .tgrid-fork-level {
@@ -280,64 +309,94 @@ button.tgrid-level {
   font-weight: 600;
 }
 
-.tgrid-branch {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.6rem;
-  margin-bottom: 0.25rem;
-  padding: 0.35rem 0.5rem;
-  border-radius: 6px;
-  background: #1b3639;
-}
-
-.tgrid-branch-label {
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.tgrid-branch-detail,
-.tgrid-note {
+.tgrid-note-text {
   font-size: 0.7rem;
   opacity: 0.65;
 }
 
 .tgrid-note {
+  --stat-tooltip-max-width: calc(100vw - 6rem);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   padding-left: 6.7rem;
   margin-top: -0.1rem;
 }
 
-.cell {
-  background: #142c30;
-  border: 1px solid var(--panel-border);
-  border-radius: 4px;
-  color: var(--text);
+.tgrid-event {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: 700 0.7rem var(--font-sheet);
+  text-decoration: underline dotted;
   cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 600;
-  padding: 0.35rem 0;
+}
 
-  &:hover:not(:disabled) {
-    border-color: var(--accent);
+.tgrid-event--open {
+  z-index: 40;
+}
+
+.tgrid-event--open app-stat-tooltip {
+  visibility: visible;
+}
+
+@media (hover: none) {
+  .tgrid-event:focus:not(:focus-visible):not(.tgrid-event--open) app-stat-tooltip,
+  .tgrid-fork .chip--event:focus:not(:focus-visible):not(.tgrid-event--open) app-stat-tooltip {
+    visibility: hidden;
   }
 }
 
-.cell--on {
-  background: #1d6f3a;
-  border-color: #2f9e4f;
-  color: #e8fff0;
+.cell {
+  position: relative;
+  background: var(--row-rule);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--font-sheet);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 0.35rem 0;
+
+  &:hover:not(:disabled):not(.cell--locked) {
+    background-color: var(--metal-soft);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  &:active:not(:disabled):not(.cell--locked) {
+    background-color: var(--gold-soft);
+  }
 }
 
 .cell--auto {
-  background: rgb(29 111 58 / 45%);
-  border-style: dashed;
-  border-color: #2f9e4f;
-  color: #b8f0c8;
+  border-bottom: 1px dashed var(--metal);
+}
+
+@media (max-width: 360px) {
+  .cell .stat-bonus--gain {
+    font-size: 0.8em;
+  }
+}
+
+.tgrid-label:has(+ .cell) {
+  background: var(--row-rule);
 }
 
 .cell--locked {
   cursor: default;
   opacity: 0.55;
+}
+
+.cell--seed-readonly {
+  cursor: not-allowed;
+  opacity: 1;
 }
 
 .rng-badge {
@@ -374,10 +433,6 @@ button.tgrid-level {
   }
 }
 
-.cell {
-  position: relative;
-}
-
 .cell[data-predicted]::after {
   content: attr(data-predicted);
   position: absolute;
@@ -389,24 +444,22 @@ button.tgrid-level {
   opacity: 0.85;
 }
 
-.cell[data-predicted] {
-  border-style: dashed;
-  border-color: rgb(240 192 74 / 70%);
+.cell[data-predicted],
+.cell--predicted {
+  border-bottom: 1px dotted var(--accent);
+}
+
+.cell--predicted {
+  font-style: italic;
 }
 
 .cell--conflict {
-  border-color: #ff8d8d;
-  background: #9c2b2b;
+  border-color: var(--red);
+  background-color: #9c2b2b;
   color: #fff;
-  box-shadow: inset 0 0 0 1px #ff8d8d;
-}
+  box-shadow: inset 0 0 0 1px var(--red);
 
-// Predicted from the seed: lighter than recorded marks.
-.cell--predicted.cell--on,
-.cell--predicted.cell--auto {
-  background: rgb(29 111 58 / 40%);
-  border-style: dotted;
-  color: #cfeedd;
+  .cell-value.stat-bonus { color: #fff !important; }
 }
 
 .reroll-flag {
@@ -428,7 +481,7 @@ button.tgrid-level {
   overflow: hidden;
   border: 1px solid var(--panel-border);
   border-radius: 999px;
-  background: #142c30;
+  background: var(--input-bg);
 
   &::before {
     content: '';
@@ -450,27 +503,8 @@ button.tgrid-level {
   font-variant-numeric: tabular-nums;
 }
 
-.rng-exam {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  text-decoration: underline dotted;
-  cursor: pointer;
-
-  &--conflict {
-    color: #ff8d8d;
-    font-weight: 700;
-  }
-}
-
-.tgrid-note:has(.rng-exam--conflict),
-.tgrid-branch-detail:has(.rng-exam--conflict) {
-  opacity: 1;
-}
-
 .tgrid-add {
+  transform: translateY(-2px);
   background: transparent;
   border: 1px dashed var(--panel-border);
   border-radius: 4px;
@@ -503,8 +537,8 @@ button.tgrid-level {
 .tgrid-growth {
   display: grid;
   place-items: center;
-  background: #1f5fa9;
-  color: #ffffff;
+  background: linear-gradient(rgb(31 95 169 / 42%), rgb(31 95 169 / 24%)), var(--row-rule);
+  color: #d7e9ff;
   border-radius: 4px;
   font-weight: 700;
   font-size: 0.75rem;
@@ -512,13 +546,14 @@ button.tgrid-level {
 
   &.negative {
     background: #9c2b2b;
+    color: #fff;
   }
 }
 
 .tgrid-total {
   display: grid;
   place-items: center;
-  background: #1b3639;
+  background: var(--surface-raised);
   border-radius: 4px;
   font-weight: 700;
   font-size: 0.85rem;
@@ -566,7 +601,6 @@ button.tgrid-level {
   overflow: hidden;
 }
 
-// Clip while sliding, then let the stat tooltips overflow once the row is fully open.
 .tgrid-stats--open > .tgrid-stats-inner {
   animation: tgrid-stats-reveal 280ms forwards;
 }
@@ -592,19 +626,19 @@ button.tgrid-level {
   padding: 0.3rem 0;
   border: 1px solid var(--panel-border);
   border-radius: 4px;
-  background: #142c30;
-  color: rgb(236 228 204 / 60%);
+  background: var(--input-bg);
+  color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
 
   &.positive { color: var(--accent); }
   &.negative { color: #ff8d8d; }
-  &--current { background: #1b3639; color: var(--text); font-size: 0.85rem; font-weight: 700; }
+  &--current { background: var(--surface-raised); color: var(--text); font-size: 0.85rem; font-weight: 700; }
 }
 
 .ghost-button {
-  background: transparent;
-  border: 1px solid var(--panel-border);
+  background: var(--surface-fill);
+  border: 1px solid var(--gold-line);
   border-radius: 6px;
   color: inherit;
   cursor: pointer;
@@ -612,7 +646,13 @@ button.tgrid-level {
   padding: 0.4rem 0.9rem;
 
   &:hover:not(:disabled) {
-    background: rgb(255 255 255 / 10%);
+    background: var(--gold-soft);
+    border-color: var(--accent);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
   }
 
   &:disabled {
@@ -664,20 +704,31 @@ button.tgrid-level {
     --timeline-sticky-top: var(--mapper-legacy-header-height, 0px);
   }
   .timeline {
-    padding: 0 0.6rem 0.9rem;
+    --timeline-side-padding: 0.6rem;
+    padding: 0 var(--timeline-side-padding) 0.9rem;
   }
 
   .timeline-bar {
     padding: 0.75rem 0.6rem;
     margin-inline: calc(-0.6rem - 1px);
+    border: 0;
+
+    &::before {
+      inset: 4px 4px 0;
+    }
+
+    &::after {
+      inset: 0;
+    }
   }
 
   .timeline-bar--actions-open {
-    z-index: 20;
+    z-index: 41;
   }
 
   .timeline-picker {
-    flex-basis: 0;
+    flex-basis: 9rem;
+    min-width: 9rem;
   }
 
   .timeline-action-menu {
@@ -718,10 +769,10 @@ button.tgrid-level {
     overscroll-behavior: contain;
     padding: 0.25rem;
     gap: 0.15rem;
-    border: 1px solid var(--accent);
+    border: 1px solid var(--gold-line);
     border-radius: 8px;
-    background: #0f2225;
-    box-shadow: 0 14px 30px rgb(0 0 0 / 55%);
+    background: var(--popover-bg);
+    box-shadow: var(--popover-shadow);
 
     &--open {
       display: grid;

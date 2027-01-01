@@ -8,8 +8,7 @@ import { boosterDescription } from '../models/stat-boosters';
 import { StatIncreaseMenuComponent } from '../stat-increase-menu/stat-increase-menu.component';
 import { CompactBreakdown, SHEET_BASIC_DESCRIPTIONS, SHEET_GROWTH_DESCRIPTIONS, compactBreakdown } from '../models/stat-display';
 import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
-import type { ExamPrediction, RowPrediction } from '../experimental-mapper/deterministic-timeline';
-import { rollPercent } from '../models/deterministic-growth';
+import type { RowPrediction } from '../experimental-mapper/deterministic-timeline';
 
 interface TimelineLevel {
   kind: 'level';
@@ -22,13 +21,14 @@ interface TimelineLevel {
   auto: Record<StatKey, boolean>;
   editable: boolean;
   source: string | null;
+  event: string | null;
+  eventLabel: string | null;
   note: string | null;
   mount: Mount | null;
   bondLevel: number | null;
   mountEditable: boolean;
-  /** Experimental view only: the deterministic prediction for this level-up and any exam taken before it. */
+  /** Experimental view only: the deterministic prediction for this level-up. */
   prediction: RowPrediction | null;
-  examPrediction: ExamPrediction | null;
   /** Experimental view: the marks were filled from the seed. */
   predicted: boolean;
   /** Experimental view: a known level-up raised at most two stats. */
@@ -47,14 +47,13 @@ interface TimelineFork {
   key: string;
   level: number;
   options: ForkOption[];
+  event?: TimelineBranch;
 }
 
 interface TimelineBranch {
-  kind: 'branch';
   key: string;
   label: string;
   detail: string;
-  examPrediction: ExamPrediction | null;
 }
 
 interface TimelineGrowth {
@@ -65,7 +64,7 @@ interface TimelineGrowth {
   details: Record<StatKey, { boosted: boolean; title: string; breakdown: CompactBreakdown }>;
 }
 
-type TimelineItem = TimelineLevel | TimelineFork | TimelineBranch | TimelineGrowth;
+type TimelineItem = TimelineLevel | TimelineFork | TimelineGrowth;
 
 interface TimelineOption {
   id: number;
@@ -83,6 +82,8 @@ interface TimelineOption {
 export class SeedTimelineComponent {
   readonly mapper = input.required<SeedMapperPageComponent>();
   readonly mountEditorKey = signal<string | null>(null);
+  readonly eventTooltipKey = signal<string | null>(null);
+  readonly animatedLevelKey = model<string | null>(null);
   readonly timelineBar = viewChild<ElementRef<HTMLElement>>('timelineBar');
   readonly barHeight = signal(0);
   readonly actionMenu = viewChild<ElementRef<HTMLElement>>('actionMenu');
@@ -147,7 +148,10 @@ export class SeedTimelineComponent {
     });
     effect(() => {
       this.mapper().timelineResetVersion();
-      untracked(() => this.focusId.set(null));
+      untracked(() => {
+        this.focusId.set(null);
+        this.animatedLevelKey.set(null);
+      });
     });
 
     effect(() => {
@@ -286,19 +290,17 @@ export class SeedTimelineComponent {
       source = `Shared with ${view.title}; focus it to edit`;
     }
 
-    let note: string | null = null;
+    let event: string | null = null;
 
     if (row.exam) {
-      note = `${row.exam.passed ? 'Exam' : 'Skip'} at Lv ${mapper.levelOf(view, rowIndex) - 1}: ${mapper.className(row.exam.classId)}`;
+      event = `${row.exam.passed ? 'Exam' : 'Skip'} at Lv ${mapper.levelOf(view, rowIndex) - 1}: ${mapper.className(row.exam.classId)}`;
     } else if (row.reclassTo !== undefined) {
-      note = `Reclass: ${mapper.className(row.reclassTo)}`;
+      event = `Reclass: ${mapper.className(row.reclassTo)}`;
     }
     const boosters = boosterDescription(view.section.boosters?.find((use) => use.rowId === row.id)?.counts ?? {});
-    if (boosters) note = [note, boosters].filter(Boolean).join(' · ');
 
     const { mount, level: bondLevel } = mapper.rowMount(view, rowIndex);
     const prediction = mapper.experimental ? mapper.deterministic.rowPrediction(view, rowIndex) : null;
-    const examPrediction = mapper.experimental ? mapper.deterministic.inlineExamPrediction(view, rowIndex) : null;
 
     for (const stat of this.statKeys) {
       const room = mapper.statRoomAt(view, rowIndex, stat);
@@ -321,12 +323,13 @@ export class SeedTimelineComponent {
       auto: cells.auto,
       editable: ownRow && !inherited,
       source,
-      note,
+      event,
+      eventLabel: row.exam ? 'Exam' : row.reclassTo !== undefined ? 'Reclass' : null,
+      note: boosters || null,
       mount,
       bondLevel,
       mountEditable: !inherited,
       prediction,
-      examPrediction,
       predicted: prediction?.predicted ?? false,
       rerollCandidate: mapper.experimental && (recorded || prediction !== null) && gains <= 2,
       hasFloorSuggestion: mapper.floorSuggestionsAt(view, rowIndex).length > 0,
@@ -383,19 +386,19 @@ export class SeedTimelineComponent {
       if (next) {
         const exam = next.section.exam!;
 
-        items.push(this.fork(view, cutRowId ?? null, next.firstLevel, next.section.id));
         items.push({
-          kind: 'branch',
-          key: `branch-${next.section.id}`,
-          label: exam.reclass
-            ? `Reclass to ${mapper.className(exam.classId)}`
-            : `${mapper.className(exam.classId)} exam ${exam.passed ? 'passed' : 'failed'} · ${exam.chance}%${
-                exam.keepClass ? ` · stayed in ${mapper.className(next.classId)}` : ''
-              }`,
-          detail: exam.reclass
-            ? `At Lv ${mapper.startLevelOf(next)}; no roll used`
-            : `At Lv ${mapper.startLevelOf(next)}; uses the Lv ${next.firstLevel} roll; Lv ${next.firstLevel} comes from the roll after it`,
-          examPrediction: mapper.experimental ? mapper.deterministic.branchExamPrediction(next) : null,
+          ...this.fork(view, cutRowId ?? null, next.firstLevel, next.section.id),
+          event: {
+            key: `branch-${next.section.id}`,
+            label: exam.reclass
+              ? `Reclass to ${mapper.className(exam.classId)}`
+              : `${mapper.className(exam.classId)} exam ${exam.passed ? 'passed' : 'failed'} · ${exam.chance}%${
+                  exam.keepClass ? ` · stayed in ${mapper.className(next.classId)}` : ''
+                }`,
+            detail: exam.reclass
+              ? `At Lv ${mapper.startLevelOf(next)}; no roll used`
+              : `At Lv ${mapper.startLevelOf(next)}; uses the Lv ${next.firstLevel} roll; Lv ${next.firstLevel} comes from the roll after it`,
+          },
         });
       } else if (rows.length > 0 && this.childrenAt(view, rows.at(-1)!.id).length > 0) {
         items.push(this.fork(view, rows.at(-1)!.id, mapper.levelOf(view, rows.length), view.section.id));
@@ -409,6 +412,7 @@ export class SeedTimelineComponent {
   openPrediction(level: TimelineLevel): void {
     const prediction = level.prediction;
     if (!prediction) return;
+    this.animatedLevelKey.set(level.key);
     this.mapper().rngDetails.set({
       title: `${level.view.title} · Lv ${level.level}`,
       growth: prediction.result,
@@ -417,23 +421,24 @@ export class SeedTimelineComponent {
     });
   }
 
-  openExamPrediction(label: string, prediction: ExamPrediction): void {
-    this.mapper().rngDetails.set({
-      title: label,
-      exam: { result: prediction.result, chance: prediction.chance, recordedPassed: prediction.recordedPassed },
-    });
-  }
-
   predictionStatus(prediction: RowPrediction): 'match' | 'conflict' | 'projected' {
     return !prediction.recorded ? 'projected' : prediction.conflicts.length ? 'conflict' : 'match';
+  }
+
+  predictionStatusForLevel(level: TimelineLevel): 'match' | 'conflict' | 'projected' {
+    const status = this.predictionStatus(level.prediction!);
+    return this.mapper().seedLocked() && status === 'projected'
+      ? 'match'
+      : status;
   }
 
   mobileLevelDescription(level: TimelineLevel): string {
     const descriptions = [`Lv ${level.level}`];
     if (level.rerollCandidate) descriptions.push('reroll candidate: at most two stats increased');
     if (level.prediction) {
-      const status = this.predictionStatus(level.prediction);
-      descriptions.push(status === 'conflict' ? 'recorded growth differs from the prediction'
+      const status = this.predictionStatusForLevel(level);
+      descriptions.push(this.mapper().seedLocked() && !level.prediction.recorded ? 'seed-verified growth (read-only)'
+        : status === 'conflict' ? 'recorded growth differs from the prediction'
         : status === 'match' ? 'recorded growth matches the prediction' : 'predicted growth');
     }
     return descriptions.join('; ');
@@ -445,11 +450,6 @@ export class SeedTimelineComponent {
     return this.mapper().experimental && finder.status() === 'searching' ? Math.floor(finder.progress() * 100) : null;
   }
 
-  examPredictionLabel(prediction: ExamPrediction): string {
-    return `Predicted ${prediction.result.passed ? 'pass' : 'fail'} (roll ${rollPercent(prediction.result.roll).toFixed(4)}%)`
-      + (prediction.conflict ? ' — differs from the recorded result' : '');
-  }
-
   asLevel(item: TimelineItem): TimelineLevel | null {
     return item.kind === 'level' ? item : null;
   }
@@ -458,16 +458,21 @@ export class SeedTimelineComponent {
     return item.kind === 'fork' ? item : null;
   }
 
-  asBranch(item: TimelineItem): TimelineBranch | null {
-    return item.kind === 'branch' ? item : null;
-  }
-
   asGrowth(item: TimelineItem): TimelineGrowth | null {
     return item.kind === 'growth' ? item : null;
   }
 
   focusBranch(sectionId: number): void {
     this.focusId.set(sectionId);
+  }
+
+  toggleEventTooltip(key: string, event: Event): void {
+    if (this.eventTooltipKey() === key) {
+      this.eventTooltipKey.set(null);
+      if (event.currentTarget instanceof HTMLElement) event.currentTarget.blur();
+    } else {
+      this.eventTooltipKey.set(key);
+    }
   }
 
   onTimelineChange(value: string): void {
@@ -481,6 +486,12 @@ export class SeedTimelineComponent {
     const shown = item.marks[stat];
     const value = growth > 100 ? (shown >= 2 ? 1 : 2) : (shown > 0 ? 0 : 1);
     this.mapper().setSharedMark(item.view, item.rowIndex, stat, value);
+    this.animatedLevelKey.set(item.key);
+  }
+
+  addLevel(view: SectionView): void {
+    this.animatedLevelKey.set(null);
+    this.mapper().addLevel(view);
   }
 
   mountIcon(item: TimelineLevel): string | null {

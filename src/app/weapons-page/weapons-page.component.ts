@@ -48,7 +48,6 @@ export class WeaponsPageComponent {
       );
       const measure = () => {
         const host = this.host.nativeElement;
-        // Keep natural-size measurements from shortening the scroll container.
         host.style.minHeight = `${host.getBoundingClientRect().height}px`;
         host.style.removeProperty('--catalog-detail-row-height');
         const rows = contents.flatMap((content) => Array.from(content.querySelectorAll<HTMLElement>('.equipment-columns dl > div')));

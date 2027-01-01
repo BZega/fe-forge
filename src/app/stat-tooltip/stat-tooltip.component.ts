@@ -16,30 +16,43 @@ import { CompactBreakdown } from '../models/stat-display';
       position: absolute;
       top: 100%;
       left: 0;
-      z-index: 30;
+      z-index: 40;
       display: block;
       box-sizing: border-box;
       width: max-content;
       max-width: var(--stat-tooltip-max-width, min(26rem, calc(100vw - 2rem)));
       margin: 0;
       padding: 0.6rem 0.75rem;
-      border: 1px solid var(--gold-line);
-      border-radius: 6px;
-      background: #102629;
-      box-shadow: 0 12px 28px rgb(0 0 0 / 55%);
+      border: 1px solid var(--detail-panel-border);
+      border-radius: 0;
+      background: var(--detail-panel-fill);
+      box-shadow: var(--detail-panel-shadow);
       visibility: hidden;
       white-space: normal;
       pointer-events: none;
+    }
+    :host::before {
+      content: '';
+      position: absolute;
+      top: -0.34rem;
+      left: 1rem;
+      width: 0.6rem;
+      height: 0.6rem;
+      border-top: 1px solid var(--detail-panel-border);
+      border-left: 1px solid var(--detail-panel-border);
+      background: var(--detail-panel-pointer);
+      transform: rotate(45deg);
     }
     .sheet-description {
       display: block;
       max-width: var(--stat-tooltip-text-width, 13rem);
       margin: 0 0 0.5rem;
       color: #fff;
-      font-size: 0.76rem;
+      font-family: var(--font-sheet);
+      font-size: 0.9rem;
       font-weight: 400;
       letter-spacing: normal;
-      line-height: 1.45;
+      line-height: 1.35;
       text-align: left;
       text-transform: none;
     }
@@ -54,11 +67,19 @@ import { CompactBreakdown } from '../models/stat-display';
       font-variant-numeric: tabular-nums;
     }
     .stat-tooltip-pair { white-space: nowrap; }
-    .stat-tooltip-heading { margin-bottom: 0.25rem; color: var(--accent); font-size: 0.82rem; font-weight: 700; }
+    .stat-tooltip-heading { margin-bottom: 0.25rem; color: var(--metal-bright); font-family: var(--font-sheet); font-size: 0.82rem; font-weight: 700; }
     .stat-tooltip-value { margin-left: 0.3rem; font-size: 0.92rem; font-weight: 600; }
     .stat-popover-bonus { color: var(--accent); }
+    :host(.stat-tooltip--stats) .sheet-description--stats {
+      max-width: none;
+      font-size: 0.85rem;
+    }
+    :host(.stat-tooltip--stats) .stat-tooltip-value {
+      font-size: 1rem;
+    }
+    :host(.stat-tooltip--stats) .stat-popover-bonus { color: var(--accent); }
   `],
-  host: { role: 'tooltip', '[attr.id]': 'id()' },
+  host: { role: 'tooltip', '[attr.id]': 'id()', '[class.stat-tooltip--stats]': 'showStats()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatTooltipComponent {

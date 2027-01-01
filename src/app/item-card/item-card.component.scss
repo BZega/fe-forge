@@ -164,6 +164,8 @@
 }
 
 .equipment-base-name {
+  font-family: var(--font-sheet);
+  font-size: var(--sheet-name-size, inherit);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -171,10 +173,10 @@
 .equipment-durability {
   grid-column: 3;
   justify-self: end;
-  font-size: 0.8rem;
-  font-weight: 400;
+  font-size: var(--sheet-value-size, 0.8rem);
+  font-weight: var(--sheet-value-weight, 400);
   white-space: nowrap;
-  opacity: 0.75;
+  opacity: var(--sheet-value-opacity, 0.75);
 }
 
 .equipment-upgrade-wrap {
@@ -201,7 +203,7 @@
   appearance: none;
   width: 2.2em;
   padding: 0.05rem 0.1rem;
-  border: 1px solid rgb(255 255 255 / 18%);
+  border: 1px solid var(--gold-line);
   border-radius: 3px;
   color: inherit;
   background: transparent;
@@ -216,8 +218,8 @@
   }
 
   option {
-    color: #eee;
-    background: #222;
+    color: var(--text);
+    background: var(--popover-bg);
   }
 }
 
@@ -260,6 +262,64 @@
   }
 }
 
+:host .picker-item .equipment-details {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--detail-panel-border);
+  border-radius: 0;
+  background: var(--detail-panel-fill);
+  box-shadow: var(--detail-panel-shadow);
+  color: var(--text);
+  font-family: var(--font-sheet);
+
+  > p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+
+  .equipment-description {
+    margin-bottom: 0.35rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .picker-item-description {
+    margin: 0;
+    color: var(--text);
+    font-size: 0.9rem;
+    line-height: 1.35;
+    opacity: 1;
+  }
+
+  .equipment-columns dl > div {
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .equipment-columns dt {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    opacity: 1;
+  }
+
+  .equipment-columns dd {
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .equipment-skill > span:last-child {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+}
+
 .equipment-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -286,6 +346,8 @@
     margin: 0;
     overflow-wrap: anywhere;
     text-align: right;
+    font-family: var(--font-sheet);
+    font-variant-numeric: tabular-nums;
   }
 
 }

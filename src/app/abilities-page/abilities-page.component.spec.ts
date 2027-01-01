@@ -31,6 +31,47 @@ describe('AbilitiesPageComponent', () => {
     expect(host.querySelector('.ability-card-description')).not.toBeNull();
   });
 
+  it('groups single-card ability sections while keeping larger sections full-width', () => {
+    const { host } = open('abilities');
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:1200px;height:900px;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      const boxSizing = doc.createElement('style');
+      boxSizing.textContent = '* { box-sizing: border-box; }';
+      doc.head.appendChild(boxSizing);
+      doc.body.appendChild(host.cloneNode(true));
+      const bounds = (name: string) => doc.querySelector<HTMLElement>(`.catalog-group[aria-label="${name}"]`)!.getBoundingClientRect();
+      const parent = doc.querySelector<HTMLElement>('.catalog-groups')!;
+      const sword = bounds('Sword');
+      const spear = bounds('Spear');
+      const axe = bounds('Axe');
+
+      expect(spear.top).toBeCloseTo(sword.top, 0);
+      expect(axe.top).toBeCloseTo(sword.top, 0);
+      expect(spear.left).toBeGreaterThan(sword.left);
+      expect(axe.left).toBeGreaterThan(spear.left);
+      expect(bounds('Authority').width).toBeCloseTo(parent.getBoundingClientRect().width, 0);
+
+      const infantry = doc.querySelector<HTMLElement>('.catalog-group[aria-label="Infantry"] .catalog-items')!;
+      const cards = Array.from(infantry.querySelectorAll<HTMLElement>('app-ability-card'));
+      const last = cards[cards.length - 1].getBoundingClientRect();
+      const lastRow = cards.map((card) => card.getBoundingClientRect())
+        .filter((card) => Math.abs(card.top - last.top) < 1);
+      const listBounds = infantry.getBoundingClientRect();
+      expect((lastRow[0].left + lastRow[lastRow.length - 1].right) / 2)
+        .toBeCloseTo((listBounds.left + listBounds.right) / 2, 0);
+
+      frame.style.width = '600px';
+      expect(bounds('Spear').top).toBeGreaterThan(bounds('Sword').top);
+      expect(bounds('Sword').width).toBeCloseTo(parent.getBoundingClientRect().width, 0);
+    } finally {
+      frame.remove();
+    }
+  });
+
   it('keeps character-specific personal abilities out of the shared abilities catalog', () => {
     const { host } = open('abilities');
     const headings = Array.from(host.querySelectorAll<HTMLElement>('.ability-heading-name > span'))
@@ -71,6 +112,36 @@ describe('AbilitiesPageComponent', () => {
     expect(host.textContent).toContain('Crit');
     expect(host.textContent).toContain('Rng');
     expect(host.querySelector('details.ability-card-details')).toBeNull();
+  });
+
+  it('centers incomplete combat art rows without widening cards', () => {
+    const { host } = open('combatArts');
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:1200px;height:900px;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument!;
+      document.head.querySelectorAll('style').forEach((style) => doc.head.appendChild(style.cloneNode(true)));
+      const boxSizing = doc.createElement('style');
+      boxSizing.textContent = '* { box-sizing: border-box; }';
+      doc.head.appendChild(boxSizing);
+      doc.body.appendChild(host.cloneNode(true));
+      const list = doc.querySelector<HTMLElement>('.catalog-group[aria-label="Swords"] .catalog-items')!;
+      const cards = Array.from(list.querySelectorAll<HTMLElement>('app-ability-card'));
+      const first = cards[0].getBoundingClientRect();
+      const last = cards[cards.length - 1].getBoundingClientRect();
+      const lastRow = cards.map((card) => card.getBoundingClientRect())
+        .filter((card) => Math.abs(card.top - last.top) < 1);
+      const bounds = list.getBoundingClientRect();
+
+      expect(lastRow.length).toBeGreaterThan(0);
+      expect(lastRow.length).toBeLessThan(3);
+      expect((lastRow[0].left + lastRow[lastRow.length - 1].right) / 2)
+        .toBeCloseTo((bounds.left + bounds.right) / 2, 0);
+      expect(last.width).toBeCloseTo(first.width, 0);
+    } finally {
+      frame.remove();
+    }
   });
 
   it('shows granting classes for class and mastery combat arts', () => {

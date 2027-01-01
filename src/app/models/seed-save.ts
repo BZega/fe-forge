@@ -91,7 +91,6 @@ export interface SectionSnapshot {
   rows: GrowthRates[];
   reclasses: ReclassSnapshot[];
   exams: InlineExamSnapshot[];
-  /** Experimental view: indices of rows predicted from the seed rather than recorded. */
   predictedRows?: number[];
   seedSearchSelectedRows?: number[];
   seedSearchIgnoredRows?: number[];
@@ -113,18 +112,11 @@ export interface SeedMapSnapshot {
   sections: SectionSnapshot[];
 }
 
-/**
- * Experimental Growth Mapper settings. The seed is the unit's persistent growth seed immediately before the
- * event at `slot` (the mapper's roll-slot index; the first mapped level-up is slot 0), or null until known.
- */
 export interface DeterministicSettings {
   seed: number | null;
   slot: number;
-  /** Level from which Part 3 rules apply; null while the unit is still in Parts 1–2. */
   part3Level: number | null;
-  /** Legacy saved override; the experimental mapper uses the fixed Part 1–2 minimum. */
   minimumBeforePart3?: number;
-  /** Legacy saved override; the experimental mapper uses the fixed Part 3 minimum. */
   minimumFromPart3?: number;
   source: 'manual' | 'search';
   isChecked?: boolean;

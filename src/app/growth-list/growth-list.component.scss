@@ -225,7 +225,7 @@ thead .list-total {
 
 .group th {
   text-align: left;
-  background: #1b3639;
+  background: var(--surface-raised);
   color: var(--accent);
   font-size: 0.72rem;
   letter-spacing: 0.1em;

@@ -7,10 +7,12 @@
   overflow: hidden;
   border: 1px solid var(--panel-border);
   border-radius: 8px;
-  background: var(--panel);
+  background: var(--panel-fill);
+  box-shadow: var(--frame-shadow);
 }
 
 .arena-header {
+  background: var(--heading-fill);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

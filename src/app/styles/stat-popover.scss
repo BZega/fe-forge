@@ -3,7 +3,7 @@
 
   &:hover,
   &:focus {
-    z-index: 30;
+    z-index: 40;
   }
 
   &:focus-visible {
@@ -43,5 +43,12 @@
 @media (hover: none) {
   .stat-with-popover:focus app-stat-tooltip {
     visibility: visible;
+  }
+}
+
+@media (max-width: 720px) {
+  .basic-stats .stat-with-popover app-stat-tooltip {
+    top: auto;
+    bottom: 100%;
   }
 }

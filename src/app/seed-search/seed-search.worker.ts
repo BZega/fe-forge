@@ -3,9 +3,7 @@
 import { CompiledSearch, findMatch, matchesSeed } from '../models/seed-search';
 import type { SeedScanRequest, SeedScanUpdate } from './seed-search-runner';
 
-/** Seeds checked between progress reports; small enough for smooth progress, large enough to stay fast. */
 const BATCH = 1 << 20;
-/** Candidates re-checked between progress reports. */
 const CANDIDATE_BATCH = 1 << 16;
 
 addEventListener('message', ({ data }: MessageEvent<SeedScanRequest>) => {

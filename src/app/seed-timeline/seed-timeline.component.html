@@ -112,26 +112,28 @@
           <div class="tgrid-fork" role="group" [attr.aria-label]="'Branches at Lv ' + fork.level">
             <span class="tgrid-fork-level">Lv {{ fork.level }}</span>
             @for (option of fork.options; track option.sectionId) {
+              @let branch = option.active ? fork.event : undefined;
               <button
                 type="button"
                 class="chip"
                 [class.chip--active]="option.active"
+                [class.chip--event]="branch"
+                [class.stat-with-popover]="branch"
+                [class.tgrid-event--open]="branch && eventTooltipKey() === branch.key"
                 [attr.aria-pressed]="option.active"
-                (click)="focusBranch(option.sectionId)"
+                [attr.aria-label]="branch ? option.label : null"
+                [attr.aria-expanded]="branch ? eventTooltipKey() === branch.key : null"
+                [attr.aria-describedby]="branch ? branch.key + '-details' : null"
+                (click)="focusBranch(option.sectionId); branch && toggleEventTooltip(branch.key, $event)"
+                (dismiss-stat-tooltip)="eventTooltipKey.set(null)"
+                (blur)="eventTooltipKey.set(null)" (keydown.escape)="eventTooltipKey.set(null); $any($event.currentTarget).blur()"
               >
                 {{ option.label }}
+                @if (branch) {
+                  <app-stat-tooltip [id]="branch.key + '-details'" [heading]="branch.label"
+                    [description]="branch.detail" [showStats]="false" />
+                }
               </button>
-            }
-          </div>
-        }
-
-        @if (asBranch(item); as branch) {
-          <div class="tgrid-branch">
-            <span class="tgrid-branch-label">{{ branch.label }}</span>
-            <span class="tgrid-branch-detail">{{ branch.detail }}</span>
-            @if (branch.examPrediction; as prediction) {
-              <button type="button" class="rng-exam" [class.rng-exam--conflict]="prediction.conflict"
-                (click)="openExamPrediction(branch.label, prediction)">{{ examPredictionLabel(prediction) }}</button>
             }
           </div>
         }
@@ -167,7 +169,7 @@
               @if (level.prediction) {
                 <button type="button" class="tgrid-level tgrid-level--mobile"
                   [class.tgrid-level--reroll]="level.rerollCandidate"
-                  [class.tgrid-level--conflict]="predictionStatus(level.prediction) === 'conflict'"
+                  [class.tgrid-level--conflict]="predictionStatusForLevel(level) === 'conflict'"
                   [attr.aria-label]="mobileLevelDescription(level) + '; open RNG details'"
                   [title]="mobileLevelDescription(level)" (click)="openPrediction(level)">Lv {{ level.level }}</button>
               } @else {
@@ -181,10 +183,10 @@
                 </span>
               }
               @if (level.prediction; as prediction) {
-                @let status = predictionStatus(prediction);
+                @let status = predictionStatusForLevel(level);
                 <button type="button" [class]="'rng-badge rng-badge--' + status"
-                  [title]="status === 'conflict' ? 'Recorded growth differs from the prediction' : status === 'match' ? 'Recorded growth matches the prediction' : level.predicted ? 'Predicted from the seed (edit a stat to record this level)' : 'Predicted growth (not yet recorded)'"
-                  [attr.aria-label]="'RNG details for Lv ' + level.level + ': ' + (status === 'conflict' ? 'differs from prediction' : status === 'match' ? 'matches prediction' : 'predicted')"
+                  [title]="mapperRef.seedLocked() && !prediction.recorded ? 'Seed-verified level-up (read-only)' : status === 'conflict' ? 'Recorded growth differs from the prediction' : status === 'match' ? 'Recorded growth matches the prediction' : level.predicted ? 'Predicted from the seed (edit a stat to record this level)' : 'Predicted growth (not yet recorded)'"
+                  [attr.aria-label]="'RNG details for Lv ' + level.level + ': ' + (mapperRef.seedLocked() && !prediction.recorded ? 'seed-verified, read-only' : status === 'conflict' ? 'differs from prediction' : status === 'match' ? 'matches prediction' : 'predicted')"
                   (click)="openPrediction(level)">{{ status === 'conflict' ? '!' : status === 'match' ? '✓' : '◇' }}</button>
               }
               @if (level.mount) {
@@ -210,17 +212,19 @@
               type="button"
               class="cell"
               [class.cell--on]="level.marks[stat] > 0"
+              [class.cell--hopping]="animatedLevelKey() === level.key"
               [class.cell--auto]="level.auto[stat]"
               [class.cell--conflict]="level.prediction?.conflicts?.includes(stat)"
-              [class.cell--predicted]="level.predicted"
-              [attr.data-predicted]="level.prediction && !level.prediction.recorded && !level.predicted && level.prediction.result.finalGains[stat] > 0 ? '+' + level.prediction.result.finalGains[stat] : null"
+              [class.cell--predicted]="level.predicted && !mapperRef.seedLocked()"
+              [class.cell--seed-readonly]="mapperRef.seedLocked()"
+              [attr.data-predicted]="!mapperRef.seedLocked() && level.prediction && !level.prediction.recorded && !level.predicted && level.prediction.result.finalGains[stat] > 0 ? '+' + level.prediction.result.finalGains[stat] : null"
               [class.cell--locked]="!level.editable || mapperRef.isStatLockedAt(level.view, level.rowIndex, stat)"
               [disabled]="!level.editable || mapperRef.isStatLockedAt(level.view, level.rowIndex, stat)"
               [title]="mapperRef.isStatCappedAt(level.view, level.rowIndex, stat) ? 'Base stat cap reached' : mapperRef.statRoomAt(level.view, level.rowIndex, stat) === 1 && (mapperRef.rowGrowth(level.view, level.rowIndex)?.[stat] ?? 0) > 100 ? 'Only one point remains before the base stat cap' : mapperRef.rowGrowth(level.view, level.rowIndex)?.[stat] === 100 ? '100% growth guarantees +1' : level.source ?? ''"
               [attr.aria-label]="statLabels[stat] + ' at Lv ' + level.level"
               (click)="toggle(level, stat)"
             >
-              {{ level.marks[stat] }}
+              <span class="cell-value" [class.stat-bonus]="level.marks[stat] > 0" [class.stat-bonus--gain]="level.marks[stat] > 0" [class.stat-bonus--hopping]="level.marks[stat] > 0 && animatedLevelKey() === level.key">@if (level.marks[stat] > 0) {<span class="gain-sign">+</span>}{{ level.marks[stat] }}</span>
             </button>
           }
 
@@ -228,19 +232,28 @@
             type="button"
             class="tgrid-add"
             [class.tgrid-add--floor]="level.hasFloorSuggestion"
-            [title]="'Branch at Lv ' + level.level + ': ' + (level.hasFloorSuggestion ? 'class floor bonus detected' : 'take an exam or reclass')"
-            [attr.aria-label]="'Branch at Lv ' + level.level + (level.hasFloorSuggestion ? ': class floor bonus detected' : '')"
+            [title]="'Branch for Lv ' + level.level + ' Growth: ' + (level.hasFloorSuggestion ? 'class floor bonus detected' : 'take an exam or reclass')"
+            [attr.aria-label]="'Branch for Lv ' + level.level + ' Growth' + (level.hasFloorSuggestion ? ': class floor bonus detected' : '')"
             (click)="branchFrom(level)"
           >
             {{ level.hasFloorSuggestion ? '!' : '+' }}
           </button>
 
-          @if (level.note) {
-            <div class="tgrid-note">{{ level.note }}
-              @if (level.examPrediction; as prediction) {
-                · <button type="button" class="rng-exam" [class.rng-exam--conflict]="prediction.conflict"
-                  (click)="openExamPrediction(level.note!, prediction)">{{ examPredictionLabel(prediction) }}</button>
+          @if (level.event || level.note) {
+            <div class="tgrid-note">
+              @if (level.event; as event) {
+                <button type="button" class="tgrid-event stat-with-popover"
+                  [class.tgrid-event--open]="eventTooltipKey() === level.key"
+                  [attr.aria-label]="'Details: ' + event" [attr.aria-expanded]="eventTooltipKey() === level.key"
+                  [attr.aria-describedby]="level.key + '-details'"
+                  (click)="toggleEventTooltip(level.key, $event)" (dismiss-stat-tooltip)="eventTooltipKey.set(null)"
+                  (blur)="eventTooltipKey.set(null)" (keydown.escape)="eventTooltipKey.set(null); $any($event.currentTarget).blur()">
+                  {{ level.eventLabel }}
+                  <app-stat-tooltip [id]="level.key + '-details'" [heading]="level.eventLabel + ' details'"
+                    [description]="event" [showStats]="false" />
+                </button>
               }
+              @if (level.note) {<span class="tgrid-note-text">{{ level.note }}</span>}
             </div>
           }
         }
@@ -310,7 +323,7 @@
     @if (!mapperRef.hasFoundSeed()) {
       <footer class="timeline-footer">
         <button type="button" class="ghost-button" [disabled]="!mapperRef.canAddLevel(focus)"
-          (click)="mapperRef.addLevel(focus)">
+          (click)="addLevel(focus)">
           + Lv {{ mapperRef.endLevelOf(focus) + 1 }}
         </button>
         <button

@@ -87,8 +87,8 @@
   padding: 0.25rem;
   border: 1px solid var(--accent);
   border-radius: 8px;
-  background: #0f2225;
-  box-shadow: 0 14px 30px rgb(0 0 0 / 55%);
+  background: var(--popover-bg);
+  box-shadow: var(--popover-shadow);
 
   button {
     width: 100%;

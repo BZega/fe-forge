@@ -29,6 +29,8 @@
           [title]="appendExamHint(focusedTimeline())" (click)="openAppendExam(focusedTimeline())">
           Exam / Reclass
         </button>
+        <button type="button" class="ghost-button" [disabled]="!summaryUnit() || !focusedTimeline()"
+          (click)="classGridOpen.set(true)">Class List</button>
       </div>
     }
     @if (betaView() && focusedTimeline(); as focus) {
@@ -55,12 +57,14 @@
         <div class="setup-heading">
           <div class="setup-mode selection-tabs" role="group" aria-label="Starting selection">
             <button type="button" [class.active]="setupSource() === 'manual'"
-              [attr.aria-pressed]="setupSource() === 'manual'" (click)="setSetupSource('manual')">Manual</button>
+              [attr.aria-pressed]="setupSource() === 'manual'"
+              (click)="setSetupSource('manual')">Manual</button>
             <button type="button" [class.active]="setupSource() === 'recruited'"
               [attr.aria-pressed]="setupSource() === 'recruited'" title="Choose recruitment data"
               (click)="setSetupSource('recruited')">Recruited</button>
             <button type="button" [class.active]="setupSource() === 'saved'"
-              [attr.aria-pressed]="setupSource() === 'saved'" (click)="setSetupSource('saved')">Saves</button>
+              [attr.aria-pressed]="setupSource() === 'saved'"
+              (click)="setSetupSource('saved')">Saves</button>
           </div>
         </div>
         <div class="setup-controls">
@@ -117,13 +121,15 @@
           } @else {
             <div class="picker picker--inline unit-picker">
               <app-searchable-select class="compact" label="Unit" placeholder="— Select a unit —"
-                [items]="units()" [value]="seedMap().unitId" (valueChange)="onUnitChange($event)" />
+                [items]="units()" [value]="seedMap().unitId"
+                (valueChange)="onUnitChange($event)" />
             </div>
           }
           <div class="setup-class-controls">
             <div class="picker picker--inline class-picker">
               <app-searchable-select class="compact" label="Starting Class" placeholder="— Starting class —"
                 [groups]="availableClassGroups(seedView)" [clearable]="false" [value]="seedView.classId"
+                [disabled]="hasFoundSeed()"
                 (valueChange)="onClassChange(seedView, $event)" />
             </div>
             @if (setupSource() !== 'recruited' || recruitmentUnitId() !== null || changeCount() > 0) {
@@ -136,12 +142,14 @@
                 <span>Mount</span>
                 <app-searchable-select class="compact" label="Mount"
                   [items]="mountItems(seedView.classId, $safeNavigationMigration(seedView.mount?.id))" [clearable]="false"
-                  [value]="seedView.mount?.id ?? null" (valueChange)="onMountChange(seedView, $event)" />
+                  [value]="seedView.mount?.id ?? null" [disabled]="hasFoundSeed()"
+                  (valueChange)="onMountChange(seedView, $event)" />
               </div>
               @if (bondLevelsOf(seedView.mount).length > 0) {
                 <label class="setup-select">
                   <span>Bond</span>
                   <select aria-label="Bond Level" [value]="seedView.mountLevel"
+                    [disabled]="hasFoundSeed()"
                     (change)="onMountLevelChange(seedView, $any($event.target).value)">
                     @for (bond of bondLevelsOf(seedView.mount); track bond.level) {
                       <option [value]="bond.level" [selected]="bond.level === seedView.mountLevel">
@@ -154,14 +162,26 @@
             </div>
           }
           @if (experimental) {
-            <label class="setup-select part3-level">
-              <span>Part 3 Lv</span>
-              <input type="number" min="1" max="99" placeholder="Not yet" aria-label="Part 3 begins at level"
-                [value]="deterministic.settings().part3Level ?? ''" (change)="onPart3LevelChange($event)" />
-            </label>
-            @if (needsSeedCheck()) {
+            <div class="setup-select part3-level">
+              <span>Part 3:</span>
+              @if (deterministic.settings().part3Level !== null || editingPart3Level()) {
+                <label class="part3-value">
+                  <span>Lv</span>
+                  <input #part3Input type="number" inputmode="numeric" min="1" max="99" aria-label="Part 3 begins at level"
+                    [value]="deterministic.settings().part3Level ?? ''"
+                    (change)="onPart3LevelChange($event)" (blur)="editingPart3Level.set(false)" />
+                </label>
+              } @else {
+                <button type="button" class="ghost-button" (click)="editingPart3Level.set(true)">+Set Lv</button>
+              }
+            </div>
+            @if (seedLocked()) {
+              <button type="button" class="ghost-button clear-seed" (click)="clearFoundSeed()">Clear Seed</button>
+            } @else if (needsSeedCheck()) {
               <button type="button" class="ghost-button check-seed" (click)="checkSavedSeed()">Check Seed</button>
             } @else if (seedMap().seedFound === 'ERROR') {
+              <button type="button" class="ghost-button retry-seed" (click)="openSeedRetry()">Retry Search</button>
+            } @else if (seedCleared()) {
               <button type="button" class="ghost-button retry-seed" (click)="openSeedRetry()">Retry Search</button>
             }
           }
@@ -170,6 +190,9 @@
 
       @if (experimental && seedMap().unitId !== null && seedFinderStatus(); as finderMessage) {
         <p class="setup-notice" role="status">{{ finderMessage }}</p>
+      }
+      @if (seedLocked()) {
+        <p class="setup-notice" role="status">Seed found. Level-up results and starting data are read-only until you clear the seed.</p>
       }
       @if (setupSource() === 'recruited' && recruitmentNotice()) {
         <p class="setup-notice" role="status">{{ recruitmentNotice() }}</p>
@@ -199,7 +222,7 @@
   }
 
   <div #timelineElement>
-    <app-seed-timeline [mapper]="this" [(focusId)]="timelineFocusId" />
+    <app-seed-timeline [mapper]="this" [(focusId)]="timelineFocusId" [(animatedLevelKey)]="animatedLevelKey" />
   </div>
 
   @if (selectedSave(); as save) {
@@ -306,6 +329,7 @@
           [max]="maxLevel - 1"
           aria-label="Stats level"
           [value]="seedMap().statsLevel"
+          [disabled]="seedLocked()"
           (change)="onStatsLevelChange($event)"
           (keydown.enter)="focusNextStartField($event)"
         />
@@ -328,6 +352,7 @@
           placeholder="—"
           [attr.aria-label]="'Lv ' + startLevelOf(view) + ' ' + statLabels[stat]"
           [value]="seedMap().startStats[stat] ?? ''"
+          [disabled]="seedLocked()"
           (change)="onStartStatChange(stat, $event)"
           (keydown.enter)="focusNextStartField($event)"
         />
@@ -358,11 +383,32 @@
   }
 }
 
+@if (sheetClassDialog(); as dialog) {
+  <app-class-action-dialog [unitClass]="dialog.unitClass" [owned]="dialog.owned"
+    [initialLevel]="sheetClassInitialLevel()" [error]="sheetClassError()"
+    (confirmed)="confirmSheetClass($event)" (closed)="sheetClassDialog.set(null)" />
+}
+
+@if (classGridOpen()) {
+  @if (summaryUnit(); as unit) {
+    @if (focusedTimeline(); as focus) {
+      <div class="class-grid-overlay" (click)="classGridOpen.set(false)">
+        <section class="class-grid-dialog" role="dialog" aria-modal="true" aria-label="Class list"
+          (click)="$event.stopPropagation()" (keydown.escape)="classGridOpen.set(false)">
+          <button #classGridClose type="button" class="ghost-button class-grid-close" (click)="classGridOpen.set(false)">Close</button>
+          <app-class-grid [unit]="unit" [currentClassId]="currentClass(focus)?.id ?? null"
+            [ownedClassIds]="sheetClassIds()" [editable]="true"
+            (classSelected)="openSheetClass($event, focus)" />
+        </section>
+      </div>
+    }
+  }
+}
+
 @if (examDialog(); as dialog) {
   <app-exam-dialog
     [title]="dialog.title"
     [context]="dialog.context"
-    [reclassContext]="dialog.reclassContext"
     [classGroups]="dialog.classGroups"
     [floorSuggestions]="dialog.floorSuggestions"
     [reclassGroups]="dialog.reclassGroups"
@@ -451,7 +497,7 @@
 </ng-template>
 
 @if (rngDetails(); as details) {
-  <app-rng-details-dialog [details]="details" [error]="rngFixError()" (fixAll)="fixMismatchedLevels()"
+  <app-rng-details-dialog [details]="details" [error]="rngFixError()" [animateGains]="animatedLevelKey() !== null" (fixAll)="fixMismatchedLevels()"
     (closed)="rngDetails.set(null); rngFixError.set(null)" />
 }
 

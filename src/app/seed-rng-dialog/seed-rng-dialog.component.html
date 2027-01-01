@@ -62,17 +62,6 @@
   }
 
   @if (active(); as section) {
-    @if (hasPredictions()) {
-      <p class="hint">Predicted rolls are shown as whole percentages, rounded down. Dashes mean no roll was used.
-        Discarded attempts and the accepted attempt are shown separately; exam rolls appear under Str.</p>
-    }
-    @if (hasEstimates()) {
-      <p class="hint">
-        Estimated ranges use every section that shares the roll. Green means the stat rose at that growth
-        or lower; red means the roll was above that growth. <strong>?</strong> means the guaranteed minimum
-        may have added stats, so the level cannot determine the roll.
-      </p>
-    }
     <div class="grid" [style.--stat-count]="statKeys.length">
       <div></div>
       @for (stat of statKeys; track stat) {
