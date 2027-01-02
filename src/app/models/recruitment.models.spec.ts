@@ -32,7 +32,7 @@ describe('recruitment rules', () => {
   });
 
   it("counts Alexandra's Bucephalus and Io's Rocinan at Bond Lv 3 in classes with that mount type", () => {
-    const pegasusClass = unitClass('Winged Soldier');
+    const pegasusClass = unitClass('wing soldier');
     const horseClass = unitClass('Light Cavalry');
 
     expect(chapterGrowth(unit('Alexandra'), pegasusClass, 'Pegasus', mounts).mount).toEqual({ name: 'Bucephalus', bondLevel: 3 });

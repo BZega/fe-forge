@@ -17,6 +17,7 @@
       "Description": "When unit avoids an attack, grants Atk\u002B5 during combat."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -569,6 +570,365 @@
             {
               "Name": "Swords Lv. 1",
               "Description": "When equipped with a sword, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "EPlus",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "C",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Sword",
+                "Description": "A good-quality sword made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Zanbato",
+                "Description": "A large sword designed to cut down mounted cavalry.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 14,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Venin Edge",
+                "Description": "A sword with a blade coated in deadly poison. If unit\u0027s attack hits, inflicts Poison on foe.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Iron Gauntlets",
+                "Description": "Good-quality gauntlets made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 8,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Haze Slice",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Destreza",
+                "Description": "If foe\u0027s HP \u2264 50%, grants Atk\u002B5, Crit\u002B10 to unit.",
+                "Cost": "3",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Swap",
+                "Description": "[Infantry] Unit and adjacent ally swap spaces. (Cannot use on large-scale allies.)",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 45,
+            "Mag": 15,
+            "Spd": 60,
+            "Dex": 45,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 31,
+            "Str": 13,
+            "Mag": 6,
+            "Spd": 18,
+            "Dex": 15,
+            "Def": 8,
+            "Res": 7,
+            "Lck": 11,
+            "Cha": 13,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
+            },
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            },
+            {
+              "Name": "Positioning",
+              "Description": "[Infantry] If unit is on favorable terrain, grants Avo\u002B10 during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Myrmidon",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "EPlus",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "C",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Sword",
+                "Description": "A good-quality sword made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Killing Edge",
+                "Description": "A sharp sword crafted with eastern techniques. Allows use of the Deadly Blade combat art.",
+                "Durability": "40/40",
+                "EffectiveType": [],
+                "Mt": 11,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 6,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "C"
+                  }
+                ]
+              },
+              {
+                "Name": "Whirlwind Blade",
+                "Description": "A sword imbued with the power of wind spirits.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 8,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 2,
+                "Avo": 10,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Haze Slice",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Destreza",
+                "Description": "If foe\u0027s HP \u2264 50%, grants Atk\u002B5, Crit\u002B10 to unit.",
+                "Cost": "3",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Swap",
+                "Description": "[Infantry] Unit and adjacent ally swap spaces. (Cannot use on large-scale allies.)",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 35,
+            "Mag": 15,
+            "Spd": 75,
+            "Dex": 55,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 45,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 33,
+            "Str": 15,
+            "Mag": 7,
+            "Spd": 21,
+            "Dex": 17,
+            "Def": 10,
+            "Res": 8,
+            "Lck": 13,
+            "Cha": 15,
+            "Mov": 5,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Flickering Edge",
+              "Description": "When unit avoids an attack, grants Atk\u002B3 during combat."
+            },
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
+            },
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            },
+            {
+              "Name": "Positioning",
+              "Description": "[Infantry] If unit is on favorable terrain, grants Avo\u002B10 during combat."
             }
           ]
         }

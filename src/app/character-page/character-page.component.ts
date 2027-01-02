@@ -190,7 +190,7 @@ export class CharacterPageComponent {
       isCombatArt: true,
       icon: blazeIconUrl(blaze.type?.name),
       effectiveTypes: art.effectiveType,
-      headingStat: art.hpCost ? { label: 'HP Cost', value: blazeHpCost(art.hpCost, blaze.type?.name, hp), hideLabel: true } : null,
+      headingStat: art.hpCost ? { label: 'HP Cost', value: blazeHpCost(art.hpCost, hp), hideLabel: true } : null,
       statColumns: [
         [
           art.atk || art.damageType ? { label: art.damageType || 'Atk', value: art.atk || '--' } : null,

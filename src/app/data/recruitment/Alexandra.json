@@ -37,7 +37,7 @@
         {
           "Chapter": 7,
           "Level": 20,
-          "ClassName": "Winged Soldier",
+          "ClassName": "Wing Soldier",
           "SkillRanks": {
             "Sword": "C",
             "Spear": "C",
@@ -158,6 +158,148 @@
             "Res": 14,
             "Lck": 17,
             "Cha": 17,
+            "Mov": 6,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Soar",
+              "Description": "If unit is on inaccessible terrain, grants AS\u002B3."
+            },
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Read the Winds",
+              "Description": "If foe uses a bow, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Wing Soldier",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "C",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "EPlus",
+            "HeavyArmor": "E",
+            "Flying": "C"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Spear",
+                "Description": "A good-quality spear made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Javelin",
+                "Description": "A throwing spear of basic design.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 3,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Gale Spear",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 5,
+                "Rng": "1"
+              },
+              {
+                "Name": "Flowing Spear",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 40,
+            "Str": 35,
+            "Mag": 40,
+            "Spd": 55,
+            "Dex": 50,
+            "Def": 35,
+            "Res": 45,
+            "Lck": 55,
+            "Cha": 60
+          },
+          "Stats": {
+            "Hp": 30,
+            "Str": 13,
+            "Mag": 11,
+            "Spd": 20,
+            "Dex": 15,
+            "Def": 10,
+            "Res": 15,
+            "Lck": 18,
+            "Cha": 19,
             "Mov": 6,
             "Bld": 2
           },

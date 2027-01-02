@@ -17,6 +17,7 @@
       "Description": "If foe\u0027s HP \u2264 50%, grants Hit\u002B20, Atk\u002B3 during combat."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -248,6 +249,270 @@
             "Bld": 2
           },
           "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Hand Axe",
+                "Description": "A throwing axe of basic design.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 5,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Smash",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 5,
+                "Rng": "1"
+              },
+              {
+                "Name": "Hurl",
+                "Description": "Only usable by axes with Rng = 1-2.",
+                "Cost": "3",
+                "SkillType": "Axe",
+                "Mt": 3,
+                "Hit": 20,
+                "Crit": 0,
+                "Rng": "2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 40,
+            "Mag": 20,
+            "Spd": 35,
+            "Dex": 60,
+            "Def": 30,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 15
+          },
+          "Stats": {
+            "Hp": 32,
+            "Str": 11,
+            "Mag": 5,
+            "Spd": 12,
+            "Dex": 18,
+            "Def": 8,
+            "Res": 7,
+            "Lck": 10,
+            "Cha": 5,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Brigand",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Short Axe",
+                "Description": "A good-quality, one-handed axe that is easy to throw.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 60,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 12,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Smash",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 5,
+                "Rng": "1"
+              },
+              {
+                "Name": "Hurl",
+                "Description": "Only usable by axes with Rng = 1-2.",
+                "Cost": "3",
+                "SkillType": "Axe",
+                "Mt": 3,
+                "Hit": 20,
+                "Crit": 0,
+                "Rng": "2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 45,
+            "Mag": 15,
+            "Spd": 40,
+            "Dex": 60,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 20
+          },
+          "Stats": {
+            "Hp": 35,
+            "Str": 14,
+            "Mag": 6,
+            "Spd": 14,
+            "Dex": 21,
+            "Def": 10,
+            "Res": 8,
+            "Lck": 11,
+            "Cha": 6,
+            "Mov": 5,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Vulgar Conduct",
+              "Description": "If foe\u0027s HP \u2264 50%, grants Hit\u002B20 during combat."
+            },
             {
               "Name": "Axes Lv. 1",
               "Description": "When equipped with an axe, grants Hit\u002B3."

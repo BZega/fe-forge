@@ -17,6 +17,7 @@
       "Description": "Grants one of Avo\u002B1, Avo\u002B5, Avo\u002B20, Avo\u002B30 during combat."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -415,7 +416,7 @@
             "Spd": 13,
             "Dex": 13,
             "Def": 8,
-            "Res": 19,
+            "Res": 10,
             "Lck": 12,
             "Cha": 12,
             "Mov": 4,
@@ -429,6 +430,364 @@
             {
               "Name": "Black Magic Lv. 1",
               "Description": "When equipped with black magic, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "C",
+            "WhiteMagic": "D",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Sword",
+                "Description": "A good-quality sword made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Venin Edge",
+                "Description": "A sword with a blade coated in deadly poison. If unit\u0027s attack hits, inflicts Poison on foe.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Thunder",
+                "Description": "Basic lightning magic that causes a focused strike.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 5,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Wind",
+                "Description": "Basic wind magic that strikes with a blade of evacuating air. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Sunder",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 10,
+                "Rng": "1"
+              },
+              {
+                "Name": "Grounder",
+                "Description": "Effective vs. flying.",
+                "Cost": "3",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 35,
+            "Mag": 55,
+            "Spd": 45,
+            "Dex": 55,
+            "Def": 30,
+            "Res": 45,
+            "Lck": 50,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 31,
+            "Str": 12,
+            "Mag": 14,
+            "Spd": 14,
+            "Dex": 15,
+            "Def": 9,
+            "Res": 12,
+            "Lck": 14,
+            "Cha": 13,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
+            },
+            {
+              "Name": "Black Magic Lv. 1",
+              "Description": "When equipped with black magic, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Myrmidon",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "C",
+            "WhiteMagic": "D",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Sword",
+                "Description": "A good-quality sword made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Whirlwind Blade",
+                "Description": "A sword imbued with the power of wind spirits.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 8,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 2,
+                "Avo": 10,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Thunder",
+                "Description": "Basic lightning magic that causes a focused strike.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 5,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Wind",
+                "Description": "Basic wind magic that strikes with a blade of evacuating air. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Sunder",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 10,
+                "Rng": "1"
+              },
+              {
+                "Name": "Grounder",
+                "Description": "Effective vs. flying.",
+                "Cost": "3",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 40,
+            "Mag": 40,
+            "Spd": 60,
+            "Dex": 60,
+            "Def": 35,
+            "Res": 35,
+            "Lck": 55,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 33,
+            "Str": 14,
+            "Mag": 16,
+            "Spd": 17,
+            "Dex": 18,
+            "Def": 11,
+            "Res": 14,
+            "Lck": 17,
+            "Cha": 16,
+            "Mov": 5,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Wind\u0027s Caprice",
+              "Description": "Grants one of Avo\u002B1, Avo\u002B5, or Avo\u002B20 during combat."
+            },
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
             }
           ]
         }

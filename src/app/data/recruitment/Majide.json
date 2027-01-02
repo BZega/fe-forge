@@ -17,6 +17,7 @@
       "Description": "If unit attacks first, grants Atk\u002B6 at cost of Avo-30 to unit during combat."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -248,6 +249,272 @@
             "Bld": 4
           },
           "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Hammer",
+                "Description": "A hammer that can pummel armor with ease.",
+                "Durability": "30/30",
+                "EffectiveType": [
+                  "ExtraArmored"
+                ],
+                "Mt": 14,
+                "Hit": 60,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 20,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Wild Abandon",
+                "Description": "Low Hit. High Mt.",
+                "Cost": "4",
+                "SkillType": "Axe",
+                "Mt": 8,
+                "Hit": -30,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 75,
+            "Str": 60,
+            "Mag": 15,
+            "Spd": 20,
+            "Dex": 30,
+            "Def": 40,
+            "Res": 10,
+            "Lck": 25,
+            "Cha": 5
+          },
+          "Stats": {
+            "Hp": 40,
+            "Str": 20,
+            "Mag": 4,
+            "Spd": 8,
+            "Dex": 9,
+            "Def": 12,
+            "Res": 4,
+            "Lck": 8,
+            "Cha": 3,
+            "Mov": 4,
+            "Bld": 4
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Brigand",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Smashing Axe",
+                "Description": "An axe heavy enough to crush stone. Allows use of the Pulverize combat art.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 14,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Wild Abandon",
+                "Description": "Low Hit. High Mt.",
+                "Cost": "4",
+                "SkillType": "Axe",
+                "Mt": 8,
+                "Hit": -30,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 80,
+            "Str": 65,
+            "Mag": 10,
+            "Spd": 25,
+            "Dex": 30,
+            "Def": 45,
+            "Res": 10,
+            "Lck": 25,
+            "Cha": 10
+          },
+          "Stats": {
+            "Hp": 44,
+            "Str": 23,
+            "Mag": 5,
+            "Spd": 9,
+            "Dex": 10,
+            "Def": 14,
+            "Res": 4,
+            "Lck": 9,
+            "Cha": 3,
+            "Mov": 5,
+            "Bld": 5
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Fear Nothing",
+              "Description": "If unit attacks first, grants Atk\u002B3 at cost of Avo-30 to unit during combat."
+            },
             {
               "Name": "Axes Lv. 1",
               "Description": "When equipped with an axe, grants Hit\u002B3."

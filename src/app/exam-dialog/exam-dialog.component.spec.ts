@@ -207,6 +207,59 @@ describe('ExamDialogComponent reclass mode', () => {
     expect(closed).not.toHaveBeenCalled();
   });
 
+  it('anchors floor classes after helper-text changes and keeps them inside a resized mobile viewport', () => {
+    open({ context: 'Exam context.', floorSuggestions: [{ id: 9, name: 'Sniper', boosts: toGrowth({ def: 1 }) }] });
+    const frame = document.createElement('iframe');
+    frame.style.width = '320px';
+    frame.style.height = '700px';
+    document.body.appendChild(frame);
+    const doc = frame.contentDocument!;
+    for (const style of document.querySelectorAll('style')) doc.head.appendChild(style.cloneNode(true));
+    const sizing = doc.createElement('style');
+    sizing.textContent = 'body { margin: 0; } *, *::before, *::after { box-sizing: border-box; }';
+    doc.head.appendChild(sizing);
+    doc.body.appendChild(host());
+    try {
+      const trigger = host().querySelector<HTMLButtonElement>('.floor-notice button')!;
+      trigger.click();
+      fixture.detectChanges();
+      const panel = host().querySelector<HTMLElement>('.floor-popover')!;
+      const before = panel.getBoundingClientRect();
+      expect(before.top).toBeCloseTo(trigger.getBoundingClientRect().bottom + 6, 0);
+      expect(before.left).toBeGreaterThanOrEqual(16);
+      expect(before.right).toBeLessThanOrEqual(304);
+
+      fixture.componentRef.setInput('context', 'The exam occurs before this level-up and class growths apply afterward. '.repeat(3));
+      fixture.detectChanges();
+      doc.defaultView!.dispatchEvent(new Event('resize'));
+      const updated = panel.getBoundingClientRect();
+      expect(updated.top).toBeCloseTo(trigger.getBoundingClientRect().bottom + 6, 0);
+      expect(updated.top).not.toBeCloseTo(before.top, 0);
+
+      const exam = host().querySelector<HTMLElement>('.dialog')!;
+      exam.style.maxHeight = '280px';
+      exam.scrollTop = 40;
+      exam.dispatchEvent(new Event('scroll'));
+      expect(panel.getBoundingClientRect().top).toBeCloseTo(trigger.getBoundingClientRect().bottom + 6, 0);
+
+      frame.style.height = '300px';
+      doc.defaultView!.dispatchEvent(new Event('resize'));
+      const resized = panel.getBoundingClientRect();
+      expect(resized.top).toBeGreaterThanOrEqual(16);
+      expect(resized.bottom).toBeLessThanOrEqual(284);
+      expect(resized.left).toBeGreaterThanOrEqual(16);
+      expect(resized.right).toBeLessThanOrEqual(304);
+      panel.querySelector<HTMLButtonElement>('.floor-class')!.click();
+      fixture.detectChanges();
+      expect(dialog.classId()).toBe(9);
+      expect(host().querySelector('.floor-popover')).toBeNull();
+      expect(doc.activeElement).toBe(trigger);
+    } finally {
+      fixture.destroy();
+      frame.remove();
+    }
+  });
+
   it('normalizes an existing guaranteed exam without changing reclass behavior', () => {
     const groups = [{ label: 'Divine', items: [{ id: 4, name: 'The Blade' }] }];
     open({ classGroups: groups, initial: { classId: 4, chance: 25, passed: false } });

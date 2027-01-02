@@ -390,6 +390,246 @@
               "Description": "Grants Atk\u002B1 to adjacent allies."
             }
           ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "EPlus",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "C",
+            "WhiteMagic": "D",
+            "Authority": "C",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Thunder",
+                "Description": "Basic lightning magic that causes a focused strike.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 5,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Lend Luck",
+                "Description": "Grants Lck\u002B2 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 35,
+            "Mag": 60,
+            "Spd": 40,
+            "Dex": 50,
+            "Def": 30,
+            "Res": 50,
+            "Lck": 60,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 33,
+            "Str": 13,
+            "Mag": 18,
+            "Spd": 13,
+            "Dex": 14,
+            "Def": 9,
+            "Res": 12,
+            "Lck": 20,
+            "Cha": 15,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Cannoning Flair",
+              "Description": "When using artillery, grants Hit\u002B30 during combat."
+            },
+            {
+              "Name": "Black Magic Lv. 1",
+              "Description": "When equipped with black magic, grants Hit\u002B3."
+            },
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Shaman",
+          "SkillRanks": {
+            "Sword": "EPlus",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "C",
+            "WhiteMagic": "D",
+            "Authority": "C",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Thunder",
+                "Description": "Basic lightning magic that causes a focused strike.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 5,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Lend Luck",
+                "Description": "Grants Lck\u002B2 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 35,
+            "Mag": 60,
+            "Spd": 50,
+            "Dex": 55,
+            "Def": 25,
+            "Res": 50,
+            "Lck": 70,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 35,
+            "Str": 15,
+            "Mag": 21,
+            "Spd": 16,
+            "Dex": 16,
+            "Def": 11,
+            "Res": 15,
+            "Lck": 23,
+            "Cha": 18,
+            "Mov": 5,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Cannoning Flair",
+              "Description": "When using artillery, grants Hit\u002B30 during combat."
+            },
+            {
+              "Name": "Winds of Victory",
+              "Description": "Grants Hit\u002B15 when attacking. Grants Avo\u002B15 when attacked. Trigger % = Lck."
+            },
+            {
+              "Name": "Black Magic Lv. 1",
+              "Description": "When equipped with black magic, grants Hit\u002B3."
+            },
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            }
+          ]
         }
       ]
     },

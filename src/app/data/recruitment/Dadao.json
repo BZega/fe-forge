@@ -17,6 +17,7 @@
       "Description": "Multiplies damage by 1.5 when attacking. Trigger % = Str \u00F7 2."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -360,6 +361,290 @@
             "Bld": 4
           },
           "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "C",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Hand Axe",
+                "Description": "A throwing axe of basic design.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 5,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Wild Abandon",
+                "Description": "Low Hit. High Mt.",
+                "Cost": "4",
+                "SkillType": "Axe",
+                "Mt": 8,
+                "Hit": -30,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Defense Stance",
+                "Description": "[Infantry] Grants Def\u002B3 at cost of Avo-10 to unit until next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "Self"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 65,
+            "Mag": 20,
+            "Spd": 30,
+            "Dex": 35,
+            "Def": 45,
+            "Res": 20,
+            "Lck": 25,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 36,
+            "Str": 21,
+            "Mag": 6,
+            "Spd": 9,
+            "Dex": 9,
+            "Def": 14,
+            "Res": 6,
+            "Lck": 11,
+            "Cha": 8,
+            "Mov": 4,
+            "Bld": 4
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Brigand",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "C",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Short Axe",
+                "Description": "A good-quality, one-handed axe that is easy to throw.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 60,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 12,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Wild Abandon",
+                "Description": "Low Hit. High Mt.",
+                "Cost": "4",
+                "SkillType": "Axe",
+                "Mt": 8,
+                "Hit": -30,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Defense Stance",
+                "Description": "[Infantry] Grants Def\u002B3 at cost of Avo-10 to unit until next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "Self"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 65,
+            "Str": 70,
+            "Mag": 15,
+            "Spd": 35,
+            "Dex": 35,
+            "Def": 50,
+            "Res": 20,
+            "Lck": 25,
+            "Cha": 35
+          },
+          "Stats": {
+            "Hp": 39,
+            "Str": 24,
+            "Mag": 7,
+            "Spd": 10,
+            "Dex": 11,
+            "Def": 17,
+            "Res": 7,
+            "Lck": 12,
+            "Cha": 10,
+            "Mov": 5,
+            "Bld": 5
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Full Strength",
+              "Description": "Multiplies damage by 1.3 when attacking. Trigger % = Str \u00F7 2."
+            },
             {
               "Name": "Axes Lv. 1",
               "Description": "When equipped with an axe, grants Hit\u002B3."

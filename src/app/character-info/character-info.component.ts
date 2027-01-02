@@ -1,9 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { AbilityCardComponent } from '../ability-card/ability-card.component';
+import { AbilityCardComponent, AbilityCardEntry } from '../ability-card/ability-card.component';
 import { ItemCardComponent } from '../item-card/item-card.component';
 import { CompactBreakdown, SHEET_BASIC_DESCRIPTIONS, SHEET_GROWTH_DESCRIPTIONS } from '../models/stat-display';
-import { STAT_KEYS, STAT_LABELS } from '../models/growth.models';
+import { characterKey, STAT_KEYS, STAT_LABELS } from '../models/growth.models';
+import { abilityFamily } from '../models/ability-family';
 import type { SectionView, SeedMapperPageComponent } from '../seed-mapper-page/seed-mapper-page.component';
 import { SkillGridComponent } from '../skill-grid/skill-grid.component';
 import { StatTooltipComponent } from '../stat-tooltip/stat-tooltip.component';
@@ -58,7 +59,33 @@ export class CharacterInfoComponent {
   readonly basicDescriptions = SHEET_BASIC_DESCRIPTIONS;
   readonly growthDescriptions = SHEET_GROWTH_DESCRIPTIONS;
 
-  readonly isPresent = (entry: unknown): boolean => !!entry;
+  private readonly blazeVariants = signal<Readonly<Record<string, string>>>({});
+  readonly blazeArtFamilies = computed(() => {
+    const mapper = this.mapper();
+    const arts = mapper.sheetArtCards(this.preview());
+    if (characterKey(mapper.summaryUnit()?.name ?? '') === 'Eshmel') {
+      return arts.map((ability) => ({ key: `${ability.name}:${ability.id}`, variants: [ability], ability }));
+    }
+    const families = new Map<string, AbilityCardEntry[]>();
+    for (const art of arts) {
+      const key = abilityFamily(art.name).key;
+      const variants = families.get(key) ?? [];
+      variants.push(art);
+      families.set(key, variants);
+    }
+    return [...families].map(([key, variants]) => {
+      variants.sort((left, right) => abilityFamily(left.name).order - abilityFamily(right.name).order);
+      const selected = this.blazeVariants()[`${mapper.summaryUnit()?.id}:${key}`];
+      return { key, variants, ability: variants.find((art) => art.name === selected) ?? variants[0] };
+    });
+  });
+
+  changeBlazeVariant(key: string, name: string): void {
+    if (!this.blazeArtFamilies().some((family) => family.key === key && family.variants.some((art) => art.name === name))) {
+      throw new Error(`Unknown Blaze Art version: ${name}`);
+    }
+    this.blazeVariants.update((selected) => ({ ...selected, [`${this.mapper().summaryUnit()?.id}:${key}`]: name }));
+  }
 
   selectLevel(event: Event): void {
     const input = event.target as HTMLInputElement;

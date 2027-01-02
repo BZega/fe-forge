@@ -895,7 +895,7 @@ describe('CharacterPageComponent recruitment', () => {
     expect(details.open).toBeFalse();
     expect(badges.map((badge) => badge.querySelector('img')!.getAttribute('src')))
       .toEqual(['icons/effective/effective_undead.png', 'icons/effective/extra_effective_undead.png']);
-    expect(summary.querySelector('.ability-cost')!.textContent!.trim()).toBe('30%');
+    expect(summary.querySelector('.ability-cost')!.textContent!.trim()).toBe('10');
     expect(summary.querySelector('.ability-heading-name')!.getBoundingClientRect().right)
       .toBeLessThanOrEqual(badges[0].getBoundingClientRect().left);
 

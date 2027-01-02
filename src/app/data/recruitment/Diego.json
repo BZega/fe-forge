@@ -17,6 +17,7 @@
       "Description": "Grants Hit/Crit\u002B10 when making a follow-up."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -542,6 +543,354 @@
             "Bld": 2
           },
           "EquippedAbilities": [
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
+            },
+            {
+              "Name": "Bows Lv. 1",
+              "Description": "When equipped with a bow, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Hunter",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Sword",
+                "Description": "A good-quality sword made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Iron Bow",
+                "Description": "A good-quality bow made from iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 9,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 6,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Wooden Bow",
+                "Description": "A light simple bow made of wood.",
+                "Durability": "10/10",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 2,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Sunder",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 10,
+                "Rng": "1"
+              },
+              {
+                "Name": "Destreza",
+                "Description": "If foe\u0027s HP \u2264 50%, grants Atk\u002B5, Crit\u002B10 to unit.",
+                "Cost": "3",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Surprise Shot",
+                "Description": "If foe\u0027s HP = 100%, grants Atk\u002B5. Trigger % = 30%.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 40,
+            "Mag": 20,
+            "Spd": 55,
+            "Dex": 70,
+            "Def": 35,
+            "Res": 20,
+            "Lck": 35,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 32,
+            "Str": 14,
+            "Mag": 6,
+            "Spd": 14,
+            "Dex": 18,
+            "Def": 9,
+            "Res": 5,
+            "Lck": 11,
+            "Cha": 8,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
+            },
+            {
+              "Name": "Bows Lv. 1",
+              "Description": "When equipped with a bow, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Rogue",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Sword",
+                "Description": "A good-quality sword made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Iron Bow",
+                "Description": "A good-quality bow made from iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 9,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 6,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Wooden Bow",
+                "Description": "A light simple bow made of wood.",
+                "Durability": "10/10",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 2,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Sunder",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 10,
+                "Rng": "1"
+              },
+              {
+                "Name": "Destreza",
+                "Description": "If foe\u0027s HP \u2264 50%, grants Atk\u002B5, Crit\u002B10 to unit.",
+                "Cost": "3",
+                "SkillType": "Sword",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Warning Shot",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              },
+              {
+                "Name": "Surprise Shot",
+                "Description": "If foe\u0027s HP = 100%, grants Atk\u002B5. Trigger % = 30%.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 40,
+            "Mag": 20,
+            "Spd": 60,
+            "Dex": 70,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 34,
+            "Str": 16,
+            "Mag": 7,
+            "Spd": 17,
+            "Dex": 21,
+            "Def": 10,
+            "Res": 6,
+            "Lck": 13,
+            "Cha": 10,
+            "Mov": 5,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "No Mercy",
+              "Description": "Grants Hit/Crit\u002B5 when making a follow-up."
+            },
             {
               "Name": "Swords Lv. 1",
               "Description": "When equipped with a sword, grants Hit\u002B3."

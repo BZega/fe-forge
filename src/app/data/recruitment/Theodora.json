@@ -443,6 +443,306 @@
               "Description": "Inflicts Avo-3 on adjacent foes."
             }
           ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Soldier",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "C",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "C",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Mahadu\u0027s Spear",
+                "Description": "A shining golden spear wielded by a hero of legend. Allows use of the Full Moon combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "E"
+                  }
+                ]
+              },
+              {
+                "Name": "Javelin",
+                "Description": "A throwing spear of basic design.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 3,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Armored Blow",
+                "Description": "After defeating a foe, grants Prt\u002B3 until unit\u0027s next phase. Cannot make a follow-up.",
+                "Cost": "4",
+                "SkillType": "Spear",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 80,
+            "Str": 55,
+            "Mag": 30,
+            "Spd": 35,
+            "Dex": 45,
+            "Def": 50,
+            "Res": 30,
+            "Lck": 30,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 40,
+            "Str": 13,
+            "Mag": 9,
+            "Spd": 10,
+            "Dex": 11,
+            "Def": 12,
+            "Res": 8,
+            "Lck": 9,
+            "Cha": 14,
+            "Mov": 4,
+            "Bld": 4
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Unstoppable Force",
+              "Description": "Multiplies damage by 3 when attacking obstacles."
+            },
+            {
+              "Name": "Direct Hit",
+              "Description": "Deals \u002B10 damage when attacking with Blaze Arts. Trigger % = 30."
+            },
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Rein",
+              "Description": "Inflicts Avo-3 on adjacent foes."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Armored Knight",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "C",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "C",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Mahadu\u0027s Spear",
+                "Description": "A shining golden spear wielded by a hero of legend. Allows use of the Full Moon combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 85,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "E"
+                  }
+                ]
+              },
+              {
+                "Name": "Javelin",
+                "Description": "A throwing spear of basic design.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 3,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Armored Blow",
+                "Description": "After defeating a foe, grants Prt\u002B3 until unit\u0027s next phase. Cannot make a follow-up.",
+                "Cost": "4",
+                "SkillType": "Spear",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 80,
+            "Str": 60,
+            "Mag": 25,
+            "Spd": 35,
+            "Dex": 45,
+            "Def": 65,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 55
+          },
+          "Stats": {
+            "Hp": 43,
+            "Str": 16,
+            "Mag": 10,
+            "Spd": 12,
+            "Dex": 13,
+            "Def": 15,
+            "Res": 9,
+            "Lck": 11,
+            "Cha": 17,
+            "Mov": 4,
+            "Bld": 4
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Unstoppable Force",
+              "Description": "Multiplies damage by 3 when attacking obstacles."
+            },
+            {
+              "Name": "Direct Hit",
+              "Description": "Deals \u002B10 damage when attacking with Blaze Arts. Trigger % = 30."
+            },
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Rein",
+              "Description": "Inflicts Avo-3 on adjacent foes."
+            }
+          ]
         }
       ]
     },

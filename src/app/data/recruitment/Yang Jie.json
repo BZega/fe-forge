@@ -17,6 +17,7 @@
       "Description": "Grants Shld\u002B5 when attack. Trigger % = unit\u0027s remaining HP."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -501,6 +502,271 @@
             "Bld": 1
           },
           "EquippedAbilities": [
+            {
+              "Name": "White Magic Lv. 1",
+              "Description": "When equipped with white magic, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "C",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Wind",
+                "Description": "Basic wind magic that strikes with a blade of evacuating air. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "",
+                "Crit": "",
+                "Curse": "--",
+                "Wt": "",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Smash",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 5,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 30,
+            "Mag": 55,
+            "Spd": 35,
+            "Dex": 40,
+            "Def": 25,
+            "Res": 50,
+            "Lck": 40,
+            "Cha": 25
+          },
+          "Stats": {
+            "Hp": 31,
+            "Str": 10,
+            "Mag": 17,
+            "Spd": 9,
+            "Dex": 10,
+            "Def": 8,
+            "Res": 13,
+            "Lck": 11,
+            "Cha": 8,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "White Magic Lv. 1",
+              "Description": "When equipped with white magic, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Priest",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "EPlus",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "C",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Wind",
+                "Description": "Basic wind magic that strikes with a blade of evacuating air. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 100,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "",
+                "Crit": "",
+                "Curse": "--",
+                "Wt": "",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 30,
+            "Mag": 50,
+            "Spd": 40,
+            "Dex": 40,
+            "Def": 20,
+            "Res": 55,
+            "Lck": 55,
+            "Cha": 35
+          },
+          "Stats": {
+            "Hp": 34,
+            "Str": 11,
+            "Mag": 19,
+            "Spd": 11,
+            "Dex": 12,
+            "Def": 9,
+            "Res": 15,
+            "Lck": 13,
+            "Cha": 9,
+            "Mov": 5,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Robust Health",
+              "Description": "Grants Shld\u002B3 when attacked. Trigger % = unit\u0027s remaining HP."
+            },
             {
               "Name": "White Magic Lv. 1",
               "Description": "When equipped with white magic, grants Hit\u002B3."

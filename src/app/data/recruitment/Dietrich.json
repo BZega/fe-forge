@@ -211,6 +211,134 @@
               "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
             }
           ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "C",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 55,
+            "Mag": 30,
+            "Spd": 50,
+            "Dex": 60,
+            "Def": 40,
+            "Res": 30,
+            "Lck": 50,
+            "Cha": 60
+          },
+          "Stats": {
+            "Hp": 34,
+            "Str": 17,
+            "Mag": 9,
+            "Spd": 16,
+            "Dex": 19,
+            "Def": 10,
+            "Res": 7,
+            "Lck": 15,
+            "Cha": 18,
+            "Mov": 4,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Bestial Impulse",
+              "Description": "After combat, grants Crit\u002B2 until a unit makes a critical."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            },
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Myrmidon",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "C",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 45,
+            "Mag": 30,
+            "Spd": 65,
+            "Dex": 70,
+            "Def": 40,
+            "Res": 30,
+            "Lck": 55,
+            "Cha": 65
+          },
+          "Stats": {
+            "Hp": 37,
+            "Str": 19,
+            "Mag": 11,
+            "Spd": 19,
+            "Dex": 22,
+            "Def": 12,
+            "Res": 9,
+            "Lck": 17,
+            "Cha": 20,
+            "Mov": 5,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Bestial Impulse",
+              "Description": "After combat, grants Crit\u002B2 until a unit makes a critical."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            },
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            }
+          ]
         }
       ]
     },

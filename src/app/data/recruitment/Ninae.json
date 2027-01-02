@@ -22,6 +22,7 @@
       "Description": "Grants Spirits\u0027 Voices to allies within 2 spaces."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -476,6 +477,302 @@
             "Bld": 2
           },
           "EquippedAbilities": [
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Soldier",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "C",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "C",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Spear",
+                "Description": "A good-quality spear made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Defending Spear",
+                "Description": "Grants Shld\u002B3 during combat.",
+                "Cost": "4",
+                "SkillType": "Spear",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 50,
+            "Mag": 35,
+            "Spd": 30,
+            "Dex": 50,
+            "Def": 45,
+            "Res": 45,
+            "Lck": 50,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 35,
+            "Str": 14,
+            "Mag": 9,
+            "Spd": 9,
+            "Dex": 14,
+            "Def": 11,
+            "Res": 14,
+            "Lck": 13,
+            "Cha": 11,
+            "Mov": 4,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Light Cavalry",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "C",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "C",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Spear",
+                "Description": "A good-quality spear made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Tempest Spear",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Defending Spear",
+                "Description": "Grants Shld\u002B3 during combat.",
+                "Cost": "4",
+                "SkillType": "Spear",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 50,
+            "Mag": 30,
+            "Spd": 40,
+            "Dex": 45,
+            "Def": 40,
+            "Res": 45,
+            "Lck": 55,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 37,
+            "Str": 16,
+            "Mag": 10,
+            "Spd": 11,
+            "Dex": 16,
+            "Def": 13,
+            "Res": 16,
+            "Lck": 16,
+            "Cha": 13,
+            "Mov": 6,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Spirits\u0027 Guidance",
+              "Description": "Grants Spirits\u0027 Voices to adjacent allies."
+            },
             {
               "Name": "Spears Lv. 1",
               "Description": "When equipped with a spear, grants Hit\u002B3."

@@ -250,39 +250,21 @@
               }
               @case ('blaze') {
                 @if (recruitment?.blaze; as blaze) {
-                  @let blazeIcon = m.blazeIconUrl($safeNavigationMigration(blaze.type?.name));
-                  <div class="summary-tab-head"><h4>Blaze</h4></div>
-                  <div class="summary-tab-list" [style.--rows]="rows([blaze.type, blaze.ability, blaze.source].filter(isPresent).length)">
-                    @if (blaze.type; as type) {
-                      <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: type, icon: blazeIcon }" />
-                    }
-                    @if (blaze.ability; as ability) {
-                      <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: ability, icon: blazeIcon }" />
-                    }
+                  <div class="summary-blaze-scroll" tabindex="0" role="region" aria-label="Blaze source and arts">
                     @if (blaze.source; as source) {
+                      <div class="summary-tab-head"><h4>Source</h4></div>
                       <ng-container [ngTemplateOutlet]="sheetDetail" [ngTemplateOutletContext]="{ $implicit: source, icon: m.blazeIconUrl(source.name) }" />
                     }
-                  </div>
-                  <div class="summary-tab-head"><h4>Blaze Arts</h4><span class="column-label">HP Cost</span></div>
-                  @let arts = m.sheetArtCards(preview);
-                  <div class="summary-tab-list sheet-cards" [style.--rows]="rows(arts.length)">
-                    @for (art of arts; track art.id) {
-                      <app-ability-card [ability]="art" />
-                    } @empty {
-                      <p class="sheet-empty">No Blaze Arts listed.</p>
-                    }
-                  </div>
-                  @if (blaze.manage; as manage) {
-                    <div class="summary-tab-head"><h4>Manage Blaze</h4></div>
-                    <div class="summary-tab-list">
-                      <div class="sheet-row stat-with-popover" tabindex="0" aria-describedby="summary-manage-blaze"
-                        (keydown.escape)="$any($event.currentTarget).blur()">
-                        <span class="icon-slot">@if (blazeIcon) {<img [src]="blazeIcon" alt="" (error)="$any($event.target).hidden = true" />}</span>
-                        <span class="sheet-detail-name">{{ manage.name }}</span>
-                        <app-stat-tooltip id="summary-manage-blaze" [description]="manage.description" [showStats]="false" />
-                      </div>
+                    <div class="summary-tab-head"><h4>Blaze Arts</h4><span class="column-label">HP Cost</span></div>
+                    <div class="sheet-cards">
+                      @for (family of blazeArtFamilies(); track family.key) {
+                        <app-ability-card [ability]="family.ability" [variants]="family.variants"
+                          (variantChange)="changeBlazeVariant(family.key, $event)" />
+                      } @empty {
+                        <p class="sheet-empty">No Blaze Arts listed.</p>
+                      }
                     </div>
-                  }
+                  </div>
                 }
               }
             }

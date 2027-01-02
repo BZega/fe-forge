@@ -334,6 +334,164 @@
               "Description": "[Armored] Grants Shld\u002B10 when attacked. Trigger % = 10."
             }
           ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 45,
+          "ClassName": "Armored Knight",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "C",
+            "Axe": "A",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "C",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "A",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Lend Defense",
+                "Description": "Grants Def\u002B2 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 55,
+            "Mag": 20,
+            "Spd": 35,
+            "Dex": 55,
+            "Def": 75,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 35
+          },
+          "Stats": {
+            "Hp": 45,
+            "Str": 28,
+            "Mag": 10,
+            "Spd": 19,
+            "Dex": 25,
+            "Def": 33,
+            "Res": 13,
+            "Lck": 16,
+            "Cha": 19,
+            "Mov": 4,
+            "Bld": 10
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Build",
+              "Description": "Grants Bld\u002B5."
+            },
+            {
+              "Name": "Defense Formation",
+              "Description": "Grants Shld\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Heavy Break\u002B",
+              "Description": "[Armored] Multiplies damage by 2 when attacking. Trigger % = Def \u00F7 2"
+            },
+            {
+              "Name": "Absolute Defense",
+              "Description": "[Armored] Grants Shld\u002B10 when attacked. Trigger % = 10."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 45,
+          "ClassName": "Armored Knight",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "C",
+            "Axe": "A",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "C",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "A",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Lend Defense",
+                "Description": "Grants Def\u002B2 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 55,
+            "Mag": 20,
+            "Spd": 35,
+            "Dex": 55,
+            "Def": 75,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 35
+          },
+          "Stats": {
+            "Hp": 45,
+            "Str": 28,
+            "Mag": 10,
+            "Spd": 19,
+            "Dex": 25,
+            "Def": 33,
+            "Res": 13,
+            "Lck": 16,
+            "Cha": 19,
+            "Mov": 4,
+            "Bld": 10
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Build",
+              "Description": "Grants Bld\u002B5."
+            },
+            {
+              "Name": "Defense Formation",
+              "Description": "Grants Shld\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Heavy Break\u002B",
+              "Description": "[Armored] Multiplies damage by 2 when attacking. Trigger % = Def \u00F7 2"
+            },
+            {
+              "Name": "Absolute Defense",
+              "Description": "[Armored] Grants Shld\u002B10 when attacked. Trigger % = 10."
+            }
+          ]
         }
       ]
     },

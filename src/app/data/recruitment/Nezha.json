@@ -17,6 +17,7 @@
       "Description": "Grants Atk\u002B5 when attacking after Quick Draw triggers. Trigger % = 50."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -384,6 +385,267 @@
             {
               "Name": "Close Quarters",
               "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "C",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Sword",
+                "Description": "A good-quality sword made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Salamander",
+                "Description": "A handheld firearm of great power. Treated as a magical attack. Allows the Compressed Laser combat art.",
+                "Durability": "3/3",
+                "EffectiveType": [],
+                "Mt": 2,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "E"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Wrath Strike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Crosswise Cut",
+                "Description": "After combat, grants Dex\u002B2 until the end of the map. (Max \u002B10)",
+                "Cost": "5",
+                "SkillType": "Sword",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 55,
+            "Mag": 25,
+            "Spd": 45,
+            "Dex": 50,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 25
+          },
+          "Stats": {
+            "Hp": 33,
+            "Str": 14,
+            "Mag": 8,
+            "Spd": 17,
+            "Dex": 13,
+            "Def": 11,
+            "Res": 8,
+            "Lck": 10,
+            "Cha": 8,
+            "Mov": 4,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            },
+            {
+              "Name": "Close-Call Evasion",
+              "Description": "[Infantry] If unit\u0027s HP \u2264 50%, grants Avo\u002B20 during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Myrmidon",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "C",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Sword",
+                "Description": "A good-quality sword made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Wrath Strike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Sword",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Crosswise Cut",
+                "Description": "After combat, grants Dex\u002B2 until the end of the map. (Max \u002B10)",
+                "Cost": "5",
+                "SkillType": "Sword",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 45,
+            "Mag": 25,
+            "Spd": 60,
+            "Dex": 60,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 35,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 35,
+            "Str": 17,
+            "Mag": 9,
+            "Spd": 20,
+            "Dex": 15,
+            "Def": 13,
+            "Res": 9,
+            "Lck": 12,
+            "Cha": 9,
+            "Mov": 5,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Never Stop",
+              "Description": "Grants Atk\u002B5 when attacking after Quick Draw triggers. Trigger % = 30."
+            },
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            },
+            {
+              "Name": "Close-Call Evasion",
+              "Description": "[Infantry] If unit\u0027s HP \u2264 50%, grants Avo\u002B20 during combat."
             }
           ]
         }

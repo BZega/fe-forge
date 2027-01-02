@@ -2100,7 +2100,7 @@ export class SeedMapperPageComponent {
       icon: blazeIconUrl(blaze?.type?.name),
       headingStat: art.hpCost ? {
         label: 'HP Cost',
-        value: blazeHpCost(art.hpCost, blaze?.type?.name, hp),
+        value: blazeHpCost(art.hpCost, hp),
         hideLabel: true,
       } : null,
       effectiveTypes: art.effectiveType,

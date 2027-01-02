@@ -36,6 +36,7 @@
             role="option"
             class="option option--clear"
             [attr.aria-selected]="value() === null"
+            (pointerdown)="onOptionPointerDown($event)"
             (click)="pick(null)"
           >
             {{ placeholder() }}
@@ -57,6 +58,7 @@
               [class.option--selected]="item.id === value()"
               [class.option--active]="isActive(item)"
               [attr.aria-selected]="item.id === value()"
+              (pointerdown)="onOptionPointerDown($event)"
               (click)="pick(item.id)"
             >
               {{ item.name }}

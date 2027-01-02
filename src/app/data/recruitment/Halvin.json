@@ -17,6 +17,7 @@
       "Description": "After combat, if unit attacked first, inflicts Spd-3 on foe through their next combat."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -368,6 +369,286 @@
             "Bld": 2
           },
           "EquippedAbilities": [
+            {
+              "Name": "Bows Lv. 1",
+              "Description": "When equipped with a bow, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Hunter",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Bow",
+                "Description": "A good-quality bow made from iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 9,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 6,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Longbow",
+                "Description": "A large bow capable of a very long range. Allows use of the Deadeye combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 12,
+                "Hit": 60,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 13,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Warning Shot",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              },
+              {
+                "Name": "Leg Shot",
+                "Description": "If unit\u0027s attack hits, inflicts Avo-20 on foe through their next combat. Cannot make a follow-up.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 35,
+            "Mag": 30,
+            "Spd": 55,
+            "Dex": 70,
+            "Def": 30,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 35
+          },
+          "Stats": {
+            "Hp": 29,
+            "Str": 11,
+            "Mag": 8,
+            "Spd": 15,
+            "Dex": 18,
+            "Def": 8,
+            "Res": 8,
+            "Lck": 12,
+            "Cha": 10,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Bows Lv. 1",
+              "Description": "When equipped with a bow, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Archer",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Bow",
+                "Description": "A good-quality bow made from iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 9,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 6,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Longbow",
+                "Description": "A large bow capable of a very long range. Allows use of the Deadeye combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 12,
+                "Hit": 60,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 13,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Warning Shot",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              },
+              {
+                "Name": "Leg Shot",
+                "Description": "If unit\u0027s attack hits, inflicts Avo-20 on foe through their next combat. Cannot make a follow-up.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 35,
+            "Mag": 30,
+            "Spd": 55,
+            "Dex": 75,
+            "Def": 35,
+            "Res": 25,
+            "Lck": 45,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 31,
+            "Str": 13,
+            "Mag": 10,
+            "Spd": 17,
+            "Dex": 21,
+            "Def": 10,
+            "Res": 9,
+            "Lck": 14,
+            "Cha": 12,
+            "Mov": 5,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Halt Advance",
+              "Description": "After combat, if unit attacked first, inflicts Spd-2 on foe through their next combat."
+            },
             {
               "Name": "Bows Lv. 1",
               "Description": "When equipped with a bow, grants Hit\u002B3."

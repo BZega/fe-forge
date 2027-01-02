@@ -17,6 +17,7 @@
       "Description": "Grants Atk\u002B3 during combat against an adjacent foe. Also grants Atk\u002B3 when attacking an adjacent foe (trigger % = 30)."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -248,6 +249,272 @@
             "Bld": 3
           },
           "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "C",
+            "Bow": "C",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "EPlus",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Hammer",
+                "Description": "A hammer that can pummel armor with ease.",
+                "Durability": "30/30",
+                "EffectiveType": [
+                  "ExtraArmored"
+                ],
+                "Mt": 14,
+                "Hit": 60,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 20,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Enrage",
+                "Description": "After combat, grants Str\u002B1 until the end of the map. (Max \u002B5)",
+                "Cost": "4",
+                "SkillType": "Axe",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 55,
+            "Mag": 30,
+            "Spd": 40,
+            "Dex": 35,
+            "Def": 40,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 33,
+            "Str": 17,
+            "Mag": 6,
+            "Spd": 11,
+            "Dex": 12,
+            "Def": 11,
+            "Res": 7,
+            "Lck": 9,
+            "Cha": 13,
+            "Mov": 4,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Brigand",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "C",
+            "Bow": "C",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "EPlus",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Smashing Axe",
+                "Description": "An axe heavy enough to crush stone. Allows use of the Pulverize combat art.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 14,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Enrage",
+                "Description": "After combat, grants Str\u002B1 until the end of the map. (Max \u002B5)",
+                "Cost": "4",
+                "SkillType": "Axe",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 65,
+            "Str": 60,
+            "Mag": 25,
+            "Spd": 45,
+            "Dex": 35,
+            "Def": 45,
+            "Res": 25,
+            "Lck": 30,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 36,
+            "Str": 19,
+            "Mag": 8,
+            "Spd": 13,
+            "Dex": 13,
+            "Def": 13,
+            "Res": 7,
+            "Lck": 11,
+            "Cha": 15,
+            "Mov": 5,
+            "Bld": 4
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Redblade\u0027s Will",
+              "Description": "Grants Atk\u002B3 during combat against an adjacent foe."
+            },
             {
               "Name": "Axes Lv. 1",
               "Description": "When equipped with an axe, grants Hit\u002B3."

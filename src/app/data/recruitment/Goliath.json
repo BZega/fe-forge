@@ -17,6 +17,7 @@
       "Description": "Inflicts Mov-5 on adjacent foes."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -433,6 +434,288 @@
             {
               "Name": "Axes Lv. 1",
               "Description": "When equipped with an axe, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Soldier",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "D",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "C",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Hammer",
+                "Description": "A hammer that can pummel armor with ease.",
+                "Durability": "30/30",
+                "EffectiveType": [
+                  "ExtraArmored"
+                ],
+                "Mt": 14,
+                "Hit": 60,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 20,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Wild Abandon",
+                "Description": "Low Hit. High Mt.",
+                "Cost": "4",
+                "SkillType": "Axe",
+                "Mt": 8,
+                "Hit": -30,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 65,
+            "Str": 65,
+            "Mag": 5,
+            "Spd": 10,
+            "Dex": 35,
+            "Def": 60,
+            "Res": 20,
+            "Lck": 35,
+            "Cha": 20
+          },
+          "Stats": {
+            "Hp": 40,
+            "Str": 22,
+            "Mag": 2,
+            "Spd": 6,
+            "Dex": 8,
+            "Def": 16,
+            "Res": 4,
+            "Lck": 9,
+            "Cha": 6,
+            "Mov": 4,
+            "Bld": 9
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            },
+            {
+              "Name": "Crit Defense",
+              "Description": "Unit takes half damage when attacked with a critical. Trigger % = 30."
+            },
+            {
+              "Name": "Absolute Defense",
+              "Description": "[Armored] Grants Shld\u002B10 when attacked. Trigger % = 10."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Armored Knight",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "C",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "C",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Smashing Axe",
+                "Description": "An axe heavy enough to crush stone. Allows use of the Pulverize combat art.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 14,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Wild Abandon",
+                "Description": "Low Hit. High Mt.",
+                "Cost": "4",
+                "SkillType": "Axe",
+                "Mt": 8,
+                "Hit": -30,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 65,
+            "Str": 70,
+            "Mag": 0,
+            "Spd": 10,
+            "Dex": 35,
+            "Def": 75,
+            "Res": 15,
+            "Lck": 35,
+            "Cha": 25
+          },
+          "Stats": {
+            "Hp": 43,
+            "Str": 25,
+            "Mag": 2,
+            "Spd": 6,
+            "Dex": 10,
+            "Def": 19,
+            "Res": 5,
+            "Lck": 11,
+            "Cha": 7,
+            "Mov": 4,
+            "Bld": 10
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Pin Down",
+              "Description": "Inflicts Mov-3 on adjacent foes."
+            },
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            },
+            {
+              "Name": "Crit Defense",
+              "Description": "Unit takes half damage when attacked with a critical. Trigger % = 30."
+            },
+            {
+              "Name": "Absolute Defense",
+              "Description": "[Armored] Grants Shld\u002B10 when attacked. Trigger % = 10."
             }
           ]
         }

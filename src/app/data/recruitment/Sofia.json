@@ -17,17 +17,22 @@
       "Description": "Grants Rng\u002B2 to healing magic."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
-      "IsRecruitable": true,
+      "IsRecruitable": false,
       "Requirement": null,
       "Chapters": []
     },
     {
       "Path": "Cai",
       "IsRecruitable": true,
-      "Requirement": null,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 9,
+        "RecruitmentNegotiation": "Automatic"
+      },
       "Chapters": [
         {
           "Chapter": 3,
@@ -356,36 +361,278 @@
               "Description": "When equipped with white magic, grants Hit\u002B3."
             }
           ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "EPlus",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "C",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 40,
+            "Str": 25,
+            "Mag": 60,
+            "Spd": 30,
+            "Dex": 45,
+            "Def": 20,
+            "Res": 50,
+            "Lck": 30,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 27,
+            "Str": 8,
+            "Mag": 18,
+            "Spd": 8,
+            "Dex": 12,
+            "Def": 7,
+            "Res": 15,
+            "Lck": 9,
+            "Cha": 10,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "White Magic Lv. 1",
+              "Description": "When equipped with white magic, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Priest",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "EPlus",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "C",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 40,
+            "Str": 25,
+            "Mag": 55,
+            "Spd": 35,
+            "Dex": 45,
+            "Def": 15,
+            "Res": 55,
+            "Lck": 45,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 29,
+            "Str": 9,
+            "Mag": 21,
+            "Spd": 10,
+            "Dex": 14,
+            "Def": 8,
+            "Res": 17,
+            "Lck": 11,
+            "Cha": 12,
+            "Mov": 5,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Distant Healing",
+              "Description": "Grants Rng\u002B1 to healing magic."
+            },
+            {
+              "Name": "White Magic Lv. 1",
+              "Description": "When equipped with white magic, grants Hit\u002B3."
+            }
+          ]
         }
       ]
     },
     {
       "Path": "Leda",
       "IsRecruitable": true,
-      "Requirement": null,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 7,
+        "RecruitmentNegotiation": "Automatic"
+      },
       "Chapters": []
     },
     {
       "Path": "Dietrich",
       "IsRecruitable": true,
-      "Requirement": null,
+      "Requirement": {
+        "SupportLv": 3,
+        "RenownLv": 9,
+        "RecruitmentNegotiation": "Automatic"
+      },
       "Chapters": []
     },
     {
       "Path": "Theodora",
       "IsRecruitable": true,
-      "Requirement": null,
+      "Requirement": {
+        "SupportLv": 1,
+        "RenownLv": 2,
+        "RecruitmentNegotiation": "Automatic"
+      },
       "Chapters": []
     },
     {
       "Path": "WarArc",
-      "IsRecruitable": true,
+      "IsRecruitable": false,
       "Requirement": null,
       "Chapters": []
     },
     {
       "Path": "SalvationArc",
-      "IsRecruitable": true,
+      "IsRecruitable": false,
       "Requirement": null,
       "Chapters": []
     }

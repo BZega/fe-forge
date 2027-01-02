@@ -109,4 +109,43 @@ describe('SearchableSelectComponent without the keyboard', () => {
     fixture.detectChanges();
     expect(states.at(-1)).toBeFalse();
   });
+
+  it('keeps input focus through an option press and selects once on click', () => {
+    tapInput();
+    tapInput();
+    type('al');
+    const component = fixture.debugElement.query(By.directive(SearchableSelectComponent)).componentInstance as SearchableSelectComponent;
+    const selected: (number | null)[] = [];
+    component.valueChange.subscribe((id) => selected.push(id));
+    const option = fixture.nativeElement.querySelector('.option') as HTMLButtonElement;
+    const press = new PointerEvent('pointerdown', {
+      bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, button: 0,
+    });
+
+    expect(document.activeElement).toBe(input);
+    option.dispatchEvent(press);
+    expect(press.defaultPrevented).toBeTrue();
+    expect(document.activeElement).toBe(input);
+    expect(selected).toEqual([]);
+
+    option.click();
+    fixture.detectChanges();
+    expect(selected).toEqual([1]);
+    expect(component.open()).toBeFalse();
+  });
+
+  it('does not select when an option gesture is cancelled for scrolling', () => {
+    tapInput();
+    const component = fixture.debugElement.query(By.directive(SearchableSelectComponent)).componentInstance as SearchableSelectComponent;
+    const selected: (number | null)[] = [];
+    component.valueChange.subscribe((id) => selected.push(id));
+    const option = fixture.nativeElement.querySelector('.option:not(.option--clear)') as HTMLButtonElement;
+    option.dispatchEvent(new PointerEvent('pointerdown', {
+      bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, button: 0,
+    }));
+    option.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch' }));
+    fixture.detectChanges();
+    expect(selected).toEqual([]);
+    expect(component.open()).toBeTrue();
+  });
 });

@@ -302,9 +302,18 @@ Inventory, Magic, Abilities (personal, class and equipped), Combat Arts,
 Skill Lv, and Blaze for Blaze units. Two-column lists fill down the left column
 first, then down the right. Combat-art lists fill five rows before starting the next
 column, including empty slots. Every tab keeps the same height so the cycler
-never moves. Underworld art HP costs use the displayed maximum HP, rounded up; when HP
+never moves. All Blaze Art HP costs use the displayed maximum HP, rounded up; when HP
 is unknown, their percentages remain visible. Recruitment chapters use the same rule.
-Manage Blaze appears below the Blaze Arts list when available, with its description in a tooltip.
+In the Growth Planner's character-info summary, the Blaze tab shows only the source and
+Blaze Arts. Upgraded arts share one collapsed card with a version selector for the base,
+`+`, and `++` versions. Arts fill three rows down the left column before moving to
+the right (1/4, 2/5, 3/6); long names truncate with an ellipsis.
+Eshmel's gauge-dependent arts remain separate cards without upgrade selectors for
+both character variants, including arts with the same name.
+The list scrolls within the existing tab height, while descriptions float over the
+surrounding content rather than pushing cards down. Long Flame Lord lists do not enlarge
+the summary. The expanded character
+sheet is unchanged and still shows Manage Blaze when available.
 On desktop, **Expand** next to the cycler opens the full character sheet
 and **Collapse** returns to the summary. Mobile offers only the tabbed summary, without
 Expand or Collapse; it scrolls away as you move down so the timeline's own sticky
@@ -510,7 +519,8 @@ seeds. The older `/growth-mapper/experimental` URL also opens Planner.
   Theodora → Soldier do not grant class floors or appear as floor-increase suggestions.
   Failed exams and reclasses do not grant floors.
   Open it and choose **See Classes** to compare the increases, calculated from personal stats before that
-  level-up; select a class in the floating table to choose it for the exam.
+  level-up; select a class in the floating table to choose it for the exam. The table
+  follows **See Classes** when helper text, modal scrolling, or the visible viewport changes.
 - **Exams:** selecting Pass or Fail in the exam dialog sets the chance to 100% or 1%, respectively.
   The chance can be edited, except Dancer and Divine exams always pass at 100%. With a seed, entering a success rate selects the predicted pass or fail in
   the exam dialog (and for inline exam rates); the result can still be overridden.
@@ -562,10 +572,13 @@ simulator results ([growth seed](https://fireemblem.top/en/growth-seed),
 
 ```bash
 npm install
-npm start          # http://localhost:4200
+npm start          # http://localhost:4300
 npm test           # unit tests
 npm run build      # production build, then deploy to GitHub Pages
 ```
+
+`ng serve` and `npm start` default to port 4300; override it with `ng serve --port <port>`.
+The Node SSR server does not trust forwarded host or protocol headers by default.
 
 `npm run build` builds into `dist/fe-forge/browser` with a base href of `/`, then
 publishes that folder to the `gh-pages` branch with the `feforge.app` custom domain

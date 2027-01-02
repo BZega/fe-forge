@@ -79,14 +79,12 @@
   position: fixed;
   inset: 0;
   z-index: 1;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
 }
 
 .floor-popover {
-  width: min(460px, 100%);
-  max-height: min(70vh, 36rem);
+  position: fixed;
+  width: min(460px, var(--floor-width, calc(100vw - 2rem)));
+  max-height: min(70vh, 36rem, var(--floor-max-height, calc(100vh - 2rem)));
   overflow: auto;
   padding: 0.75rem;
   border: 1px solid var(--gold-line);

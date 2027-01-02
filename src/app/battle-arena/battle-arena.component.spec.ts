@@ -24,7 +24,7 @@ describe('BattleArenaComponent', () => {
     const flying = ENEMY_ARCHETYPES.find((entry) => entry.character === 'Catania')!;
     const enemy = generateArenaEnemies(20, 2, 1, units, classes, mounts,
       (name) => api.mountTypeOfClass(name), (unit) => api.withGrowthBonus(unit), [flying])[0];
-    expect(enemy.className).toBe('Winged Soldier');
+    expect(enemy.className).toBe('wing soldier');
     expect(mounts.find((mount) => mount.name === enemy.mountName)?.type).toBe(api.mountTypeOfClass(enemy.className));
     for (const archetype of ENEMY_ARCHETYPES) {
       const generated = generateArenaEnemies(60, 42, 1, units, classes, mounts,

@@ -478,6 +478,314 @@
               "Description": "[Infantry] If foe uses a bow or magic, grants Avo\u002B5 to unit during combat."
             }
           ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "C",
+            "BlackMagic": "C",
+            "WhiteMagic": "D",
+            "Authority": "E",
+            "Infantry": "C",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Thunder",
+                "Description": "Basic lightning magic that causes a focused strike.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 5,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Glass Wheel",
+                "Description": "Attacks a foe with shards of razor-sharp glass. Calculates damage based on foe\u0027s Prt. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 7,
+                "Mt": 12,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Sword of Judgment",
+                "Description": "Attacks a foe with a large, flying sword. Strikes 2 times. Calculates damage based of foe\u0027s Prt.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 2,
+                "Mt": 6,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Wandering Wall",
+                "Description": "Creates a wall where needed.",
+                "MagicType": "Black",
+                "Uses": 5,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-3"
+              },
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 30,
+            "Mag": 65,
+            "Spd": 50,
+            "Dex": 50,
+            "Def": 30,
+            "Res": 50,
+            "Lck": 40,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 30,
+            "Str": 9,
+            "Mag": 19,
+            "Spd": 16,
+            "Dex": 14,
+            "Def": 9,
+            "Res": 12,
+            "Lck": 11,
+            "Cha": 14,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Continuum",
+              "Description": "When unit avoids an attack, restores 5 HP to unit."
+            },
+            {
+              "Name": "Black Magic Lv. 1",
+              "Description": "When equipped with black magic, grants Hit\u002B3."
+            },
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            },
+            {
+              "Name": "Dodge",
+              "Description": "[Infantry] If foe uses a bow or magic, grants Avo\u002B5 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Shaman",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "C",
+            "BlackMagic": "C",
+            "WhiteMagic": "D",
+            "Authority": "E",
+            "Infantry": "C",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Thunder",
+                "Description": "Basic lightning magic that causes a focused strike.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 8,
+                "Mt": 5,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Glass Wheel",
+                "Description": "Attacks a foe with shards of razor-sharp glass. Calculates damage based on foe\u0027s Prt. Effective vs. flying.",
+                "EffectiveType": [
+                  "Flying"
+                ],
+                "MagicType": "Black",
+                "Uses": 7,
+                "Mt": 12,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Sword of Judgment",
+                "Description": "Attacks a foe with a large, flying sword. Strikes 2 times. Calculates damage based of foe\u0027s Prt.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 2,
+                "Mt": 6,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Wandering Wall",
+                "Description": "Creates a wall where needed.",
+                "MagicType": "Black",
+                "Uses": 5,
+                "Pwr": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-3"
+              },
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 30,
+            "Mag": 65,
+            "Spd": 60,
+            "Dex": 55,
+            "Def": 25,
+            "Res": 50,
+            "Lck": 50,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 32,
+            "Str": 11,
+            "Mag": 22,
+            "Spd": 19,
+            "Dex": 16,
+            "Def": 11,
+            "Res": 14,
+            "Lck": 13,
+            "Cha": 16,
+            "Mov": 5,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Continuum\u002B",
+              "Description": "When unit avoids an attack, restores 10 HP to unit."
+            },
+            {
+              "Name": "Black Magic Lv. 1",
+              "Description": "When equipped with black magic, grants Hit\u002B3."
+            },
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            },
+            {
+              "Name": "Dodge",
+              "Description": "[Infantry] If foe uses a bow or magic, grants Avo\u002B5 to unit during combat."
+            }
+          ]
         }
       ]
     },

@@ -521,6 +521,250 @@
               "Description": "When equipped with white magic, grants Hit\u002B3."
             }
           ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "C",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "EPlus",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Seraphim",
+                "Description": "Sacred magic that attacks with a ball of pure light. Effective vs. undead.",
+                "EffectiveType": [
+                  "Undead"
+                ],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 10,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              },
+              {
+                "Name": "Physic",
+                "Description": "Sacred magic that heals wounds from afar. Restores HP to a distant ally.",
+                "MagicType": "White",
+                "Uses": 5,
+                "Pwr": "8",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-10"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 35,
+            "Str": 55,
+            "Mag": 60,
+            "Spd": 10,
+            "Dex": 25,
+            "Def": 55,
+            "Res": 70,
+            "Lck": 20,
+            "Cha": 60
+          },
+          "Stats": {
+            "Hp": 26,
+            "Str": 22,
+            "Mag": 16,
+            "Spd": 5,
+            "Dex": 5,
+            "Def": 19,
+            "Res": 20,
+            "Lck": 7,
+            "Cha": 17,
+            "Mov": 4,
+            "Bld": 4
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Predictive Sense",
+              "Description": "If unit attacks first, grants Hit\u002B20 to magic during combat."
+            },
+            {
+              "Name": "Harmonic Soul",
+              "Description": "When healing an ally with magic, restores a little HP to unit."
+            },
+            {
+              "Name": "White Magic Lv. 1",
+              "Description": "When equipped with white magic, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Priest",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "D",
+            "WhiteMagic": "C",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "EPlus",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": [
+              {
+                "Name": "Fire",
+                "Description": "Basic fire magic that unleashes a fireball.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 3,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Seraphim",
+                "Description": "Sacred magic that attacks with a ball of pure light. Effective vs. undead.",
+                "EffectiveType": [
+                  "Undead"
+                ],
+                "MagicType": "White",
+                "Uses": 3,
+                "Mt": 10,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              },
+              {
+                "Name": "Physic",
+                "Description": "Sacred magic that heals wounds from afar. Restores HP to a distant ally.",
+                "MagicType": "White",
+                "Uses": 5,
+                "Pwr": "8",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1-10"
+              }
+            ],
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 35,
+            "Str": 55,
+            "Mag": 55,
+            "Spd": 15,
+            "Dex": 25,
+            "Def": 50,
+            "Res": 75,
+            "Lck": 35,
+            "Cha": 70
+          },
+          "Stats": {
+            "Hp": 28,
+            "Str": 25,
+            "Mag": 18,
+            "Spd": 5,
+            "Dex": 7,
+            "Def": 22,
+            "Res": 24,
+            "Lck": 10,
+            "Cha": 20,
+            "Mov": 5,
+            "Bld": 5
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Predictive Sense",
+              "Description": "If unit attacks first, grants Hit\u002B20 to magic during combat."
+            },
+            {
+              "Name": "Harmonic Soul",
+              "Description": "When healing an ally with magic, restores a little HP to unit."
+            },
+            {
+              "Name": "White Magic Lv. 1",
+              "Description": "When equipped with white magic, grants Hit\u002B3."
+            }
+          ]
         }
       ]
     },

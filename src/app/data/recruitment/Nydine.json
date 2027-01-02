@@ -17,6 +17,7 @@
       "Description": "[Cavalry] Applies -2 to movement cost for terrain (cannot be reduced below 1)."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -415,10 +416,252 @@
             "Res": 8,
             "Lck": 9,
             "Cha": 9,
-            "Mov": 4,
+            "Mov": 5,
             "Bld": 2
           },
           "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            },
+            {
+              "Name": "Read the Winds",
+              "Description": "If foe uses a bow, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Ornius Rider",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "D",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "EPlus",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "D",
+            "HeavyArmor": "E",
+            "Flying": "C"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Enrage",
+                "Description": "After combat, grants Str\u002B1 until the end of the map. (Max \u002B5)",
+                "Cost": "4",
+                "SkillType": "Axe",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 40,
+            "Mag": 30,
+            "Spd": 55,
+            "Dex": 40,
+            "Def": 30,
+            "Res": 30,
+            "Lck": 40,
+            "Cha": 35
+          },
+          "Stats": {
+            "Hp": 33,
+            "Str": 13,
+            "Mag": 10,
+            "Spd": 16,
+            "Dex": 12,
+            "Def": 8,
+            "Res": 9,
+            "Lck": 10,
+            "Cha": 10,
+            "Mov": 5,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            },
+            {
+              "Name": "Read the Winds",
+              "Description": "If foe uses a bow, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Armored Ornius Rider",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "C",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "EPlus",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "D",
+            "HeavyArmor": "E",
+            "Flying": "C"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Enrage",
+                "Description": "After combat, grants Str\u002B1 until the end of the map. (Max \u002B5)",
+                "Cost": "4",
+                "SkillType": "Axe",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 55,
+            "Str": 40,
+            "Mag": 25,
+            "Spd": 55,
+            "Dex": 45,
+            "Def": 40,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 35,
+            "Str": 15,
+            "Mag": 12,
+            "Spd": 18,
+            "Dex": 14,
+            "Def": 10,
+            "Res": 10,
+            "Lck": 12,
+            "Cha": 12,
+            "Mov": 6,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "At a Gallop",
+              "Description": "[Cavalry] Applies -1 to movement cost for terrain (cannot be reduced below 1)."
+            },
             {
               "Name": "Axes Lv. 1",
               "Description": "When equipped with an axe, grants Hit\u002B3."

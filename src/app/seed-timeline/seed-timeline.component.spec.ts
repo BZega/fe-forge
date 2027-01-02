@@ -1112,7 +1112,7 @@ describe('SeedTimelineComponent', () => {
     expect(page.sheetArtCards(view).map((art) => art.headingStat?.value)).toEqual(['20', '30', '30']);
   });
 
-  it('places Manage Blaze after the Blaze Arts in both character views when available', () => {
+  it('keeps Manage Blaze in the expanded sheet but only the source and arts in character info', () => {
     const { fixture, page, host } = render();
     document.body.appendChild(host);
     const uninstall = installTooltipDismissal(document);
@@ -1133,12 +1133,18 @@ describe('SeedTimelineComponent', () => {
       fixture.detectChanges();
       const summary = host.querySelector<HTMLElement>('[data-panel="blaze"]')!;
       const summaryArts = summary.querySelector('.sheet-cards')!;
-      expect(summaryArts.nextElementSibling!.textContent).toContain('Manage Blaze');
-      const manage = summaryArts.nextElementSibling!.nextElementSibling!;
-      expect(manage.querySelector('.sheet-detail-name')!.textContent!.trim()).toBe('Underworld Calm');
-      expect(manage.querySelector('.sheet-description')!.textContent!.trim()).toBe('Reverts Blaze Gauge to 0.');
-      expect(manage.querySelector('img')!.getAttribute('src')).toBe('icons/blaze/underworld.png');
-      checkTooltip(manage.querySelector<HTMLElement>('.stat-with-popover')!);
+      expect(summaryArts.nextElementSibling).toBeNull();
+      expect(summary.querySelector('.sheet-detail-name')!.textContent!.trim()).toBe(page.sheetUnit()!.blaze!.source!.name);
+      expect(summary.querySelectorAll('.sheet-detail').length).toBe(1);
+      expect(summary.textContent).not.toContain('Manage Blaze');
+      expect(summary.textContent).not.toContain('Underworld Calm');
+      const cards = summaryArts.querySelectorAll<HTMLElement>('app-ability-card');
+      expect(cards.length).toBe(3);
+      const positions = Array.from(cards, (card) => card.getBoundingClientRect());
+      expect(positions[1].left).toBeCloseTo(positions[0].left, 0);
+      expect(positions[2].left).toBeCloseTo(positions[0].left, 0);
+      expect(positions[1].top).toBeGreaterThan(positions[0].top);
+      expect(positions[2].top).toBeGreaterThan(positions[1].top);
 
       page.sheetExpanded.set(true);
       page.sheetPage.set('unique');
@@ -1160,13 +1166,145 @@ describe('SeedTimelineComponent', () => {
     }
   });
 
-  it('leaves other Blaze types’ HP costs as percentages', () => {
-    const { fixture, page } = render();
-    state.setUnit(unitId('Eshmel (M)'));
-    state.setStartStat('hp', 32);
-    fixture.detectChanges();
-    const view = page.focusedTimeline()!;
-    expect(page.sheetArtCards(view)[0].headingStat?.value).toBe('20%');
+  it('groups Blaze upgrades and scrolls long lists without enlarging character info', () => {
+    const { fixture, page, host } = render();
+    document.body.appendChild(host);
+    const uninstall = installTooltipDismissal(document);
+    try {
+      const summary = host.querySelector<HTMLElement>('.mapper-summary')!;
+      summary.style.width = '300px';
+      summary.style.gridTemplateColumns = 'minmax(0, 1fr)';
+      page.summaryTab.set('blaze');
+      fixture.detectChanges();
+      const height = summary.getBoundingClientRect().height;
+
+      state.setUnit(unitId('Leda'));
+      fixture.detectChanges();
+      expect(summary.getBoundingClientRect().height).toBeCloseTo(height, 0);
+      const panel = summary.querySelector<HTMLElement>('[data-panel="blaze"]')!;
+      const scroll = panel.querySelector<HTMLElement>('.summary-blaze-scroll')!;
+      scroll.style.maxHeight = '140px';
+      const cards = panel.querySelectorAll<HTMLElement>('app-ability-card');
+      expect(cards.length).toBe(6);
+      expect(cards[1].getBoundingClientRect().left).toBeCloseTo(cards[0].getBoundingClientRect().left, 0);
+      expect(cards[3].getBoundingClientRect().left).toBeGreaterThan(cards[0].getBoundingClientRect().right);
+      expect(cards[3].getBoundingClientRect().top).toBeCloseTo(cards[0].getBoundingClientRect().top, 0);
+      expect(Array.from(cards).every((card) => !card.querySelector('details')!.open)).toBeTrue();
+      const version = cards[0].querySelector<HTMLSelectElement>('.ability-variant')!;
+      expect(Array.from(version.options).map((option) => option.value))
+        .toEqual(['Song of Passion', 'Song of Passion+', 'Song of Passion++']);
+      version.value = 'Song of Passion++';
+      version.dispatchEvent(new Event('change', { bubbles: true }));
+      fixture.detectChanges();
+      expect(cards[0].querySelector('.ability-card-description')!.textContent).toContain('Str/Mag+10');
+      expect(cards[0].querySelector('details')!.open).toBeFalse();
+      const nextTop = cards[1].getBoundingClientRect().top;
+      cards[0].querySelector('summary')!.click();
+      cards[0].querySelector('details')!.dispatchEvent(new Event('toggle'));
+      fixture.detectChanges();
+      const name = cards[0].querySelector('.ability-heading-name')!.getBoundingClientRect();
+      const arrow = cards[0].querySelector('.ability-card-chevron')!.getBoundingClientRect();
+      const description = cards[0].querySelector('.ability-card-description')!.getBoundingClientRect();
+      expect(name.width).toBeGreaterThan(0);
+      expect(arrow.right).toBeLessThanOrEqual(cards[0].getBoundingClientRect().right);
+      expect(description.height).toBeGreaterThan(0);
+      const body = cards[0].querySelector('.ability-card-body')!;
+      expect(body.matches(':popover-open')).toBeTrue();
+      expect(body.getBoundingClientRect().bottom).toBeGreaterThan(scroll.getBoundingClientRect().bottom);
+      expect(cards[1].getBoundingClientRect().top).toBeCloseTo(nextTop, 0);
+      expect(summary.getBoundingClientRect().height).toBeCloseTo(height, 0);
+      expect(scroll.scrollHeight).toBeGreaterThan(scroll.clientHeight);
+      scroll.scrollTop = scroll.scrollHeight;
+      scroll.dispatchEvent(new Event('scroll'));
+      expect(scroll.scrollTop).toBeGreaterThan(0);
+      expect(cards[0].querySelector('details')!.open).toBeFalse();
+
+      page.sheetExpanded.set(true);
+      page.sheetPage.set('unique');
+      fixture.detectChanges();
+      const expanded = host.querySelector('#mapper-character-sheet .blaze-arts-list')!;
+      expect(expanded.querySelectorAll('app-ability-card').length).toBe(10);
+      expect(expanded.querySelector('.ability-variant')).toBeNull();
+    } finally {
+      uninstall();
+      host.remove();
+    }
+  });
+
+  for (const name of ['Eshmel (M)', 'Eshmel (F)']) {
+    it(`shows ${name}'s gauge-dependent Blaze Arts separately without upgrade selectors`, () => {
+      const { fixture, page, host } = render();
+      state.setUnit(unitId(name));
+      state.setStartStat('hp', null);
+      page.summaryTab.set('blaze');
+      fixture.detectChanges();
+      const cards = host.querySelectorAll<HTMLElement>('[data-panel="blaze"] app-ability-card');
+      expect(cards.length).toBe(5);
+      expect(Array.from(cards, (card) => card.querySelector('.ability-heading-name')!.textContent!.trim()))
+        .toEqual(['Purifying Flash', 'Purifying Flash+', 'Nine-Sky Strike', 'Nine-Sky Strike', 'Cleave Heaven']);
+      expect(Array.from(cards, (card) => card.querySelector('.ability-cost')!.textContent!.trim()))
+        .toEqual(['20%', '30%', '40%', '50%', '60%']);
+      expect(host.querySelector('[data-panel="blaze"] .ability-variant')).toBeNull();
+      expect(cards[2].querySelector('.ability-card-body')!.textContent).toContain('6 Bars');
+      expect(cards[3].querySelector('.ability-card-body')!.textContent).toContain('9 Bars');
+    });
+  }
+
+  for (const name of ['Cai', 'Leda', 'Dietrich', 'Theodora', 'Anatolia', 'Talimun', 'Bertrand', 'Orchel', 'Eshmel (M)', 'Eshmel (F)']) {
+    it(`calculates ${name}'s Blaze HP costs from displayed maximum HP`, () => {
+      const { fixture, page, host } = render();
+      state.setUnit(unitId(name));
+      state.setStartStat('hp', 31);
+      page.summaryTab.set('blaze');
+      fixture.detectChanges();
+      const costs = page.sheetUnit()!.blaze!.arts.map((art) => art.hpCost);
+      expect(page.sheetArtCards(page.focusedTimeline()!).map((art) => art.headingStat?.value))
+        .toEqual(costs.map((cost) => String(Math.ceil(31 * Number.parseFloat(cost!) / 100))));
+      expect(Array.from(host.querySelectorAll<HTMLElement>('[data-panel="blaze"] .ability-cost'))
+        .every((cost) => !cost.textContent!.includes('%'))).toBeTrue();
+
+      state.setStartStat('hp', 40);
+      fixture.detectChanges();
+      expect(page.sheetArtCards(page.focusedTimeline()!).map((art) => art.headingStat?.value))
+        .toEqual(costs.map((cost) => String(Math.ceil(40 * Number.parseFloat(cost!) / 100))));
+
+      state.setStartStat('hp', null);
+      fixture.detectChanges();
+      expect(page.sheetArtCards(page.focusedTimeline()!).map((art) => art.headingStat?.value))
+        .toEqual(costs.map((cost) => cost ?? undefined));
+    });
+  }
+
+  it('keeps Blaze effectiveness badges aligned when HP costs change width', () => {
+    const { fixture, page, host } = render();
+    document.body.appendChild(host);
+    try {
+      state.setUnit(unitId('Eshmel (M)'));
+      page.summaryTab.set('blaze');
+      fixture.detectChanges();
+      const summary = host.querySelector<HTMLElement>('.mapper-summary')!;
+      summary.style.width = '300px';
+      summary.style.gridTemplateColumns = 'minmax(0, 1fr)';
+      const cards = host.querySelectorAll<HTMLElement>('[data-panel="blaze"] app-ability-card');
+      state.setStartStat('hp', null);
+      fixture.detectChanges();
+      const positions = Array.from(cards, (card) =>
+        card.querySelector('.ability-effectiveness')!.getBoundingClientRect().left);
+      expect(cards[0].querySelector('.ability-cost')!.textContent!.trim()).toBe('20%');
+      for (const hp of [31, 40]) {
+        state.setStartStat('hp', hp);
+        fixture.detectChanges();
+        Array.from(cards).forEach((card, index) => {
+          expect(card.querySelector('.ability-effectiveness')!.getBoundingClientRect().left).toBeCloseTo(positions[index], 1);
+          const cost = card.querySelector('.ability-cost')!.getBoundingClientRect();
+          const arrow = card.querySelector('.ability-card-chevron')!.getBoundingClientRect();
+          expect(cost.right).toBeLessThanOrEqual(arrow.left);
+        });
+      }
+      expect(cards[0].querySelector('.ability-cost')!.textContent!.trim()).toBe('8');
+    } finally {
+      host.remove();
+    }
   });
 
   it('fills every two-column summary list down the left column before starting the right', () => {
@@ -1177,7 +1315,7 @@ describe('SeedTimelineComponent', () => {
     state.setCharacterLoadout(seed().id, { combatArts: ['Wrath Strike', 'Haze Slice'] });
     fixture.detectChanges();
     const lists = host.querySelectorAll<HTMLElement>('.summary-tab-list:not(.combat-arts-list)');
-    expect(lists.length).toBeGreaterThanOrEqual(5);
+    expect(lists.length).toBe(3);
     const combatArts = host.querySelector<HTMLElement>('[data-panel="combatArts"] .sheet-cards')!;
     expect(combatArts.querySelectorAll('app-ability-card').length).toBe(2);
     expect(combatArts.querySelectorAll('button[aria-label="Choose combat arts"]').length).toBe(1);
@@ -2215,18 +2353,27 @@ describe('SeedTimelineComponent', () => {
         }
       }
 
-      frame.style.width = '320px';
       page.summaryTab.set('blaze');
       fixture.detectChanges();
-      const manage = host.querySelector<HTMLElement>('[aria-describedby="summary-manage-blaze"]')!;
-      const manageTooltip = manage.querySelector<HTMLElement>('app-stat-tooltip')!;
-      manage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
-      expect(manageTooltip.matches(':popover-open')).toBeTrue();
-      expect(manageTooltip.getBoundingClientRect().top).toBeCloseTo(manage.getBoundingClientRect().bottom + 6, 0);
-      expect(manageTooltip.getBoundingClientRect().right).toBeLessThanOrEqual(320);
-      doc.dispatchEvent(new Event('scroll'));
-      expect(manageTooltip.matches(':popover-open')).toBeFalse();
+      for (const width of [320, 390]) {
+        frame.style.width = `${width}px`;
+        const cards = host.querySelectorAll<HTMLElement>('[data-panel="blaze"] app-ability-card');
+        for (const card of Array.from(cards)) {
+          const name = card.querySelector('.ability-heading-name')!.getBoundingClientRect();
+          const arrow = card.querySelector('.ability-card-chevron')!.getBoundingClientRect();
+          expect(name.width).toBeGreaterThan(0);
+          expect(arrow.left).toBeGreaterThanOrEqual(name.right);
+          expect(arrow.right).toBeLessThanOrEqual(card.getBoundingClientRect().right);
+          const text = card.querySelector<HTMLElement>('.ability-heading-name > span')!;
+          expect(doc.defaultView!.getComputedStyle(text).textOverflow).toBe('ellipsis');
+          expect(doc.defaultView!.getComputedStyle(text).whiteSpace).toBe('nowrap');
+          if (card.querySelector('.ability-heading-name')!.textContent!.includes('Underworld')) {
+            expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
+          }
+        }
+      }
 
+      frame.style.width = '320px';
       page.summaryTab.set('abilities');
       fixture.detectChanges();
       const details = host.querySelector<HTMLDetailsElement>('[data-panel="abilities"] details.sheet-detail')!;
@@ -2623,7 +2770,7 @@ describe('SeedTimelineComponent', () => {
     const cases = [
       ['Light Cavalry', 'horse'],
       ['Ornius Rider', 'ornius'],
-      ['Winged Soldier', 'pegasus'],
+      ['wing soldier', 'pegasus'],
       ['Dragoon', 'bau'],
       ['Elephant Rider', 'elephant'],
     ];

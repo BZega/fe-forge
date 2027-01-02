@@ -17,6 +17,7 @@
       "Description": "If unit\u0027s HP = 100%, grants Atk\u002B3, Avo\u002B10 during combat."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -410,6 +411,275 @@
             {
               "Name": "Swords Lv. 1",
               "Description": "When equipped with a sword, grants Hit\u002B3."
+            },
+            {
+              "Name": "Read the Winds",
+              "Description": "If foe uses a bow, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "C",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "C"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Sword",
+                "Description": "A good-quality sword made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Haze Slice",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "3",
+                "SkillType": "Sword",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Chop",
+                "Description": "Low Hit. High Mt.",
+                "Cost": "4",
+                "SkillType": "Sword",
+                "Mt": 8,
+                "Hit": -30,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 45,
+            "Mag": 35,
+            "Spd": 55,
+            "Dex": 40,
+            "Def": 30,
+            "Res": 40,
+            "Lck": 30,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 29,
+            "Str": 12,
+            "Mag": 10,
+            "Spd": 16,
+            "Dex": 12,
+            "Def": 8,
+            "Res": 9,
+            "Lck": 9,
+            "Cha": 7,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
+            },
+            {
+              "Name": "Read the Winds",
+              "Description": "If foe uses a bow, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Wing Soldier",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "C",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "C"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Sword",
+                "Description": "A good-quality sword made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 4,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Sword",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Iron Spear",
+                "Description": "A good-quality spear made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry"
+                ],
+                "Mt": 10,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 7,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Spear",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Haze Slice",
+                "Description": "Grants Avo\u002B10 during combat.",
+                "Cost": "3",
+                "SkillType": "Sword",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Chop",
+                "Description": "Low Hit. High Mt.",
+                "Cost": "4",
+                "SkillType": "Sword",
+                "Mt": 8,
+                "Hit": -30,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Quick Thrust",
+                "Description": "Grants AS\u002B3 during combat.",
+                "Cost": "2",
+                "SkillType": "Spear",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 35,
+            "Mag": 40,
+            "Spd": 55,
+            "Dex": 45,
+            "Def": 35,
+            "Res": 45,
+            "Lck": 35,
+            "Cha": 40
+          },
+          "Stats": {
+            "Hp": 31,
+            "Str": 14,
+            "Mag": 12,
+            "Spd": 19,
+            "Dex": 13,
+            "Def": 10,
+            "Res": 11,
+            "Lck": 11,
+            "Cha": 9,
+            "Mov": 6,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Peak Form",
+              "Description": "If unit\u0027s HP = 100%, grants Atk\u002B3 during combat."
+            },
+            {
+              "Name": "Swords Lv. 1",
+              "Description": "When equipped with a sword, grants Hit\u002B3."
+            },
+            {
+              "Name": "Spears Lv. 1",
+              "Description": "When equipped with a spear, grants Hit\u002B3."
             },
             {
               "Name": "Read the Winds",

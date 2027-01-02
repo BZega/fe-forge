@@ -27,16 +27,16 @@ const CLASS_ICON_SLUGS = new Set(`
   light_cavalry myrmidon noble orichaldia ornius_rider ovate priest pugilist ranger
   rogue sentinel shadow_seeker shaman shido sniper soldier swordmaster
   the_apsara the_avatar the_blade the_calamity the_cavalier the_eternal the_godhand
-  the_trident troubadour valkyrium war_monk warrior winged_soldier wiseman
+  the_trident troubadour valkyrium war_monk warrior wing_soldier wiseman
 `.trim().split(/\s+/));
 
 export function classIcons(name: string): { label: string; src: string }[] {
-  const slug = name === 'Winged Soldier' ? 'winged_soldier' : name.toLowerCase().replace(/ /g, '_');
+  const slug = name === 'wing soldier' ? 'wing_soldier' : name.toLowerCase().replace(/ /g, '_');
   if (!CLASS_ICON_SLUGS.has(slug)) {
     return [];
   }
 
-  const genders = slug === 'winged_soldier' || slug === 'celestial_trooper'
+  const genders = slug === 'wing_soldier' || slug === 'celestial_trooper'
     ? ['Female'] as const
     : ['Male', 'Female'] as const;
 

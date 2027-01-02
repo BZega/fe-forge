@@ -157,6 +157,286 @@
               "Description": "[Armored] Grants Dex\u002B5."
             }
           ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Soldier",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "D",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "EPlus",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "C",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Hand Axe",
+                "Description": "A throwing axe of basic design.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 5,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Discerning Blow",
+                "Description": "Very high Hit. Deals half damage.",
+                "Cost": "3",
+                "SkillType": "Axe",
+                "Mt": 0,
+                "Hit": 50,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 45,
+            "Mag": 20,
+            "Spd": 25,
+            "Dex": 50,
+            "Def": 55,
+            "Res": 25,
+            "Lck": 40,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 35,
+            "Str": 14,
+            "Mag": 6,
+            "Spd": 8,
+            "Dex": 13,
+            "Def": 14,
+            "Res": 6,
+            "Lck": 12,
+            "Cha": 12,
+            "Mov": 5,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            },
+            {
+              "Name": "Armored Move",
+              "Description": "[Armored] Grants Mov\u002B1."
+            },
+            {
+              "Name": "Armored Combat",
+              "Description": "[Armored] Grants Dex\u002B5."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Armored Knight",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "C",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "EPlus",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "C",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Axe",
+                "Description": "A good-quality axe made from iron.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 13,
+                "Hit": 65,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 10,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Short Axe",
+                "Description": "A good-quality, one-handed axe that is easy to throw.",
+                "Durability": "25/25",
+                "EffectiveType": [],
+                "Mt": 9,
+                "Hit": 60,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 12,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Axe",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Spike",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Axe",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Discerning Blow",
+                "Description": "Very high Hit. Deals half damage.",
+                "Cost": "3",
+                "SkillType": "Axe",
+                "Mt": 0,
+                "Hit": 50,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 50,
+            "Mag": 15,
+            "Spd": 25,
+            "Dex": 50,
+            "Def": 70,
+            "Res": 20,
+            "Lck": 40,
+            "Cha": 50
+          },
+          "Stats": {
+            "Hp": 38,
+            "Str": 16,
+            "Mag": 7,
+            "Spd": 9,
+            "Dex": 16,
+            "Def": 17,
+            "Res": 7,
+            "Lck": 13,
+            "Cha": 15,
+            "Mov": 5,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Raging Counter",
+              "Description": "If foe attacks first, grants Atk\u002B3 to unit during combat."
+            },
+            {
+              "Name": "Axes Lv. 1",
+              "Description": "When equipped with an axe, grants Hit\u002B3."
+            },
+            {
+              "Name": "Armored Move",
+              "Description": "[Armored] Grants Mov\u002B1."
+            },
+            {
+              "Name": "Armored Combat",
+              "Description": "[Armored] Grants Dex\u002B5."
+            }
+          ]
         }
       ]
     },

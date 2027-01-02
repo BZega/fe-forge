@@ -360,6 +360,126 @@
               "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
             }
           ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Hunter",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "EPlus",
+            "Authority": "E",
+            "Infantry": "C",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 35,
+            "Mag": 35,
+            "Spd": 75,
+            "Dex": 60,
+            "Def": 30,
+            "Res": 35,
+            "Lck": 25,
+            "Cha": 55
+          },
+          "Stats": {
+            "Hp": 31,
+            "Str": 12,
+            "Mag": 10,
+            "Spd": 21,
+            "Dex": 15,
+            "Def": 9,
+            "Res": 10,
+            "Lck": 8,
+            "Cha": 17,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            },
+            {
+              "Name": "Dodge",
+              "Description": "[Infantry] If foe uses a bow or magic, grants Avo\u002B5 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Rogue",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "EPlus",
+            "Authority": "E",
+            "Infantry": "C",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 35,
+            "Mag": 35,
+            "Spd": 80,
+            "Dex": 60,
+            "Def": 30,
+            "Res": 40,
+            "Lck": 30,
+            "Cha": 55
+          },
+          "Stats": {
+            "Hp": 33,
+            "Str": 13,
+            "Mag": 11,
+            "Spd": 25,
+            "Dex": 18,
+            "Def": 11,
+            "Res": 12,
+            "Lck": 9,
+            "Cha": 20,
+            "Mov": 5,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            },
+            {
+              "Name": "Dodge",
+              "Description": "[Infantry] If foe uses a bow or magic, grants Avo\u002B5 to unit during combat."
+            }
+          ]
         }
       ]
     },

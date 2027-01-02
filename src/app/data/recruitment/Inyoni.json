@@ -17,6 +17,7 @@
       "Description": "Grants Atk\u002B4, Crit\u002B10 when attacking with a bow combat art."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -32,7 +33,147 @@
         "RenownLv": 8,
         "RecruitmentNegotiation": "Give 6000G"
       },
-      "Chapters": []
+      "Chapters": [
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Archer",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Bow",
+                "Description": "A good-quality bow made from iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 9,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 6,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Horsekiller Bow",
+                "Description": "A bow made for anti-cavalry use.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry",
+                  "ExtraFlying"
+                ],
+                "Mt": 10,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Vital Shot",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 5,
+                "Rng": "2"
+              },
+              {
+                "Name": "Surprise Shot",
+                "Description": "If foe\u0027s HP = 100%, grants Atk\u002B5. Trigger % = 30%.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 3,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 50,
+            "Str": 50,
+            "Mag": 20,
+            "Spd": 45,
+            "Dex": 55,
+            "Def": 45,
+            "Res": 30,
+            "Lck": 45,
+            "Cha": 35
+          },
+          "Stats": {
+            "Hp": 35,
+            "Str": 21,
+            "Mag": 9,
+            "Spd": 13,
+            "Dex": 13,
+            "Def": 13,
+            "Res": 9,
+            "Lck": 13,
+            "Cha": 10,
+            "Mov": 5,
+            "Bld": 4
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Pierce",
+              "Description": "Grants Atk\u002B2, Crit\u002B5 when attacking with a bow combat art."
+            },
+            {
+              "Name": "Bows Lv. 1",
+              "Description": "When equipped with a bow, grants Hit\u002B3."
+            }
+          ]
+        }
+      ]
     },
     {
       "Path": "Leda",

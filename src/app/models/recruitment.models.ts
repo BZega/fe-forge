@@ -121,8 +121,8 @@ export interface BlazeInfo {
   source: { name: string; description: string; statBonus: { stat: string; bonus: number } | null } | null;
 }
 
-export function blazeHpCost(cost: string, type: string | null | undefined, maxHp: number | null): string {
-  if (type !== 'Underworld' || maxHp === null || !/^\d+(?:\.\d+)?%$/.test(cost.trim())) return cost;
+export function blazeHpCost(cost: string, maxHp: number | null): string {
+  if (maxHp === null || !/^\d+(?:\.\d+)?%$/.test(cost.trim())) return cost;
   return String(Math.ceil(maxHp * Number.parseFloat(cost) / 100));
 }
 

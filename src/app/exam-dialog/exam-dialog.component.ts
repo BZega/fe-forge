@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, Injector, input, OnInit, output, signal, viewChild } from '@angular/core';
+import { afterNextRender, afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, Injector, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { DeterministicExamResult, rollPercent } from '../models/deterministic-growth';
 import { describeBounds, knownOutcome, RollBounds } from '../models/seed-roll';
 import { snapRank } from '../class-plan/class-plan.component';
@@ -62,6 +62,8 @@ export class ExamDialogComponent implements OnInit {
   readonly showFloorClasses = signal(false);
   readonly floorTrigger = viewChild<ElementRef<HTMLButtonElement>>('floorTrigger');
   readonly floorClose = viewChild<ElementRef<HTMLButtonElement>>('floorClose');
+  private readonly floorPanel = viewChild<ElementRef<HTMLElement>>('floorPanel');
+  private readonly examPanel = viewChild<ElementRef<HTMLElement>>('examPanel');
   private readonly injector = inject(Injector);
   readonly statLabels = STAT_LABELS;
   readonly floorStats = computed(() => STAT_KEYS.filter((stat) => this.floorSuggestions().some((item) => item.boosts[stat] > 0)));
@@ -111,6 +113,53 @@ export class ExamDialogComponent implements OnInit {
       : this.classId() !== null && this.chance() !== null && this.outcome() !== null,
   );
 
+  constructor() {
+    afterRenderEffect((onCleanup) => {
+      const trigger = this.floorTrigger()?.nativeElement;
+      const panel = this.floorPanel()?.nativeElement;
+      const exam = this.examPanel()?.nativeElement;
+      const win = panel?.ownerDocument.defaultView;
+      if (!trigger || !panel || !exam || !win) return;
+
+      const position = () => this.positionFloorClasses(trigger, panel, win);
+      const observer = new ResizeObserver(position);
+      observer.observe(trigger);
+      observer.observe(panel);
+      observer.observe(exam);
+      win.addEventListener('resize', position);
+      panel.ownerDocument.addEventListener('scroll', position, true);
+      win.visualViewport?.addEventListener('resize', position);
+      win.visualViewport?.addEventListener('scroll', position);
+      position();
+      onCleanup(() => {
+        observer.disconnect();
+        win.removeEventListener('resize', position);
+        panel.ownerDocument.removeEventListener('scroll', position, true);
+        win.visualViewport?.removeEventListener('resize', position);
+        win.visualViewport?.removeEventListener('scroll', position);
+      });
+    });
+  }
+
+  private positionFloorClasses(trigger: HTMLElement, panel: HTMLElement, win: Window): void {
+    const viewport = win.visualViewport;
+    const margin = 16;
+    const gap = 6;
+    const left = (viewport?.offsetLeft ?? 0) + margin;
+    const top = (viewport?.offsetTop ?? 0) + margin;
+    const right = left + (viewport?.width ?? win.innerWidth) - 2 * margin;
+    const bottom = top + (viewport?.height ?? win.innerHeight) - 2 * margin;
+    panel.style.setProperty('--floor-width', `${Math.max(0, right - left)}px`);
+    panel.style.setProperty('--floor-max-height', `${Math.max(0, bottom - top)}px`);
+    const anchor = trigger.getBoundingClientRect();
+    const size = panel.getBoundingClientRect();
+    const below = anchor.bottom + gap;
+    const above = anchor.top - gap - size.height;
+    const desiredTop = below + size.height > bottom && above >= top ? above : below;
+    panel.style.left = `${Math.max(left, Math.min(anchor.left, right - size.width))}px`;
+    panel.style.top = `${Math.max(top, Math.min(desiredTop, bottom - size.height))}px`;
+  }
+
   ngOnInit(): void {
     const initial = this.initial();
 
@@ -138,7 +187,7 @@ export class ExamDialogComponent implements OnInit {
 
   openFloorClasses(): void {
     this.showFloorClasses.set(true);
-    afterNextRender(() => this.floorClose()?.nativeElement.focus(), { injector: this.injector });
+    afterNextRender(() => this.floorClose()?.nativeElement.focus({ preventScroll: true }), { injector: this.injector });
   }
 
   selectFloorClass(classId: number): void {
@@ -148,7 +197,7 @@ export class ExamDialogComponent implements OnInit {
 
   closeFloorClasses(): void {
     this.showFloorClasses.set(false);
-    this.floorTrigger()?.nativeElement.focus();
+    this.floorTrigger()?.nativeElement.focus({ preventScroll: true });
   }
 
   setMode(mode: BranchMode): void {

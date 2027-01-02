@@ -17,6 +17,7 @@
       "Description": "If unit\u0027s hit % = 100, grants Atk\u002B5 when attacking."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -375,6 +376,295 @@
             {
               "Name": "Steady Shot",
               "Description": "[Infantry] When unit is equipped with a bow or magic, grants Hit\u002B5."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Hunter",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "C",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Bow",
+                "Description": "A good-quality bow made from iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 9,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 6,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Mini Bow",
+                "Description": "A small, easily handle bow.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 5,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Curved Shot",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "2"
+              },
+              {
+                "Name": "Encloser",
+                "Description": "If unit\u0027s attack hits, inflicts Mov-3 on foe until unit\u0027s next phase.",
+                "Cost": "3",
+                "SkillType": "Bow",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 35,
+            "Mag": 30,
+            "Spd": 50,
+            "Dex": 65,
+            "Def": 30,
+            "Res": 35,
+            "Lck": 50,
+            "Cha": 25
+          },
+          "Stats": {
+            "Hp": 29,
+            "Str": 11,
+            "Mag": 8,
+            "Spd": 14,
+            "Dex": 16,
+            "Def": 8,
+            "Res": 8,
+            "Lck": 11,
+            "Cha": 8,
+            "Mov": 4,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Bows Lv. 1",
+              "Description": "When equipped with a bow, grants Hit\u002B3."
+            },
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            },
+            {
+              "Name": "Steady Shot",
+              "Description": "[Infantry] When unit is equipped with a bow or magic, grants Hit\u002B5."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Archer",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "C",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Bow",
+                "Description": "A good-quality bow made from iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 9,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 6,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Horsekiller Bow",
+                "Description": "A bow made for anti-cavalry use.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry",
+                  "ExtraFlying"
+                ],
+                "Mt": 10,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Curved Shot",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "2"
+              },
+              {
+                "Name": "Encloser",
+                "Description": "If unit\u0027s attack hits, inflicts Mov-3 on foe until unit\u0027s next phase.",
+                "Cost": "3",
+                "SkillType": "Bow",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 35,
+            "Mag": 30,
+            "Spd": 50,
+            "Dex": 70,
+            "Def": 35,
+            "Res": 35,
+            "Lck": 55,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 31,
+            "Str": 13,
+            "Mag": 10,
+            "Spd": 16,
+            "Dex": 19,
+            "Def": 10,
+            "Res": 9,
+            "Lck": 14,
+            "Cha": 9,
+            "Mov": 5,
+            "Bld": 2
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Bows Lv. 1",
+              "Description": "When equipped with a bow, grants Hit\u002B3."
+            },
+            {
+              "Name": "Evasion",
+              "Description": "[Infantry] Grants Avo\u002B100 when attacked. Trigger % = 3."
+            },
+            {
+              "Name": "Steady Shot",
+              "Description": "[Infantry] When unit is equipped with a bow or magic, grants Hit\u002B5."
+            },
+            {
+              "Name": "Upper Hand",
+              "Description": "If unit\u0027s hit % = 100, grants Atk\u002B3 when attacking."
             }
           ]
         }

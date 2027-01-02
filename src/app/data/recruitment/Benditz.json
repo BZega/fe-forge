@@ -17,6 +17,7 @@
       "Description": "If unit is a charioteer, grants \u002B2 uses to staggering blows."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -136,6 +137,249 @@
             "Res": 7,
             "Lck": 10,
             "Cha": 9,
+            "Mov": 5,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Chariot Stagger",
+              "Description": "If unit is a charioteer, grants \u002B1 uses to staggering blows."
+            },
+            {
+              "Name": "Bows Lv. 1",
+              "Description": "When equipped with a bow, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 20,
+          "ClassName": "Charioteer",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "D",
+            "Axe": "D",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "EPlus",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Bow",
+                "Description": "A good-quality bow made from iron.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "ExtraFlying"
+                ],
+                "Mt": 9,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 6,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Curved Shot",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "2"
+              },
+              {
+                "Name": "Encloser",
+                "Description": "If unit\u0027s attack hits, inflicts Mov-3 on foe until unit\u0027s next phase.",
+                "Cost": "3",
+                "SkillType": "Bow",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 40,
+            "Mag": 15,
+            "Spd": 30,
+            "Dex": 65,
+            "Def": 45,
+            "Res": 25,
+            "Lck": 35,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 36,
+            "Str": 15,
+            "Mag": 6,
+            "Spd": 10,
+            "Dex": 17,
+            "Def": 12,
+            "Res": 7,
+            "Lck": 10,
+            "Cha": 9,
+            "Mov": 5,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Chariot Stagger",
+              "Description": "If unit is a charioteer, grants \u002B1 uses to staggering blows."
+            },
+            {
+              "Name": "Bows Lv. 1",
+              "Description": "When equipped with a bow, grants Hit\u002B3."
+            },
+            {
+              "Name": "Knightly Senses",
+              "Description": "If foe uses a spear, grants Avo\u002B10 to unit during combat."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Charioteer",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "D",
+            "Axe": "D",
+            "Bow": "C",
+            "Gauntlet": "E",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "EPlus",
+            "Infantry": "E",
+            "Riding": "C",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Horsekiller Bow",
+                "Description": "A bow made for anti-cavalry use.",
+                "Durability": "20/20",
+                "EffectiveType": [
+                  "Cavalry",
+                  "ExtraFlying"
+                ],
+                "Mt": 10,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "2",
+                "Skills": [
+                  {
+                    "SkillType": "Bow",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Curved Shot",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Bow",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "2"
+              },
+              {
+                "Name": "Encloser",
+                "Description": "If unit\u0027s attack hits, inflicts Mov-3 on foe until unit\u0027s next phase.",
+                "Cost": "3",
+                "SkillType": "Bow",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "2"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 40,
+            "Mag": 15,
+            "Spd": 30,
+            "Dex": 65,
+            "Def": 45,
+            "Res": 25,
+            "Lck": 35,
+            "Cha": 45
+          },
+          "Stats": {
+            "Hp": 37,
+            "Str": 16,
+            "Mag": 7,
+            "Spd": 11,
+            "Dex": 19,
+            "Def": 13,
+            "Res": 8,
+            "Lck": 11,
+            "Cha": 10,
             "Mov": 5,
             "Bld": 3
           },

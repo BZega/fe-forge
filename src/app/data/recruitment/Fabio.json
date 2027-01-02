@@ -17,6 +17,7 @@
       "Description": "Extends range of Dark Calling to 3 spaces."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -247,6 +248,286 @@
             "Bld": 1
           },
           "EquippedAbilities": [
+            {
+              "Name": "Black Magic Lv. 1",
+              "Description": "When equipped with black magic, grants Hit\u002B3."
+            },
+            {
+              "Name": "Steady Shot",
+              "Description": "[Infantry] When unit is equipped with a bow or magic, grants Hit\u002B5."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Diviner",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "C",
+            "WhiteMagic": "D",
+            "Authority": "C",
+            "Infantry": "D",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Miasma \u0394",
+                "Description": "Attacks a foe with a ball of concentrated dark matter.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 5,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Mire B",
+                "Description": "Attacks using the digestive fluids of artificial lifeforms.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 5,
+                "Mt": 3,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 15,
+                "Avo": 0,
+                "Range": "1-3"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Draw Back",
+                "Description": "[Infantry] Unit and adjacent ally move 1 space back. (Cannot use on large-scale allies.)",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Lend Magic",
+                "Description": "Grants Mag/Res\u002B2 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 20,
+            "Mag": 65,
+            "Spd": 35,
+            "Dex": 45,
+            "Def": 25,
+            "Res": 55,
+            "Lck": 35,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 30,
+            "Str": 8,
+            "Mag": 18,
+            "Spd": 11,
+            "Dex": 11,
+            "Def": 7,
+            "Res": 15,
+            "Lck": 10,
+            "Cha": 8,
+            "Mov": 4,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Black Magic Lv. 1",
+              "Description": "When equipped with black magic, grants Hit\u002B3."
+            },
+            {
+              "Name": "Steady Shot",
+              "Description": "[Infantry] When unit is equipped with a bow or magic, grants Hit\u002B5."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Shaman",
+          "SkillRanks": {
+            "Sword": "E",
+            "Spear": "E",
+            "Axe": "E",
+            "Bow": "E",
+            "Gauntlet": "E",
+            "BlackMagic": "C",
+            "WhiteMagic": "D",
+            "Authority": "C",
+            "Infantry": "D",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Miasma \u0394",
+                "Description": "Attacks a foe with a ball of concentrated dark matter.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 10,
+                "Mt": 5,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1-2"
+              },
+              {
+                "Name": "Mire B",
+                "Description": "Attacks using the digestive fluids of artificial lifeforms.",
+                "EffectiveType": [],
+                "MagicType": "Black",
+                "Uses": 5,
+                "Mt": 3,
+                "Hit": 70,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 15,
+                "Avo": 0,
+                "Range": "1-3"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Draw Back",
+                "Description": "[Infantry] Unit and adjacent ally move 1 space back. (Cannot use on large-scale allies.)",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Lend Magic",
+                "Description": "Grants Mag/Res\u002B2 to an ally until unit\u0027s next phase.",
+                "Cost": "0",
+                "SkillType": "Support",
+                "Mt": 0,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 20,
+            "Mag": 65,
+            "Spd": 45,
+            "Dex": 50,
+            "Def": 20,
+            "Res": 55,
+            "Lck": 45,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 33,
+            "Str": 9,
+            "Mag": 21,
+            "Spd": 13,
+            "Dex": 14,
+            "Def": 8,
+            "Res": 17,
+            "Lck": 12,
+            "Cha": 10,
+            "Mov": 5,
+            "Bld": 1
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Dark Secrets",
+              "Description": "Extends range of Dark Calling to 2 spaces."
+            },
             {
               "Name": "Black Magic Lv. 1",
               "Description": "When equipped with black magic, grants Hit\u002B3."

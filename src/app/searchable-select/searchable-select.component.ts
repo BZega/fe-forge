@@ -231,6 +231,13 @@ export class SearchableSelectComponent {
     element.focus();
   }
 
+  onOptionPointerDown(event: PointerEvent): void {
+    // Keep the keyboard and floating panel stable until the click commits the selection.
+    if (event.isPrimary && event.button === 0) {
+      event.preventDefault();
+    }
+  }
+
   pick(id: number | null): void {
     this.valueChange.emit(id);
     this.open.set(false);

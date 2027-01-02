@@ -17,6 +17,7 @@
       "Description": "Grants a large stat increase based on equipped weapon type."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -367,6 +368,309 @@
             "Bld": 2
           },
           "EquippedAbilities": [
+            {
+              "Name": "Fists Lv. 1",
+              "Description": "When equipped with gauntlets, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "C",
+            "BlackMagic": "E",
+            "WhiteMagic": "C",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Gauntlets",
+                "Description": "Good-quality gauntlets made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 8,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Deal Death",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 5,
+                "Rng": "1"
+              },
+              {
+                "Name": "Feint",
+                "Description": "After combat, inflicts Avo-20 on foe through their next combat.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 0,
+                "Hit": -50,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 40,
+            "Str": 40,
+            "Mag": 5,
+            "Spd": 30,
+            "Dex": 30,
+            "Def": 20,
+            "Res": 10,
+            "Lck": 10,
+            "Cha": 20
+          },
+          "Stats": {
+            "Hp": 30,
+            "Str": 14,
+            "Mag": 6,
+            "Spd": 13,
+            "Dex": 14,
+            "Def": 10,
+            "Res": 8,
+            "Lck": 7,
+            "Cha": 9,
+            "Mov": 4,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Fists Lv. 1",
+              "Description": "When equipped with gauntlets, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Pugilist",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "C",
+            "BlackMagic": "E",
+            "WhiteMagic": "C",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Gauntlets",
+                "Description": "Good-quality gauntlets made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 8,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Resistant Gauntlets",
+                "Description": "Gauntlets that have a resistance to magic. Grants Res\u002B3.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 12,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "C"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": [
+              {
+                "Name": "Nosferatu",
+                "Description": "Magic that absorbs lifeforce from a target. Unit recovers HP equal to half the damage they deal.",
+                "EffectiveType": [],
+                "MagicType": "White",
+                "Uses": 8,
+                "Mt": 1,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 8,
+                "Avo": 0,
+                "Range": "1-2"
+              }
+            ],
+            "WhiteTomes": [
+              {
+                "Name": "Heal",
+                "Description": "Sacred magic that heals wounds. Restores HP to an ally.",
+                "MagicType": "White",
+                "Uses": 10,
+                "Pwr": "10",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": 0,
+                "Range": "1"
+              }
+            ],
+            "CombatArts": [
+              {
+                "Name": "Deal Death",
+                "Description": "High Crit.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 4,
+                "Hit": 0,
+                "Crit": 5,
+                "Rng": "1"
+              },
+              {
+                "Name": "Feint",
+                "Description": "After combat, inflicts Avo-20 on foe through their next combat.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 0,
+                "Hit": -50,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 45,
+            "Str": 40,
+            "Mag": 0,
+            "Spd": 40,
+            "Dex": 35,
+            "Def": 30,
+            "Res": 10,
+            "Lck": 10,
+            "Cha": 25
+          },
+          "Stats": {
+            "Hp": 33,
+            "Str": 17,
+            "Mag": 7,
+            "Spd": 16,
+            "Dex": 16,
+            "Def": 12,
+            "Res": 10,
+            "Lck": 9,
+            "Cha": 11,
+            "Mov": 5,
+            "Bld": 4
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Warrior\u0027s Blood",
+              "Description": "Grants stat increase based on equipped weapon type."
+            },
             {
               "Name": "Fists Lv. 1",
               "Description": "When equipped with gauntlets, grants Hit\u002B3."

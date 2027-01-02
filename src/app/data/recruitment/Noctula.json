@@ -17,6 +17,7 @@
       "Description": "When Warrior\u0027s Clarity triggers, grants Avo\u002B10 until unit\u0027s next phase. Trigger % = 20."
     }
   ],
+  "Blaze": null,
   "Paths": [
     {
       "Path": "Prologue",
@@ -396,6 +397,280 @@
             {
               "Name": "Fists Lv. 1",
               "Description": "When equipped with gauntlets, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 7,
+          "Level": 17,
+          "ClassName": "Gladiator",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "C",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Gauntlets",
+                "Description": "Good-quality gauntlets made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 8,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "D"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Mighty Fist",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Fading Blow",
+                "Description": "After combat, unit can move up to 1 space.",
+                "Cost": "10",
+                "SkillType": "Gauntlet",
+                "Mt": -5,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 60,
+            "Str": 55,
+            "Mag": 20,
+            "Spd": 45,
+            "Dex": 40,
+            "Def": 40,
+            "Res": 20,
+            "Lck": 35,
+            "Cha": 30
+          },
+          "Stats": {
+            "Hp": 34,
+            "Str": 16,
+            "Mag": 5,
+            "Spd": 13,
+            "Dex": 11,
+            "Def": 12,
+            "Res": 6,
+            "Lck": 10,
+            "Cha": 8,
+            "Mov": 4,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Fists Lv. 1",
+              "Description": "When equipped with gauntlets, grants Hit\u002B3."
+            }
+          ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Pugilist",
+          "SkillRanks": {
+            "Sword": "D",
+            "Spear": "E",
+            "Axe": "D",
+            "Bow": "E",
+            "Gauntlet": "B",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "E",
+            "Infantry": "E",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [
+              {
+                "Name": "Iron Gauntlets",
+                "Description": "Good-quality gauntlets made of iron.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 8,
+                "Hit": 90,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 3,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "D"
+                  }
+                ]
+              },
+              {
+                "Name": "Resistant Gauntlets",
+                "Description": "Gauntlets that have a resistance to magic. Grants Res\u002B3.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 12,
+                "Hit": 80,
+                "Crit": 0,
+                "Curse": "--",
+                "Wt": 5,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "C"
+                  }
+                ]
+              },
+              {
+                "Name": "Ursa\u0027s Right Claw",
+                "Description": "One of a pair of gauntlets made of ominous claws. Allows use of the Violent Claw combat art.",
+                "Durability": "20/20",
+                "EffectiveType": [],
+                "Mt": 15,
+                "Hit": 75,
+                "Crit": 0,
+                "Curse": "1",
+                "Wt": 1,
+                "Avo": 0,
+                "Range": "1",
+                "Skills": [
+                  {
+                    "SkillType": "Gauntlet",
+                    "SkillRank": "B"
+                  }
+                ]
+              }
+            ],
+            "Items": [
+              {
+                "Name": "Vulnerary",
+                "Description": "Restores 20 HP.",
+                "Durability": null,
+                "Mt": "--",
+                "Hit": "--",
+                "Crit": "--",
+                "Curse": "--",
+                "Wt": "--",
+                "Avo": "--",
+                "Range": "--",
+                "Skill": null
+              }
+            ],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": [
+              {
+                "Name": "Mighty Fist",
+                "Description": "High Hit.",
+                "Cost": "2",
+                "SkillType": "Gauntlet",
+                "Mt": 4,
+                "Hit": 10,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Fading Blow",
+                "Description": "After combat, unit can move up to 1 space.",
+                "Cost": "10",
+                "SkillType": "Gauntlet",
+                "Mt": -5,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              },
+              {
+                "Name": "Battle Rush",
+                "Description": "Unit\u0027s follow-up occurs before foe\u0027s counter.",
+                "Cost": "7",
+                "SkillType": "Gauntlet",
+                "Mt": -2,
+                "Hit": 0,
+                "Crit": 0,
+                "Rng": "1"
+              }
+            ]
+          },
+          "GrowthRates": {
+            "Hp": 65,
+            "Str": 55,
+            "Mag": 15,
+            "Spd": 55,
+            "Dex": 45,
+            "Def": 50,
+            "Res": 20,
+            "Lck": 35,
+            "Cha": 35
+          },
+          "Stats": {
+            "Hp": 37,
+            "Str": 18,
+            "Mag": 6,
+            "Spd": 16,
+            "Dex": 13,
+            "Def": 14,
+            "Res": 7,
+            "Lck": 12,
+            "Cha": 10,
+            "Mov": 5,
+            "Bld": 3
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Fists Lv. 2",
+              "Description": "When equipped with gauntlets, grants Hit\u002B5."
+            },
+            {
+              "Name": "Attuned",
+              "Description": "When Warrior\u0027s Clarity triggers, grants Avo\u002B10 until unit\u0027s next phase. Trigger % = 10."
             }
           ]
         }

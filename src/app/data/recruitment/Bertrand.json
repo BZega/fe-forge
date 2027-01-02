@@ -373,6 +373,74 @@
               "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
             }
           ]
+        },
+        {
+          "Chapter": 8,
+          "Level": 23,
+          "ClassName": "Brigand",
+          "SkillRanks": {
+            "Sword": "C",
+            "Spear": "E",
+            "Axe": "C",
+            "Bow": "E",
+            "Gauntlet": "D",
+            "BlackMagic": "E",
+            "WhiteMagic": "E",
+            "Authority": "C",
+            "Infantry": "D",
+            "Riding": "E",
+            "HeavyArmor": "E",
+            "Flying": "E"
+          },
+          "Inventory": {
+            "Weapons": [],
+            "Items": [],
+            "MagicTomes": null,
+            "WhiteTomes": null,
+            "CombatArts": null
+          },
+          "GrowthRates": {
+            "Hp": 65,
+            "Str": 70,
+            "Mag": 10,
+            "Spd": 50,
+            "Dex": 50,
+            "Def": 50,
+            "Res": 20,
+            "Lck": 30,
+            "Cha": 55
+          },
+          "Stats": {
+            "Hp": 39,
+            "Str": 22,
+            "Mag": 6,
+            "Spd": 14,
+            "Dex": 18,
+            "Def": 14,
+            "Res": 6,
+            "Lck": 9,
+            "Cha": 17,
+            "Mov": 5,
+            "Bld": 5
+          },
+          "EquippedAbilities": [
+            {
+              "Name": "Go No Sen",
+              "Description": "In enemy\u0027s phase, unit attacks first during combat. Trigger % = 25."
+            },
+            {
+              "Name": "Attack Formation",
+              "Description": "Grants Atk\u002B1 to adjacent allies."
+            },
+            {
+              "Name": "Distraction",
+              "Description": "Inflicts Hit-3 on adjacent foes."
+            },
+            {
+              "Name": "Close Quarters",
+              "Description": "[Infantry] Inflicts Mov-1 on adjacent foes."
+            }
+          ]
         }
       ]
     },
