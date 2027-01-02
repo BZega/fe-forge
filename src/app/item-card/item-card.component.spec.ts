@@ -300,7 +300,7 @@ describe('ItemCardComponent', () => {
     for (const width of [260, 280, 340]) {
       host.style.width = `${width}px`;
       for (const name of ['Wooden Sword', 'An exceptionally long weapon name']) {
-        const item = { ...ITEMS[0], Name: name, EffectiveType: ['Armor', 'Flying'] };
+        const item = { ...ITEMS[0], Name: name, EffectiveType: ['Armored', 'Flying'] };
         fixture.componentRef.setInput('item', item);
         fixture.componentRef.setInput('variants', [item, { ...item, Name: `${name}+1` }]);
         fixture.detectChanges();
@@ -363,14 +363,14 @@ describe('ItemCardComponent', () => {
   it('maps all supplied target symbols and keeps unknown targets readable', () => {
     const { fixture, host } = open();
     fixture.componentRef.setInput('item', {
-      ...ITEMS[0], EffectiveType: ['Armor', 'Beast', 'Dragon', 'Flying', 'Extra Armor', 'Unknown'],
+      ...ITEMS[0], EffectiveType: ['Armored', 'Beast', 'Dragon', 'Flying', 'Extra Armored', 'Unknown'],
     });
     fixture.detectChanges();
     const badges = Array.from(host.querySelectorAll('.effectiveness-badge'));
     expect(badges.slice(0, 5).map((badge) => badge.querySelector('img')!.getAttribute('src'))).toEqual([
-      'icons/effective/effective_armor.png', 'icons/effective/effective_beast.png',
+      'icons/effective/effective_armored.png', 'icons/effective/effective_beast.png',
       'icons/effective/effective_dragon.png', 'icons/effective/effective_flying.png',
-      'icons/effective/extra_effective_armor.png',
+      'icons/effective/extra_effective_armored.png',
     ]);
     expect(badges[5].textContent!.trim()).toBe('Unknown');
     expect(badges[5].querySelector('img')).toBeNull();
@@ -404,7 +404,7 @@ describe('ItemCardComponent', () => {
   it('aligns effectiveness and durability columns across names, upgrades, and badge counts', () => {
     const cards = [
       { ...ITEMS[0], Name: 'Bow', Durability: '5/5', EffectiveType: ['Flying'] },
-      { ...ITEMS[0], Name: 'A much longer weapon name', Durability: '100/100', EffectiveType: ['Cavalry', 'Armor'] },
+      { ...ITEMS[0], Name: 'A much longer weapon name', Durability: '100/100', EffectiveType: ['Cavalry', 'Armored'] },
       { ...ITEMS[0], Name: 'No effectiveness', EffectiveType: [] },
     ].map((item) => {
       const fixture = TestBed.createComponent(ItemCardComponent);

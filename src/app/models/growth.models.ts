@@ -116,7 +116,7 @@ export interface Battalion extends GrowthRates {
 export type Gender = 'Male' | 'Female';
 
 export const FEMALE_ONLY_CLASS_NAMES: ReadonlySet<string> = new Set([
-  'wing soldier',
+  'Wing Soldier',
   'Celestial Trooper',
   'Badhbh Cath',
 ]);

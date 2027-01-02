@@ -17,7 +17,7 @@ describe('ClassGridComponent', () => {
     const labels = Array.from(fixture.nativeElement.querySelectorAll('.class-icon'), (element) =>
       (element as HTMLElement).getAttribute('aria-label'));
     expect(labels).toContain(`${cai.origin}, owned`);
-    expect(labels).not.toContain('wing soldier, not owned');
+    expect(labels).not.toContain('Wing Soldier, not owned');
     expect(labels).not.toContain('Celestial Trooper, not owned');
     expect(labels).not.toContain('Badhbh Cath, not owned');
   });

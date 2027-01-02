@@ -114,8 +114,10 @@ export class CharacterPageComponent {
   readonly unitId = computed(() => this.unit()?.id ?? NaN);
 
   readonly adjacentUnits = computed(() => {
-    const list = this.spoilers.filterKeeping(this.units(), this.unit()?.id);
-    const index = list.findIndex((unit) => unit.id === this.unit()?.id);
+    const current = this.unit();
+    const canonical = this.units().find((unit) => unit.name === characterKey(current?.name ?? '')) ?? current;
+    const list = this.api.pickableUnits(this.spoilers.filterKeeping(this.units(), canonical?.id));
+    const index = list.findIndex((unit) => unit.id === canonical?.id);
 
     return {
       previous: index > 0 ? list[index - 1] : null,
@@ -498,7 +500,7 @@ export class CharacterPageComponent {
       const classBonus = (unitClass?.[stat] ?? 0) + (config?.bonuses[config.defaultLevel]?.[stat] ?? 0);
       const assigned = value - base - classBonus - extra;
       return {
-        key: stat, label: STAT_LABELS[stat], value: `${value}%`, boosted: hasStatBonus(extra),
+        key: stat, label: STAT_LABELS[stat], value: String(value), boosted: hasStatBonus(extra),
         title: extra !== 0 ? `Base: ${value - extra}% + Bonus: ${extra}%` : undefined,
         description: SHEET_GROWTH_DESCRIPTIONS[stat],
         breakdown: compactBreakdown(base, classBonus, assigned, extra, '%'),

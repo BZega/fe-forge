@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 const EFFECTIVENESS_ICONS: Readonly<Record<string, string>> = {
-  armor: 'effective_armor',
+  armored: 'effective_armored',
   beast: 'effective_beast',
   cavalry: 'effective_cavalry',
   dragon: 'effective_dragon',
   flying: 'effective_flying',
   undead: 'effective_undead',
-  extraarmor: 'extra_effective_armor',
+  extraarmored: 'extra_effective_armored',
   extracavalry: 'extra_effective_cavalry',
   extraflying: 'extra_effective_flying',
   extraundead: 'extra_effective_undead',

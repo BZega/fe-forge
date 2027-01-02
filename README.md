@@ -393,6 +393,10 @@ The Blaze tab retains the source description without a duplicate stat bonus row.
 Bonus arrows sit outside the value's layout box so stat alignment is unchanged.
 Character recruitment growth rates also use the gold indicator for personal
 growth bonuses, such as Mu's +20%, retaining their base/bonus hover breakdown.
+Character-page navigation skips internal boosted variants such as Mu*; Mu remains
+the recruitment entry and retains its boosted growths.
+Character details in Growth Planner and Resources display growth values without
+percent signs; tooltip breakdowns retain percentages.
 Growth Mapper growth rows likewise highlight positive mount and personal growth
 modifiers, with Base Value / Class / Assigned / Modifier percentage tooltips for each row's
 current class and mount. Class growth alone does not trigger a gold indicator.

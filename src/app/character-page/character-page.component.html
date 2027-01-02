@@ -58,7 +58,7 @@
               <div class="sheet-heading">
                 <h4 id="combat-title">Growth Rates</h4>
                 @if (fallback.growthTotal !== null) {
-                  <span class="column-label growth-total">Total {{ fallback.growthTotal }}%</span>
+                  <span class="column-label growth-total">Total {{ fallback.growthTotal }}</span>
                 }
               </div>
               <dl class="sheet-stats growth-stats">
@@ -160,7 +160,7 @@
                   <div class="sheet-heading">
                     <h4 id="combat-title">{{ showGrowth() ? 'Growth Rates' : 'Combat Stats' }}</h4>
                     @if (showGrowth() && sheet.growthTotal !== null) {
-                      <span class="column-label growth-total">Total {{ sheet.growthTotal }}%</span>
+                      <span class="column-label growth-total">Total {{ sheet.growthTotal }}</span>
                     }
                     <button type="button" class="small-button growth-toggle" (click)="showGrowth.set(!showGrowth())">
                       {{ showGrowth() ? 'Combat Stats' : 'Growth Rates' }}

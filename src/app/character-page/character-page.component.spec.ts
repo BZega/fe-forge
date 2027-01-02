@@ -18,6 +18,7 @@ import { skillIconUrl } from '../icon-links';
 import { SkillMatrixComponent } from '../skill-matrix/skill-matrix.component';
 import { SwipeDirective } from '../swipe.directive';
 import { installTooltipDismissal } from '../tooltip-dismissal';
+import { SpoilerService } from '../services/spoiler.service';
 
 const units = unitData as Omit<Unit, 'skillPreference'>[];
 const classes = unitClassData as UnitClass[];
@@ -436,8 +437,8 @@ describe('CharacterPageComponent recruitment', () => {
     host.querySelector<HTMLButtonElement>('.growth-toggle')!.click();
     fixture.detectChanges();
     expect(host.querySelector('.combat-stats')).toBeNull();
-    expect(statValue('growth-stats', 'Mag')).toBe(`${growth.mag}%`);
-    expect(text('.growth-total')).toEqual([`Total ${growthTotal(growth)}%`]);
+    expect(statValue('growth-stats', 'Mag')).toBe(String(growth.mag));
+    expect(text('.growth-total')).toEqual([`Total ${growthTotal(growth)}`]);
     expect(text('.growth-stats dt')[0]).toBe('HP');
   });
 
@@ -932,8 +933,8 @@ describe('CharacterPageComponent recruitment', () => {
     expect([fact('HP'), fact('Lv'), fact('Bld')]).toEqual(['--', '--', '--']);
     expect(fact('Mov')).toBe(String(4 + commoner.bonusStats.mov));
     expect(headings('identity-column')).toEqual(['Growth Rates']);
-    expect(statValue('growth-stats', 'Mag')).toBe(`${growth.mag}%`);
-    expect(text('.growth-total')).toEqual([`Total ${growthTotal(growth)}%`]);
+    expect(statValue('growth-stats', 'Mag')).toBe(String(growth.mag));
+    expect(text('.growth-total')).toEqual([`Total ${growthTotal(growth)}`]);
     expect(text('.ability-column .sheet-detail-name')).toContain('Zhu Ming');
     expect(text('.inventory-column .sheet-detail-name')).toEqual(['Diadem']);
     expect(host.querySelector('app-class-grid [aria-label="Commoner, owned"]')).not.toBeNull();
@@ -980,6 +981,34 @@ describe("CharacterPageComponent Mu's recruitment", () => {
   };
 
   for (const name of ['Mu', 'Mu*']) {
+    it(`skips Mu* when navigating forward from ${name}`, () => {
+      const { fixture, host } = open(name);
+      TestBed.inject(SpoilerService).setAllHidden(false);
+      fixture.detectChanges();
+      const page = fixture.componentInstance;
+      expect(page.adjacentUnits().previous?.name).toBe('Mikaela');
+      expect(page.adjacentUnits().next?.name).toBe('Myson');
+      const next = host.querySelector<HTMLAnchorElement>('.character-steps-next')!;
+      expect(next.textContent!.trim()).toBe('Myson ›');
+      expect(next.getAttribute('href')).toBe('/characters/myson');
+      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      page.stepCharacter(1);
+      expect(navigate).toHaveBeenCalledWith(['/characters', 'myson']);
+    });
+  }
+
+  it('skips Mu* when navigating backward to Mu', () => {
+    const { fixture } = open('Myson');
+    TestBed.inject(SpoilerService).setAllHidden(false);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    expect(page.adjacentUnits().previous?.name).toBe('Mu');
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    page.stepCharacter(-1);
+    expect(navigate).toHaveBeenCalledWith(['/characters', 'mu']);
+  });
+
+  for (const name of ['Mu', 'Mu*']) {
     it(`loads Mu.json for ${name}`, () => {
       const { fixture } = open(name);
 
@@ -992,7 +1021,7 @@ describe("CharacterPageComponent Mu's recruitment", () => {
       const noble = classes.find((candidate) => candidate.name === 'Noble/Commoner')!;
       const hp = growthRow('HP');
 
-      expect(hp.querySelector('dd')!.textContent!.trim()).toBe(`${muStar.hp + noble.hp}%`);
+      expect(hp.querySelector('dd')!.textContent!.trim()).toBe(String(muStar.hp + noble.hp));
       expect(hp.querySelector('app-stat-tooltip')!.textContent).toContain(`Base Value ${mu.hp}%`);
       expect(hp.querySelector('app-stat-tooltip')!.textContent).toContain(`Modifier +${muStar.hp - mu.hp}%`);
       for (const stat of STAT_KEYS) {

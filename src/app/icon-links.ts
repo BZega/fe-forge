@@ -31,7 +31,7 @@ const CLASS_ICON_SLUGS = new Set(`
 `.trim().split(/\s+/));
 
 export function classIcons(name: string): { label: string; src: string }[] {
-  const slug = name === 'wing soldier' ? 'wing_soldier' : name.toLowerCase().replace(/ /g, '_');
+  const slug = name === 'Wing Soldier' ? 'wing_soldier' : name.toLowerCase().replace(/ /g, '_');
   if (!CLASS_ICON_SLUGS.has(slug)) {
     return [];
   }

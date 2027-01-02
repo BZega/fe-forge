@@ -21,7 +21,7 @@ const GROUPS = [
     'Great Knight', 'Seere', 'The Trident', 'The Cavalier',
   ] },
   { label: 'Fliers', names: [
-    'Ornius Rider', 'Armored Ornius Rider', 'wing soldier', 'Caladrius', 'Dragoon',
+    'Ornius Rider', 'Armored Ornius Rider', 'Wing Soldier', 'Caladrius', 'Dragoon',
     'Celestial Trooper', 'Bau Lord', 'Badhbh Cath',
   ] },
   { label: 'Mages', names: [

@@ -976,7 +976,7 @@
     "Description": "A thrusting sword for piercing gaps in armor.",
     "Durability": "20/20",
     "EffectiveType": [
-      "Armor"
+      "Armored"
     ],
     "Mt": 10,
     "Hit": 90,
@@ -999,7 +999,7 @@
     "Description": "A thrusting sword for piercing gaps in armor.",
     "Durability": "20/20",
     "EffectiveType": [
-      "Armor"
+      "Armored"
     ],
     "Mt": 11,
     "Hit": 90,
@@ -1022,7 +1022,7 @@
     "Description": "A thrusting sword for piercing gaps in armor.",
     "Durability": "20/20",
     "EffectiveType": [
-      "Armor"
+      "Armored"
     ],
     "Mt": 14,
     "Hit": 90,
@@ -1045,7 +1045,7 @@
     "Description": "A thrusting sword for piercing gaps in armor. If foe is armored, grants Crit+10 to unit during combat.",
     "Durability": "20/20",
     "EffectiveType": [
-      "Armor"
+      "Armored"
     ],
     "Mt": 18,
     "Hit": 90,
@@ -1236,7 +1236,7 @@
     "Description": "A huge sword that slashes through targets with ease.",
     "Durability": "30/30",
     "EffectiveType": [
-      "Armor"
+      "Armored"
     ],
     "Mt": 15,
     "Hit": 60,
@@ -1263,7 +1263,7 @@
     "Description": "A huge sword that slashes through targets with ease.",
     "Durability": "30/30",
     "EffectiveType": [
-      "Armor"
+      "Armored"
     ],
     "Mt": 20,
     "Hit": 60,
@@ -1290,7 +1290,7 @@
     "Description": "A huge sword that slashes through targets with ease.",
     "Durability": "30/30",
     "EffectiveType": [
-      "Armor"
+      "Armored"
     ],
     "Mt": 22,
     "Hit": 60,
@@ -1317,7 +1317,7 @@
     "Description": "A huge sword that slashes through targets with ease. If foe is large scale, grants Hit/Crit+10 to unit during combat.",
     "Durability": "30/30",
     "EffectiveType": [
-      "Armor"
+      "Armored"
     ],
     "Mt": 24,
     "Hit": 60,
@@ -3282,7 +3282,7 @@
     "Durability": "25/25",
     "EffectiveType": [
       "Cavalry",
-      "Armor"
+      "Armored"
     ],
     "Mt": 12,
     "Hit": 70,
@@ -3310,7 +3310,7 @@
     "Durability": "25/25",
     "EffectiveType": [
       "Cavalry",
-      "Armor"
+      "Armored"
     ],
     "Mt": 16,
     "Hit": 70,
@@ -3338,7 +3338,7 @@
     "Durability": "25/25",
     "EffectiveType": [
       "Cavalry",
-      "Armor"
+      "Armored"
     ],
     "Mt": 19,
     "Hit": 70,
@@ -3366,7 +3366,7 @@
     "Durability": "25/25",
     "EffectiveType": [
       "Cavalry",
-      "Armor"
+      "Armored"
     ],
     "Mt": 22,
     "Hit": 70,
@@ -3398,7 +3398,7 @@
     "Durability": "25/25",
     "EffectiveType": [
       "Cavalry",
-      "Armor"
+      "Armored"
     ],
     "Mt": 11,
     "Hit": 80,
@@ -3426,7 +3426,7 @@
     "Durability": "25/25",
     "EffectiveType": [
       "Cavalry",
-      "Armor"
+      "Armored"
     ],
     "Mt": 15,
     "Hit": 80,
@@ -3454,7 +3454,7 @@
     "Durability": "25/25",
     "EffectiveType": [
       "Cavalry",
-      "Armor"
+      "Armored"
     ],
     "Mt": 18,
     "Hit": 80,
@@ -3482,7 +3482,7 @@
     "Durability": "25/25",
     "EffectiveType": [
       "Cavalry",
-      "Armor"
+      "Armored"
     ],
     "Mt": 21,
     "Hit": 80,
@@ -6358,7 +6358,7 @@
     "Description": "A hammer that can pummel armor with ease.",
     "Durability": "30/30",
     "EffectiveType": [
-      "Extra Armor"
+      "Extra Armored"
     ],
     "Mt": 14,
     "Hit": 60,
@@ -6381,7 +6381,7 @@
     "Description": "A hammer that can pummel armor with ease.",
     "Durability": "30/30",
     "EffectiveType": [
-      "Extra Armor"
+      "Extra Armored"
     ],
     "Mt": 16,
     "Hit": 60,
@@ -6404,7 +6404,7 @@
     "Description": "A hammer that can pummel armor with ease.",
     "Durability": "30/30",
     "EffectiveType": [
-      "Extra Armor"
+      "Extra Armored"
     ],
     "Mt": 20,
     "Hit": 60,
@@ -6427,7 +6427,7 @@
     "Description": "A hammer that can pummel armor with ease.",
     "Durability": "30/30",
     "EffectiveType": [
-      "Extra Armor"
+      "Extra Armored"
     ],
     "Mt": 22,
     "Hit": 60,

@@ -184,7 +184,7 @@ describe('ClassPageComponent class switcher keyboard', () => {
   for (const [name, files] of [
     ['Gladiator', ['gladiator_male.png', 'gladiator_female.png']],
     ['The Avatar', ['the_avatar_male.png', 'the_avatar_female.png']],
-    ['wing soldier', ['wing_soldier_female.png']],
+    ['Wing Soldier', ['wing_soldier_female.png']],
     ['Celestial Trooper', ['celestial_trooper_female.png']],
   ] as const) {
     it(`shows the available local class icons for ${name}`, () => {

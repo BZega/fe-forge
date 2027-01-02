@@ -121,7 +121,7 @@
                 <td class="stat-with-popover summary-stat" [class.stat-with-popover--right]="$index > 4" [class.negative]="(growth?.[stat] ?? 0) < 0" tabindex="0"
                   [style.--tooltip-anchor]="($index * 100 / (statKeys.length - 1)) + '%'"
                   [attr.aria-describedby]="'summary-growth-' + stat" (keydown.escape)="$any($event.currentTarget).blur()">
-                  {{ growth ? growth[stat] + '%' : '—' }}
+                  {{ growth ? growth[stat] : '—' }}
                   <app-stat-tooltip [id]="'summary-growth-' + stat" [description]="growthDescriptions[stat]" [breakdown]="growth ? growthDetails[stat].breakdown : null" />
                 </td>
               }</tr>

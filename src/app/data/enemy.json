@@ -65,7 +65,7 @@
     "path": [
       { "level": 1, "className": "Noble/Commoner" },
       { "level": 5, "className": "Soldier" },
-      { "level": 20, "className": "wing soldier" },
+      { "level": 20, "className": "Wing Soldier" },
       { "level": 35, "className": "Caladrius" },
       { "level": 45, "className": "Celestial Trooper" },
       { "level": 60, "className": "Bau Lord" }

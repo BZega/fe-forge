@@ -1254,7 +1254,7 @@ describe('Experimental Growth Mapper', () => {
       fixture.detectChanges();
       const cells = host.querySelectorAll<HTMLElement>('.summary-table tbody tr:first-child td');
       STAT_KEYS.forEach((stat, statIndex) =>
-        expect(cells[statIndex].firstChild!.textContent!.trim()).withContext(`preview Lv ${level} ${stat}`).toBe(`${growth[stat]}%`));
+        expect(cells[statIndex].firstChild!.textContent!.trim()).withContext(`preview Lv ${level} ${stat}`).toBe(String(growth[stat])));
     }
   });
 
@@ -2017,7 +2017,7 @@ describe('Experimental Growth Mapper', () => {
       expect(page.endStatsOf(preview)[index].mountBonus).withContext(stat).toBe(mountBonuses[stat]));
     expect(Array.from(host.querySelectorAll<HTMLTableCellElement>('.summary-growth td'))
       .map((cell) => cell.firstChild!.textContent!.trim()))
-      .toEqual(STAT_KEYS.map((stat) => `${page.rowGrowth(page.sectionViews()[0], 1)![stat]}%`));
+      .toEqual(STAT_KEYS.map((stat) => String(page.rowGrowth(page.sectionViews()[0], 1)![stat])));
     expect(host.textContent).toContain('Exam at Lv 9: Ornius Rider');
 
     const levelTenGains = page.deterministic.rowPrediction(page.sectionViews()[0], 1)!.result.finalGains;
@@ -2182,7 +2182,7 @@ describe('Experimental Growth Mapper', () => {
       const displayed = Array.from(host.querySelectorAll<HTMLTableCellElement>('.summary-growth td'))
         .map((cell) => cell.firstChild!.textContent!.trim());
       const growth = page.rowGrowth(page.sectionViews()[viewIndex], rowIndex)!;
-      expect(displayed).toEqual(STAT_KEYS.map((stat) => `${growth[stat]}%`));
+      expect(displayed).toEqual(STAT_KEYS.map((stat) => String(growth[stat])));
     };
     check(2, 0, 0);
     check(4, 1, 0);

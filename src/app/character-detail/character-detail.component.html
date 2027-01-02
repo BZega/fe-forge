@@ -82,7 +82,7 @@
                   [class.stat-with-popover--right]="i > 0 && i % 2 === 0" tabindex="0"
                   [attr.aria-describedby]="'growth-tooltip-' + stat" (keydown.escape)="$any($event.currentTarget).blur()">
                   <dt>{{ m.statLabels[stat] }}</dt>
-                  <dd [class.stat-bonus]="growthDetails[stat].boosted">{{ growth ? growth[stat] + '%' : '—' }}</dd>
+                  <dd [class.stat-bonus]="growthDetails[stat].boosted">{{ growth ? growth[stat] : '—' }}</dd>
                   <app-stat-tooltip [id]="'growth-tooltip-' + stat" [description]="m.sheetGrowthDescriptions[stat]"
                     [breakdown]="growth ? growthDetails[stat].breakdown : null" />
                 </div>

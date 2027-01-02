@@ -2235,7 +2235,7 @@ describe('SeedTimelineComponent', () => {
     const expected = page.rowGrowth(view, view.section.rows.length - 1)!;
     expect(expected).toEqual(page.endGrowth(view)!);
     const values = host.querySelectorAll<HTMLElement>('.summary-table tbody tr:first-child td');
-    STAT_KEYS.forEach((stat, index) => expect(values[index].firstChild!.textContent!.trim()).toBe(`${expected[stat]}%`));
+    STAT_KEYS.forEach((stat, index) => expect(values[index].firstChild!.textContent!.trim()).toBe(String(expected[stat])));
     const classGrowth = classes.find((candidate) => candidate.id === classId('Charioteer'))!.hp;
     const levelBonus = toGrowth(CLASS_LEVEL_CONFIGS['Charioteer'].bonuses[35]);
     expect(values[0].querySelector('app-stat-tooltip')!.textContent).toContain(`Class +${classGrowth + levelBonus.hp}%`);
@@ -2251,7 +2251,7 @@ describe('SeedTimelineComponent', () => {
     const expected = (id: number) => {
       const view = page.sectionViews().find((candidate) => candidate.section.id === id)!;
       const growth = page.rowGrowth(view, view.section.rows.length - 1)!;
-      return STAT_KEYS.map((stat) => `${growth[stat]}%`);
+      return STAT_KEYS.map((stat) => String(growth[stat]));
     };
     page.timelineFocusId.set(seed().id);
     fixture.detectChanges();
@@ -2555,7 +2555,7 @@ describe('SeedTimelineComponent', () => {
     const view = page.sectionViews()[0];
     const expected = page.rowGrowth(view, view.section.rows.length - 1)!;
     const values = host.querySelectorAll<HTMLElement>('.summary-growth td');
-    STAT_KEYS.forEach((stat, index) => expect(values[index].firstChild!.textContent!.trim()).toBe(`${expected[stat]}%`));
+    STAT_KEYS.forEach((stat, index) => expect(values[index].firstChild!.textContent!.trim()).toBe(String(expected[stat])));
   });
 
   it('updates the sticky summary when changing timelines and shows conditional ability use', () => {
@@ -2770,7 +2770,7 @@ describe('SeedTimelineComponent', () => {
     const cases = [
       ['Light Cavalry', 'horse'],
       ['Ornius Rider', 'ornius'],
-      ['wing soldier', 'pegasus'],
+      ['Wing Soldier', 'pegasus'],
       ['Dragoon', 'bau'],
       ['Elephant Rider', 'elephant'],
     ];
@@ -3181,7 +3181,7 @@ describe('SeedTimelineComponent', () => {
     expect(rows.map((row) => row.querySelector('dt')!.textContent!.trim()))
       .toEqual(['HP', 'Str', 'Def', 'Mag', 'Res', 'Spd', 'Lck', 'Dex', 'Cha']);
     expect(rows.map((row) => row.querySelector('dd')!.textContent!.trim()))
-      .toEqual(keys.map((key) => `${growth[key]}%`));
+      .toEqual(keys.map((key) => String(growth[key])));
     expect(rows[0].classList.contains('growth-hp')).toBeTrue();
   });
 
