@@ -295,6 +295,10 @@
     (cancelRequested)="requestCancelDeleteMultiple($event)" />
 }
 
+@if (optimizing()) {
+  <app-growth-optimizer-dialog [mapper]="this" (closed)="optimizing.set(false)" />
+}
+
 @if (saveDialogOpen()) {
   <app-save-plan-dialog [planner]="betaView()" [activeSaveName]="selectedSave()?.name ?? null"
     [defaultName]="defaultSaveName()" [errors]="saveDialogErrors()"

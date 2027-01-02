@@ -40,7 +40,7 @@ const NAMED_TIERS: Readonly<Record<string, SpoilerTier>> = {
   Gladius: 'dlc',
 };
 
-const DLC_CLASS_NAMES: ReadonlySet<string> = new Set([
+export const DLC_CLASS_NAMES: ReadonlySet<string> = new Set([
   'Trickster',
   'Awakened',
   'Seere',

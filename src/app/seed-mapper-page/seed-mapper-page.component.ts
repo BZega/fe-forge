@@ -8,7 +8,7 @@ import { ClassGridComponent } from '../class-grid/class-grid.component';
 import { ExamLevelDialogComponent } from '../exam-level-dialog/exam-level-dialog.component';
 import { PickerDialogComponent, PickerGroup, PickerItem } from '../picker-dialog/picker-dialog.component';
 import { classUnlockLevel, snapRank } from '../class-plan/class-plan.component';
-import { isGuaranteedExamClass } from '../models/class-levels';
+import { examUnlockLevel, isGuaranteedExamClass } from '../models/class-levels';
 import { canReceiveClassFloor } from '../models/character-restrictions';
 import { PlanStep } from '../class-plan/class-plan.component';
 import { ProjectionDialogComponent } from '../projection-dialog/projection-dialog.component';
@@ -20,13 +20,15 @@ import { isMountedClass } from '../models/bonuses';
 import { AbilityBonusStatKey, abilitiesFor, abilityBoosts, baseStatsOf, bondLevelOf, characterKey, ClassAbility, classLabel, CLASS_RANK_ORDER, ClassRank, DEFAULT_MOUNT_BOND_LEVEL, GrowthRates, isEquippedMount, MAX_EQUIPPED_ABILITIES, Mount, MountBondLevel, mountBonusAt, mountGrowthAt, SKILL_KEYS, SKILL_LABELS, SKILL_RANKS, SkillKey, SkillRank, SkillRanks, STAT_KEYS, STAT_LABELS, StatBoostAbility, StatKey, sumGrowth, toGrowth, Unit, UnitClass, WeaponKey, ZERO_GROWTH } from '../models/growth.models';
 import { abilitiesAt, abilityAt, abilityLock, blazeBonusOf, capAssignedModifier, MAX_EXTRA_BONUS, personalBonusesAt, statAbilityPickerGroups, usesWeapon } from '../models/bonuses';
 import { estimateRoll, MAX_UNRELIABLE_GAINS, MIN_READINGS_TO_FILL, RollBounds, rollBounds, RollEstimate, RollObservation, UNKNOWN_ROLL } from '../models/seed-roll';
-import { CURRENT_SAVE_VERSION, DeterministicSettings, migrateSave, newSaveId, SeedSave } from '../models/seed-save';
+import { CURRENT_SAVE_VERSION, DeterministicSettings, migrateSave, newSaveId, SeedMapSnapshot, SeedSave } from '../models/seed-save';
 import { DeterministicExamResult, parseSeed, rollPercent, simulateExam } from '../models/deterministic-growth';
 import { AutoSeedFinder, SEED_FINDER_OPTIONS } from '../experimental-mapper/auto-seed-finder';
 import { DEFAULT_SETTINGS, DeterministicTimeline, predictedMarks } from '../experimental-mapper/deterministic-timeline';
 import { RngDetails, RngDetailsDialogComponent } from '../experimental-mapper/rng-details-dialog.component';
 import { SeedNoticeDialogComponent } from '../experimental-mapper/seed-notice-dialog.component';
 import { SeedRetryDialogComponent } from '../experimental-mapper/seed-retry-dialog.component';
+import { GrowthOptimizerDialogComponent } from '../growth-optimizer/growth-optimizer-dialog.component';
+import type { OptimizerContext } from '../growth-optimizer/optimizer-timeline';
 import { SearchableSelectComponent, SelectItemGroup } from '../searchable-select/searchable-select.component';
 import { HelpDialogComponent } from '../help-dialog/help-dialog.component';
 import { SeedRngDialogComponent, RngRow, RngSection } from '../seed-rng-dialog/seed-rng-dialog.component';
@@ -38,7 +40,7 @@ import { GrowthDataService } from '../services/growth-data.service';
 import { SeedSaveStorageService } from '../services/seed-save-storage.service';
 import { SeedSerializerService } from '../services/seed-serializer.service';
 import { SpoilerService } from '../services/spoiler.service';
-import { ALWAYS_AVAILABLE_CLASS, availableClassIds, effectiveClassId, ExamDraft, InlineExam, MAX_LEVEL, MIN_LEVEL, rowSwitchesTo, SeedComparator, SeedMapperStateService, SeedMarkUpdate, SeedRow, SeedSearchLevelRef, SeedSection } from '../services/seed-mapper-state.service';
+import { ALWAYS_AVAILABLE_CLASS, availableClassIds, effectiveClassId, ExamDraft, InlineExam, MAX_LEVEL, MIN_LEVEL, rowSwitchesTo, SeedComparator, SeedMap, SeedMapperStateService, SeedMarkUpdate, SeedRow, SeedSearchLevelRef, SeedSection } from '../services/seed-mapper-state.service';
 import { EquipmentDialogComponent } from '../equipment-dialog/equipment-dialog.component';
 import { BattalionDialogComponent } from '../battalion-dialog/battalion-dialog.component';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
@@ -283,6 +285,7 @@ export const STATUS_DISMISS_MS = 6000;
     ExamLevelDialogComponent,
     EquipmentDialogComponent,
     MountDialogComponent,
+    GrowthOptimizerDialogComponent,
     HelpDialogComponent,
     LevelEntryDialogComponent,
     NgTemplateOutlet,
@@ -3610,13 +3613,9 @@ export class SeedMapperPageComponent {
   }
 
   private examClassUnlocked(unitClass: UnitClass, level: number): boolean {
-    const part3Class = unitClass.rank === 'Master' || unitClass.rank === 'Divine'
-      || (unitClass.name === 'Dancer' && characterKey(this.unitName()) !== 'Leda');
-    if (this.experimental && part3Class) {
-      const part3Level = this.deterministic.settings().part3Level;
-      return part3Level !== null && level >= part3Level;
-    }
-    return classUnlockLevel(unitClass) <= level;
+    const unlock = this.experimental
+      ? examUnlockLevel(unitClass, this.unitName(), this.deterministic.settings().part3Level) : classUnlockLevel(unitClass);
+    return unlock !== null && unlock <= level;
   }
 
   floorSuggestionsAt(view: SectionView, rowIndex: number): FloorSuggestion[] {
@@ -3912,6 +3911,60 @@ export class SeedMapperPageComponent {
     }
 
     return path;
+  }
+
+  // --- stat optimizer ------------------------------------------------------
+
+  readonly optimizing = signal(false);
+
+  /** Why Optimize Stats is unavailable, or null when it can open. */
+  readonly optimizerProblem = computed<string | null>(() => {
+    const view = this.focusedTimeline();
+    if (this.seedMap().unitId === null) return 'Pick a unit first';
+    if (!view || view.classId === null) return 'Pick a starting class first';
+    if (this.statKeys.some((stat) => this.seedMap().startStats[stat] === null)) return 'Enter every starting stat first';
+    if (this.needsSeedCheck()) return 'Confirm the found seed with Check Seed first';
+    if (this.deterministic.settings().seed === null) return 'Record level-ups until the seed is found first';
+    return view.section.rows.some((row) => row.predicted) ? null : `This timeline is already recorded to Lv ${MAX_LEVEL}`;
+  });
+
+  optimizerContext(): OptimizerContext | null {
+    const found = this.api.unitById(this.seedMap().unitId);
+    if (!found) return null;
+    const visible = new Set(this.visibleClasses().map((unitClass) => unitClass.id));
+    return {
+      unit: this.api.withGrowthBonus(found),
+      unitName: found.name,
+      usableClasses: this.usableClasses(),
+      isVisibleClass: (unitClass) => visible.has(unitClass.id),
+      mounts: this.allMounts(),
+      isVisibleMount: (mount) => !this.spoilers.isSpoiler(mount),
+      mountTypeOf: (name) => this.api.mountTypeOfClass(name),
+      startingBonus: toGrowth(this.startingClass()?.bonusStats),
+      startingClassIds: [...this.state.alwaysAvailableClassIds, ...this.seedMap().availableClassIds],
+    };
+  }
+
+  /**
+   * Saves an optimized plan as a new plan, then asks to open it. The open map and its save are left as they are.
+   * Returns a message when nothing was saved.
+   */
+  saveOptimizedPlan(source: SeedMap, name: string, build: (snapshot: SeedMapSnapshot) => SeedMapSnapshot): string | null {
+    if (this.seedMap() !== source) return 'The timeline changed since this search. Run it again.';
+    let seed: SeedSave['seed'];
+    try {
+      const dto = this.serializer.toDto(build(this.state.snapshot()));
+      seed = migrateSave(JSON.parse(JSON.stringify({ version: CURRENT_SAVE_VERSION, seed: dto }))).seed;
+    } catch (error) {
+      return `The plan could not be saved: ${error instanceof Error ? error.message : 'unknown error'}`;
+    }
+    const save = this.storage.create(name, seed);
+    const stored = !this.storage.writeFailed;
+    this.optimizing.set(false);
+    this.requestLoad(save);
+    this.status.set(stored ? `Saved “${save.name}”.`
+      : `“${save.name}” could not be stored in this browser. Download it before closing the page.`);
+    return null;
   }
 
   // --- saves -------------------------------------------------------------

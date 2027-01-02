@@ -13,6 +13,9 @@ export class SeedSaveStorageService {
 
   readonly droppedOnLoad = this.dropped;
 
+  /** Whether the latest change could not be written to the browser, so it lasts only until the page closes. */
+  writeFailed = false;
+
   get(id: string): SeedSave | null {
     return this.saveList().find((save) => save.id === id) ?? null;
   }
@@ -84,8 +87,9 @@ export class SeedSaveStorageService {
 
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(saves));
+      this.writeFailed = false;
     } catch {
-    
+      this.writeFailed = true;
     }
   }
 

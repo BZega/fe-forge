@@ -1,0 +1,210 @@
+<div class="backdrop" (click)="progress() ? null : closed.emit()"></div>
+<div class="dialog optimizer" role="dialog" aria-modal="true" aria-labelledby="optimizer-title">
+  <header class="dialog-header">
+    <div>
+      <p class="dialog-eyebrow">Growth Planner</p>
+      <h2 id="optimizer-title">Optimize Stats</h2>
+    </div>
+    <button type="button" class="dialog-close" aria-label="Close" (click)="closed.emit()">&times;</button>
+  </header>
+
+  @if (progress(); as running) {
+    @let percent = running.progress * 100;
+    <div class="optimizer-running">
+      <div class="optimizer-bar" role="progressbar" aria-label="Searching for the best plan" aria-valuemin="0" aria-valuemax="100"
+        [attr.aria-valuenow]="percent | number: '1.0-0'"><span [style.width.%]="percent"></span></div>
+      <p class="dialog-context">Searching Lv {{ running.level }} of {{ maxLevel }} · {{ running.evaluated | number }} options tried ·
+        {{ elapsed() / 1000 | number: '1.0-0' }} s</p>
+    </div>
+    <footer class="dialog-footer">
+      <button type="button" class="button" (click)="cancel()">Cancel</button>
+    </footer>
+  } @else if (result(); as found) {
+    @let best = found.result.best;
+    <p class="dialog-context" role="status">
+      {{ found.result.unchanged ? 'Your plan is already the best one found.' : 'Best plan found for Lv ' + maxLevel + '.' }}
+      A better one may still exist.
+    </p>
+    <div class="optimizer-table-wrap">
+      <table class="optimizer-table">
+        <thead>
+          <tr>
+            <th scope="col">Base stats</th>
+            @for (stat of statKeys; track stat) {
+              <th scope="col" [class.optimizer-target]="targets().has(stat)">{{ statLabels[stat] }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of resultRows(); track row.label) {
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              @for (value of row.values; track $index) {
+                <td [class.optimizer-up]="row.signed && value > 0" [class.optimizer-down]="row.signed && value < 0">{{
+                  row.signed && value > 0 ? '+' + value : value }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (maxedStats().length) {
+      <p class="hint">Reaches {{ maxLevel }}: {{ maxedStats().join(', ') }}.</p>
+    }
+    @let violations = found.result.current?.violations ?? [];
+    @if (found.prepared.currentPlanProblem; as problem) {
+      <p class="hint">Your plan is not compared because {{ problem }}.</p>
+    } @else if (violations.length) {
+      <p class="hint optimizer-violations">Your plan is shown for comparison only because it breaks these settings:
+        {{ violations.slice(0, 3).join(' ') }} {{ violations.length > 3 ? 'And ' + (violations.length - 3) + ' more.' : '' }}</p>
+    }
+    @if (!found.result.unchanged) {
+      <h3 class="optimizer-heading">Steps</h3>
+      <p class="hint optimizer-counts">Exams: {{ best.exams }}{{ best.failures ? ' (' + best.failures + ' failed)' : '' }} ·
+        Class changes: {{ best.classChanges }} · Mount changes: {{ best.mountChanges }}</p>
+      <ol class="optimizer-steps" tabindex="0" aria-label="Plan steps">
+        @for (entry of planEntries(); track entry.level) {
+          <li>
+            <span class="optimizer-step-level">Before Lv {{ entry.level }}</span>
+            <span>{{ entry.text }}
+              @if (entry.floors) { <span class="optimizer-up">{{ entry.floors }} from class base stats</span> }
+            </span>
+          </li>
+        } @empty {
+          <li>Stay in your current class.</li>
+        }
+      </ol>
+    }
+    @if (error(); as message) { <p class="optimizer-error" role="alert">{{ message }}</p> }
+    <footer class="dialog-footer">
+      <button type="button" class="button" (click)="adjust()">Adjust settings</button>
+      @if (!found.result.unchanged) {
+        <button type="button" class="button button--primary" (click)="save()">Save as new plan</button>
+      }
+    </footer>
+  } @else if (source(); as timeline) {
+    <p class="dialog-context">Finds classes, exams and mounts for the levels ahead using this timeline’s seed. Your plan is not changed.</p>
+    <div class="optimizer-fields">
+      <label class="field">
+        <span class="field-label">Current level</span>
+        <input class="optimizer-input optimizer-level" type="number" inputmode="numeric" [min]="timeline.recordedLevel" [max]="maxLevel - 1"
+          [value]="lockedLevel()" (change)="setNumber($event, lockedLevel, timeline.recordedLevel, maxLevel - 1)" />
+      </label>
+      <label class="field">
+        <span class="field-label">Route</span>
+        <select class="optimizer-input optimizer-route" (change)="setRoute($any($event.target).value)">
+          <option value="" [selected]="route() === null">Choose a route</option>
+          @for (option of routes; track option) { <option [value]="option" [selected]="option === route()">{{ option }}</option> }
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">Part 3 starts at Lv</span>
+        <input class="optimizer-input optimizer-part3" type="number" inputmode="numeric" min="1" [max]="maxLevel" placeholder="No Part 3"
+          [value]="part3Level() ?? ''" (change)="setPart3($event)" />
+      </label>
+    </div>
+    <p class="hint">Levels up to your current level stay as they are. {{ mountRule() }}</p>
+
+    @if (startStats(); as start) {
+      <div class="optimizer-table-wrap">
+        <table class="optimizer-table">
+          <thead>
+            <tr>
+              <th scope="col">Lv {{ lockedLevel() }} {{ startClass() }}</th>
+              @for (stat of statKeys; track stat) { <th scope="col">{{ statLabels[stat] }}</th> }
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Base stats</th>
+              @for (stat of statKeys; track stat) { <td>{{ start.stats[stat] }}</td> }
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      @for (notice of start.notices; track notice) { <p class="hint">{{ notice }}</p> }
+    } @else if (startProblem(); as problem) {
+      <p class="optimizer-error" role="alert">{{ problem }}</p>
+    }
+
+    <div class="optimizer-targets" role="group" aria-label="Stats to optimize">
+      <div class="optimizer-targets-header">
+        <span class="field-label">Stats to optimize</span>
+        <button type="button" class="optimizer-link" (click)="selectTargets(true)">All</button>
+        <button type="button" class="optimizer-link" (click)="selectTargets(false)">Clear</button>
+      </div>
+      <div class="optimizer-stats">
+        @for (stat of statKeys; track stat) {
+          <button type="button" class="mode-option" [class.mode-option--selected]="targets().has(stat)"
+            [attr.aria-pressed]="targets().has(stat)" (click)="toggleTarget(stat)">{{ statLabels[stat] }}</button>
+        }
+      </div>
+    </div>
+
+    @if (mountOptions().length) {
+      <details class="optimizer-details">
+        <summary>Mounts you have ({{ enabledMounts().size }})</summary>
+        <p class="hint">Set the bond level you expect to have. Mounts left off are not used.</p>
+        <label class="optimizer-mount optimizer-mount--all">
+          <span>All mounts</span>
+          <select class="optimizer-input" (change)="setAllMounts($any($event.target).value); $any($event.target).value = '-'">
+            <option value="-" selected disabled>Set all</option>
+            <option value="">Off</option>
+            @for (bond of bonds; track bond) { <option [value]="bond">Bond {{ bond }}</option> }
+          </select>
+        </label>
+        <div class="optimizer-mounts">
+          @for (option of mountOptions(); track option.mount.id) {
+            @let enabled = enabledMounts().get(option.mount.id);
+            <label class="optimizer-mount">
+              <span>{{ option.mount.name }} <small>{{ option.availability }}</small></span>
+              <select class="optimizer-input" (change)="setMount(option.mount.id, $any($event.target).value)">
+                <option value="" [selected]="enabled === undefined">Off</option>
+                @for (bond of bonds; track bond) { <option [value]="bond" [selected]="enabled === bond">Bond {{ bond }}</option> }
+              </select>
+            </label>
+          }
+        </div>
+      </details>
+    }
+
+    <details class="optimizer-details">
+      <summary>Exams and search</summary>
+      <div class="optimizer-fields">
+        <label class="field">
+          <span class="field-label">Most exams</span>
+          <input class="optimizer-input" type="number" inputmode="numeric" min="0" max="30" [value]="maxExams()"
+            (change)="setNumber($event, maxExams, 0, 30)" />
+        </label>
+        <label class="field">
+          <span class="field-label">Most failed exams</span>
+          <input class="optimizer-input" type="number" inputmode="numeric" min="0" max="5" [value]="maxFailures()"
+            (change)="setNumber($event, maxFailures, 0, 5)" />
+        </label>
+        <label class="field">
+          <span class="field-label">Highest exam chance (%)</span>
+          <input class="optimizer-input" type="number" inputmode="numeric" min="1" max="100" [value]="maxChance()"
+            (change)="setNumber($event, maxChance, 1, 100)" />
+        </label>
+        <label class="field">
+          <span class="field-label">Search</span>
+          <select class="optimizer-input" (change)="setDepth($any($event.target).value)">
+            @for (option of depths; track option.key) { <option [value]="option.key" [selected]="option.key === depth()">{{ option.label }}</option> }
+          </select>
+        </label>
+      </div>
+      <p class="hint">Exams that need more than your highest chance are skipped. Each exam also moves the seed forward, so the search often uses all of them.</p>
+      @if (hasDlcClasses()) {
+        <label class="switch-class">
+          <input type="checkbox" [checked]="includeDlc()" (change)="includeDlc.set($any($event.target).checked)" /> Include DLC classes
+        </label>
+      }
+    </details>
+
+    @if (error(); as message) { <p class="optimizer-error" role="alert">{{ message }}</p> }
+    <footer class="dialog-footer">
+      <button type="button" class="button" (click)="closed.emit()">Cancel</button>
+      <button type="button" class="button button--primary" [disabled]="startProblem() !== null" (click)="run()">Optimize</button>
+    </footer>
+  }
+</div>

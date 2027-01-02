@@ -51,6 +51,9 @@
               (click)="mapperRef.openAppendExam(focus)">
               Exam / Reclass
             </button>
+            <button type="button" class="ghost-button" [disabled]="mapperRef.optimizerProblem() !== null"
+              [title]="mapperRef.optimizerProblem() ?? 'Find the classes, exams and mounts that raise your chosen stats the most by Lv 99'"
+              (click)="mapperRef.optimizing.set(true)">Optimize Stats</button>
           }
           @if (mapperRef.betaView()) {
             <button type="button" class="ghost-button" (click)="mapperRef.openBoosters(focus)">Stat Booster</button>
